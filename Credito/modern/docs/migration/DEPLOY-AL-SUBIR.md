@@ -80,6 +80,7 @@ Detalle y comandos `sqlcmd`: [deploy/sql/README-2026-11-08-AZURE.md](../../deplo
 | 12 | `2026-11-28-rolmenu-encargado-gerente-sede.sql` | `ENCARGADO` = menús de sede (clon admin menos Roles / alta sucursal / cierre gerencial red) |
 | 13 | `2026-11-28-consolidar-caja-central-a-caja.sql` | `CAJA CENTRAL`/`CAJERO` → `CAJA` (UsuarioRol + RolMenu); inactiva legacy. No toca maestro de cajas |
 | 14 | `2026-11-28-purgar-roles-legacy.sql` | **Borra** del catálogo: CAJA CENTRAL, APROBADOR 1/2, VENDEDOR, PROMOTOR, ALMACEN, CAJERO, ADMIN, GESTOR (+ UsuarioRol/RolMenu). Deja solo canónicos |
+| 15 | `2026-11-28-drop-tarjeta-punto-det.sql` | DROP `VENTAS.TarjetaPuntoDet` (detalle huérfano; conserva `TarjetaPunto`) |
 
 Gate opcional: `deploy/scripts/smoke-db-gate.ps1` (ROUND 2 en cierre/recalcular y filtro de sede en central de riesgos).
 
@@ -128,7 +129,7 @@ npm run build
 - Login con usuario gestor, cajero, encargado y gerente.
 - Menú desde `MAESTRO.usp_MenuLst`.
 - Crédito: consulta, simulador, aprobación y reportes.
-- Caja: diario, saldos, cierre, caja chica y verificar pagos.
+- Caja: diario, saldos, cierre y verificar pagos (caja chica retirada de UI).
 - Bóveda: estado, movimientos, transferencia y cierre.
 - Informes: PDF/CSV modernos y fallback RDLC donde aplique.
 - Proxy: `/api/v1/*` hacia API moderna y rutas MVC restantes hacia legacy.

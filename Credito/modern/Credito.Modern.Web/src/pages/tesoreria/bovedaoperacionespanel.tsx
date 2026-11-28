@@ -30,7 +30,6 @@ import {
   transferirBoveda,
   transferirBovedaBancos,
   transferirBovedaCaja,
-  transferirBovedaCajaChica,
   transferirBovedaAnalista,
   type BovedaAbiertaDto,
   type BovedaTransferenciaPendiente,
@@ -110,7 +109,6 @@ function opsGroups(esCentral: boolean): {
       items: [
         { key: 'caja', label: 'A caja' },
         { key: 'analista', label: 'A analista' },
-        { key: 'chica', label: 'Caja chica' },
         { key: 'bancos', label: 'Entre medios' },
         { key: 'temporal', label: 'Temporal' },
       ],
@@ -142,10 +140,6 @@ function opsCopy(esCentral: boolean): Record<string, { title: string; blurb: str
       title: 'Transferir a analista',
       blurb:
         'El analista ya tiene caja. Se descuenta Yape/banco en bóveda y se abona efectivo en esa caja (embudo legado).',
-    },
-    chica: {
-      title: 'Caja chica',
-      blurb: 'Pasa efectivo de la bóveda a la caja chica abierta de la sede.',
     },
     bancos: {
       title: 'Entre medios',
@@ -314,7 +308,7 @@ export function BovedaOperacionesPanel({
   }
 
   const needsCajas =
-    activeTab === 'caja' || activeTab === 'analista' || activeTab === 'chica'
+    activeTab === 'caja' || activeTab === 'analista'
   const needsDestinos = activeTab === 'interoficina'
   const needsCierre = activeTab === 'cierre'
 
@@ -469,12 +463,6 @@ export function BovedaOperacionesPanel({
       onOk(
         `Transferido a analista (embudo efectivo · mov. #${r.movimientoBovedaId}${r.movimientoCajaId ? `, caja #${r.movimientoCajaId}` : ''})`,
       ),
-    onError: (e) => message.error(errMsg(e)),
-  })
-
-  const aCajaChica = useMutation({
-    mutationFn: transferirBovedaCajaChica,
-    onSuccess: (r) => onOk(`Transferido a caja chica (mov. #${r.movimientoBovedaId})`),
     onError: (e) => message.error(errMsg(e)),
   })
 
@@ -740,12 +728,6 @@ export function BovedaOperacionesPanel({
       <Input.TextArea rows={2} maxLength={FIELD_MAX.glosa} showCount />
     </Form.Item>
   )
-  const importeDescripcionFields = (
-    <>
-      {importeField}
-      {descripcionField}
-    </>
-  )
 
   const panes: Record<string, ReactNode> = {
     ingreso: (
@@ -976,31 +958,6 @@ export function BovedaOperacionesPanel({
             {descripcionField}
             {formActions('Transferir a analista', aAnalista.isPending)}
           </Form>
-    ),
-    chica: (
-        <Form
-          className="boveda-operaciones-form"
-          layout="vertical"
-          onFinish={(v) =>
-            aCajaChica.mutate({
-              oficinaId,
-              importe: v.importe,
-              descripcion: v.descripcion,
-            })
-          }
-        >
-          <MedioRuta
-            origen={`Bóveda · ${efectivoLabel}`}
-            destino={`Caja chica · ${efectivoLabel}`}
-          />
-          <MedioFijo
-            label="Medio"
-            denominacion={efectivoLabel}
-            hint="Efectivo. La caja chica no recibe Yape ni bancos."
-          />
-          {importeDescripcionFields}
-          {formActions('Transferir a caja chica', aCajaChica.isPending)}
-        </Form>
     ),
     bancos: (
         <Form

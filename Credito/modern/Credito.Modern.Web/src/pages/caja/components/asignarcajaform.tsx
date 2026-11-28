@@ -49,15 +49,12 @@ function invalidateAfterAsignarCaja(
 ): void {
   void queryClient.invalidateQueries({ queryKey: ['cajas-asignadas'] })
   void queryClient.invalidateQueries({ queryKey: ['saldos-caja-diario'] })
-  void queryClient.invalidateQueries({ queryKey: ['saldos-caja-chica-diario'] })
   void queryClient.invalidateQueries({ queryKey: ['saldos-caja-diario-boveda'] })
   void queryClient.invalidateQueries({ queryKey: ['cajas-para-asignar'] })
   void queryClient.invalidateQueries({ queryKey: ['monto-boveda-asignacion'] })
   void queryClient.invalidateQueries({ queryKey: ['boveda-abierta'] })
   void queryClient.invalidateQueries({ queryKey: ['validar-cierre-saldos'] })
-  void queryClient.invalidateQueries({ queryKey: ['validar-cierre-caja-chica'] })
   void queryClient.invalidateQueries({ queryKey: ['caja-diario-sesion'] })
-  void queryClient.invalidateQueries({ queryKey: ['caja-chica-sesion'] })
 }
 
 export function AsignarCajaForm({

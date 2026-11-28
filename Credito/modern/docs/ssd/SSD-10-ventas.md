@@ -9,6 +9,8 @@
 
 Venta de mostrador, órdenes, lista de precios y canje de puntos de fidelidad.
 
+**Relación con prendario / almacén (copiados del sistema retail).** Ventas no es un POS de crédito aparte: es el módulo de **vender productos** (artículos + lista de precios + stock en almacén). El remate prendario (`usp_RematarPrenda`) crea el artículo `PRM{prendaId}`, lo pone en `ListaPrecio` y deja la serie EN_ALMACEN; a partir de ahí se vende por **venta rápida / orden de venta** como cualquier SKU de almacén. Por eso en la migración se reutilizaron los módulos de sistema de vender productos / almacén / lista de precios, no se inventó un “POS prendario” distinto.
+
 | Rol | Uso |
 |-----|-----|
 | Cajero / gestor | Venta rápida (exige caja diario abierta de la oficina del JWT) |

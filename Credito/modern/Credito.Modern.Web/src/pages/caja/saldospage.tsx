@@ -10,7 +10,6 @@ import {
   Alert,
   Button,
   Modal,
-  Space,
   Spin,
   Tabs,
   Tag,
@@ -18,14 +17,12 @@ import {
   message,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { ExclamationCircleOutlined, FilePdfOutlined } from '@ant-design/icons'
+import { FilePdfOutlined } from '@ant-design/icons'
 import {
   actualizarDatosPostCierreBoveda,
   downloadRptMovimientoBovedaPdf,
   fetchBovedaAbierta,
-  fetchValidarCierreCajaChica,
   fetchValidarCierreSaldos,
-  transferirCierreCajaChica,
 } from '../../api/boveda'
 import { downloadRptSaldosCajaPdf } from '../../api/cajaDiario'
 import {
@@ -34,11 +31,7 @@ import {
   fetchCajasAsignadas,
 } from '../../api/creditoPlanes'
 import { ApiError } from '../../api/errors'
-import {
-  fetchSaldosCajaChicaDiario,
-  fetchSaldosCajaDiario,
-  fetchSaldosCajaDiarioBoveda,
-} from '../../api/saldosCaja'
+import { fetchSaldosCajaDiario, fetchSaldosCajaDiarioBoveda } from '../../api/saldosCaja'
 import { useAuth } from '../../auth/useAuth'
 import { buildCerrarCajasDiariosBody } from '../../utils/sucursalRed'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
@@ -127,13 +120,6 @@ export function SaldosPage() {
     placeholderData: keepPreviousData,
   })
 
-  const cajaChica = useQuery({
-    queryKey: ['saldos-caja-chica-diario', oficinaId, busqueda, page, pageSize],
-    queryFn: () => fetchSaldosCajaChicaDiario(oficinaId, { buscar: busqueda, page, pageSize }),
-    enabled: oficinaId > 0 && tab === 'caja-chica',
-    placeholderData: keepPreviousData,
-  })
-
   const boveda = useQuery({
     queryKey: ['boveda-abierta', oficinaId],
     queryFn: () => fetchBovedaAbierta(oficinaId),
@@ -164,12 +150,6 @@ export function SaldosPage() {
   const validacion = useQuery({
     queryKey: ['validar-cierre-saldos', oficinaId],
     queryFn: () => fetchValidarCierreSaldos(oficinaId),
-    enabled: oficinaId > 0 && tab === 'cierre' && puedeOperar,
-  })
-
-  const validacionChica = useQuery({
-    queryKey: ['validar-cierre-caja-chica', oficinaId],
-    queryFn: () => fetchValidarCierreCajaChica(oficinaId),
     enabled: oficinaId > 0 && tab === 'cierre' && puedeOperar,
   })
 
@@ -253,16 +233,6 @@ export function SaldosPage() {
       void queryClient.invalidateQueries({ queryKey: ['validar-cierre-saldos'] })
       void queryClient.invalidateQueries({ queryKey: ['saldos-caja-diario'] })
       void queryClient.invalidateQueries({ queryKey: ['cajas-asignadas'] })
-    },
-    onError: (err) => message.error(errMsg(err)),
-  })
-
-  const transferChica = useMutation({
-    mutationFn: () => transferirCierreCajaChica(oficinaId),
-    onSuccess: (r) => {
-      message.success(`Caja chica transferida (${r.cajasTransferidas} sesión/es)`)
-      void queryClient.invalidateQueries({ queryKey: ['validar-cierre-caja-chica'] })
-      void queryClient.invalidateQueries({ queryKey: ['saldos-caja-chica-diario'] })
     },
     onError: (err) => message.error(errMsg(err)),
   })
@@ -391,23 +361,19 @@ export function SaldosPage() {
   const refrescarTab = () => {
     if (tab === 'asignadas' || tab === 'cierre') void asignadas.refetch()
     else if (tab === 'caja-diario') void cajaDiario.refetch()
-    else if (tab === 'caja-chica') void cajaChica.refetch()
     else if (tab === 'boveda') {
       void boveda.refetch()
       void bovedaSaldos.refetch()
     } else {
       void validacion.refetch()
-      void validacionChica.refetch()
     }
   }
 
   const tabLoading =
     (tab === 'asignadas' && asignadas.isFetching) ||
     (tab === 'caja-diario' && cajaDiario.isFetching) ||
-    (tab === 'caja-chica' && cajaChica.isFetching) ||
     (tab === 'boveda' && (boveda.isFetching || bovedaSaldos.isFetching)) ||
-    (tab === 'cierre' &&
-      (validacion.isFetching || validacionChica.isFetching || asignadas.isFetching))
+    (tab === 'cierre' && (validacion.isFetching || asignadas.isFetching))
 
   const saldosStats: CredixStatItem[] = useMemo(() => {
     if (tab === 'asignadas' || tab === 'cierre') {
@@ -432,15 +398,6 @@ export function SaldosPage() {
         },
       ]
     }
-    if (tab === 'caja-chica') {
-      return [
-        { value: cajaChica.data?.totalRecords ?? 0, label: 'Sesiones caja chica' },
-        {
-          value: formatMoney(cajaChica.data?.totalSaldoFinal ?? 0),
-          label: 'Saldo final acumulado',
-        },
-      ]
-    }
     if (tab === 'boveda' && boveda.data) {
       return [
         {
@@ -453,17 +410,11 @@ export function SaldosPage() {
     }
     if (tab === 'cierre' && puedeOperar) {
       const v = validacion.data
-      const vc = validacionChica.data
       return [
         {
           value: v?.puedeCerrar ? 'Sí' : 'No',
           label: 'Cierre diario',
           tone: v?.puedeCerrar ? 'green' : 'red',
-        },
-        {
-          value: vc?.puedeCerrar ? 'Sí' : 'No',
-          label: 'Cierre chica',
-          tone: vc?.puedeCerrar ? 'green' : 'red',
         },
       ]
     }
@@ -472,11 +423,9 @@ export function SaldosPage() {
     tab,
     asignadas.data,
     cajaDiario.data,
-    cajaChica.data,
     boveda.data,
     bovedaSaldos.data,
     validacion.data,
-    validacionChica.data,
     importeCierreTotal,
     puedeOperar,
   ])
@@ -494,17 +443,6 @@ export function SaldosPage() {
       return
     }
     setConteoOpen(true)
-  }
-
-  const confirmarTransferChica = () => {
-    Modal.confirm({
-      title: 'Transferir cierre caja chica',
-      icon: <ExclamationCircleOutlined />,
-      content: '¿Transferir el cierre de caja chica a bóveda?',
-      okText: 'Transferir',
-      cancelText: 'Cancelar',
-      onOk: () => transferChica.mutateAsync(),
-    })
   }
 
   /** Cajas asignadas ya está en memoria (conjunto del día): filtro instantáneo en cliente. */
@@ -548,14 +486,9 @@ export function SaldosPage() {
       stats={saldosStats}
       actions={
         puedeOperar ? (
-          <Space wrap>
-            <Button type="primary" onClick={() => setAsignarOpen(true)}>
-              Asignar caja
-            </Button>
-            <Link to="/caja/chica">
-              <Button>Operar caja chica</Button>
-            </Link>
-          </Space>
+          <Button type="primary" onClick={() => setAsignarOpen(true)}>
+            Asignar caja
+          </Button>
         ) : null
       }
     >
@@ -692,33 +625,6 @@ export function SaldosPage() {
             ),
           },
           {
-            key: 'caja-chica',
-            label: 'Saldos caja chica',
-            children: (
-              <>
-                {toolbarHistorial('Responsable o N° de sesión')}
-                {cajaChica.isError ? (
-                  <Alert type="error" showIcon message={errMsg(cajaChica.error)} />
-                ) : (
-                  <SaldosSesionTable
-                    pagina={cajaChica.data}
-                    loading={cajaChica.isFetching}
-                    esCajaChica
-                    page={page}
-                    pageSize={pageSize}
-                    onPageChange={onPageChange}
-                    onImprimir={onImprimirSaldo}
-                    emptyText={
-                      busqueda
-                        ? 'Ninguna sesión coincide con la búsqueda.'
-                        : 'Sin sesiones de caja chica.'
-                    }
-                  />
-                )}
-              </>
-            ),
-          },
-          {
             key: 'boveda',
             label: 'Saldos por bóveda',
             children: (
@@ -771,7 +677,7 @@ export function SaldosPage() {
                 message="Modo solo lectura"
                 description="Su rol no permite cerrar ni transferir cajas en esta pantalla."
               />
-            ) : validacion.isLoading || validacionChica.isLoading ? (
+            ) : validacion.isLoading ? (
               <CredixPanel>
                 <Spin />
               </CredixPanel>
@@ -787,31 +693,6 @@ export function SaldosPage() {
                         : 'Aún no puede cerrar saldos de caja diario'
                     }
                     description={validacion.data.mensaje}
-                  />
-                ) : null}
-                {validacionChica.data?.puedeCerrar ? (
-                  <Alert
-                    type="success"
-                    showIcon
-                    message="Puede transferir cierre de caja chica"
-                    description={validacionChica.data.mensaje}
-                  />
-                ) : validacionChica.data &&
-                  !/NO HAY CAJA CHICA PENDIENTE|NO EXISTEN CAJAS POR CERRAR/i.test(
-                    validacionChica.data.mensaje ?? '',
-                  ) ? (
-                  <Alert
-                    type="warning"
-                    showIcon
-                    message="Aún no puede cerrar caja chica"
-                    description={validacionChica.data.mensaje}
-                  />
-                ) : validacionChica.data ? (
-                  <Alert
-                    type="info"
-                    showIcon
-                    message="Caja chica"
-                    description="No hay caja chica pendiente de transferir a bóveda."
                   />
                 ) : null}
 
@@ -843,18 +724,6 @@ export function SaldosPage() {
                     Cerrar y transferir a bóveda
                   </Button>
                 </CredixPanel>
-
-                {validacionChica.data?.puedeCerrar ? (
-                  <CredixPanel title="Cierre caja chica">
-                    <Button
-                      type="primary"
-                      loading={transferChica.isPending}
-                      onClick={confirmarTransferChica}
-                    >
-                      CERRAR CAJA CHICA
-                    </Button>
-                  </CredixPanel>
-                ) : null}
 
                 <CredixPanel title="Post-cierre bóveda">
                   <Paragraph type="secondary">
@@ -928,9 +797,7 @@ export function SaldosPage() {
         onClose={() => setAsignarOpen(false)}
         onSuccess={(r) => {
           message.success(
-            r.esCajaChica
-              ? 'Caja chica asignada.'
-              : `Caja diario abierta${r.cajaDiarioId ? ` (ID ${r.cajaDiarioId})` : ''}.`,
+            `Caja diario abierta${r.cajaDiarioId ? ` (ID ${r.cajaDiarioId})` : ''}.`,
           )
           setAsignarOpen(false)
           setTab('asignadas')

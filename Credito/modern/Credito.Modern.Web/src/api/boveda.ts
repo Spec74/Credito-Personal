@@ -367,14 +367,6 @@ export function transferirBovedaAnalista(body: {
   return postJson('/credito/transferir-boveda-analista', body)
 }
 
-export function transferirBovedaCajaChica(body: {
-  oficinaId: number
-  importe: number
-  descripcion: string
-}): Promise<BovedaMovOperacionResponse> {
-  return postJson('/credito/transferir-boveda-caja-chica', body)
-}
-
 export interface TransferirBovedaBancosResponse {
   success: boolean
   mensaje: string

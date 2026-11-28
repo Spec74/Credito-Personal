@@ -52,9 +52,7 @@ export function AsignarCajaPage() {
             onCancel={() => navigate('/caja/saldos')}
             onSuccess={(r) => {
               message.success(
-                r.esCajaChica
-                  ? 'Caja chica asignada.'
-                  : `Caja diario abierta${r.cajaDiarioId ? ` (ID ${r.cajaDiarioId})` : ''}.`,
+                `Caja diario abierta${r.cajaDiarioId ? ` (ID ${r.cajaDiarioId})` : ''}.`,
               )
               navigate('/caja/saldos')
             }}
