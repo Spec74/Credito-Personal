@@ -26,6 +26,7 @@ import {
 import { formatMoney } from '../../utils/formatMoney'
 import { roundMoney, sumMoney } from '../../utils/money'
 import { parseProductScanPayload } from '../../utils/productScanCode'
+import { validarAltaCarrito } from '../../utils/ventaRapidaCarrito'
 import {
   preferenciaComprobanteCliente,
   sugerirTipoDocumento,
@@ -44,13 +45,6 @@ type LineaCarrito = PedidoLinea & {
 
 function errMsg(e: unknown): string {
   return e instanceof ApiError ? e.message : e instanceof Error ? e.message : 'Error desconocido'
-}
-
-function stockInsuficienteMsg(stock: number): string {
-  if (stock < 1) {
-    return 'Sin series en almacén (0 disponible). El stock de giro entra al rematar la prenda, no por compra a proveedor.'
-  }
-  return `Stock insuficiente (${stock} disponible)`
 }
 
 export function VentaRapidaPage() {
@@ -118,6 +112,15 @@ export function VentaRapidaPage() {
       if (carrito.some((l) => !(l.cantidad > 0))) {
         throw new Error('Cada artículo debe tener cantidad mayor a cero')
       }
+      if (carrito.some((l) => l.serieArticuloId && l.cantidad !== 1)) {
+        throw new Error('Las líneas por serie deben ir con cantidad 1')
+      }
+      const seriesIds = carrito
+        .map((l) => l.serieArticuloId)
+        .filter((s): s is number => s != null && s > 0)
+      if (seriesIds.length !== new Set(seriesIds).size) {
+        throw new Error('Hay series duplicadas en el ticket')
+      }
       return realizarPedido({
         oficinaId,
         cajaDiarioId: caja.data.cajaDiarioId,
@@ -149,56 +152,46 @@ export function VentaRapidaPage() {
     async (clave?: string, opts?: { fromScan?: boolean }) => {
       const parsed = parseProductScanPayload((clave ?? claveBusqueda).trim())
       const c = parsed.codigo
-      if (!c) {
-        message.warning('Elija un artículo, escriba su código o escanee la etiqueta')
-        return
-      }
       const qty = opts?.fromScan ? 1 : cantidad
-      if (qty < 1) {
-        message.warning('Cantidad mínima 1')
-        return
-      }
+      let toastShown = false
       try {
+        if (!c) {
+          const msg = 'Elija un artículo, escriba su código o escanee la etiqueta'
+          message.warning(msg)
+          toastShown = true
+          throw new Error(msg)
+        }
+
         const art: ArticuloVentaRapida = await buscarArticulo.mutateAsync(c)
-        const serieId = art.serieArticuloId != null && art.serieArticuloId > 0 ? art.serieArticuloId : null
-        if (serieId != null) {
-          const yaSerie = carrito.some((l) => l.serieArticuloId === serieId)
-          if (yaSerie) {
-            message.warning('Esa serie ya está en el ticket')
-            return
-          }
-          if (art.stock < 1) {
-            message.error(stockInsuficienteMsg(art.stock))
-            return
-          }
-          const precio = art.precioVenta ?? 0
+        const check = validarAltaCarrito(art, carrito, qty)
+        if (!check.ok) {
+          message.error(check.error)
+          toastShown = true
+          throw new Error(check.error)
+        }
+
+        const precio = art.precioVenta!
+        if (check.serieId != null) {
           setCarrito((prev) => [
             ...prev,
             {
-              key: `s-${serieId}-${Date.now()}`,
+              key: `s-${check.serieId}-${Date.now()}`,
               articuloId: art.articuloId,
               codArticulo: art.codArticulo,
               denominacion: art.denominacion,
               cantidad: 1,
               descuento: 0,
               precioUnit: precio,
-              serieArticuloId: serieId,
+              serieArticuloId: check.serieId,
               numeroSerie: art.numeroSerie,
             },
           ])
         } else {
-          const ya = carrito.find((l) => l.articuloId === art.articuloId && !l.serieArticuloId)
-          const cantidadNueva = (ya?.cantidad ?? 0) + qty
-          if (art.stock < cantidadNueva) {
-            message.error(stockInsuficienteMsg(art.stock))
-            return
-          }
-          const precio = art.precioVenta ?? 0
           setCarrito((prev) => {
             const i = prev.findIndex((x) => x.articuloId === art.articuloId && !x.serieArticuloId)
             if (i >= 0) {
               const next = [...prev]
-              next[i] = { ...next[i], cantidad: next[i].cantidad + qty }
+              next[i] = { ...next[i], cantidad: next[i].cantidad + check.cantidad }
               return next
             }
             return [
@@ -208,7 +201,7 @@ export function VentaRapidaPage() {
                 articuloId: art.articuloId,
                 codArticulo: art.codArticulo,
                 denominacion: art.denominacion,
-                cantidad: qty,
+                cantidad: check.cantidad,
                 descuento: 0,
                 precioUnit: precio,
               },
@@ -223,15 +216,18 @@ export function VentaRapidaPage() {
           message.success(`${art.denominacion} agregado`)
         }
       } catch (e) {
-        message.error(errMsg(e))
+        if (!toastShown) {
+          message.error(errMsg(e))
+        }
+        throw e
       }
     },
     [buscarArticulo, cantidad, carrito, claveBusqueda],
   )
 
   const onScanCodigo = useCallback(
-    (codigoEscaneado: string) => {
-      void agregarAlCarrito(codigoEscaneado, { fromScan: true })
+    async (codigoEscaneado: string) => {
+      await agregarAlCarrito(codigoEscaneado, { fromScan: true })
     },
     [agregarAlCarrito],
   )
@@ -249,12 +245,35 @@ export function VentaRapidaPage() {
       try {
         const art = await fetchArticuloVentaRapida(oficinaId, codigoStock)
         if (cancelado) return
-        if (art.stock < 1) {
-          message.error(stockInsuficienteMsg(art.stock))
+        const check = validarAltaCarrito(art, [], 1)
+        if (!check.ok) {
+          message.error(check.error)
           return
         }
+        const precio = art.precioVenta!
         setCarrito((prev) => {
-          if (prev.some((l) => l.articuloId === art.articuloId)) return prev
+          if (check.serieId != null && prev.some((l) => l.serieArticuloId === check.serieId)) {
+            return prev
+          }
+          if (check.serieId == null && prev.some((l) => l.articuloId === art.articuloId && !l.serieArticuloId)) {
+            return prev
+          }
+          if (check.serieId != null) {
+            return [
+              ...prev,
+              {
+                key: `s-${check.serieId}-${Date.now()}`,
+                articuloId: art.articuloId,
+                codArticulo: art.codArticulo,
+                denominacion: art.denominacion,
+                cantidad: 1,
+                descuento: 0,
+                precioUnit: precio,
+                serieArticuloId: check.serieId,
+                numeroSerie: art.numeroSerie,
+              },
+            ]
+          }
           return [
             ...prev,
             {
@@ -264,7 +283,7 @@ export function VentaRapidaPage() {
               denominacion: art.denominacion,
               cantidad: 1,
               descuento: 0,
-              precioUnit: art.precioVenta ?? 0,
+              precioUnit: precio,
             },
           ]
         })
@@ -351,7 +370,11 @@ export function VentaRapidaPage() {
                       value={codigo}
                       placeholder="Código PRM… o serie"
                       onChange={(e) => setCodigo(e.target.value)}
-                      onPressEnter={() => void agregarAlCarrito(codigo)}
+                      onPressEnter={() => {
+                        void agregarAlCarrito(codigo).catch(() => {
+                          /* toast ya mostrado */
+                        })
+                      }}
                       allowClear
                     />
                     <Button
@@ -374,7 +397,11 @@ export function VentaRapidaPage() {
                       type="primary"
                       icon={<PlusOutlined />}
                       loading={buscarArticulo.isPending}
-                      onClick={() => void agregarAlCarrito()}
+                      onClick={() => {
+                        void agregarAlCarrito().catch(() => {
+                          /* toast ya mostrado */
+                        })
+                      }}
                     >
                       Agregar
                     </Button>

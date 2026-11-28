@@ -173,7 +173,7 @@ internal static partial class VentasEndpoints
                             return TypedResults.Problem(
                                 statusCode: StatusCodes.Status404NotFound,
                                 title: "No encontrado",
-                                detail: "No hay artículo activo con ese código, o no tiene precio en lista. Créelo en Maestros y asigne precio.");
+                                detail: "No hay artículo/serie EN_ALMACEN con ese código (PRM…, serie o QR CREDIX1), o no tiene precio en lista.");
                         }
 
                         return TypedResults.Ok(articulo);

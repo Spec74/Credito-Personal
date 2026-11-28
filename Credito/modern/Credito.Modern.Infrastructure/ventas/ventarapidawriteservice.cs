@@ -42,6 +42,17 @@ public sealed class VentaRapidaWriteService(IOptions<SqlDatabaseOptions> options
         await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
 
+        // Series explícitas (escaneo) no pueden repetirse en el mismo pedido.
+        var seriesExplicitas = pedidos
+            .Where(p => p.SerieArticuloId is int s && s > 0)
+            .Select(p => p.SerieArticuloId!.Value)
+            .ToList();
+        if (seriesExplicitas.Count != seriesExplicitas.Distinct().Count())
+        {
+            return ("El pedido repite la misma serie escaneada en más de una línea.", null);
+        }
+
+        var seriesReservadas = new HashSet<int>(seriesExplicitas);
         var lineas = new List<LineaPreparada>();
         foreach (var pedido in pedidos)
         {
@@ -53,6 +64,11 @@ public sealed class VentaRapidaWriteService(IOptions<SqlDatabaseOptions> options
             if (pedido.SerieArticuloId is int seriePedida && seriePedida > 0 && pedido.Cantidad != 1)
             {
                 return ("Una línea con serie escaneada debe tener cantidad 1.", null);
+            }
+
+            if (pedido.Descuento < 0)
+            {
+                return ("El descuento no puede ser negativo.", null);
             }
 
             var articulo = await connection.QueryFirstOrDefaultAsync<ArticuloPrecioRow>(
@@ -74,6 +90,16 @@ public sealed class VentaRapidaWriteService(IOptions<SqlDatabaseOptions> options
             if (articulo is null)
             {
                 return ($"No existe artículo {pedido.ArticuloId} con lista de precios activa.", null);
+            }
+
+            if (articulo.Precio < 0)
+            {
+                return ($"El artículo {pedido.ArticuloId} tiene precio inválido.", null);
+            }
+
+            if (pedido.Descuento > articulo.Precio)
+            {
+                return ($"El descuento supera el precio del artículo {pedido.ArticuloId}.", null);
             }
 
             List<int> series;
@@ -105,10 +131,11 @@ public sealed class VentaRapidaWriteService(IOptions<SqlDatabaseOptions> options
             }
             else
             {
-                series = (await connection.QueryAsync<int>(
+                // Candidatas EN_ALMACEN; excluye series ya tomadas por escaneo u otras líneas del pedido.
+                var candidatas = (await connection.QueryAsync<int>(
                     new CommandDefinition(
                         """
-                        SELECT TOP (@Cantidad) SerieArticuloId
+                        SELECT SerieArticuloId
                         FROM ALMACEN.SerieArticulo
                         WHERE ArticuloId = @ArticuloId
                           AND EstadoId = @EstadoId
@@ -117,14 +144,22 @@ public sealed class VentaRapidaWriteService(IOptions<SqlDatabaseOptions> options
                         new
                         {
                             pedido.ArticuloId,
-                            pedido.Cantidad,
                             EstadoId = SerieEnAlmacen,
                         },
-                        cancellationToken: cancellationToken)).ConfigureAwait(false)).ToList();
+                        cancellationToken: cancellationToken)).ConfigureAwait(false))
+                    .Where(id => !seriesReservadas.Contains(id))
+                    .Take(pedido.Cantidad)
+                    .ToList();
 
-                if (series.Count < pedido.Cantidad)
+                if (candidatas.Count < pedido.Cantidad)
                 {
                     return ($"Stock insuficiente para el artículo {pedido.ArticuloId}.", null);
+                }
+
+                series = candidatas;
+                foreach (var sid in series)
+                {
+                    seriesReservadas.Add(sid);
                 }
             }
 

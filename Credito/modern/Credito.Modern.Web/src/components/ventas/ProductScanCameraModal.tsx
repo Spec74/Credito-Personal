@@ -13,8 +13,11 @@ type BarcodeDetectorLike = {
 type Props = {
   open: boolean
   onClose: () => void
-  /** Código ya normalizado para lookup (serie o artículo). */
-  onScan: (codigo: string) => void
+  /**
+   * Recibe el código normalizado (serie o artículo).
+   * Si lanza / rechaza, el modal permanece abierto para reintentar.
+   */
+  onScan: (codigo: string) => void | Promise<void>
 }
 
 function hasBarcodeDetector(): boolean {
@@ -23,8 +26,7 @@ function hasBarcodeDetector(): boolean {
 
 /**
  * Escaneo PWA con cámara del teléfono.
- * Preferencia: QR (CREDIX1|…). BarcodeDetector también lee Code128 si el
- * navegador lo soporta; fallback jsQR solo decodifica QR.
+ * Preferencia QR (CREDIX1|…). BarcodeDetector + fallback jsQR por frame.
  */
 export function ProductScanCameraModal({ open, onClose, onScan }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -32,9 +34,15 @@ export function ProductScanCameraModal({ open, onClose, onScan }: Props) {
   const streamRef = useRef<MediaStream | null>(null)
   const rafRef = useRef<number>(0)
   const lockedRef = useRef(false)
+  const onScanRef = useRef(onScan)
+  const onCloseRef = useRef(onClose)
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
+  const [busy, setBusy] = useState(false)
   const [hint, setHint] = useState('Apunte al QR de la etiqueta')
+
+  onScanRef.current = onScan
+  onCloseRef.current = onClose
 
   useEffect(() => {
     if (!open) return
@@ -43,10 +51,11 @@ export function ProductScanCameraModal({ open, onClose, onScan }: Props) {
     lockedRef.current = false
     setError(null)
     setReady(false)
+    setBusy(false)
     setHint(
       hasBarcodeDetector()
         ? 'QR o Code128 · etiqueta del producto'
-        : 'QR de la etiqueta (jsQR)',
+        : 'QR de la etiqueta (cámara)',
     )
 
     const stop = () => {
@@ -61,64 +70,80 @@ export function ProductScanCameraModal({ open, onClose, onScan }: Props) {
       const parsed = parseProductScanPayload(raw)
       if (!parsed.codigo) return
       lockedRef.current = true
-      onScan(parsed.codigo)
-      onClose()
+      setBusy(true)
+      void (async () => {
+        try {
+          await onScanRef.current(parsed.codigo)
+          if (!cancelled) onCloseRef.current()
+        } catch {
+          if (!cancelled) {
+            lockedRef.current = false
+            setBusy(false)
+            rafRef.current = requestAnimationFrame(() => void tick(detectorRef.current))
+          }
+        }
+      })()
     }
 
-    const tick = async (detector: BarcodeDetectorLike | null) => {
-      if (cancelled || lockedRef.current) return
+    const detectorRef: { current: BarcodeDetectorLike | null } = { current: null }
+
+    const decodeFrame = async (detector: BarcodeDetectorLike | null): Promise<string | null> => {
       const video = videoRef.current
       const canvas = canvasRef.current
-      if (!video || !canvas || video.readyState < 2) {
-        rafRef.current = requestAnimationFrame(() => void tick(detector))
-        return
-      }
+      if (!video || !canvas || video.readyState < 2) return null
 
       const w = video.videoWidth
       const h = video.videoHeight
-      if (w < 16 || h < 16) {
-        rafRef.current = requestAnimationFrame(() => void tick(detector))
-        return
-      }
+      if (w < 16 || h < 16) return null
 
       canvas.width = w
       canvas.height = h
       const ctx = canvas.getContext('2d', { willReadFrequently: true })
-      if (!ctx) {
-        rafRef.current = requestAnimationFrame(() => void tick(detector))
-        return
-      }
+      if (!ctx) return null
       ctx.drawImage(video, 0, 0, w, h)
 
-      try {
-        if (detector) {
+      if (detector) {
+        try {
           const codes = await detector.detect(canvas)
-          const value = codes.find((c) => (c.rawValue ?? '').trim())?.rawValue
-          if (value) {
-            emit(value)
-            return
-          }
-        } else {
-          const image = ctx.getImageData(0, 0, w, h)
-          const qr = jsQR(image.data, image.width, image.height, {
-            inversionAttempts: 'dontInvert',
-          })
-          if (qr?.data) {
-            emit(qr.data)
-            return
-          }
+          const value = codes.find((c) => (c.rawValue ?? '').trim())?.rawValue?.trim()
+          if (value) return value
+        } catch {
+          /* seguir a jsQR */
         }
-      } catch {
-        /* frame fallido: seguir */
       }
 
+      try {
+        const image = ctx.getImageData(0, 0, w, h)
+        const qr = jsQR(image.data, image.width, image.height, {
+          inversionAttempts: 'attemptBoth',
+        })
+        if (qr?.data?.trim()) return qr.data.trim()
+      } catch {
+        /* frame fallido */
+      }
+      return null
+    }
+
+    const tick = async (detector: BarcodeDetectorLike | null) => {
+      if (cancelled || lockedRef.current) return
+      try {
+        const value = await decodeFrame(detector)
+        if (value) {
+          emit(value)
+          return
+        }
+      } catch {
+        /* continuar */
+      }
       rafRef.current = requestAnimationFrame(() => void tick(detector))
     }
 
     void (async () => {
       try {
         if (!navigator.mediaDevices?.getUserMedia) {
-          setError('Este navegador no permite cámara. Use Chrome/Edge en el teléfono o escriba el código.')
+          setError(
+            'Este navegador no permite cámara. Use Chrome/Edge en el teléfono (HTTPS) o escriba el código.',
+          )
           return
         }
 
@@ -145,14 +170,17 @@ export function ProductScanCameraModal({ open, onClose, onScan }: Props) {
         let detector: BarcodeDetectorLike | null = null
         if (hasBarcodeDetector()) {
           try {
-            const BD = (window as unknown as { BarcodeDetector: new (o?: { formats?: string[] }) => BarcodeDetectorLike })
-              .BarcodeDetector
+            const BD = (
+              window as unknown as {
+                BarcodeDetector: new (o?: { formats?: string[] }) => BarcodeDetectorLike
+              }
+            ).BarcodeDetector
             detector = new BD({ formats: ['qr_code', 'code_128', 'ean_13', 'code_39'] })
           } catch {
             detector = null
           }
         }
-
+        detectorRef.current = detector
         rafRef.current = requestAnimationFrame(() => void tick(detector))
       } catch (e) {
         const msg =
@@ -167,7 +195,7 @@ export function ProductScanCameraModal({ open, onClose, onScan }: Props) {
       cancelled = true
       stop()
     }
-  }, [open, onClose, onScan])
+  }, [open])
 
   return (
     <Modal
@@ -179,18 +207,22 @@ export function ProductScanCameraModal({ open, onClose, onScan }: Props) {
       width="min(440px, 96vw)"
       className="product-scan-modal"
       wrapClassName="credix-modal-operativo"
+      maskClosable={!busy}
+      closable={!busy}
     >
       {error ? (
         <Alert type="warning" showIcon message={error} />
       ) : (
         <div className="product-scan">
-          {!ready ? (
+          {!ready || busy ? (
             <div className="product-scan__loading">
               <Spin />
-              <Text type="secondary">Abriendo cámara…</Text>
+              <Text type="secondary">{busy ? 'Validando producto…' : 'Abriendo cámara…'}</Text>
             </div>
           ) : null}
-          <div className={`product-scan__viewport${ready ? '' : ' product-scan__viewport--hidden'}`}>
+          <div
+            className={`product-scan__viewport${ready && !busy ? '' : ' product-scan__viewport--hidden'}`}
+          >
             <video ref={videoRef} className="product-scan__video" playsInline muted />
             <div className="product-scan__frame" aria-hidden />
           </div>

@@ -26,7 +26,11 @@ public sealed class VentaRapidaReadService(IOptions<SqlDatabaseOptions> options)
                 "Configure CreditoDatabase:ConnectionString (appsettings, variables de entorno o dotnet user-secrets).");
         }
 
-        var codigo = NormalizarCodigoEscaneo(codArticulo);
+        var codigo = ProductScanCodeNormalizer.Normalize(codArticulo);
+        if (string.IsNullOrEmpty(codigo))
+        {
+            throw new ArgumentOutOfRangeException(nameof(codArticulo), "codigo es obligatorio.");
+        }
 
         await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
@@ -107,27 +111,6 @@ public sealed class VentaRapidaReadService(IOptions<SqlDatabaseOptions> options)
             row.Denominacion,
             row.PrecioVenta,
             stock);
-    }
-
-    /// <summary>
-    /// Acepta payloads QR <c>CREDIX1|cod</c> / <c>CREDIX1|S|serie</c> o texto crudo.
-    /// </summary>
-    internal static string NormalizarCodigoEscaneo(string raw)
-    {
-        var codigo = raw.Trim();
-        const string prefix = "CREDIX1|";
-        if (codigo.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-        {
-            var rest = codigo[prefix.Length..];
-            if (rest.StartsWith("S|", StringComparison.OrdinalIgnoreCase))
-            {
-                return rest[2..].Trim();
-            }
-
-            return rest.Trim();
-        }
-
-        return codigo;
     }
 
     private static async Task<int> ContarStockAsync(

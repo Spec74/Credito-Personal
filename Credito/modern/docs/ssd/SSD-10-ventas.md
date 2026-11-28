@@ -11,7 +11,7 @@ Venta de mostrador, órdenes, lista de precios y canje de puntos de fidelidad.
 
 **Relación con prendario / almacén (copiados del sistema retail).** Ventas no es un POS de crédito aparte: es el módulo de **vender productos** (artículos + lista de precios + stock en almacén). El remate prendario (`usp_RematarPrenda`) crea el artículo `PRM{prendaId}`, lo pone en `ListaPrecio` y deja la serie EN_ALMACEN; a partir de ahí se vende por **venta rápida / orden de venta** como cualquier SKU de almacén. Por eso en la migración se reutilizaron los módulos de sistema de vender productos / almacén / lista de precios, no se inventó un “POS prendario” distinto.
 
-**Etiqueta QR (PWA).** Tras rematar se imprime un QR `CREDIX1|{CodArticulo}` (mejor que barras 1D en cámara de teléfono). En `/ventas/venta-rapida` el botón **Escanear** abre la cámara (`BarcodeDetector` + fallback `jsQR`). El lookup acepta CodArticulo, ArticuloId, NumeroSerie EN_ALMACEN y el payload CREDIX1. Si resuelve serie, el pedido fija `serieArticuloId` (cantidad 1).
+**Etiqueta QR (PWA).** Tras rematar se imprime un QR `CREDIX1|{CodArticulo}` (mejor que barras 1D en cámara de teléfono). En `/ventas/venta-rapida` el botón **Escanear** abre la cámara (`BarcodeDetector` + fallback `jsQR` por frame); el modal solo cierra si el lookup/validación OK. Lookup: CodArticulo, ArticuloId, NumeroSerie EN_ALMACEN y CREDIX1 (paridad `ProductScanCodeNormalizer` / `productScanCode.ts`). Serie fija `serieArticuloId` (qty 1); el cobro no reutiliza series ya tomadas en el mismo pedido; el carrito resta stock reservado en ticket.
 
 | Rol | Uso |
 |-----|-----|
