@@ -110,7 +110,7 @@ La verificación de clave es en C# (`UsuarioPasswordHasher` / `UsuarioPasswordHa
 
 ## 8. Desviaciones
 
-- **2026-11-28 — Login Gemini + endurecimiento + logo:** UI dos columnas / móvil con lockup encima del form; validación/cooldown FE; PNG `credix.png` 440×174 ([BITACORA](../migration/BITACORA-DESVIACIONES.md)).
+- **2026-11-28 — Login Gemini + endurecimiento + logo:** UI dos columnas: «BIENVENIDO A» → logo → frase corta (móvil igual encima del form); validación/cooldown FE; PNG `credix.png` 440×174 ([BITACORA](../migration/BITACORA-DESVIACIONES.md)).
 - **2026-11-18 — Tablero Red + ranking/meta:** consolidado Central, `usp_DashboardRanking` / TopAnterior y meta mes ([BITACORA](../migration/BITACORA-DESVIACIONES.md), [dashboard_migracion.md](../dashboard_migracion.md)).
 - 2026-10-17 — `/auth/me` roles JWT obsoletos + nombre tipado vs `NombreUsuario` ([BITACORA](../migration/BITACORA-DESVIACIONES.md))
 - 2026-09-10 — tableros Inicio acotados a oficina JWT ([BITACORA](../migration/BITACORA-DESVIACIONES.md))

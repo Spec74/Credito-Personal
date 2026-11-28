@@ -25,7 +25,7 @@ npm run dev
 
 Abrir **http://localhost:5173/login**
 
-Marca: **Inversiones CrediConfiable** — logo `public/brand/credix.png` (440×174) centrado encima del formulario. Auth: [SSD-01](../docs/ssd/SSD-01-auth-inicio.md). Tema claro/oscuro: [SSD-19](../docs/ssd/SSD-19-color-scheme.md).
+Marca: **Inversiones CrediConfiable** — orden «BIENVENIDO A» → `public/brand/credix.png` (440×174) → frase corta (desktop: columna izquierda; móvil: encima del form). Auth: [SSD-01](../docs/ssd/SSD-01-auth-inicio.md). Tema: [SSD-19](../docs/ssd/SSD-19-color-scheme.md).
 
 En desarrollo las llamadas van a `/api/v1` y Vite las reenvía a **9080** (sin CORS). Si el combo Oficina sale vacío, compruebe que el proxy esté arriba y reinicie `npm run dev`.
 

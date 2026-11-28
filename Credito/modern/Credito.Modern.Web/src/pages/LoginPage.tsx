@@ -20,7 +20,6 @@ import { useAuth } from '../auth/useAuth'
 import { saveLoginProfile } from '../auth/sessionProfile'
 import { BrandLogo } from '../components/brand/BrandLogo'
 import { CredixColorSchemeToggle } from '../components/layout/CredixColorSchemeToggle'
-import { branding } from '../config/branding'
 import { useCredixColorScheme } from '../theme/CredixColorSchemeProvider'
 import { fetchClientPublicIp } from '../utils/clientIp'
 import {
@@ -34,27 +33,12 @@ import {
 import { parseLoginOficinaId } from '../utils/sucursalRed'
 import '../styles/credix-login.css'
 
+/** Frases cortas bajo el logo (hero + móvil). */
 const BUSINESS_QUOTES = Object.freeze([
-  {
-    welcome:
-      'El éxito en los negocios no se mide por lo que logras, sino por la disciplina, la visión y la constancia con la que construyes cada día.',
-    subtitle: 'Impulsa tu visión y transforma cada desafío en oportunidad.',
-  },
-  {
-    welcome:
-      'Las grandes empresas nacen de decisiones valientes, liderazgo íntegro y el compromiso inquebrantable de superar tus propios límites.',
-    subtitle: 'El liderazgo comienza con una decisión firme hoy.',
-  },
-  {
-    welcome:
-      'La excelencia no es un acto aislado, es un hábito estratégico que convierte las ideas ambiciosas en resultados extraordinarios.',
-    subtitle: 'Construye hoy los resultados de tu próximo gran logro.',
-  },
-  {
-    welcome:
-      'Innovar es ver lo que todos ven y pensar lo que nadie se atreve; el éxito pertenece a quienes ejecutan con enfoque y determinación.',
-    subtitle: 'Enfoque, estrategia y acción para alcanzar la cima.',
-  },
+  'Disciplina, visión y constancia cada día.',
+  'El liderazgo empieza con una decisión firme.',
+  'Convierte la idea en resultado.',
+  'Enfoque y acción para alcanzar la cima.',
 ])
 
 type OfficeOption = { oficinaId: number; label: string }
@@ -173,13 +157,19 @@ const DecorativeBackground = memo(() => (
   </div>
 ))
 
-const WelcomeHero = memo(({ brandLine, description }: { brandLine: string; description: string }) => (
-  <section className="left-section" aria-label="Bienvenida corporativa">
-    <div className="welcome-content">
-      <h1 className="welcome-title">BIENVENIDO</h1>
-      <h2 className="welcome-subtitle">{brandLine}</h2>
-      <p className="welcome-description">{description}</p>
+const WelcomeBrandStack = memo(({ phrase, className }: { phrase: string; className?: string }) => (
+  <div className={['welcome-brand-stack', className].filter(Boolean).join(' ')}>
+    <h1 className="welcome-title">BIENVENIDO A</h1>
+    <div className="welcome-brand-stack__logo">
+      <BrandLogo className="welcome-brand-logo" onDark fluid priority />
     </div>
+    <p className="welcome-phrase">{phrase}</p>
+  </div>
+))
+
+const WelcomeHero = memo(({ phrase }: { phrase: string }) => (
+  <section className="left-section" aria-label="Bienvenida corporativa">
+    <WelcomeBrandStack phrase={phrase} />
   </section>
 ))
 
@@ -352,7 +342,7 @@ export function LoginPage() {
   const usernameRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
 
-  const quote = useMemo(
+  const phrase = useMemo(
     () => BUSINESS_QUOTES[Math.floor(Math.random() * BUSINESS_QUOTES.length)]!,
     [],
   )
@@ -541,7 +531,6 @@ export function LoginPage() {
     return <Navigate to={from} replace />
   }
 
-  const brandLine = `${branding.companyLine1} ${branding.companyName}`.toUpperCase()
   const formLocked = submitting || isCoolingDown
   const submitDisabled =
     formLocked || (officeOptions.length === 0 && !oficinasQuery.isLoading)
@@ -555,16 +544,15 @@ export function LoginPage() {
       </div>
 
       <div className="login-container">
-        <WelcomeHero brandLine={brandLine} description={quote.welcome} />
+        <WelcomeHero phrase={phrase} />
 
         <section className="right-section" aria-label="Formulario de acceso">
           <div className="form-wrapper">
-            <header className="login-form-brand">
-              <BrandLogo className="login-form-brand__logo" fluid priority />
+            <header className="login-mobile-brand" aria-label="Marca CrediX">
+              <WelcomeBrandStack phrase={phrase} className="welcome-brand-stack--mobile" />
             </header>
 
             <h2 className="signin-title">Iniciar sesión</h2>
-            <p className="signin-subtitle">{quote.subtitle}</p>
 
             {oficinasError ? (
               <div className="login-alert login-alert--warn" role="alert">

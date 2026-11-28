@@ -14,9 +14,10 @@ Spec SSD: [SSD-01-auth-inicio.md](../ssd/SSD-01-auth-inicio.md). Endurecimiento:
 
 ## UI / marca
 
-- Logo: `public/brand/credix.png` centrado **encima** del formulario (`LoginPage` + `BrandLogo`).
+- Orden: «BIENVENIDO A» → logo `public/brand/credix.png` → frase corta.
+- Desktop: stack en columna izquierda; formulario a la derecha.
+- Móvil: mismo stack encima del formulario; una columna con scroll.
 - Tema: toggle sol/luna (SSD-19); tokens en `credix-login.css`.
-- Móvil: una columna con scroll; desktop: hero + form.
 
 ## Validación
 
