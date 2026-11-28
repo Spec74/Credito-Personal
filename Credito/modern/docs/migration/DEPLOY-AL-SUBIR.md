@@ -79,6 +79,7 @@ Detalle y comandos `sqlcmd`: [deploy/sql/README-2026-11-08-AZURE.md](../../deplo
 | 11 | `2026-11-27-oficina-medio-pago-nest-billeteras-central.sql` | Central: 10/11 bajo Yape (2), 12/13 bajo Interbank (3); no cambia ledger |
 | 12 | `2026-11-28-rolmenu-encargado-gerente-sede.sql` | `ENCARGADO` = menús de sede (clon admin menos Roles / alta sucursal / cierre gerencial red) |
 | 13 | `2026-11-28-consolidar-caja-central-a-caja.sql` | `CAJA CENTRAL`/`CAJERO` → `CAJA` (UsuarioRol + RolMenu); inactiva legacy. No toca maestro de cajas |
+| 14 | `2026-11-28-purgar-roles-legacy.sql` | **Borra** del catálogo: CAJA CENTRAL, APROBADOR 1/2, VENDEDOR, PROMOTOR, ALMACEN, CAJERO, ADMIN, GESTOR (+ UsuarioRol/RolMenu). Deja solo canónicos |
 
 Gate opcional: `deploy/scripts/smoke-db-gate.ps1` (ROUND 2 en cierre/recalcular y filtro de sede en central de riesgos).
 

@@ -82,7 +82,7 @@ function sameIdSet(a: number[] | undefined, b: number[]): boolean {
 export function RolesPage() {
   const screens = Grid.useBreakpoint()
   const [filtro, setFiltro] = useState('')
-  const [incluirInactivos, setIncluirInactivos] = useState(true)
+  const [incluirInactivos, setIncluirInactivos] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [activeTab, setActiveTab] = useState('datos')
   const [rolId, setRolId] = useState(0)
