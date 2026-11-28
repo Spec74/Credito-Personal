@@ -17,6 +17,29 @@ public static class UsuarioValidacion
         return n is "ADMINISTRADOR" or "ADMIN";
     }
 
+    /// <summary>
+    /// Legacy unisucursal: no asignar; mapear a canónico (CAJA, APROBADOR, ADMINISTRADOR).
+    /// </summary>
+    public static bool TryMapRolLegacyACanonico(string? denominacion, out string canonico)
+    {
+        canonico = string.Empty;
+        if (string.IsNullOrWhiteSpace(denominacion))
+        {
+            return false;
+        }
+
+        var n = denominacion.Trim().ToUpperInvariant().Replace(" ", string.Empty);
+        canonico = n switch
+        {
+            "CAJACENTRAL" or "CAJERO" => "CAJA",
+            "APROBADOR1" or "APROBADOR2" or "APROBADOR01" or "APROBADOR02"
+                or "APRO1" or "APRO2" or "APRO01" or "APRO02" => "APROBADOR",
+            "ADMIN" => "ADMINISTRADOR",
+            _ => string.Empty,
+        };
+        return canonico.Length > 0;
+    }
+
     public static string? RequireSinRolesReservadosAdminRed(IEnumerable<string?> denominaciones)
     {
         foreach (var d in denominaciones)

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -61,6 +61,7 @@ import { useAuth } from '../../auth/useAuth'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { roleDisplayHint, roleSelectLabel } from '../../utils/roleDisplayLabels'
+import { filterRolesParaAsignacion, isRoleLegacy } from '../../utils/roleCatalog'
 
 const { Paragraph, Text } = Typography
 
@@ -477,11 +478,23 @@ export function UsuariosPage() {
     value: o.oficinaId,
     label: o.denominacion ?? `Oficina ${o.oficinaId}`,
   }))
-  const rolesOptions = (rolesCatalogoQuery.data ?? []).map((r) => ({
-    value: r.rolId,
-    label: roleSelectLabel(r.denominacion, { esCentral: alcanceRed }),
-    title: roleDisplayHint(r.denominacion),
-  }))
+  const rolIdsWatch = (Form.useWatch('rolIds', form) as number[] | undefined) ?? []
+  const rolesOptions = useMemo(() => {
+    const catalog = rolesCatalogoQuery.data ?? []
+    const canonicos = filterRolesParaAsignacion(catalog)
+    // Mantener legacy ya asignados visibles (para poder quitarlos) sin ofrecerlos en altas.
+    const assignedIds = new Set(rolIdsWatch.filter((id) => id >= 1))
+    const extras = catalog.filter(
+      (r) => assignedIds.has(r.rolId) && isRoleLegacy(r.denominacion),
+    )
+    const byId = new Map<number, (typeof catalog)[number]>()
+    for (const r of [...canonicos, ...extras]) byId.set(r.rolId, r)
+    return [...byId.values()].map((r) => ({
+      value: r.rolId,
+      label: roleSelectLabel(r.denominacion, { esCentral: alcanceRed }),
+      title: roleDisplayHint(r.denominacion),
+    }))
+  }, [rolesCatalogoQuery.data, rolIdsWatch, alcanceRed])
 
   return (
     <CredixCrudPage
@@ -744,8 +757,8 @@ export function UsuariosPage() {
               label="Roles"
               extra={
                 alcanceRed
-                  ? 'ADMINISTRADOR = admin de red (toda la red). ENCARGADO = gerente operativo de Central. APROBADOR aprueba. CAJA CENTRAL es menú; la caja física está en Mantenimiento → Cajas.'
-                  : 'ENCARGADO (gerente de sede) gestiona usuarios/cajas de esta oficina. No puede asignar ADMINISTRADOR. APROBADOR aprueba créditos.'
+                  ? 'Canónicos: ADMINISTRADOR (red), ENCARGADO (sede), CAJA (cajero), ANALISTA, APROBADOR. No CAJA CENTRAL ni APROBADOR 1/2. Caja física «central» = maestro de cajas.'
+                  : 'ENCARGADO gestiona esta oficina. CAJA = cajero. No puede asignar ADMINISTRADOR. Preferir APROBADOR (no 1/2).'
               }
               rules={
                 usuarioId < 1

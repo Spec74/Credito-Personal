@@ -11,13 +11,13 @@ Dar de alta oficinas, usuarios, roles/menús y (vacío a propósito) comisiones.
 
 | Rol | Uso |
 |-----|-----|
-| **Gerente de sede** (`ENCARGADO`) | Independencia operativa: lista/escribe usuarios y cajas **solo de su oficina**; no asigna `ADMINISTRADOR`; no gestiona el catálogo global de roles. También medios de pago de su sede |
-| **Administrador de red** (`ADMINISTRADOR` + Central) | `AlcanceRed`: ve la red (`verRed`), asigna otras sedes, desactiva cuenta, puede mutar sedes ajenas (soporte). UI: «Administrador de red» |
-| Administrador en sucursal (legado) | Si aún hay `ADMINISTRADOR` fuera de Central, el alcance queda de sede (`AlcanceRed=false`). Preferir `ENCARGADO` como gerente |
+| **Encargado de sede** (`ENCARGADO`) | Menú = plantilla sede (`RolMenu` completo menos Roles/alta sucursal/cierre gerencial red). Lista/escribe usuarios y cajas **solo de su oficina**; no asigna `ADMINISTRADOR`; no gestiona Roles globales. Medios/bóveda de su sede |
+| **Administrador de red** (`ADMINISTRADOR` + Central) | `AlcanceRed`: ve la red (`verRed`), asigna otras sedes, desactiva cuenta, muta sedes ajenas; cierre gerencial / morosos empresa por rol. UI: «Administrador de red» |
+| Administrador en sucursal (legado) | Si aún hay `ADMINISTRADOR` fuera de Central, `AlcanceRed=false`. Preferir `ENCARGADO` |
 | Cualquier autenticado | Combo de oficinas activas en login (SSD-01); gestores para filtros de informe |
 | Resto | Sin ítem USUARIO/ROL/OFICINA no entra (AppShell añade rutas de sede a encargado/admin) |
 
-**Etiquetas vs códigos (2026-11-26):** `APROBADOR` unificado (legacy 1/2). `ENCARGADO` = gerente de sede. No se inventa `ADMIN_SEDE`. SPA: `roleDisplayLabels`. `CreditoRolOperador` incluye `CAJA`.
+**Etiquetas vs códigos:** no renombrar `Denominacion`. Glosario UI en `roleDisplayLabels` / `roleCatalog` (canónicos vs legacy). Cajero único = `CAJA` (`2026-11-28-consolidar-caja-central-a-caja.sql`). `ENCARGADO` plantilla `gerente-sede` + SQL menús sede. Roles CRUD: bloqueo de renombre de códigos de política, no reactivar legacy, plantillas + checkboxes por módulo, conteo `menusCount`. `CreditoRolOperador` incluye `CAJA`.
 
 ## 2. Alcance
 
@@ -25,7 +25,7 @@ Dar de alta oficinas, usuarios, roles/menús y (vacío a propósito) comisiones.
 
 - Hub `/admin` (mapa; no sustituye ítems exactos)
 - Usuarios: listado, ficha, guardar, activar, resetear clave (`123456` hasheada), oficinas y roles. Un login / DNI; varias sedes vía `UsuarioOficina` + `UsuarioRol.OficinaId`
-- Roles: listado, guardar, activar, menús del rol
+- Roles: listado, guardar, activar, menús por módulo (checkboxes), plantillas (`gerente-sede`, `admin-red`, `cajero`, `analista`, `aprobador`)
 - Oficinas: `/mantenimiento/oficinas` (`/admin/oficinas` redirige)
 - Comisiones: pantalla reservada (el MVC no calcula)
 
@@ -65,7 +65,7 @@ Resetear clave: paridad MVC (`123456`) con hash `$pbk2$` para el login moderno.
 | `POST /usuarios/guardar`, `.../activar`, `.../resetear-clave` | Encargado o Admin | Usuarios |
 | `POST .../asignar-oficinas`, `.../asignar-roles` | Encargado o Admin (roles `ADMIN*` solo Admin) | Usuarios |
 | `GET /usuarios/reporte-gestores` | `CreditoUser` | Combos de informes |
-| `GET/POST /api/v1/roles/*` | Solo Admin | `/admin/roles` |
+| `GET/POST /api/v1/roles/*` (incl. `asignar-menus`, `aplicar-plantilla-menus`) | Solo Admin | `/admin/roles` |
 | `GET /oficinas/gestion` | `CreditoUser` | Oficinas |
 | `POST /oficinas/guardar`, `.../activar` | Admin | Oficinas |
 | `POST /cajas/guardar`, `.../activar` | Encargado o Admin | `/mantenimiento/cajas` |

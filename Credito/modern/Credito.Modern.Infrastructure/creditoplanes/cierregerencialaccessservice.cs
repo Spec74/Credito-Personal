@@ -15,12 +15,13 @@ public sealed class CierreGerencialAccessService(IOptions<CierreGerencialOptions
             return false;
         }
 
-        if (_options.PermitirAdministradores && EsAdministrador(roles))
+        // Override legacy (ids concretos) o administrador de red por rol.
+        if (ContieneUsuario(_options.UsuarioConsultaIds, usuarioId))
         {
             return true;
         }
 
-        return ContieneUsuario(_options.UsuarioConsultaIds, usuarioId);
+        return _options.PermitirAdministradores && EsAdministrador(roles);
     }
 
     public bool PuedeGestionarMetas(int usuarioId, IEnumerable<string> roles)
@@ -30,18 +31,18 @@ public sealed class CierreGerencialAccessService(IOptions<CierreGerencialOptions
             return false;
         }
 
-        if (_options.PermitirAdministradores && EsAdministrador(roles))
+        if (ContieneUsuario(_options.UsuarioMetasIds, usuarioId))
         {
             return true;
         }
 
-        return ContieneUsuario(_options.UsuarioMetasIds, usuarioId);
+        return _options.PermitirAdministradores && EsAdministrador(roles);
     }
 
     private static bool EsAdministrador(IEnumerable<string> roles) =>
         roles.Any(r =>
         {
-            var u = (r ?? string.Empty).Trim().ToUpperInvariant();
+            var u = (r ?? string.Empty).Trim().ToUpperInvariant().Replace(" ", string.Empty);
             return u is "ADMIN" or "ADMINISTRADOR";
         });
 

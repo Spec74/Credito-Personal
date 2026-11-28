@@ -13,10 +13,13 @@ export interface RolGestionRow {
   rolId: number
   denominacion: string
   estado: boolean
+  /** Cantidad de ítems en RolMenu (hojas asignadas). */
+  menusCount?: number
 }
 
 export interface MenuAsignacion {
   menuId: number
+  modulo: string
   denominacion: string
   asignado: boolean
 }
@@ -25,6 +28,14 @@ export interface RolMenusDetalle {
   rol: { rolId: number; denominacion: string; estado: boolean }
   menus: MenuAsignacion[]
 }
+
+/** Plantillas de menú (API `/roles/{id}/aplicar-plantilla-menus`). */
+export type RolMenuPlantilla =
+  | 'gerente-sede'
+  | 'admin-red'
+  | 'cajero'
+  | 'analista'
+  | 'aprobador'
 
 export function fetchRolesGestion(incluirInactivos: boolean): Promise<RolGestionRow[]> {
   const q = new URLSearchParams({ incluirInactivos: String(incluirInactivos) })
@@ -52,4 +63,11 @@ export function asignarMenusRol(
   menuIds: number[],
 ): Promise<MaestroOperacionResponse> {
   return postJson(`/roles/${rolId}/asignar-menus`, { menuIds })
+}
+
+export function aplicarPlantillaMenusRol(
+  rolId: number,
+  plantilla: RolMenuPlantilla,
+): Promise<MaestroOperacionResponse> {
+  return postJson(`/roles/${rolId}/aplicar-plantilla-menus`, { plantilla })
 }

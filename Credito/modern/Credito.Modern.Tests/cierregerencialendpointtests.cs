@@ -86,18 +86,19 @@ public class CierreGerencialEndpointTests : IClassFixture<CreditoModernWebApplic
     }
 
     [Fact]
-    public async Task Avance_admin_fuera_de_lista_devuelve_403()
+    public async Task Avance_administrador_por_rol_no_devuelve_403()
     {
         if (Ci()) return;
 
-        // Paridad MVC: ADMINISTRADOR no basta; debe estar en UsuarioConsultaIds.
+        // Multisucursal: ADMINISTRADOR entra por rol (UsuarioConsultaIds es override extra).
         var token = await DevTokenAsync(usuarioId: 88881, roles: ["ADMINISTRADOR"]);
         using var req = new HttpRequestMessage(
             HttpMethod.Get,
             "/api/v1/cierre-gerencial/avance?periodo=2026-09-01");
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         var res = await _client.SendAsync(req);
-        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+        Assert.NotEqual(HttpStatusCode.Forbidden, res.StatusCode);
+        Assert.NotEqual(HttpStatusCode.Unauthorized, res.StatusCode);
     }
 
     [Fact]

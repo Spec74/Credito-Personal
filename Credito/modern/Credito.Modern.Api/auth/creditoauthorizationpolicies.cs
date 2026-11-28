@@ -4,15 +4,14 @@ namespace Credito.Modern.Api.Auth;
 /// Políticas de autorización. Los roles coinciden con <c>MAESTRO.Rol.Denominacion</c>
 /// (claims <c>http://schemas.microsoft.com/ws/2008/06/identity/claims/role</c>).
 /// <para>
-/// Modelo multi-sucursal (rol × alcance):
+/// Modelo multi-sucursal (capacidad × alcance × menú). Códigos estables; etiquetas UI aparte.
 /// <list type="bullet">
-/// <item><b>ADMINISTRADOR</b> en Central (<c>IndPrincipal</c>): admin de red (lectura/escritura en toda la red).</item>
-/// <item><b>ENCARGADO</b> (gerente de sede): gestión operativa e independencia de su oficina
-/// (usuarios/cajas/medios/bóveda de su sede). Incluso en Central solo opera esa oficina.</item>
-/// <item><b>APROBADOR</b>: bandeja y ciclo de aprobación (alias legacy APROBADOR 1 / 2).</item>
+/// <item><b>ADMINISTRADOR</b> + Central (<c>IndPrincipal</c>): administrador de red (R/W toda la red).</item>
+/// <item><b>ENCARGADO</b>: encargado de sede (módulos y datos de su oficina). Incluso en Central solo opera esa oficina.</item>
+/// <item><b>CAJA</b>: cajero (código vivo). <c>CAJA CENTRAL</c>/<c>CAJERO</c> son legacy de menú; la caja física «CAJA CENTRAL» es el maestro.</item>
+/// <item><b>APROBADOR</b>: aprobación unificada (legacy 1/2 = mismo poder; migrar asignaciones).</item>
 /// </list>
-/// El alcance sede vs red lo da la oficina de sesión + si el actor es administrador;
-/// no hace falta un segundo código ADMIN_SEDE.
+/// No inventar ADMIN_RED / ADMIN_SEDE: el alcance lo da la oficina de sesión + si el actor es administrador.
 /// </para>
 /// </summary>
 public static class CreditoAuthorizationPolicies

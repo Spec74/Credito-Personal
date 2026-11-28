@@ -1,21 +1,23 @@
 namespace Credito.Modern.Application.CreditoPlanes;
 
-/// <summary>ACL del módulo gerencial (paridad AppSettings legacy, sin hardcode en código).</summary>
+/// <summary>
+/// ACL cierre gerencial (empresa): rol ADMINISTRADOR + override opcional por UsuarioId.
+/// Deja atrás el modelo unisucursal que solo miraba listas fijas en AppSettings.
+/// </summary>
 public sealed class CierreGerencialOptions
 {
     public const string SectionName = "CierreGerencial";
 
-    /// <summary>Usuarios autorizados a consultar avance/excel (paridad AppSettings legado).</summary>
-    public int[] UsuarioConsultaIds { get; set; } = [3, 10];
+    /// <summary>Extra / transición: usuarios concretos con consulta aunque no sean admin.</summary>
+    public int[] UsuarioConsultaIds { get; set; } = [];
 
-    /// <summary>Usuarios autorizados a editar metas (paridad AppSettings legado).</summary>
-    public int[] UsuarioMetasIds { get; set; } = [10];
+    /// <summary>Extra / transición: usuarios concretos que editan metas.</summary>
+    public int[] UsuarioMetasIds { get; set; } = [];
 
     /// <summary>
-    /// Si true, ADMIN/ADMINISTRADOR entran aunque no estén en las listas.
-    /// Por defecto false: paridad MVC (_Layout solo mira UsuarioConsultaIds).
+    /// Si true (default), ADMIN/ADMINISTRADOR consultan y gestionan metas por rol.
     /// </summary>
-    public bool PermitirAdministradores { get; set; }
+    public bool PermitirAdministradores { get; set; } = true;
 }
 
 public sealed class MetaGerencialDefinitivaDto

@@ -1,18 +1,19 @@
 namespace Credito.Modern.Application.CreditoPlanes;
 
-/// <summary>ACL del módulo Morosos empresarial (paridad AppSettings Morosidad.UsuarioConsultaIds).</summary>
+/// <summary>
+/// ACL Morosos empresa: rol ADMINISTRADOR + override opcional por UsuarioId (transición legacy).
+/// </summary>
 public sealed class MorosidadOptions
 {
     public const string SectionName = "Morosidad";
 
-    /// <summary>Usuarios autorizados a consultar / exportar (paridad legado).</summary>
-    public int[] UsuarioConsultaIds { get; set; } = [3, 10];
+    /// <summary>Extra / transición: usuarios concretos con consulta aunque no sean admin.</summary>
+    public int[] UsuarioConsultaIds { get; set; } = [];
 
     /// <summary>
-    /// Si true, ADMIN/ADMINISTRADOR entran aunque no estén en la lista.
-    /// Por defecto false: paridad MVC (_Layout solo mira UsuarioConsultaIds).
+    /// Si true (default), ADMIN/ADMINISTRADOR consultan por rol.
     /// </summary>
-    public bool PermitirAdministradores { get; set; }
+    public bool PermitirAdministradores { get; set; } = true;
 }
 
 public sealed class MorosidadEmpresaItemDto

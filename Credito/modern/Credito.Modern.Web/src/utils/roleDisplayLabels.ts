@@ -1,6 +1,9 @@
 /**
  * Etiquetas amigables sobre `MAESTRO.Rol.Denominacion` (código estable en JWT/políticas).
- * Rol × alcance: sede vs red se infiere de la oficina de sesión (`IndPrincipal`), no de otro RolId.
+ * No renombrar códigos: policies/SQL matchean literal. Claridad = UI + alcance (`IndPrincipal`).
+ *
+ * Modelo: capacidad (Rol) × alcance (oficina de sesión) × menú (`RolMenu`).
+ * No hay `ADMIN_RED` ni `ADMIN_SEDE`: un `ADMINISTRADOR` en Central = red; `ENCARGADO` = sede.
  */
 
 export type RoleLabelContext = {
@@ -9,7 +12,7 @@ export type RoleLabelContext = {
 }
 
 type RoleMeta = {
-  /** Etiqueta corta por defecto. */
+  /** Etiqueta corta por defecto (sin contexto de oficina). */
   label: string
   /** Tooltip / descripción operativa. */
   hint: string
@@ -17,55 +20,59 @@ type RoleMeta = {
   labelWhenSede?: string
 }
 
+/**
+ * Glosario canónico (una etiqueta por concepto; sin duplicar “gerente/encargado/admin”
+ * para el mismo código).
+ */
 const ROLE_META: Record<string, RoleMeta> = {
   ADMINISTRADOR: {
     label: 'Administrador de red',
     labelWhenCentral: 'Administrador de red',
-    labelWhenSede: 'Administrador (sede — preferir ENCARGADO)',
+    labelWhenSede: 'Administrador en sede (preferir Encargado)',
     hint:
-      'Seguridad y control de la red. En Central: lectura/escritura de todas las sucursales (monitoreo y soporte). El gerente operativo de cada sede es ENCARGADO.',
+      'En Central: control de toda la red (reportes, dashboard, cierre gerencial, morosidad, soporte R/W). En sucursal no aporta alcance de red — use ENCARGADO como encargado de sede.',
   },
   ADMIN: {
-    label: 'Administrador (legacy)',
+    label: 'Administrador (alias legacy)',
     hint: 'Alias histórico de ADMINISTRADOR. Preferir ADMINISTRADOR en altas nuevas.',
   },
   ENCARGADO: {
-    label: 'Gerente de sede',
+    label: 'Encargado de sede',
     hint:
-      'Independencia de su oficina: usuarios, cajas, medios, bóveda, saldos y verificar pagos. No asigna ADMINISTRADOR ni gestiona otras sedes. En Central puede convivir con ADMINISTRADOR en la misma persona.',
+      'Gestiona todos los módulos operativos de su oficina (usuarios, cajas, medios, bóveda, crédito, cobros, informes de sede). Datos acotados a esa oficina. No edita Roles globales ni alta de sucursales; no asigna ADMINISTRADOR.',
   },
   APROBADOR: {
     label: 'Aprobador',
-    hint: 'Bandeja y ciclo de aprobación de créditos (pasos del crédito, no niveles de rol distintos).',
+    hint: 'Bandeja y ciclo de aprobación de créditos. Un solo rol; los pasos PEN→AP1→APR son del crédito, no dos roles.',
   },
   'APROBADOR 1': {
-    label: 'Aprobador (legacy 1)',
-    hint: 'Alias legacy. Migrar a APROBADOR. Tiene la misma capacidad de aprobación.',
+    label: 'Aprobador (legacy)',
+    hint: 'Migrar a APROBADOR. Misma capacidad de aprobación; no use este código en altas nuevas.',
   },
   'APROBADOR 2': {
-    label: 'Aprobador (legacy 2)',
-    hint: 'Alias legacy. Migrar a APROBADOR. Ya no es solo consulta.',
+    label: 'Aprobador (legacy)',
+    hint: 'Migrar a APROBADOR. Misma capacidad; ya no es un nivel distinto ni solo-consulta.',
   },
   ANALISTA: {
     label: 'Analista / gestor de crédito',
-    hint: 'Originación, clientes, consulta y prendario.',
+    hint: 'Originación, clientes, consulta y prendario de su sede.',
   },
   GESTOR: {
     label: 'Gestor (alias)',
-    hint: 'Alias operativo de analista/cobranza. Puede no existir como fila en Rol.',
+    hint: 'Alias operativo de analista/cobranza. Preferir ANALISTA si existe en catálogo.',
   },
   CAJA: {
     label: 'Cajero',
-    hint: 'Operación de caja diario, cobros y tickets. Denominación viva en el catálogo.',
+    hint: 'Operación de caja diario, cobros y tickets. Código vivo del catálogo (no use CAJERO en altas).',
   },
   CAJERO: {
-    label: 'Cajero (alias)',
-    hint: 'Alias histórico de CAJA. Preferir el rol CAJA.',
+    label: 'Cajero (legacy — no usar)',
+    hint: 'Deprecado: use el rol CAJA.',
   },
   'CAJA CENTRAL': {
-    label: 'Cajero de caja central (menú)',
+    label: 'Cajero (legacy — no usar)',
     hint:
-      'Rol de menú adicional. La caja física «central» se define en el maestro de cajas (nombre con CAJA CENTRAL), no solo con este rol.',
+      'Deprecado: use el rol CAJA. La caja física «CAJA CENTRAL …» vive en Mantenimiento → Cajas y define esCajaCentral; no es un puesto distinto.',
   },
   LECTURA: {
     label: 'Solo lectura (crédito)',
@@ -77,19 +84,19 @@ const ROLE_META: Record<string, RoleMeta> = {
   },
   'SALDOS CAJA': {
     label: 'Menú saldos de caja',
-    hint: 'Habilita pantallas de saldos. Suele ir con ENCARGADO; no implica solo-lectura.',
+    hint: 'Habilita pantallas de saldos. Suele acompañar a ENCARGADO; no implica solo-lectura.',
   },
   REPORTE: {
     label: 'Reportes',
-    hint: 'Acceso a informes de la sede (y filtros de Central según pantalla).',
+    hint: 'Informes de la sede (filtros de red solo si la sesión es Central + admin).',
   },
   REPORTEPARCIAL: {
     label: 'Reportes parciales',
     hint: 'Subconjunto de informes (PARCIAL).',
   },
   ANULACION_MOV: {
-    label: 'Anulación de movimientos',
-    hint: 'Capacidad puntual de anular movimiento de caja (junto con administrador).',
+    label: 'Capacidad anulación',
+    hint: 'Flag para anular movimiento de caja (junto con administrador). No es un puesto operativo.',
   },
 }
 

@@ -509,6 +509,15 @@ public sealed class UsuarioAdminWriteService(IOptions<SqlDatabaseOptions> option
 
         await using var c = new SqlConnection(_cs);
         await c.OpenAsync(ct).ConfigureAwait(false);
+
+        // CAJA CENTRAL / APROBADOR 1·2 / CAJERO → canónicos (evita inconsistencias multisucursal).
+        rolIds = await NormalizarRolIdsCanonicosAsync(c, transaction: null, rolIds, ct)
+            .ConfigureAwait(false);
+        if (rolIds.Length < 1)
+        {
+            return new MaestroOperacionResponse(false, null, "Debe asignar al menos un rol válido.");
+        }
+
         if (!await PerteneceASedeAsync(c, null, usuarioId, oficinaId, soloActivo: true, ct)
                 .ConfigureAwait(false))
         {
@@ -528,7 +537,7 @@ public sealed class UsuarioAdminWriteService(IOptions<SqlDatabaseOptions> option
                     WHERE r.RolId IN @RolIds
                       AND r.Estado = CAST(1 AS bit);
                     """,
-                    new { RolIds = rolIds.Where(id => id >= 1).Distinct().ToArray() },
+                    new { RolIds = rolIds },
                     cancellationToken: ct)).ConfigureAwait(false)).ToList();
 
             var reservadoErr = UsuarioValidacion.RequireSinRolesReservadosAdminRed(dens);
@@ -650,6 +659,11 @@ public sealed class UsuarioAdminWriteService(IOptions<SqlDatabaseOptions> option
         if (rolIds.Length < 1 && oficinasEnviadas.Length < 1)
         {
             return null;
+        }
+
+        if (rolIds.Length > 0)
+        {
+            rolIds = await NormalizarRolIdsCanonicosAsync(c, tx, rolIds, ct).ConfigureAwait(false);
         }
 
         if (rolIds.Length > 0 && !scope.ActorEsAdministrador)
@@ -806,6 +820,68 @@ public sealed class UsuarioAdminWriteService(IOptions<SqlDatabaseOptions> option
                 new { UsuarioId = usuarioId, OficinaId = oficinaId },
                 transaction: tx,
                 cancellationToken: ct));
+
+    /// <summary>
+    /// Sustituye ids legacy (CAJA CENTRAL, CAJERO, APROBADOR 1/2, ADMIN) por el RolId canónico activo.
+    /// </summary>
+    private static async Task<int[]> NormalizarRolIdsCanonicosAsync(
+        SqlConnection c,
+        SqlTransaction? transaction,
+        int[] rolIds,
+        CancellationToken ct)
+    {
+        var ids = rolIds.Where(id => id >= 1).Distinct().ToArray();
+        if (ids.Length == 0)
+        {
+            return ids;
+        }
+
+        var rows = (await c.QueryAsync<(int RolId, string Denominacion)>(
+            new CommandDefinition(
+                """
+                SELECT r.RolId, r.Denominacion
+                FROM MAESTRO.Rol AS r
+                WHERE r.RolId IN @RolIds;
+                """,
+                new { RolIds = ids },
+                transaction: transaction,
+                cancellationToken: ct)).ConfigureAwait(false)).ToList();
+
+        var result = new HashSet<int>();
+        foreach (var row in rows)
+        {
+            if (!UsuarioValidacion.TryMapRolLegacyACanonico(row.Denominacion, out var canonico))
+            {
+                result.Add(row.RolId);
+                continue;
+            }
+
+            var canonId = await c.ExecuteScalarAsync<int?>(
+                new CommandDefinition(
+                    """
+                    SELECT TOP (1) RolId
+                    FROM MAESTRO.Rol
+                    WHERE REPLACE(UPPER(LTRIM(RTRIM(Denominacion))), ' ', '') = @Norm
+                      AND Estado = CAST(1 AS bit)
+                    ORDER BY RolId;
+                    """,
+                    new { Norm = canonico.Replace(" ", string.Empty, StringComparison.Ordinal) },
+                    transaction: transaction,
+                    cancellationToken: ct)).ConfigureAwait(false);
+
+            if (canonId is int id && id >= 1)
+            {
+                result.Add(id);
+            }
+            else
+            {
+                // Sin canónico activo: conservar (mejor que perder el acceso en migración a medias).
+                result.Add(row.RolId);
+            }
+        }
+
+        return result.ToArray();
+    }
 
     private void Ensure()
     {

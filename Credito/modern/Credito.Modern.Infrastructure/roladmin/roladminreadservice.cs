@@ -15,16 +15,23 @@ public sealed class RolAdminReadService(IOptions<SqlDatabaseOptions> options) : 
     {
         Ensure();
         var estadoFilter = incluirInactivos ? "" : "WHERE r.Estado = CAST(1 AS bit)";
-        const string sql = """
+        var sql = $"""
             SELECT r.RolId,
                    r.Denominacion,
-                   r.Estado
+                   r.Estado,
+                   (
+                       SELECT COUNT(*)
+                       FROM MAESTRO.RolMenu AS rm
+                       WHERE rm.RolId = r.RolId
+                   ) AS MenusCount
             FROM MAESTRO.Rol AS r
+            {estadoFilter}
+            ORDER BY r.Denominacion
             """;
         await using var c = new SqlConnection(_cs);
         await c.OpenAsync(ct).ConfigureAwait(false);
         var rows = await c.QueryAsync<RolGestionListItemDto>(
-            new CommandDefinition($"{sql} {estadoFilter} ORDER BY r.Denominacion", cancellationToken: ct))
+            new CommandDefinition(sql, cancellationToken: ct))
             .ConfigureAwait(false);
         return rows.ToList();
     }
@@ -40,12 +47,13 @@ public sealed class RolAdminReadService(IOptions<SqlDatabaseOptions> options) : 
 
         const string sqlMenus = """
             SELECT m.MenuId,
-                   m.Modulo + N' - ' + m.Denominacion AS Denominacion,
+                   ISNULL(NULLIF(LTRIM(RTRIM(m.Modulo)), N''), N'Sin módulo') AS Modulo,
+                   ISNULL(m.Denominacion, N'') AS Denominacion,
                    CAST(CASE WHEN rm.RolMenuId IS NOT NULL THEN 1 ELSE 0 END AS bit) AS Asignado
             FROM MAESTRO.Menu AS m
             LEFT JOIN MAESTRO.RolMenu AS rm
                 ON rm.MenuId = m.MenuId AND rm.RolId = @RolId
-            WHERE m.IndPadre = CAST(0 AS bit)
+            WHERE ISNULL(m.IndPadre, CAST(0 AS bit)) = CAST(0 AS bit)
             ORDER BY m.Modulo, m.Denominacion;
             """;
 

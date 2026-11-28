@@ -1,7 +1,7 @@
 # Manual de usuario por rol — Credix / CrediConfiable
 
 **Alcance:** operación diaria en la SPA moderna (multisucursal).  
-**Fecha:** 2026-11-26  
+**Fecha:** 2026-11-28  
 **Complementa:** `E2E-ROLE-MODULE-MATRIX.md` (pruebas ACL) y `GUIA-PRUEBAS-GO-LIVE.md` (go-live técnico).
 
 ---
@@ -13,13 +13,13 @@ En la práctica casi nadie tiene **un solo** rol. El sistema combina **capacidad
 | Perfil de trabajo | Roles típicos en BD | Para quién |
 |-------------------|---------------------|------------|
 | **Gestor / Analista** | `ANALISTA` (+ a veces `CAJA`) | Originación, clientes, consulta, prendario, tareas de su sede |
-| **Cajero** | `CAJA` (+ a veces `ANALISTA`, `CAJA CENTRAL`) | Caja diario, cobros, tickets |
+| **Cajero** | `CAJA` (+ a veces `ANALISTA`) | Caja diario, cobros, tickets. La caja física «CAJA CENTRAL» es del maestro, no un rol |
 | **Aprobador** | `APROBADOR` (legacy `APROBADOR 1` / `2` migrados) | Aprueba / rechaza; pasos PEN→AP1→APR son del crédito, no dos roles |
-| **Gerente de sede** | `ENCARGADO` (+ `SALDOS CAJA`, reportes) | Independencia de su oficina: usuarios, cajas, medios, bóveda, saldos, verificar pagos, tareas de sede. **No** asigna `ADMINISTRADOR` |
-| **Administrador de red** | `ADMINISTRADOR` en Central (`IndPrincipal`) | Monitoreo y soporte de toda la red (lectura + escritura auditada). En Central suele ir junto a `ENCARGADO` si también opera bóveda |
+| **Encargado de sede** | `ENCARGADO` (plantilla menús de sede) | Todos los módulos operativos de **su** oficina: usuarios, cajas, medios, bóveda, crédito, cobros, informes de sede. **No** edita Roles globales ni alta sucursales; **no** asigna `ADMINISTRADOR` |
+| **Administrador de red** | `ADMINISTRADOR` en Central (`IndPrincipal`) | Control de la red (Central + sucursales): dashboard, cierre gerencial, morosidad, reportes y soporte R/W. En Central puede ir junto a `ENCARGADO` si también opera bóveda |
 | **Solo lectura / reportes** | `LECTURA`, `REPORTE`, `REPORTEPARCIAL`, `LECTURA_SALDO` | Consultar e imprimir, sin mutar |
 
-**No confundir:** el rol `CAJA CENTRAL` abre menús de cajero central; la **caja física** «CAJA CENTRAL …» se define en el maestro de cajas. `LECTURA` (crédito) ≠ `LECTURA_SALDO` (saldos) ≠ `SALDOS CAJA` (menú de saldos). El gerente de sede **no** es un segundo código `ADMIN_SEDE`: es `ENCARGADO` con escrituras de sede.
+**No confundir / sin duplicidad:** códigos estables; etiquetas en UI. `CAJA` = único rol cajero (`CAJA CENTRAL`/`CAJERO` legacy → consolidar). Caja física «CAJA CENTRAL …» = maestro. `LECTURA` ≠ `LECTURA_SALDO` ≠ `SALDOS CAJA`. Sin `ADMIN_RED`/`ADMIN_SEDE`. Preferir `APROBADOR` (no 1/2).
 
 Si al entrar ve **«Sin permiso»**, el menú de su usuario no incluye esa ruta: pida al administrador que revise **Admin → Roles / Usuarios**, no es un error de la pantalla.
 
@@ -302,13 +302,13 @@ Evidencia ACL automatizada: `E2E-ROLE-MODULE-MATRIX.md`.
 ## 12. Estado de roles (referencia)
 
 Roles **activos** en catálogo (`MAESTRO.Rol.Estado = 1`):  
-`ADMINISTRADOR`, `CAJA`, `ANALISTA`, `APROBADOR`, `CAJA CENTRAL`, `LECTURA`, `ENCARGADO`, `REPORTE`, `REPORTEPARCIAL`, `ANULACION_MOV`, `SALDOS CAJA`, `LECTURA_SALDO`.
+Canónicos activos: `ADMINISTRADOR`, `ENCARGADO`, `CAJA`, `ANALISTA`, `APROBADOR`, `LECTURA`, `LECTURA_SALDO`, `REPORTE`, `REPORTEPARCIAL`, `ANULACION_MOV`, `SALDOS CAJA`. Legacy (no asignar): `CAJA CENTRAL`, `CAJERO`, `APROBADOR 1/2` — script `2026-11-28-consolidar-caja-central-a-caja.sql`.
 
 Roles **legacy / migrar:** `APROBADOR 1`, `APROBADOR 2` → `APROBADOR` (`deploy/sql/2026-11-26-roles-aprobador-gerente-sede.sql`).
 
 Roles **inactivos** (catálogo histórico, no usar en alta nueva):  
 `VENDEDOR`, `ALMACEN`, `PROMOTOR`.
 
-**Políticas API (escritura):** `CreditoRolOperador` acepta `CAJA` / `CAJERO` / `CAJA CENTRAL` además de admin, encargado, analista y gestor. Aprobar/rechazar exige `APROBADOR` (unificado) o administrador. Usuarios/cajas/medios de sede: `CreditoRolEncargadoOAdministrador` (alcance red solo admin + Central).
+**Políticas API (escritura):** `CreditoRolOperador` acepta `CAJA` (y alias legacy `CAJERO`/`CAJA CENTRAL` por compat) además de admin, encargado, analista y gestor. Aprobar exige `APROBADOR` u admin. Usuarios/cajas/medios de sede: `CreditoRolEncargadoOAdministrador`.
 
 La asignación real de menús se administra en **Admin → Roles**; este manual describe la operación esperada, no sustituye el ACL de cada usuario.

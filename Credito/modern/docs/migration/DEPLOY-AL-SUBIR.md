@@ -77,6 +77,8 @@ Detalle y comandos `sqlcmd`: [deploy/sql/README-2026-11-08-AZURE.md](../../deplo
 | 9 | `2026-11-26-boveda-temporal-encargado-gerente.sql` | Tracking responsable temporal; cierre no borra gerente `ENCARGADO` |
 | 10 | `2026-11-26-backfill-usuario-oficina.sql` | Repara `UsuarioOficina` desde roles/cajeros (evita Usuarios vacío con cajas OK) |
 | 11 | `2026-11-27-oficina-medio-pago-nest-billeteras-central.sql` | Central: 10/11 bajo Yape (2), 12/13 bajo Interbank (3); no cambia ledger |
+| 12 | `2026-11-28-rolmenu-encargado-gerente-sede.sql` | `ENCARGADO` = menús de sede (clon admin menos Roles / alta sucursal / cierre gerencial red) |
+| 13 | `2026-11-28-consolidar-caja-central-a-caja.sql` | `CAJA CENTRAL`/`CAJERO` → `CAJA` (UsuarioRol + RolMenu); inactiva legacy. No toca maestro de cajas |
 
 Gate opcional: `deploy/scripts/smoke-db-gate.ps1` (ROUND 2 en cierre/recalcular y filtro de sede en central de riesgos).
 

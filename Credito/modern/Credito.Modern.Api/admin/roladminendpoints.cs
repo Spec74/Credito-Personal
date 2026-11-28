@@ -157,6 +157,44 @@ internal static class RolAdminEndpoints
             .WithTags("roles-admin")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolAdministrador)
             .Produces<MaestroOperacionResponse>();
+
+        app.MapPost(
+                "/api/v1/roles/{rolId:int}/aplicar-plantilla-menus",
+                async Task<Results<Ok<MaestroOperacionResponse>, ProblemHttpResult>> (
+                    int rolId,
+                    AplicarPlantillaMenusRequest body,
+                    IRolAdminWriteService write,
+                    ILoggerFactory loggerFactory,
+                    IHostEnvironment env,
+                    CancellationToken ct) =>
+                {
+                    if (rolId < 1)
+                    {
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status400BadRequest,
+                            title: "Solicitud inválida",
+                            detail: "rolId debe ser >= 1.");
+                    }
+
+                    if (string.IsNullOrWhiteSpace(body.Plantilla))
+                    {
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status400BadRequest,
+                            title: "Solicitud inválida",
+                            detail: "plantilla es obligatoria (gerente-sede, admin-red, cajero, analista, aprobador).");
+                    }
+
+                    return await WriteAsync(
+                        loggerFactory,
+                        env,
+                        "AplicarPlantillaMenus",
+                        ct,
+                        token => write.AplicarPlantillaMenusAsync(rolId, body.Plantilla, token)).ConfigureAwait(false);
+                })
+            .WithName("AplicarPlantillaMenusRol")
+            .WithTags("roles-admin")
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolAdministrador)
+            .Produces<MaestroOperacionResponse>();
     }
 
     private static ProblemHttpResult ReadError(ILogger log, IHostEnvironment env, Exception ex)

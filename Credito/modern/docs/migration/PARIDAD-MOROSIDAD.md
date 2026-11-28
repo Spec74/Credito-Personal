@@ -5,12 +5,12 @@ Fuente legacy: `MorosidadController` / módulo independiente bajo Cierre gerenci
 
 ## Identificación
 
-No usa el menú `MAESTRO.Menu`. La ACL es de aplicación:
+No usa el menú `MAESTRO.Menu`. La ACL es de aplicación (multisucursal):
 
 | Clave | Valor típico | Efecto |
 |-------|--------------|--------|
-| `Morosidad:UsuarioConsultaIds` | `[3, 10]` | Solo esos `UsuarioId` ven `/informes/morosos` y llaman la API |
-| `Morosidad:PermitirAdministradores` | `false` (default) | Paridad MVC: admin **no** entra solo por rol |
+| `Morosidad:PermitirAdministradores` | `true` (default) | `ADMINISTRADOR` / `ADMIN` consultan por rol |
+| `Morosidad:UsuarioConsultaIds` | `[]` o ids concretos | Override/transición: usuarios sin rol admin |
 
 En la SPA: `AppShell` consulta `GET /api/v1/morosidad/permisos` y, si `puedeConsultar`, añade la ruta a `extraAllowedPaths` (`EXACT_MENU_ROUTES` incluye `/informes/morosos`).
 

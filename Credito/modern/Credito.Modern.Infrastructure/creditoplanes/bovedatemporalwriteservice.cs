@@ -1,5 +1,6 @@
 using System.Data;
 using Credito.Modern.Application.CreditoPlanes;
+using Credito.Modern.Infrastructure.RolAdmin;
 using Dapper;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
@@ -304,31 +305,12 @@ public sealed class BovedaTemporalWriteService(IOptions<SqlDatabaseOptions> opti
                     cancellationToken: cancellationToken)).ConfigureAwait(false);
         }
 
-        var menuId = await connection.ExecuteScalarAsync<int?>(
-            new CommandDefinition(
-                """
-                SELECT TOP 1 MenuId
-                FROM MAESTRO.Menu
-                WHERE Url LIKE N'%Saldos%';
-                """,
-                transaction: transaction,
-                cancellationToken: cancellationToken)).ConfigureAwait(false);
-
-        if (menuId is not null)
-        {
-            await connection.ExecuteAsync(
-                new CommandDefinition(
-                    """
-                    IF NOT EXISTS (
-                        SELECT 1 FROM MAESTRO.RolMenu
-                        WHERE RolId = @RolId AND MenuId = @MenuId)
-                    INSERT INTO MAESTRO.RolMenu (RolId, MenuId)
-                    VALUES (@RolId, @MenuId);
-                    """,
-                    new { RolId = rolId.Value, MenuId = menuId.Value },
-                    transaction: transaction,
-                    cancellationToken: cancellationToken)).ConfigureAwait(false);
-        }
+        // Plantilla completa de sede (no solo Saldos): mismos módulos operativos que ADMIN menos solo-red.
+        await RolAdminWriteService.MergeGerenteSedeMenusAsync(
+            connection,
+            transaction,
+            rolId.Value,
+            cancellationToken).ConfigureAwait(false);
 
         return !yaTenia;
     }

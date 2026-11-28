@@ -32,7 +32,7 @@ export function esCreditoAnalista(roles: string[]): boolean {
   return hasRoleLike(roles, 'ANALISTA')
 }
 
-/** Cajero: denominación viva CAJA, alias CAJERO, menú CAJA CENTRAL. */
+/** Cajero: código vivo CAJA; CAJERO / CAJA CENTRAL solo compat JWT legacy. */
 export function esRolCaja(roles: string[]): boolean {
   return (
     hasRoleLike(roles, 'CAJA') ||

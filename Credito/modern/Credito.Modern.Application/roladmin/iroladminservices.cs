@@ -21,4 +21,12 @@ public interface IRolAdminWriteService
         int rolId,
         IReadOnlyList<int> menuIds,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Reemplaza RolMenu del rol con una plantilla conocida (gerente-sede, admin-red, cajero, analista, aprobador).
+    /// </summary>
+    Task<MaestroOperacionResponse> AplicarPlantillaMenusAsync(
+        int rolId,
+        string plantilla,
+        CancellationToken cancellationToken = default);
 }

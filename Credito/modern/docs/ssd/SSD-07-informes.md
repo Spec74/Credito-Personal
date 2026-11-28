@@ -7,17 +7,16 @@
 
 ## 1. Propósito y actores
 
-Consultar cartera, cobranza, caja, stock y ventas con la misma data que el MVC, exportando CSV/PDF tabulares Credix. Además, el listado empresarial de morosos (ACL por usuario, no por menú).
+Consultar cartera, cobranza, caja, stock y ventas con la misma data que el MVC, exportando CSV/PDF tabulares Credix. Además, morosos empresa y cierre gerencial (ACL por rol admin de red + override opcional de ids).
 
 | Rol | Uso |
 |-----|-----|
 | Gestor | Cobro diario, morosidad, vencidos de su cartera (oficina JWT; en Central, la sede elegida en el hub) |
 | Aprobador / admin / `REPORTEPARCIAL` | Índice Reportes → Crédito (`canViewReporteCredito`) |
-| Encargado | Caja diario, cajas asignadas, movimientos anulados |
+| Encargado de sede | Informes de su oficina vía `RolMenu`; no cierre/morosos *empresa* salvo override de id |
 | Analista | Informes de crédito si el menú lo concede |
-| Usuarios en `Morosidad:UsuarioConsultaIds` | `/informes/morosos` — sucursal ve su sede; Central la red o una sede |
-| Usuarios en `CierreGerencial:UsuarioConsultaIds` | `/informes/cierre-gerencial` — mismo alcance por sede |
-| Usuarios en `CierreGerencial:UsuarioMetasIds` | Editar metas definitivas (solo analistas de su sede si no es Central) |
+| `ADMINISTRADOR` (`PermitirAdministradores`) | `/informes/morosos` y `/informes/cierre-gerencial` — Central ve red o sede; sucursal ve su sede |
+| Override `UsuarioConsultaIds` / `UsuarioMetasIds` | Transición legacy: usuarios concretos sin rol admin |
 
 ## 2. Alcance
 
@@ -47,8 +46,8 @@ Consultar cartera, cobranza, caja, stock y ventas con la misma data que el MVC, 
 | `Reporte/CobranzaPagos` | `/reportes/cobranza` | Excel `.xlsx` coloreado |
 | `Reporte/Almacen` | `/reportes/almacen` | Stock / anulados / kardex |
 | `Reporte/Venta` | `/reportes/venta` | Lista precios + rentabilidad |
-| `Morosidad` / `MorosidadController` | `/informes/morosos` | ACL `UsuarioConsultaIds`, no menú `MAESTRO` |
-| `CierreGerencial` | `/informes/cierre-gerencial` | ACL `UsuarioConsultaIds` / `UsuarioMetasIds`, no menú `MAESTRO` |
+| `Morosidad` / `MorosidadController` | `/informes/morosos` | ACL rol admin (+ override ids); no menú `MAESTRO` |
+| `CierreGerencial` | `/informes/cierre-gerencial` | ACL rol admin (+ override ids/metas); no menú `MAESTRO` |
 | `Dashboard/Admin` | `/inicio` | SSD-01, no Informes |
 | Padre REPORTES | — | No se mapea a `/informes` |
 
@@ -114,7 +113,7 @@ Política de export (catálogo): fase `pdf-tabular-completo` (cada `-csv` tiene 
 - [ ] Gestor sin rol de índice crédito no ve cajas de admin/aprobador que el MVC ocultaba.
 - [ ] `/reportes/visor` abre el PDF de la API, no IIS ReportViewer.
 - [ ] Tres resúmenes `{ texto }` no ofrecen CSV/PDF de grilla.
-- [ ] Usuario en `Morosidad:UsuarioConsultaIds` ve Morosos en menú/hub; otro usuario con menú de informes, no.
+- [ ] `ADMINISTRADOR` (o id en override) ve Morosos; analista sin ACL no.
 - [ ] `/informes/morosos` lista filas de `usp_MorosidadEmpresa` y exporta Excel del rango.
 - [ ] Sucursal en Morosos / Cierre solo ve su sede; Central ve la red y puede acotar.
 - [ ] Sucursal no guarda metas de analistas que no están en su `UsuarioOficina`.
