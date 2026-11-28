@@ -4,6 +4,21 @@ Registro de cada punto donde el sistema moderno se aparta del comportamiento del
 con el motivo. Existe para que cualquier diferencia de resultado frente al sistema viejo tenga
 una respuesta documentada en lugar de una discusión.
 
+### 2026-11-28 — Login Gemini, logo CrediX y endurecimiento FE
+
+**Qué hay:** `/login` con layout Gemini (hero + formulario), logo oficial
+`public/brand/credix.png` (440×174) **encima del formulario** en desktop y
+móvil. Validación FE (`loginFormValidation` / `resolveLoginReturnTo`), mensajes
+401 genéricos (`authLoginError`), cooldown local + respeto HTTP 429, a11y de
+campos, scroll responsive y tokens oscuros AA en `credix-login.css`. Cache-bust
+`?v=20261128` en `branding.ts`.
+
+**Qué no hay:** no se inventa isotipo SVG; no se usa `credix-3x.png` desfasado
+en el `srcset` del login (ambos src apuntan al PNG nuevo).
+
+**Por qué:** el operador reconoce la marca al entrar; el `from` del router no
+puede abrir redirect externo; el rate-limit API se complementa en UI.
+
 ### 2026-11-26 — ENCARGADO gerente permanente ≠ responsable temporal
 
 **Qué hay:** `asignar-caja`, `transferir-boveda-caja` / analista / chica y

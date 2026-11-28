@@ -35,7 +35,7 @@ dotnet run --project Credito.Modern.Api
 
 - Swagger (Development): `https://localhost:7288/swagger`
 - Health: `GET /health`
-- Login: `POST /api/v1/auth/login`
+- Login: `POST /api/v1/auth/login` · SPA `/login` ([SSD-01](docs/ssd/SSD-01-auth-inicio.md))
 - Prefijos por dominio: [docs/API-OVERVIEW.md](docs/API-OVERVIEW.md)
 - Inventario endpoint a endpoint: [docs/API-ENDPOINTS-INVENTARIO.md](docs/API-ENDPOINTS-INVENTARIO.md)
 

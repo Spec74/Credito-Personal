@@ -30,7 +30,7 @@ Si al entrar ve **«Sin permiso»**, el menú de su usuario no incluye esa ruta:
 ## 2. Arranque común (todos)
 
 1. Abrir la URL de la SPA (Vercel / intranet).
-2. Iniciar sesión con usuario y clave de la **oficina correcta**.
+2. Iniciar sesión con usuario y clave de la **oficina correcta** (logo CrediX arriba del formulario; puede alternar claro/oscuro).
 3. En **Inicio** aparecen atajos según su rol (“Hoy”).
 4. El menú lateral es el catálogo autorizado para ese usuario.
 5. Comunicados y agenda están disponibles con sesión activa.

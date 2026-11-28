@@ -1,14 +1,25 @@
 # Modern E2E — Login y menú
 
-Spec SSD: [SSD-01-auth-inicio.md](../ssd/SSD-01-auth-inicio.md).
+Spec SSD: [SSD-01-auth-inicio.md](../ssd/SSD-01-auth-inicio.md). Endurecimiento: [PLATFORM-HARDENING.md](../PLATFORM-HARDENING.md) §4b.
 
 ## Flujo
 
-1. `POST /api/v1/auth/login` valida usuario, oficina y acceso.
-2. La SPA guarda sesión JWT en `AuthProvider`.
-3. `GET /api/v1/auth/me` confirma claims.
-4. Menú moderno se resuelve desde datos legacy y `legacyRoutes.ts`.
+1. `GET /api/v1/oficinas` alimenta el combo (anónimo).
+2. La SPA valida campos (`loginFormValidation`) antes del POST.
+3. `POST /api/v1/auth/login` valida usuario, oficina y acceso (rate limit `auth-login`).
+4. La SPA guarda sesión JWT en `AuthProvider` (`recordarSesion` → access localStorage / refresh según política).
+5. `GET /api/v1/auth/me` confirma claims vivos desde MAESTRO.
+6. Menú moderno se resuelve desde datos legacy y `legacyRoutes.ts`.
+7. Post-login navega a `resolveLoginReturnTo(state.from)` (default `/inicio`).
+
+## UI / marca
+
+- Logo: `public/brand/credix.png` centrado **encima** del formulario (`LoginPage` + `BrandLogo`).
+- Tema: toggle sol/luna (SSD-19); tokens en `credix-login.css`.
+- Móvil: una columna con scroll; desktop: hero + form.
 
 ## Validación
 
 Probar usuarios gestor, cajero, encargado, aprobador y gerente. Confirmar que cada rol ve solo rutas permitidas y que los ítems MVC conocidos redirigen a SPA cuando existe pantalla moderna.
+
+Unitarios FE: `loginFormValidation.test.ts`, `authLoginError.test.ts`, `internalReturnTo.test.ts` (open-redirect).

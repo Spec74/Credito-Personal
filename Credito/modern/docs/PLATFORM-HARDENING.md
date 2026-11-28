@@ -1,6 +1,6 @@
 # Endurecimiento de plataforma (Credito.Modern)
 
-**Estado:** as-built · 2026-10-08 · rama `Eber-migracion`  
+**Estado:** as-built · 2026-10-08 · login FE 2026-11-28 · rama `Eber-migracion`  
 Índice: [DOCUMENTACION.md](DOCUMENTACION.md)
 
 Cierra el gap de “calidad de plataforma” (~4/5 → checklist de release).
@@ -29,6 +29,15 @@ Cierra el gap de “calidad de plataforma” (~4/5 → checklist de release).
 - Access en **localStorage** (visor PDF multi-pestaña) + refresh en **sessionStorage** por defecto.
 - Cookie httpOnly/BFF: fase futura (rompe el modelo actual del visor).
 - Tests: `src/auth/tokenStorage.test.ts`
+
+## 4b. Login SPA (abuso + open-redirect)
+
+- API: `RequireRateLimiting("auth-login")` / `auth-refresh` (`LoginRateLimitOptions`).
+- FE: `resolveLoginReturnTo` + `parseInternalPath` (solo rutas internas; no `/login` loop).
+- FE: `validateLoginForm` (límites, controles en usuario, oficina ∈ catálogo).
+- FE: cooldown escalonado tras fallos; 30 s forzados ante HTTP 429.
+- FE: `getAuthLoginErrorMessage` — 401 genérico (no enumera usuarios).
+- Tests: `loginFormValidation.test.ts`, `authLoginError.test.ts`. Spec: [SSD-01](ssd/SSD-01-auth-inicio.md).
 
 ## 5. ACL shell
 

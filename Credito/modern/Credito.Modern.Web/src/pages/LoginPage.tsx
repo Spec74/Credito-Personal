@@ -23,6 +23,14 @@ import { CredixColorSchemeToggle } from '../components/layout/CredixColorSchemeT
 import { branding } from '../config/branding'
 import { useCredixColorScheme } from '../theme/CredixColorSchemeProvider'
 import { fetchClientPublicIp } from '../utils/clientIp'
+import {
+  LOGIN_PASSWORD_MAX,
+  LOGIN_USERNAME_MAX,
+  loginCooldownMs,
+  resolveLoginReturnTo,
+  validateLoginForm,
+  type LoginFieldErrors,
+} from '../utils/loginFormValidation'
 import { parseLoginOficinaId } from '../utils/sucursalRed'
 import '../styles/credix-login.css'
 
@@ -168,9 +176,6 @@ const DecorativeBackground = memo(() => (
 const WelcomeHero = memo(({ brandLine, description }: { brandLine: string; description: string }) => (
   <section className="left-section" aria-label="Bienvenida corporativa">
     <div className="welcome-content">
-      <div className="welcome-brand">
-        <BrandLogo className="welcome-brand__logo" onDark priority />
-      </div>
       <h1 className="welcome-title">BIENVENIDO</h1>
       <h2 className="welcome-subtitle">{brandLine}</h2>
       <p className="welcome-description">{description}</p>
@@ -183,6 +188,7 @@ const OfficeSelect = memo(
     options,
     value,
     hasError,
+    errorId,
     loading,
     disabled,
     onChange,
@@ -190,6 +196,7 @@ const OfficeSelect = memo(
     options: OfficeOption[]
     value: number | null
     hasError: boolean
+    errorId?: string
     loading?: boolean
     disabled?: boolean
     onChange: (oficinaId: number) => void
@@ -269,6 +276,8 @@ const OfficeSelect = memo(
           aria-expanded={isOpen}
           aria-controls="office-listbox"
           aria-label="Seleccionar oficina"
+          aria-invalid={hasError || undefined}
+          aria-describedby={hasError && errorId ? errorId : undefined}
           disabled={disabled || loading || options.length === 0}
           className={`custom-select-trigger ${isOpen ? 'is-open' : ''} ${hasError ? 'has-error' : ''}`}
           onClick={() => setIsOpen((prev) => !prev)}
@@ -331,11 +340,17 @@ export function LoginPage() {
   const [oficinaId, setOficinaId] = useState<number | null>(null)
   const [rememberMe, setRememberMe] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
-  const [officeError, setOfficeError] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({})
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [clientIp, setClientIp] = useState<string | null>(null)
   const [ipResolved, setIpResolved] = useState(false)
+  const [failureCount, setFailureCount] = useState(0)
+  const [cooldownUntil, setCooldownUntil] = useState(0)
+  const [nowTick, setNowTick] = useState(() => Date.now())
+
+  const usernameRef = useRef<HTMLInputElement>(null)
+  const passwordRef = useRef<HTMLInputElement>(null)
 
   const quote = useMemo(
     () => BUSINESS_QUOTES[Math.floor(Math.random() * BUSINESS_QUOTES.length)]!,
@@ -348,7 +363,10 @@ export function LoginPage() {
     retry: 2,
   })
 
-  const from = (location.state as { from?: string } | null)?.from ?? '/inicio'
+  const from = useMemo(
+    () => resolveLoginReturnTo((location.state as { from?: unknown } | null)?.from),
+    [location.state],
+  )
   const oficinaPrefill = parseLoginOficinaId(location.search)
 
   const officeOptions: OfficeOption[] = useMemo(
@@ -359,6 +377,18 @@ export function LoginPage() {
       })),
     [oficinasQuery.data],
   )
+
+  const officeIds = useMemo(() => officeOptions.map((o) => o.oficinaId), [officeOptions])
+
+  const cooldownRemainingMs = Math.max(0, cooldownUntil - nowTick)
+  const isCoolingDown = cooldownRemainingMs > 0
+  const cooldownSeconds = Math.ceil(cooldownRemainingMs / 1000)
+
+  useEffect(() => {
+    if (!isCoolingDown) return undefined
+    const id = window.setInterval(() => setNowTick(Date.now()), 250)
+    return () => window.clearInterval(id)
+  }, [isCoolingDown])
 
   useEffect(() => {
     let cancelled = false
@@ -391,30 +421,57 @@ export function LoginPage() {
     setOficinaId(principal.oficinaId)
   }, [oficinasQuery.data, oficinaId, oficinaPrefill])
 
+  useEffect(() => {
+    return () => {
+      setPassword('')
+    }
+  }, [])
+
   const oficinasError = oficinasQuery.isError
     ? oficinasQuery.error instanceof ApiError
       ? oficinasQuery.error.message
       : 'No se pudo cargar oficinas. Compruebe la conexión con la API o recargue la página.'
     : null
 
+  const applyCooldown = useCallback((nextFailures: number, forceMs?: number) => {
+    const ms = forceMs ?? loginCooldownMs(nextFailures)
+    if (ms > 0) {
+      setCooldownUntil(Date.now() + ms)
+      setNowTick(Date.now())
+    }
+  }, [])
+
+  const focusFirstInvalid = useCallback((errors: LoginFieldErrors) => {
+    if (errors.username) {
+      usernameRef.current?.focus()
+      return
+    }
+    if (errors.password) {
+      passwordRef.current?.focus()
+    }
+  }, [])
+
   const handleSubmit = useCallback(
     async (e: FormEvent) => {
       e.preventDefault()
       setError(null)
 
-      if (!oficinaId || oficinaId < 1) {
-        setOfficeError(true)
-        return
-      }
-      if (!username.trim()) {
-        setError('Ingrese su usuario')
-        return
-      }
-      if (!password) {
-        setError('Ingrese su contraseña')
+      if (submitting || isCoolingDown) return
+
+      const validated = validateLoginForm({
+        username,
+        password,
+        oficinaId,
+        officeIds,
+      })
+
+      if (!validated.ok) {
+        setFieldErrors(validated.errors)
+        focusFirstInvalid(validated.errors)
         return
       }
 
+      setFieldErrors({})
       setSubmitting(true)
       try {
         let ip = clientIp
@@ -424,26 +481,42 @@ export function LoginPage() {
           setIpResolved(true)
         }
         await login({
-          nombreUsuario: username.trim(),
+          nombreUsuario: validated.username,
           clave: password,
-          oficinaId,
+          oficinaId: oficinaId!,
           clienteAcceso: ip ?? null,
           recordarSesion: rememberMe,
         })
         const oficinaLabel =
           officeOptions.find((o) => o.oficinaId === oficinaId)?.label ?? `Oficina ${oficinaId}`
-        saveLoginProfile(username.trim(), oficinaLabel)
+        saveLoginProfile(validated.username, oficinaLabel)
+        setPassword('')
+        setFailureCount(0)
+        setCooldownUntil(0)
         navigate(from, { replace: true })
       } catch (err) {
+        const nextFailures = failureCount + 1
+        setFailureCount(nextFailures)
         setError(getAuthLoginErrorMessage(err))
+        if (err instanceof ApiError && err.status === 429) {
+          applyCooldown(nextFailures, 30_000)
+        } else {
+          applyCooldown(nextFailures)
+        }
+        setPassword('')
+        passwordRef.current?.focus()
       } finally {
         setSubmitting(false)
       }
     },
     [
-      oficinaId,
+      submitting,
+      isCoolingDown,
       username,
       password,
+      oficinaId,
+      officeIds,
+      focusFirstInvalid,
       clientIp,
       ipResolved,
       login,
@@ -451,6 +524,8 @@ export function LoginPage() {
       officeOptions,
       navigate,
       from,
+      failureCount,
+      applyCooldown,
     ],
   )
 
@@ -467,6 +542,9 @@ export function LoginPage() {
   }
 
   const brandLine = `${branding.companyLine1} ${branding.companyName}`.toUpperCase()
+  const formLocked = submitting || isCoolingDown
+  const submitDisabled =
+    formLocked || (officeOptions.length === 0 && !oficinasQuery.isLoading)
 
   return (
     <main className="login-page" translate="no" data-scheme={resolved}>
@@ -481,10 +559,8 @@ export function LoginPage() {
 
         <section className="right-section" aria-label="Formulario de acceso">
           <div className="form-wrapper">
-            <header className="mobile-brand-header">
-              <div className="mobile-logo-badge">
-                <BrandLogo className="mobile-logo-badge__logo" fluid priority />
-              </div>
+            <header className="login-form-brand">
+              <BrandLogo className="login-form-brand__logo" fluid priority />
             </header>
 
             <h2 className="signin-title">Iniciar sesión</h2>
@@ -499,44 +575,88 @@ export function LoginPage() {
               </div>
             ) : null}
             {error ? (
-              <div className="login-alert login-alert--error" role="alert">
+              <div className="login-alert login-alert--error" role="alert" id="login-form-error">
                 {error}
               </div>
             ) : null}
+            {isCoolingDown ? (
+              <div className="login-alert login-alert--warn" role="status" aria-live="polite">
+                Espere {cooldownSeconds}s antes de reintentar.
+              </div>
+            ) : null}
 
-            <form onSubmit={(e) => void handleSubmit(e)} className="signin-form" noValidate>
-              <div className="input-group">
+            <form
+              onSubmit={(e) => void handleSubmit(e)}
+              className="signin-form"
+              noValidate
+              aria-busy={submitting || undefined}
+            >
+              <div className={`input-group ${fieldErrors.username ? 'has-error' : ''}`}>
                 <span className="input-icon">
                   <Icons.User />
                 </span>
                 <input
+                  ref={usernameRef}
+                  id="login-username"
                   type="text"
                   name="username"
                   autoComplete="username"
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck={false}
+                  inputMode="text"
+                  enterKeyHint="next"
                   placeholder="Usuario"
                   value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  maxLength={LOGIN_USERNAME_MAX}
+                  aria-invalid={fieldErrors.username ? true : undefined}
+                  aria-describedby={fieldErrors.username ? 'login-username-error' : undefined}
+                  onChange={(e) => {
+                    setUsername(e.target.value)
+                    if (fieldErrors.username) {
+                      setFieldErrors((prev) => ({ ...prev, username: undefined }))
+                    }
+                  }}
                   required
-                  disabled={submitting}
+                  disabled={formLocked}
                 />
               </div>
+              {fieldErrors.username ? (
+                <p className="field-error" id="login-username-error" role="alert">
+                  {fieldErrors.username}
+                </p>
+              ) : null}
 
-              <div className="input-group">
+              <div className={`input-group ${fieldErrors.password ? 'has-error' : ''}`}>
                 <span className="input-icon">
                   <Icons.Lock />
                 </span>
                 <input
+                  ref={passwordRef}
+                  id="login-password"
                   type={showPassword ? 'text' : 'password'}
                   name="password"
                   autoComplete="current-password"
+                  enterKeyHint="done"
                   placeholder="Contraseña"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  maxLength={LOGIN_PASSWORD_MAX}
+                  aria-invalid={fieldErrors.password ? true : undefined}
+                  aria-describedby={
+                    fieldErrors.password
+                      ? 'login-password-error'
+                      : error
+                        ? 'login-form-error'
+                        : undefined
+                  }
+                  onChange={(e) => {
+                    setPassword(e.target.value)
+                    if (fieldErrors.password) {
+                      setFieldErrors((prev) => ({ ...prev, password: undefined }))
+                    }
+                  }}
                   required
-                  disabled={submitting}
+                  disabled={formLocked}
                 />
                 <button
                   type="button"
@@ -544,22 +664,36 @@ export function LoginPage() {
                   onClick={() => setShowPassword((p) => !p)}
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  disabled={formLocked}
                 >
                   {showPassword ? <Icons.EyeOff /> : <Icons.EyeOpen />}
                 </button>
               </div>
+              {fieldErrors.password ? (
+                <p className="field-error" id="login-password-error" role="alert">
+                  {fieldErrors.password}
+                </p>
+              ) : null}
 
               <OfficeSelect
                 options={officeOptions}
                 value={oficinaId}
-                hasError={officeError}
+                hasError={Boolean(fieldErrors.oficinaId)}
+                errorId="login-oficina-error"
                 loading={oficinasQuery.isLoading}
-                disabled={submitting}
+                disabled={formLocked}
                 onChange={(id) => {
                   setOficinaId(id)
-                  setOfficeError(false)
+                  if (fieldErrors.oficinaId) {
+                    setFieldErrors((prev) => ({ ...prev, oficinaId: undefined }))
+                  }
                 }}
               />
+              {fieldErrors.oficinaId ? (
+                <p className="field-error" id="login-oficina-error" role="alert">
+                  {fieldErrors.oficinaId}
+                </p>
+              ) : null}
 
               <div className="options-row">
                 <label className="remember-label">
@@ -567,7 +701,7 @@ export function LoginPage() {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    disabled={submitting}
+                    disabled={formLocked}
                   />
                   <span className="custom-checkbox">
                     {rememberMe ? <Icons.Check size={12} strokeWidth={3} /> : null}
@@ -576,12 +710,12 @@ export function LoginPage() {
                 </label>
               </div>
 
-              <button
-                type="submit"
-                className="btn-primary"
-                disabled={submitting || (officeOptions.length === 0 && !oficinasQuery.isLoading)}
-              >
-                {submitting ? 'Ingresando…' : 'Iniciar sesión'}
+              <button type="submit" className="btn-primary" disabled={submitDisabled}>
+                {submitting
+                  ? 'Ingresando…'
+                  : isCoolingDown
+                    ? `Espere ${cooldownSeconds}s`
+                    : 'Iniciar sesión'}
               </button>
             </form>
           </div>

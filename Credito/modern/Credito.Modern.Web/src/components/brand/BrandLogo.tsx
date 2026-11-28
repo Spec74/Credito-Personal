@@ -11,9 +11,9 @@ interface BrandLogoProps {
   fluid?: boolean
 }
 
-/** Arte Corel recortado al lockup (PNG con alpha). */
-const LOGO_NATIVE_W = 250
-const LOGO_NATIVE_H = 91
+/** Arte oficial en `public/brand/credix.png`. */
+const LOGO_NATIVE_W = 440
+const LOGO_NATIVE_H = 174
 
 /**
  * Lockup oficial de Inversiones CrediConfiable.

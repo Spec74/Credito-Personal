@@ -1,8 +1,8 @@
 # SSD-19 — Esquema de color (claro / oscuro)
 
-**Estado:** as-built · 2026-10-27 · saldos/avisos/cards 2026-11-09  
-**Código:** `theme/credixColorScheme.ts`, `theme/credixDarkTheme.ts`, `theme/CredixColorSchemeProvider.tsx`, `styles/credix-color-scheme.css`, tokens en `credix-design-system.css`  
-**Complementa:** [SSD-13](SSD-13-experiencia-operativa.md) (anatomía), [SSD-15](SSD-15-movil-shell.md), [SSD-17](SSD-17-estructura-contemporanea.md) (host), [CONSTITUTION-UX](../speckit/CONSTITUTION-UX.md) p. 4, 6, 14
+**Estado:** as-built · 2026-10-27 · saldos/avisos/cards 2026-11-09 · login 2026-11-28  
+**Código:** `theme/credixColorScheme.ts`, `theme/credixDarkTheme.ts`, `theme/CredixColorSchemeProvider.tsx`, `styles/credix-color-scheme.css`, tokens en `credix-design-system.css`, login en `styles/credix-login.css`  
+**Complementa:** [SSD-13](SSD-13-experiencia-operativa.md) (anatomía), [SSD-15](SSD-15-movil-shell.md), [SSD-17](SSD-17-estructura-contemporanea.md) (host), [SSD-01](SSD-01-auth-inicio.md) (login), [CONSTITUTION-UX](../speckit/CONSTITUTION-UX.md) p. 4, 6, 14
 
 El operador elige claro u oscuro. El oscuro **no** es invertir la pantalla.
 
@@ -50,6 +50,7 @@ Sin API. El FOUC se evita con script en `index.html` que pone `data-theme` antes
 | Tokens oscuros | `:root[data-theme='dark']` |
 | Ant | `credixDarkTheme` (`colorPrimary` `#2e69ae`, enlaces `#8cb6e8`) |
 | Toggle | `CredixColorSchemeToggle` (cabecera + login) |
+| Login | `LoginPage` + `credix-login.css` (`data-scheme` / `data-theme`); superficie oscura `#141b22`, no `#000` |
 
 ## 6. Seguridad
 
@@ -58,6 +59,7 @@ Sin cambio de JWT. `color-scheme` solo informa al UA (scrollbars, inputs nativos
 ## 7. Criterios de aceptación (WCAG 2.2 AA)
 
 - [x] Lienzo ≠ `#000` (halo). Texto de cuerpo ≠ `#fff` puro.
+- [x] Login oscuro: tokens propios (`--color-surface` `#141b22`, texto `#f1f5f9` / `#cbd5e1`); logo sin `filter: invert`; scroll en móvil / viewport bajo.
 - [x] Texto secundario ≥ 4.5:1 sobre canvas y cards (`--credix-text-muted`).
 - [x] Enlaces y selección en oscuro usan `--credix-ink-brand` (`#8cb6e8`), no navy `#114885` (falla contraste sobre fondo oscuro).
 - [x] Cabecera y botón primario conservan navy + blanco (≥ 8:1). Acción en canvas oscuro: `--credix-action` `#2e69ae`.
@@ -76,11 +78,12 @@ Sin cambio de JWT. `color-scheme` solo informa al UA (scrollbars, inputs nativos
 
 ## 8. Desviaciones
 
+- **2026-11-28 — login Gemini oscuro AA:** [BITACORA](../migration/BITACORA-DESVIACIONES.md), [SSD-01](SSD-01-auth-inicio.md).
 - **2026-10-27 — esquema de color moderno:** [BITACORA](../migration/BITACORA-DESVIACIONES.md).
 
 ## 9. Pruebas
 
-`vitest` tema + `tsc -b`. Smoke: `/tesoreria/boveda`, `/caja/diario`, `/caja/saldos`, `/comunicados` (avisos), campana, `/credito/tareas`, `/credito/aprobar`, `/reportes/credito`, `/informes/cierre-gerencial`. Alternar sol/luna.
+`vitest` tema + `tsc -b`. Smoke: `/login` (claro/oscuro + móvil), `/tesoreria/boveda`, `/caja/diario`, `/caja/saldos`, `/comunicados` (avisos), campana, `/credito/tareas`, `/credito/aprobar`, `/reportes/credito`, `/informes/cierre-gerencial`. Alternar sol/luna.
 
 ## 10. Go-live
 

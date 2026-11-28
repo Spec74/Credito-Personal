@@ -1,9 +1,9 @@
 # SSD-01 — Autenticación, menú e inicio
 
-**Estado:** as-built · 2026-11-18 · ver validación transversal [SSD-12](SSD-12-validacion.md)  
+**Estado:** as-built · 2026-11-28 · ver validación transversal [SSD-12](SSD-12-validacion.md)  
 **Código:** `/login`, `/inicio` · `/api/v1/auth/*`, `/api/v1/menu`, `/api/v1/dashboard/*`  
 **Fuente legacy:** `HomeController.Autenticar`, `_Layout.cshtml` (menú + Dashboard), `Dashboard/Admin`, `Dashboard/Gestor`  
-**Doc de ingeniería:** [dashboard_migracion.md](../dashboard_migracion.md), [PASSWORD-STORAGE-ROADMAP.md](../migration/PASSWORD-STORAGE-ROADMAP.md), [MODERN-E2E-LOGIN-MENU.md](../migration/MODERN-E2E-LOGIN-MENU.md)  
+**Doc de ingeniería:** [dashboard_migracion.md](../dashboard_migracion.md), [PASSWORD-STORAGE-ROADMAP.md](../migration/PASSWORD-STORAGE-ROADMAP.md), [MODERN-E2E-LOGIN-MENU.md](../migration/MODERN-E2E-LOGIN-MENU.md), [PLATFORM-HARDENING.md](../PLATFORM-HARDENING.md)  
 **Cómo se conecta:** [COMO-LEER-EL-CODIGO.md](../COMO-LEER-EL-CODIGO.md)
 
 ## 1. Propósito y actores
@@ -22,8 +22,9 @@ Entrar al sistema, obtener menú por oficina/usuario y aterrizar en el tablero o
 
 **Entra**
 
-- Login SPA, refresh JWT, `/auth/me`, hora SQL
-- Esquema de color (toggle en login y cabecera, SSD-19)
+- Login SPA (layout Gemini + logo CrediX encima del formulario), refresh JWT, `/auth/me`, hora SQL
+- Validación FE de acceso (`loginFormValidation`: open-redirect, límites, oficina del catálogo) + cooldown local ante fallos / HTTP 429
+- Esquema de color (toggle en login y cabecera, SSD-19; tokens propios en `credix-login.css`)
 - Resolución de menú MVC → SPA (`legacyRoutes`, `resolveSpaPathFromMenuItem`)
 - Tableros analista y admin (oficina JWT; Central: Tablero Red + `?sedeId=` en `/dashboard/admin/*`)
 - Ranking/podio analista (`usp_DashboardRanking` / `usp_DashboardTopAnterior`) y meta mes (cierre gerencial)
@@ -40,7 +41,7 @@ Entrar al sistema, obtener menú por oficina/usuario y aterrizar en el tablero o
 
 | Legacy | SPA | Observación |
 |--------|-----|-------------|
-| `/Home/Login` | `/login` | Oficinas activas + usuario/clave/oficina |
+| `/Home/Login` | `/login` | Oficinas activas + usuario/clave/oficina; logo `public/brand/credix.png` sobre el formulario |
 | `/Home/Index` | `/inicio` | Dashboard o hub según rol |
 | Dashboard en `_Layout` | Ítem fijo «Dashboard» → `/inicio` | |
 | `Dashboard/Admin` | `/inicio` | Ítem REPORTES → DASHBOARD |
@@ -91,6 +92,7 @@ La verificación de clave es en C# (`UsuarioPasswordHasher` / `UsuarioPasswordHa
 - Tablero Red solo Central (`IndPrincipal`); sucursal → 403.
 - Token WhatsApp / ApiPerú / JWT signing key fuera de Git.
 - `Hosting:AllowDevToken` solo Development.
+- **Login SPA (2026-11-28):** `location.state.from` solo vía `resolveLoginReturnTo` → `parseInternalPath` (rechaza `//…`, URLs absolutas y loop `/login`). Mensajes 401 genéricos (`authLoginError`). Rate limit API `auth-login` + cooldown FE escalonado / 30 s ante 429. Sin filtrar existencia de usuario.
 
 ## 7. Criterios de aceptación
 
@@ -108,6 +110,7 @@ La verificación de clave es en C# (`UsuarioPasswordHasher` / `UsuarioPasswordHa
 
 ## 8. Desviaciones
 
+- **2026-11-28 — Login Gemini + endurecimiento + logo:** UI dos columnas / móvil con lockup encima del form; validación/cooldown FE; PNG `credix.png` 440×174 ([BITACORA](../migration/BITACORA-DESVIACIONES.md)).
 - **2026-11-18 — Tablero Red + ranking/meta:** consolidado Central, `usp_DashboardRanking` / TopAnterior y meta mes ([BITACORA](../migration/BITACORA-DESVIACIONES.md), [dashboard_migracion.md](../dashboard_migracion.md)).
 - 2026-10-17 — `/auth/me` roles JWT obsoletos + nombre tipado vs `NombreUsuario` ([BITACORA](../migration/BITACORA-DESVIACIONES.md))
 - 2026-09-10 — tableros Inicio acotados a oficina JWT ([BITACORA](../migration/BITACORA-DESVIACIONES.md))
@@ -119,9 +122,10 @@ Password: roadmap (columna 256, flag perezoso). No es desviación financiera.
 ## 9. Pruebas y evidencia
 
 - API: `loginendpointtests`, `authmeendpointtests`, `usuariopasswordhashertests`, `dashboardadminendpointtests`, `dashboardanalistaendpointtests`
-- SPA: `creditoOperacionPermisos.test.ts` (quién ve cada tablero), `resolvespapathfrommenuitem.test.ts` (Dashboard/Admin, padres nulos), `menuRouteAccess.test.ts`
+- SPA: `loginFormValidation.test.ts`, `authLoginError.test.ts`, `creditoOperacionPermisos.test.ts` (quién ve cada tablero), `resolvespapathfrommenuitem.test.ts` (Dashboard/Admin, padres nulos), `menuRouteAccess.test.ts`
 - Smoke: `deploy/scripts/smoke-local-api.ps1` (health, 401, token, me, menu, database-time, Red 200/403, analista 200) — OK Docker `:5080` 2026-11-18
 - Smoke: `deploy/scripts/smoke-strangler-proxy.ps1` (igual + reportes, ventas lectura, MVC upstream) — OK Docker `:9080` 2026-11-18
+- Build SPA login 2026-11-28: `tsc -b` + `vite build` OK; vitest login 7/7 OK
 
 ## 10. Go-live
 

@@ -8,8 +8,17 @@ html:has(.login-page) body,
   height: 100%;
   min-height: 100dvh;
   margin: 0;
-  overflow: hidden !important;
+  overflow: hidden;
   overscroll-behavior: none;
+}
+
+@media (max-width: 992px), (max-height: 620px) {
+  html:has(.login-page),
+  html:has(.login-page) body,
+  #root:has(.login-page) {
+    overflow: auto;
+    overflow-x: hidden;
+  }
 }
 
 .login-page {
@@ -21,13 +30,14 @@ html:has(.login-page) body,
   --color-surface: #ffffff;
   --color-input-bg: #f2f2f2;
   --color-input-hover: #ebebeb;
-  --color-text-primary: #333333;
-  --color-text-secondary: #555555;
-  --color-text-muted: #666666;
-  --color-error: #dc2626;
+  --color-text-primary: #1f2933;
+  --color-text-secondary: #4b5563;
+  --color-text-muted: #6b7280;
+  --color-error: #b91c1c;
   --color-warn-bg: #fff7ed;
   --color-warn-fg: #9a3412;
   --color-error-bg: #fef2f2;
+  --color-btn-fg: #ffffff;
   --radius-control: 10px;
   --radius-menu: 12px;
   --control-height: 58px;
@@ -35,8 +45,9 @@ html:has(.login-page) body,
 
   position: relative;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: 100%;
   background-color: var(--color-surface);
   overflow: hidden;
   display: flex;
@@ -53,21 +64,23 @@ html:has(.login-page) body,
 
 html[data-theme='dark'] .login-page,
 .login-page[data-scheme='dark'] {
+  /* Superficie ~#141b22 (no negro puro); texto ≥ 4.5:1 sobre inputs/superficie. */
   --color-sky-light: #38bdf8;
   --color-sky-mid: #0ea5e9;
-  --color-petrol: #1a6b8a;
+  --color-petrol: #1f7a9c;
   --color-petrol-dark: #0b2836;
-  --color-petrol-hover: #1580a8;
-  --color-surface: #12181f;
-  --color-input-bg: #1b232c;
-  --color-input-hover: #232d38;
-  --color-text-primary: #e6e8ec;
-  --color-text-secondary: #b4bcc8;
-  --color-text-muted: #8b95a5;
-  --color-error: #f87171;
+  --color-petrol-hover: #2590b8;
+  --color-surface: #141b22;
+  --color-input-bg: #1e2833;
+  --color-input-hover: #273341;
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-error: #fca5a5;
   --color-warn-bg: #2a2118;
   --color-warn-fg: #fdba74;
-  --color-error-bg: #2a1a1a;
+  --color-error-bg: #3a1f1f;
+  --color-btn-fg: #ffffff;
   color-scheme: dark;
   background-color: var(--color-surface);
 }
@@ -186,26 +199,6 @@ html[data-theme='dark'] .circle-bottom-left {
   max-width: 400px;
 }
 
-.welcome-brand {
-  margin-bottom: 1.25rem;
-}
-
-.welcome-brand__logo {
-  max-width: min(280px, 70vw);
-}
-
-.welcome-brand__logo .credix-brand-logo__plate {
-  background: rgba(255, 255, 255, 0.96);
-  border-radius: 12px;
-  padding: 0.55rem 0.75rem;
-  display: inline-flex;
-}
-
-.welcome-brand__logo .credix-brand-logo__img {
-  width: min(220px, 56vw);
-  height: auto;
-}
-
 .welcome-title {
   font-size: clamp(2.4rem, 3.6vw, 3.6rem);
   font-weight: 800;
@@ -309,6 +302,18 @@ html[data-theme='dark'] .circle-bottom-left {
 
 .input-group:focus-within {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-petrol) 32%, transparent);
+}
+
+.input-group.has-error {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-error) 55%, transparent);
+}
+
+.field-error {
+  margin: -0.55rem 0 0.85rem;
+  padding: 0 0.15rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--color-error);
 }
 
 .input-icon {
@@ -533,7 +538,7 @@ html[data-theme='dark'] .circle-bottom-left {
   width: 100%;
   height: clamp(46px, 6.8vh, var(--control-height));
   background-color: var(--color-petrol);
-  color: #ffffff;
+  color: var(--color-btn-fg);
   border: none;
   border-radius: var(--radius-control);
   font-size: 1.1rem;
@@ -542,6 +547,11 @@ html[data-theme='dark'] .circle-bottom-left {
   touch-action: manipulation;
   font-family: inherit;
   transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--color-sky-mid);
+  outline-offset: 3px;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -557,42 +567,29 @@ html[data-theme='dark'] .circle-bottom-left {
   cursor: not-allowed;
 }
 
-.mobile-brand-header {
-  display: none;
-}
-
-.mobile-logo-badge {
-  width: clamp(50px, 7.5vh, 64px);
-  height: clamp(50px, 7.5vh, 64px);
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--color-sky-light) 0%, var(--color-petrol) 100%);
+.login-form-brand {
   display: flex;
-  align-items: center;
   justify-content: center;
-  overflow: hidden;
-  padding: 6px;
+  margin-bottom: clamp(1rem, 2.4vh, 1.65rem);
 }
 
-.mobile-logo-badge__logo {
+.login-form-brand__logo {
   width: 100%;
-  height: 100%;
+  max-width: min(320px, 86vw);
 }
 
-.mobile-logo-badge__logo .credix-brand-logo__plate {
-  background: #ffffff;
-  border-radius: 10px;
-  width: 100%;
-  height: 100%;
+.login-form-brand__logo .credix-brand-logo__plate {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
 }
 
-.mobile-logo-badge__logo .credix-brand-logo__img {
+.login-form-brand__logo .credix-brand-logo__img {
   width: 100%;
   height: auto;
-  max-height: 100%;
   object-fit: contain;
 }
 
@@ -621,8 +618,11 @@ html[data-theme='dark'] .circle-bottom-left {
 
 @media (max-width: 992px) {
   .login-page {
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .circle,
   .left-section {
@@ -630,22 +630,24 @@ html[data-theme='dark'] .circle-bottom-left {
   }
   .login-container {
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
-    height: 100%;
+    min-height: 100%;
+    height: auto;
+    padding: 2.75rem 0 1.5rem;
   }
-  .mobile-brand-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: clamp(0.85rem, 2.2vh, 1.5rem);
-    text-align: center;
+  .login-form-brand {
+    margin-bottom: clamp(0.85rem, 2.2vh, 1.35rem);
+  }
+  .login-form-brand__logo {
+    max-width: min(280px, 78vw);
   }
   .right-section {
     width: 100%;
     max-width: 480px;
     height: auto;
     padding: 1rem 1.5rem;
+    align-items: flex-start;
   }
   .signin-title,
   .signin-subtitle {
@@ -656,6 +658,18 @@ html[data-theme='dark'] .circle-bottom-left {
   }
   .signin-subtitle {
     margin-bottom: clamp(1rem, 2.2vh, 1.65rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-select-menu,
+  .select-arrow,
+  .btn-primary,
+  .input-group,
+  .custom-select-trigger,
+  .show-btn {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -685,16 +699,11 @@ html[data-theme='dark'] .circle-bottom-left {
     margin: 0 auto;
     padding: 0.5rem 1.25rem;
   }
-  .mobile-brand-header {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
+  .login-form-brand {
     margin-bottom: 0.45rem;
   }
-  .mobile-logo-badge {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
+  .login-form-brand__logo {
+    max-width: 200px;
   }
   .signin-title {
     font-size: 1.4rem;

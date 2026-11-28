@@ -100,11 +100,14 @@ Un archivo de endpoints ≈ un grupo de rutas. Si el archivo creció de más, se
 | `api/client.ts` | `apiFetch` + Bearer + ProblemDetails |
 | `api/<dominio>.ts` | Tipos + funciones por endpoint |
 | `pages/<modulo>/` | Pantallas; TanStack Query |
+| `pages/LoginPage.tsx` | Login Gemini + validación/cooldown; logo `BrandLogo` |
+| `utils/loginFormValidation.ts` | Open-redirect + límites de formulario |
 | `components/credix/` | Page, tabla, layout de marca |
+| `components/brand/BrandLogo.tsx` | Lockup `public/brand/credix.png` |
 | `routes/lazyPages.ts` | Code-split por ruta |
-| `styles/` + `theme/` | Tokens `--credix-*`, claro/oscuro |
+| `styles/` + `theme/` | Tokens `--credix-*`, claro/oscuro; login en `credix-login.css` |
 
-Auth de sesión: `auth/useAuth` + `hooks/useEsCentral` (lista oficinas + `IndPrincipal`).
+Auth de sesión: `auth/useAuth` + `hooks/useEsCentral` (lista oficinas + `IndPrincipal`). Detalle contrato: [SSD-01](ssd/SSD-01-auth-inicio.md).
 
 ---
 

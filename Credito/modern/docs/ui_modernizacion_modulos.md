@@ -8,7 +8,7 @@ Auditoría de la SPA **Credito.Modern.Web** (mayo 2026): paridad funcional con M
 
 | Criterio | Implementación |
 |----------|----------------|
-| Marca | Color `#114885`, logo `/brand/credix.png`, tipografía system-ui |
+| Marca | Color `#114885`, logo `/brand/credix.png` (440×174) encima del form de login, tipografía Poppins en login / system-ui en app |
 | Componentes | `CredixPage`, `CredixDataTable`, `CredixInformePage`, `CredixCrudPage` |
 | Iconos | Ant Design + mapa `hubLinkIcons.tsx` + menú legacy `menuIcons.tsx` |
 | Responsive | Breakpoints 991 / 640 / 480 px; `credix-responsive-global.css` |
