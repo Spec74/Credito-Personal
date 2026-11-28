@@ -134,7 +134,7 @@ html[data-theme='dark'] .login-theme-toggle .credix-theme-toggle {
   height: 58vh;
   min-width: 350px;
   min-height: 350px;
-  bottom: -18vh;
+  bottom: -26vh;
   left: -13vh;
   background: radial-gradient(circle at 30% 28%, #29b6f6 0%, #0369a1 58%, #0a3b52 100%);
   z-index: 2;
@@ -145,7 +145,7 @@ html[data-theme='dark'] .login-theme-toggle .credix-theme-toggle {
   height: 42vh;
   min-width: 250px;
   min-height: 250px;
-  bottom: 4vh;
+  bottom: -8vh;
   right: 52.5%;
   background: radial-gradient(
     circle at 30% 25%,
@@ -192,8 +192,9 @@ html[data-theme='dark'] .circle-bottom-left {
   color: #ffffff;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: clamp(2rem, 6vh, 4rem) clamp(1.5rem, 3vw, 3rem) clamp(2rem, 6vh, 4rem)
+  /* Marca arriba del tercio inferior (círculos); evita solapamiento. */
+  justify-content: flex-start;
+  padding: clamp(2.5rem, 10vh, 7.5rem) clamp(1.5rem, 3vw, 3rem) clamp(10rem, 28vh, 18rem)
     clamp(2rem, 10vw, 10rem);
 }
 
@@ -222,14 +223,15 @@ html[data-theme='dark'] .circle-bottom-left {
 }
 
 /* Sin placa blanca: el PNG ya trae alpha. */
-.welcome-brand-logo .credix-brand-logo__plate,
-.login-page .credix-brand-logo--on-dark .credix-brand-logo__plate {
-  display: flex;
+.login-page .credix-brand-logo__plate,
+.login-page .credix-brand-logo--on-dark .credix-brand-logo__plate,
+.welcome-brand-logo .credix-brand-logo__plate {
+  display: flex !important;
   width: 100%;
-  padding: 0;
-  background: transparent;
-  border-radius: 0;
-  box-shadow: none;
+  padding: 0 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
 
 .welcome-brand-logo .credix-brand-logo__img {

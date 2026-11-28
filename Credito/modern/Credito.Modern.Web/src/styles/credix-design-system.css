@@ -381,12 +381,7 @@ body.credix-app-body {
   color: var(--credix-text-muted);
 }
 
-/* Solo el login (onDark): placa blanca. El menú usa el PNG con alpha. */
-.credix-brand-logo--on-dark:not(.is-compact) .credix-brand-logo__plate {
-  padding: 10px 14px;
-  background: #fff;
-  box-shadow: 0 8px 24px rgba(8, 32, 64, 0.18);
-}
+/* Login ya no usa placa blanca: el lockup va con alpha sobre el hero. */
 
 .credix-brand-logo.is-compact .credix-brand-logo__plate,
 :root[data-theme='dark'] .app-shell-sider-brand .credix-brand-logo__plate {

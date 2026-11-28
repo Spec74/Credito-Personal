@@ -10,8 +10,8 @@ export const branding = {
   systemDescription: 'Sistema comercial de ventas y crédito',
   supportPhone: '954892020',
   /** Cache-bust al reemplazar / limpiar el PNG en `public/brand`. */
-  logoSrc: `${publicBase}brand/credix.png?v=20261128b`,
-  logoSrc3x: `${publicBase}brand/credix.png?v=20261128b`,
+  logoSrc: `${publicBase}brand/credix.png?v=20261128c`,
+  logoSrc3x: `${publicBase}brand/credix.png?v=20261128c`,
   logoWidth: 280,
   colors: {
     /** Alineado a `--credix-brand` y Ant Design `colorPrimary`. */
