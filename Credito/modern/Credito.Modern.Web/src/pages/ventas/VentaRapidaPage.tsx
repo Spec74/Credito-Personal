@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
+import { DeleteOutlined, PlusOutlined, ScanOutlined } from '@ant-design/icons'
 import { Alert, Button, Input, InputNumber, Spin, Typography, message } from 'antd'
 import { obtenerCliente } from '../../api/clientes'
 import {
@@ -16,6 +16,7 @@ import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/useAuth'
 import { CajaSinSesionAlert } from '../caja/components/CajaSinSesionAlert'
 import { CompradorVentaField } from '../../components/ventas/CompradorVentaField'
+import { ProductScanCameraModal } from '../../components/ventas/ProductScanCameraModal'
 import {
   CredixArticuloSelect,
   CredixPage,
@@ -24,10 +25,12 @@ import {
 } from '../../components/credix'
 import { formatMoney } from '../../utils/formatMoney'
 import { roundMoney, sumMoney } from '../../utils/money'
+import { parseProductScanPayload } from '../../utils/productScanCode'
 import {
   preferenciaComprobanteCliente,
   sugerirTipoDocumento,
 } from '../../utils/tipoDocumentoSugerido'
+import '../../styles/product-scan.css'
 
 const { Text } = Typography
 
@@ -36,6 +39,7 @@ type LineaCarrito = PedidoLinea & {
   codArticulo: string
   denominacion: string
   precioUnit: number
+  numeroSerie?: string | null
 }
 
 function errMsg(e: unknown): string {
@@ -63,6 +67,7 @@ export function VentaRapidaPage() {
   const [personaId, setPersonaId] = useState<number | null>(null)
   const [clienteLabel, setClienteLabel] = useState('')
   const [terminoCliente, setTerminoCliente] = useState('')
+  const [scanOpen, setScanOpen] = useState(false)
 
   const caja = useQuery({
     queryKey: ['caja-diario-venta-rapida', oficinaId],
@@ -117,10 +122,11 @@ export function VentaRapidaPage() {
         oficinaId,
         cajaDiarioId: caja.data.cajaDiarioId,
         personaId,
-        pedidos: carrito.map(({ articuloId: id, cantidad: c, descuento: d }) => ({
+        pedidos: carrito.map(({ articuloId: id, cantidad: c, descuento: d, serieArticuloId: s }) => ({
           articuloId: id,
           cantidad: c,
           descuento: d,
+          ...(s != null && s > 0 ? { serieArticuloId: s } : {}),
         })),
       })
     },
@@ -139,53 +145,96 @@ export function VentaRapidaPage() {
 
   const claveBusqueda = articuloCodigo.trim() || codigo.trim() || (articuloId ? String(articuloId) : '')
 
-  const agregarAlCarrito = async (clave?: string) => {
-    const c = (clave ?? claveBusqueda).trim()
-    if (!c) {
-      message.warning('Elija un artículo o escriba su código')
-      return
-    }
-    if (cantidad < 1) {
-      message.warning('Cantidad mínima 1')
-      return
-    }
-    try {
-      const art: ArticuloVentaRapida = await buscarArticulo.mutateAsync(c)
-      const ya = carrito.find((l) => l.articuloId === art.articuloId)
-      const cantidadNueva = (ya?.cantidad ?? 0) + cantidad
-      if (art.stock < cantidadNueva) {
-        message.error(stockInsuficienteMsg(art.stock))
+  const agregarAlCarrito = useCallback(
+    async (clave?: string, opts?: { fromScan?: boolean }) => {
+      const parsed = parseProductScanPayload((clave ?? claveBusqueda).trim())
+      const c = parsed.codigo
+      if (!c) {
+        message.warning('Elija un artículo, escriba su código o escanee la etiqueta')
         return
       }
-      const precio = art.precioVenta ?? 0
-      setCarrito((prev) => {
-        const i = prev.findIndex((x) => x.articuloId === art.articuloId)
-        if (i >= 0) {
-          const next = [...prev]
-          next[i] = { ...next[i], cantidad: next[i].cantidad + cantidad }
-          return next
+      const qty = opts?.fromScan ? 1 : cantidad
+      if (qty < 1) {
+        message.warning('Cantidad mínima 1')
+        return
+      }
+      try {
+        const art: ArticuloVentaRapida = await buscarArticulo.mutateAsync(c)
+        const serieId = art.serieArticuloId != null && art.serieArticuloId > 0 ? art.serieArticuloId : null
+        if (serieId != null) {
+          const yaSerie = carrito.some((l) => l.serieArticuloId === serieId)
+          if (yaSerie) {
+            message.warning('Esa serie ya está en el ticket')
+            return
+          }
+          if (art.stock < 1) {
+            message.error(stockInsuficienteMsg(art.stock))
+            return
+          }
+          const precio = art.precioVenta ?? 0
+          setCarrito((prev) => [
+            ...prev,
+            {
+              key: `s-${serieId}-${Date.now()}`,
+              articuloId: art.articuloId,
+              codArticulo: art.codArticulo,
+              denominacion: art.denominacion,
+              cantidad: 1,
+              descuento: 0,
+              precioUnit: precio,
+              serieArticuloId: serieId,
+              numeroSerie: art.numeroSerie,
+            },
+          ])
+        } else {
+          const ya = carrito.find((l) => l.articuloId === art.articuloId && !l.serieArticuloId)
+          const cantidadNueva = (ya?.cantidad ?? 0) + qty
+          if (art.stock < cantidadNueva) {
+            message.error(stockInsuficienteMsg(art.stock))
+            return
+          }
+          const precio = art.precioVenta ?? 0
+          setCarrito((prev) => {
+            const i = prev.findIndex((x) => x.articuloId === art.articuloId && !x.serieArticuloId)
+            if (i >= 0) {
+              const next = [...prev]
+              next[i] = { ...next[i], cantidad: next[i].cantidad + qty }
+              return next
+            }
+            return [
+              ...prev,
+              {
+                key: `${art.articuloId}-${Date.now()}`,
+                articuloId: art.articuloId,
+                codArticulo: art.codArticulo,
+                denominacion: art.denominacion,
+                cantidad: qty,
+                descuento: 0,
+                precioUnit: precio,
+              },
+            ]
+          })
         }
-        return [
-          ...prev,
-          {
-            key: `${art.articuloId}-${Date.now()}`,
-            articuloId: art.articuloId,
-            codArticulo: art.codArticulo,
-            denominacion: art.denominacion,
-            cantidad,
-            descuento: 0,
-            precioUnit: precio,
-          },
-        ]
-      })
-      setCodigo('')
-      setArticuloId(undefined)
-      setArticuloCodigo('')
-      setCantidad(1)
-    } catch (e) {
-      message.error(errMsg(e))
-    }
-  }
+        setCodigo('')
+        setArticuloId(undefined)
+        setArticuloCodigo('')
+        setCantidad(1)
+        if (opts?.fromScan) {
+          message.success(`${art.denominacion} agregado`)
+        }
+      } catch (e) {
+        message.error(errMsg(e))
+      }
+    },
+    [buscarArticulo, cantidad, carrito, claveBusqueda],
+  )
+
+  const onScanCodigo = useCallback(
+    (codigoEscaneado: string) => {
+      void agregarAlCarrito(codigoEscaneado, { fromScan: true })
+    },
+    [agregarAlCarrito],
+  )
 
   useEffect(() => {
     if (codigoRemate && !codigo) setCodigo(codigoRemate)
@@ -297,13 +346,22 @@ export function VentaRapidaPage() {
                       setArticuloCodigo(item?.codArticulo?.trim() ?? '')
                     }}
                   />
-                  <Input
-                    value={codigo}
-                    placeholder="O escriba / escanee el código"
-                    onChange={(e) => setCodigo(e.target.value)}
-                    onPressEnter={() => void agregarAlCarrito(codigo)}
-                    allowClear
-                  />
+                  <div className="venta-rapida-agregar__scan">
+                    <Input
+                      value={codigo}
+                      placeholder="Código PRM… o serie"
+                      onChange={(e) => setCodigo(e.target.value)}
+                      onPressEnter={() => void agregarAlCarrito(codigo)}
+                      allowClear
+                    />
+                    <Button
+                      icon={<ScanOutlined />}
+                      onClick={() => setScanOpen(true)}
+                      aria-label="Escanear etiqueta con la cámara"
+                    >
+                      Escanear
+                    </Button>
+                  </div>
                   <div className="venta-rapida-agregar__fila">
                     <InputNumber
                       min={1}
@@ -322,8 +380,8 @@ export function VentaRapidaPage() {
                     </Button>
                   </div>
                   <Text type="secondary">
-                    El catálogo no es inventario. Stock = serie EN_ALMACEN del remate prendario
-                    (código PRM…). Precio en{' '}
+                    En el teléfono use <Text strong>Escanear</Text> (QR de la etiqueta). Stock =
+                    serie EN_ALMACEN del remate (PRM…). Precio en{' '}
                     <Link to="/ventas/lista-precios">Lista de precios</Link>.
                   </Text>
                 </div>
@@ -343,6 +401,7 @@ export function VentaRapidaPage() {
                           <span className="venta-rapida-linea__meta">
                             {l.cantidad} × {formatMoney(l.precioUnit)}
                             {l.codArticulo ? ` · ${l.codArticulo}` : ''}
+                            {l.numeroSerie ? ` · serie ${l.numeroSerie}` : ''}
                             {l.descuento > 0 ? ` · desc. ${formatMoney(l.descuento)}` : ''}
                           </span>
                         </div>
@@ -412,6 +471,12 @@ export function VentaRapidaPage() {
               </CredixPanel>
             </aside>
           </div>
+
+          <ProductScanCameraModal
+            open={scanOpen}
+            onClose={() => setScanOpen(false)}
+            onScan={onScanCodigo}
+          />
         </>
       ) : null}
     </CredixPage>

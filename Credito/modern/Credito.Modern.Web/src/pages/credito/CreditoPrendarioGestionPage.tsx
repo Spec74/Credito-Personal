@@ -35,6 +35,7 @@ import { useAuth } from '../../auth/useAuth'
 import { confirmMoney, CredixPage, CredixPanel, type CredixStatItem } from '../../components/credix'
 import { PrendaFotoThumb } from '../../components/credito/PrendaFotoThumb'
 import { PrendasEditor } from '../../components/credito/PrendasEditor'
+import { ProductoEtiquetaQr } from '../../components/ventas/ProductoEtiquetaQr'
 import { formatFecha } from '../../utils/formatFecha'
 import { formatMoney } from '../../utils/formatMoney'
 import { getCreditoEstadoMeta } from '../../utils/creditoEstados'
@@ -960,13 +961,20 @@ export function CreditoPrendarioGestionPage() {
         }}
       >
         {stockRemate ? (
-          <Paragraph>
-            Código <Text strong>{stockRemate.codArticulo}</Text> · precio{' '}
-            <Text strong>S/ {formatMoney(stockRemate.precioVenta)}</Text> (tasación).
-            Ya está EN_ALMACEN: no cree artículo ni lista de precios.
-            Pulse <Text strong>Vender ahora</Text> para el ticket, o revíselo en{' '}
-            <Link to="/maestros/articulos">Maestros → Artículos</Link>.
-          </Paragraph>
+          <>
+            <Paragraph>
+              Código <Text strong>{stockRemate.codArticulo}</Text> · precio{' '}
+              <Text strong>S/ {formatMoney(stockRemate.precioVenta)}</Text> (tasación).
+              Imprima la etiqueta QR, péguela en el producto y luego véndalo
+              escaneando con el teléfono en Venta rápida.
+            </Paragraph>
+            <ProductoEtiquetaQr
+              product={{
+                codArticulo: stockRemate.codArticulo,
+                precioVenta: stockRemate.precioVenta,
+              }}
+            />
+          </>
         ) : null}
       </Modal>
     </CredixPage>

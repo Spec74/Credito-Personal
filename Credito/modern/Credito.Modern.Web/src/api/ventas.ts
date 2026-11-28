@@ -7,6 +7,9 @@ export interface ArticuloVentaRapida {
   denominacion: string
   precioVenta: number | null
   stock: number
+  /** Presente si el código resolvió una serie EN_ALMACEN (escaneo). */
+  serieArticuloId?: number | null
+  numeroSerie?: string | null
 }
 
 export interface TipoDocumentoVentaItem {
@@ -19,6 +22,7 @@ export interface PedidoLinea {
   articuloId: number
   cantidad: number
   descuento: number
+  serieArticuloId?: number | null
 }
 
 export interface RealizarPedidoResponse {

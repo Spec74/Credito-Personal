@@ -50,6 +50,11 @@ public sealed class VentaRapidaWriteService(IOptions<SqlDatabaseOptions> options
                 return ("Cada línea debe tener articuloId y cantidad >= 1.", null);
             }
 
+            if (pedido.SerieArticuloId is int seriePedida && seriePedida > 0 && pedido.Cantidad != 1)
+            {
+                return ("Una línea con serie escaneada debe tener cantidad 1.", null);
+            }
+
             var articulo = await connection.QueryFirstOrDefaultAsync<ArticuloPrecioRow>(
                 new CommandDefinition(
                     """
@@ -71,26 +76,56 @@ public sealed class VentaRapidaWriteService(IOptions<SqlDatabaseOptions> options
                 return ($"No existe artículo {pedido.ArticuloId} con lista de precios activa.", null);
             }
 
-            var series = (await connection.QueryAsync<int>(
-                new CommandDefinition(
-                    """
-                    SELECT TOP (@Cantidad) SerieArticuloId
-                    FROM ALMACEN.SerieArticulo
-                    WHERE ArticuloId = @ArticuloId
-                      AND EstadoId = @EstadoId
-                    ORDER BY SerieArticuloId;
-                    """,
-                    new
-                    {
-                        pedido.ArticuloId,
-                        pedido.Cantidad,
-                        EstadoId = SerieEnAlmacen,
-                    },
-                    cancellationToken: cancellationToken)).ConfigureAwait(false)).ToList();
-
-            if (series.Count < pedido.Cantidad)
+            List<int> series;
+            if (pedido.SerieArticuloId is int serieId && serieId > 0)
             {
-                return ($"Stock insuficiente para el artículo {pedido.ArticuloId}.", null);
+                var okSerie = await connection.ExecuteScalarAsync<int?>(
+                    new CommandDefinition(
+                        """
+                        SELECT TOP (1) SerieArticuloId
+                        FROM ALMACEN.SerieArticulo
+                        WHERE SerieArticuloId = @SerieArticuloId
+                          AND ArticuloId = @ArticuloId
+                          AND EstadoId = @EstadoId;
+                        """,
+                        new
+                        {
+                            SerieArticuloId = serieId,
+                            pedido.ArticuloId,
+                            EstadoId = SerieEnAlmacen,
+                        },
+                        cancellationToken: cancellationToken)).ConfigureAwait(false);
+
+                if (okSerie is null)
+                {
+                    return ($"La serie {serieId} no está EN_ALMACEN para el artículo {pedido.ArticuloId}.", null);
+                }
+
+                series = [serieId];
+            }
+            else
+            {
+                series = (await connection.QueryAsync<int>(
+                    new CommandDefinition(
+                        """
+                        SELECT TOP (@Cantidad) SerieArticuloId
+                        FROM ALMACEN.SerieArticulo
+                        WHERE ArticuloId = @ArticuloId
+                          AND EstadoId = @EstadoId
+                        ORDER BY SerieArticuloId;
+                        """,
+                        new
+                        {
+                            pedido.ArticuloId,
+                            pedido.Cantidad,
+                            EstadoId = SerieEnAlmacen,
+                        },
+                        cancellationToken: cancellationToken)).ConfigureAwait(false)).ToList();
+
+                if (series.Count < pedido.Cantidad)
+                {
+                    return ($"Stock insuficiente para el artículo {pedido.ArticuloId}.", null);
+                }
             }
 
             var precio = articulo.Precio;
