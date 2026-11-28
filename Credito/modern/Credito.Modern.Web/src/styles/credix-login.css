@@ -45,9 +45,10 @@ html:has(.login-page) body,
 
   position: relative;
   width: 100%;
+  height: 100vh;
+  height: 100dvh;
   min-height: 100vh;
   min-height: 100dvh;
-  height: 100%;
   background-color: var(--color-surface);
   overflow: hidden;
   display: flex;
@@ -191,8 +192,9 @@ html[data-theme='dark'] .circle-bottom-left {
   color: #ffffff;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  padding: clamp(1.75rem, 5vh, 3.25rem) clamp(1.5rem, 3vw, 3rem) 0 clamp(2rem, 10vw, 10rem);
+  justify-content: center;
+  padding: clamp(2rem, 6vh, 4rem) clamp(1.5rem, 3vw, 3rem) clamp(2rem, 6vh, 4rem)
+    clamp(2rem, 10vw, 10rem);
 }
 
 .welcome-brand-stack {
@@ -219,13 +221,15 @@ html[data-theme='dark'] .circle-bottom-left {
   margin-bottom: clamp(0.9rem, 2vh, 1.25rem);
 }
 
-.welcome-brand-logo .credix-brand-logo__plate {
+/* Sin placa blanca: el PNG ya trae alpha. */
+.welcome-brand-logo .credix-brand-logo__plate,
+.login-page .credix-brand-logo--on-dark .credix-brand-logo__plate {
   display: flex;
   width: 100%;
-  padding: 0.55rem 0.7rem;
-  background: rgba(255, 255, 255, 0.97);
-  border-radius: 12px;
-  box-shadow: 0 10px 28px rgba(4, 24, 40, 0.22);
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .welcome-brand-logo .credix-brand-logo__img {

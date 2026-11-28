@@ -161,7 +161,7 @@ const WelcomeBrandStack = memo(({ phrase, className }: { phrase: string; classNa
   <div className={['welcome-brand-stack', className].filter(Boolean).join(' ')}>
     <h1 className="welcome-title">BIENVENIDO A</h1>
     <div className="welcome-brand-stack__logo">
-      <BrandLogo className="welcome-brand-logo" onDark fluid priority />
+      <BrandLogo className="welcome-brand-logo" fluid priority />
     </div>
     <p className="welcome-phrase">{phrase}</p>
   </div>
