@@ -1,47 +1,346 @@
-import { useEffect, useState } from 'react'
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { BankOutlined, LockOutlined, UserOutlined } from '@ant-design/icons'
-import { Alert, Button, Checkbox, Form, Grid, Input, Select, Spin } from 'antd'
+import { Spin } from 'antd'
 import { fetchOficinas } from '../api/oficinas'
 import { ApiError } from '../api/errors'
 import { getAuthLoginErrorMessage } from '../auth/authLoginError'
 import { useAuth } from '../auth/useAuth'
 import { saveLoginProfile } from '../auth/sessionProfile'
 import { BrandLogo } from '../components/brand/BrandLogo'
+import { CredixColorSchemeToggle } from '../components/layout/CredixColorSchemeToggle'
 import { branding } from '../config/branding'
+import { useCredixColorScheme } from '../theme/CredixColorSchemeProvider'
 import { fetchClientPublicIp } from '../utils/clientIp'
 import { parseLoginOficinaId } from '../utils/sucursalRed'
-import { CredixColorSchemeToggle } from '../components/layout/CredixColorSchemeToggle'
-import { pickLoginSaludoDia } from '../utils/loginSaludo'
 import '../styles/credix-login.css'
 
-interface LoginFormValues {
-  nombreUsuario: string
-  clave: string
-  oficinaId: number
-  recordar?: boolean
+const BUSINESS_QUOTES = Object.freeze([
+  {
+    welcome:
+      'El éxito en los negocios no se mide por lo que logras, sino por la disciplina, la visión y la constancia con la que construyes cada día.',
+    subtitle: 'Impulsa tu visión y transforma cada desafío en oportunidad.',
+  },
+  {
+    welcome:
+      'Las grandes empresas nacen de decisiones valientes, liderazgo íntegro y el compromiso inquebrantable de superar tus propios límites.',
+    subtitle: 'El liderazgo comienza con una decisión firme hoy.',
+  },
+  {
+    welcome:
+      'La excelencia no es un acto aislado, es un hábito estratégico que convierte las ideas ambiciosas en resultados extraordinarios.',
+    subtitle: 'Construye hoy los resultados de tu próximo gran logro.',
+  },
+  {
+    welcome:
+      'Innovar es ver lo que todos ven y pensar lo que nadie se atreve; el éxito pertenece a quienes ejecutan con enfoque y determinación.',
+    subtitle: 'Enfoque, estrategia y acción para alcanzar la cima.',
+  },
+])
+
+type OfficeOption = { oficinaId: number; label: string }
+
+function useDismiss(ref: RefObject<HTMLElement | null>, isOpen: boolean, onClose: () => void) {
+  useEffect(() => {
+    if (!isOpen) return undefined
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        onClose()
+      }
+    }
+
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [ref, isOpen, onClose])
 }
 
-function telefonoSoporte(raw: string): { href: string; label: string } {
-  const digits = raw.replace(/\D/g, '')
-  const label =
-    digits.length === 9 ? `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}` : raw
-  return { href: `tel:+51${digits}`, label }
+const Icons = {
+  User: memo(() => (
+    <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" aria-hidden="true">
+      <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z" />
+    </svg>
+  )),
+  Lock: memo(() => (
+    <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" aria-hidden="true">
+      <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
+    </svg>
+  )),
+  Office: memo(() => (
+    <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" aria-hidden="true">
+      <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z" />
+    </svg>
+  )),
+  EyeOpen: memo(() => (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width="21"
+      height="21"
+      aria-hidden="true"
+    >
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )),
+  EyeOff: memo(() => (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width="21"
+      height="21"
+      aria-hidden="true"
+    >
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+      <line x1="1" y1="1" x2="23" y2="23" />
+    </svg>
+  )),
+  ChevronDown: memo(() => (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width="18"
+      height="18"
+      aria-hidden="true"
+    >
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  )),
+  Check: memo(({ size = 17, strokeWidth = 2.5 }: { size?: number; strokeWidth?: number }) => (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width={size}
+      height={size}
+      aria-hidden="true"
+    >
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  )),
 }
+
+const DecorativeBackground = memo(() => (
+  <div aria-hidden="true">
+    <div className="circle circle-main" />
+    <div className="circle circle-bottom-left" />
+    <div className="circle circle-bottom-center" />
+    <div className="circle circle-bottom-right" />
+  </div>
+))
+
+const WelcomeHero = memo(({ brandLine, description }: { brandLine: string; description: string }) => (
+  <section className="left-section" aria-label="Bienvenida corporativa">
+    <div className="welcome-content">
+      <div className="welcome-brand">
+        <BrandLogo className="welcome-brand__logo" onDark priority />
+      </div>
+      <h1 className="welcome-title">BIENVENIDO</h1>
+      <h2 className="welcome-subtitle">{brandLine}</h2>
+      <p className="welcome-description">{description}</p>
+    </div>
+  </section>
+))
+
+const OfficeSelect = memo(
+  ({
+    options,
+    value,
+    hasError,
+    loading,
+    disabled,
+    onChange,
+  }: {
+    options: OfficeOption[]
+    value: number | null
+    hasError: boolean
+    loading?: boolean
+    disabled?: boolean
+    onChange: (oficinaId: number) => void
+  }) => {
+    const [isOpen, setIsOpen] = useState(false)
+    const [focusedIndex, setFocusedIndex] = useState(-1)
+    const containerRef = useRef<HTMLDivElement>(null)
+
+    const closeMenu = useCallback(() => {
+      setIsOpen(false)
+      setFocusedIndex(-1)
+    }, [])
+
+    useDismiss(containerRef, isOpen, closeMenu)
+
+    const selected = options.find((o) => o.oficinaId === value) ?? null
+
+    const handleSelect = useCallback(
+      (option: OfficeOption) => {
+        onChange(option.oficinaId)
+        closeMenu()
+      },
+      [onChange, closeMenu],
+    )
+
+    const handleKeyDown = useCallback(
+      (e: ReactKeyboardEvent) => {
+        if (disabled || options.length === 0) return
+
+        if (
+          !isOpen &&
+          (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ')
+        ) {
+          e.preventDefault()
+          setIsOpen(true)
+          const currentIdx = options.findIndex((o) => o.oficinaId === value)
+          setFocusedIndex(currentIdx >= 0 ? currentIdx : 0)
+          return
+        }
+
+        if (!isOpen) return
+
+        switch (e.key) {
+          case 'ArrowDown':
+            e.preventDefault()
+            setFocusedIndex((prev) => (prev + 1) % options.length)
+            break
+          case 'ArrowUp':
+            e.preventDefault()
+            setFocusedIndex((prev) => (prev - 1 + options.length) % options.length)
+            break
+          case 'Enter':
+          case ' ':
+            e.preventDefault()
+            if (focusedIndex >= 0 && options[focusedIndex]) {
+              handleSelect(options[focusedIndex])
+            }
+            break
+          default:
+            break
+        }
+      },
+      [isOpen, options, value, focusedIndex, handleSelect, disabled],
+    )
+
+    let valueLabel: ReactNode = 'Seleccione oficina'
+    if (loading) valueLabel = 'Cargando oficinas…'
+    else if (selected) valueLabel = selected.label
+    else if (options.length === 0) valueLabel = 'Sin oficinas'
+
+    return (
+      <div className="custom-select-wrapper" ref={containerRef}>
+        <button
+          type="button"
+          role="combobox"
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          aria-controls="office-listbox"
+          aria-label="Seleccionar oficina"
+          disabled={disabled || loading || options.length === 0}
+          className={`custom-select-trigger ${isOpen ? 'is-open' : ''} ${hasError ? 'has-error' : ''}`}
+          onClick={() => setIsOpen((prev) => !prev)}
+          onKeyDown={handleKeyDown}
+        >
+          <span className="input-icon">
+            <Icons.Office />
+          </span>
+          <span className={`custom-select-value ${!selected ? 'is-placeholder' : ''}`}>
+            {valueLabel}
+          </span>
+          <span className={`select-arrow ${isOpen ? 'is-open' : ''}`}>
+            <Icons.ChevronDown />
+          </span>
+        </button>
+
+        {isOpen && options.length > 0 ? (
+          <ul
+            id="office-listbox"
+            className="custom-select-menu"
+            role="listbox"
+            aria-label="Opciones de oficina"
+          >
+            {options.map((item, idx) => {
+              const isSelected = value === item.oficinaId
+              const isFocused = focusedIndex === idx
+              return (
+                <li
+                  key={item.oficinaId}
+                  role="option"
+                  aria-selected={isSelected}
+                  className={`custom-select-option ${isSelected ? 'is-selected' : ''} ${isFocused ? 'is-focused' : ''}`}
+                  onMouseEnter={() => setFocusedIndex(idx)}
+                  onClick={() => handleSelect(item)}
+                >
+                  <span>{item.label}</span>
+                  {isSelected ? (
+                    <span className="option-check">
+                      <Icons.Check />
+                    </span>
+                  ) : null}
+                </li>
+              )
+            })}
+          </ul>
+        ) : null}
+      </div>
+    )
+  },
+)
 
 export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { isAuthenticated, isLoading, login } = useAuth()
-  const screens = Grid.useBreakpoint()
-  const isCompact = screens.md !== true
+  const { resolved } = useCredixColorScheme()
+
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [oficinaId, setOficinaId] = useState<number | null>(null)
+  const [rememberMe, setRememberMe] = useState(true)
+  const [showPassword, setShowPassword] = useState(false)
+  const [officeError, setOfficeError] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [clientIp, setClientIp] = useState<string | null>(null)
   const [ipResolved, setIpResolved] = useState(false)
-  const [form] = Form.useForm<LoginFormValues>()
-  const [saludoDia] = useState(() => pickLoginSaludoDia())
+
+  const quote = useMemo(
+    () => BUSINESS_QUOTES[Math.floor(Math.random() * BUSINESS_QUOTES.length)]!,
+    [],
+  )
 
   const oficinasQuery = useQuery({
     queryKey: ['oficinas'],
@@ -50,6 +349,16 @@ export function LoginPage() {
   })
 
   const from = (location.state as { from?: string } | null)?.from ?? '/inicio'
+  const oficinaPrefill = parseLoginOficinaId(location.search)
+
+  const officeOptions: OfficeOption[] = useMemo(
+    () =>
+      (oficinasQuery.data ?? []).map((o) => ({
+        oficinaId: o.oficinaId,
+        label: o.denominacion?.trim() || `Oficina ${o.oficinaId}`,
+      })),
+    [oficinasQuery.data],
+  )
 
   useEffect(() => {
     let cancelled = false
@@ -70,27 +379,84 @@ export function LoginPage() {
     }
   }, [isLoading, isAuthenticated, from, navigate])
 
-  const oficinaPrefill = parseLoginOficinaId(location.search)
-
   useEffect(() => {
     const list = oficinasQuery.data
-    if (!list?.length) {
-      return
-    }
+    if (!list?.length) return
+    if (oficinaId != null && list.some((o) => o.oficinaId === oficinaId)) return
     if (oficinaPrefill > 0 && list.some((o) => o.oficinaId === oficinaPrefill)) {
-      form.setFieldValue('oficinaId', oficinaPrefill)
-      return
-    }
-    if (form.getFieldValue('oficinaId')) {
+      setOficinaId(oficinaPrefill)
       return
     }
     const principal = list.find((o) => o.indPrincipal) ?? list[0]
-    form.setFieldValue('oficinaId', principal.oficinaId)
-  }, [oficinasQuery.data, form, oficinaPrefill])
+    setOficinaId(principal.oficinaId)
+  }, [oficinasQuery.data, oficinaId, oficinaPrefill])
+
+  const oficinasError = oficinasQuery.isError
+    ? oficinasQuery.error instanceof ApiError
+      ? oficinasQuery.error.message
+      : 'No se pudo cargar oficinas. Compruebe la conexión con la API o recargue la página.'
+    : null
+
+  const handleSubmit = useCallback(
+    async (e: FormEvent) => {
+      e.preventDefault()
+      setError(null)
+
+      if (!oficinaId || oficinaId < 1) {
+        setOfficeError(true)
+        return
+      }
+      if (!username.trim()) {
+        setError('Ingrese su usuario')
+        return
+      }
+      if (!password) {
+        setError('Ingrese su contraseña')
+        return
+      }
+
+      setSubmitting(true)
+      try {
+        let ip = clientIp
+        if (!ipResolved) {
+          ip = await fetchClientPublicIp()
+          setClientIp(ip)
+          setIpResolved(true)
+        }
+        await login({
+          nombreUsuario: username.trim(),
+          clave: password,
+          oficinaId,
+          clienteAcceso: ip ?? null,
+          recordarSesion: rememberMe,
+        })
+        const oficinaLabel =
+          officeOptions.find((o) => o.oficinaId === oficinaId)?.label ?? `Oficina ${oficinaId}`
+        saveLoginProfile(username.trim(), oficinaLabel)
+        navigate(from, { replace: true })
+      } catch (err) {
+        setError(getAuthLoginErrorMessage(err))
+      } finally {
+        setSubmitting(false)
+      }
+    },
+    [
+      oficinaId,
+      username,
+      password,
+      clientIp,
+      ipResolved,
+      login,
+      rememberMe,
+      officeOptions,
+      navigate,
+      from,
+    ],
+  )
 
   if (isLoading) {
     return (
-      <div className="credix-login is-boot" translate="no">
+      <div className="login-page is-boot" translate="no" data-scheme={resolved}>
         <Spin size="large" />
       </div>
     )
@@ -100,176 +466,124 @@ export function LoginPage() {
     return <Navigate to={from} replace />
   }
 
-  const soporte = telefonoSoporte(branding.supportPhone)
-
-  const oficinaOptions = (oficinasQuery.data ?? []).map((o) => ({
-    value: o.oficinaId,
-    label: o.denominacion ?? `Oficina ${o.oficinaId}`,
-  }))
-
-  const oficinasError = oficinasQuery.isError
-    ? oficinasQuery.error instanceof ApiError
-      ? oficinasQuery.error.message
-      : 'No se pudo cargar oficinas. Compruebe la conexión con la API o recargue la página.'
-    : null
-
-  const onFinish = async (values: LoginFormValues) => {
-    setError(null)
-    setSubmitting(true)
-    try {
-      let ip = clientIp
-      if (!ipResolved) {
-        ip = await fetchClientPublicIp()
-        setClientIp(ip)
-        setIpResolved(true)
-      }
-      await login({
-        nombreUsuario: values.nombreUsuario.trim(),
-        clave: values.clave,
-        oficinaId: values.oficinaId,
-        clienteAcceso: ip ?? null,
-        recordarSesion: values.recordar === true,
-      })
-      const oficinaLabel =
-        oficinaOptions.find((o) => o.value === values.oficinaId)?.label ??
-        `Oficina ${values.oficinaId}`
-      saveLoginProfile(values.nombreUsuario.trim(), oficinaLabel)
-      navigate(from, { replace: true })
-    } catch (err) {
-      setError(getAuthLoginErrorMessage(err))
-    } finally {
-      setSubmitting(false)
-    }
-  }
+  const brandLine = `${branding.companyLine1} ${branding.companyName}`.toUpperCase()
 
   return (
-    <main className="credix-login" translate="no">
-      <div className="credix-login-shell">
-        <div className="credix-login-orbs" aria-hidden>
-          <span className="credix-login-orb credix-login-orb--a" />
-          <span className="credix-login-orb credix-login-orb--b" />
-          <span className="credix-login-orb credix-login-orb--c" />
-          <span className="credix-login-orb credix-login-orb--d" />
-        </div>
+    <main className="login-page" translate="no" data-scheme={resolved}>
+      <DecorativeBackground />
 
-        {/* Izquierda: solo atmósfera + bienvenida (logo vive en el formulario). */}
-        <aside className="credix-login-stage" aria-label="Bienvenida">
-          <p className="credix-login-stage__welcome">Bienvenido</p>
-          <p className="credix-login-stage__hello">
-            {saludoDia.saludo}. {saludoDia.linea}
-          </p>
-        </aside>
+      <div className="login-theme-toggle">
+        <CredixColorSchemeToggle compact />
+      </div>
 
-        <section className="credix-login-panel">
-          <div className="credix-login-panel__top">
-            <CredixColorSchemeToggle variant="segmented" />
-          </div>
+      <div className="login-container">
+        <WelcomeHero brandLine={brandLine} description={quote.welcome} />
 
-          <div className="credix-login-panel__body">
-            <header className="credix-login-form__header">
-              <div className="credix-login-form__brand">
-                <BrandLogo className="credix-login-form__logo" fluid priority />
-              </div>
-              <h1 className="credix-login-form__title">Iniciar sesión</h1>
-              <div className="credix-login-form__alerts" aria-live="polite">
-                {oficinasError ? (
-                  <Alert
-                    type="warning"
-                    showIcon
-                    banner
-                    className="credix-login-form__alert"
-                    title="Oficinas no disponibles"
-                    action={
-                      <Button size="small" onClick={() => void oficinasQuery.refetch()}>
-                        Reintentar
-                      </Button>
-                    }
-                  />
-                ) : null}
-                {error ? (
-                  <Alert type="error" banner showIcon title={error} className="credix-login-form__alert" />
-                ) : null}
+        <section className="right-section" aria-label="Formulario de acceso">
+          <div className="form-wrapper">
+            <header className="mobile-brand-header">
+              <div className="mobile-logo-badge">
+                <BrandLogo className="mobile-logo-badge__logo" fluid priority />
               </div>
             </header>
 
-            <Form<LoginFormValues>
-              form={form}
-              layout="vertical"
-              size="large"
-              className="credix-login-form__fields"
-              onFinish={onFinish}
-              requiredMark={false}
-              initialValues={{ recordar: true }}
-            >
-              <Form.Item
-                name="nombreUsuario"
-                rules={[{ required: true, message: 'Ingrese su usuario' }]}
-              >
-                <Input
+            <h2 className="signin-title">Iniciar sesión</h2>
+            <p className="signin-subtitle">{quote.subtitle}</p>
+
+            {oficinasError ? (
+              <div className="login-alert login-alert--warn" role="alert">
+                <span>{oficinasError}</span>
+                <button type="button" onClick={() => void oficinasQuery.refetch()}>
+                  Reintentar
+                </button>
+              </div>
+            ) : null}
+            {error ? (
+              <div className="login-alert login-alert--error" role="alert">
+                {error}
+              </div>
+            ) : null}
+
+            <form onSubmit={(e) => void handleSubmit(e)} className="signin-form" noValidate>
+              <div className="input-group">
+                <span className="input-icon">
+                  <Icons.User />
+                </span>
+                <input
+                  type="text"
+                  name="username"
                   autoComplete="username"
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck={false}
-                  autoFocus={!isCompact}
-                  aria-label="Usuario"
                   placeholder="Usuario"
-                  prefix={<UserOutlined aria-hidden />}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                  disabled={submitting}
                 />
-              </Form.Item>
-              <Form.Item name="clave" rules={[{ required: true, message: 'Ingrese su contraseña' }]}>
-                <Input.Password
+              </div>
+
+              <div className="input-group">
+                <span className="input-icon">
+                  <Icons.Lock />
+                </span>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
                   autoComplete="current-password"
-                  aria-label="Contraseña"
                   placeholder="Contraseña"
-                  prefix={<LockOutlined aria-hidden />}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  disabled={submitting}
                 />
-              </Form.Item>
-              <Form.Item
-                name="oficinaId"
-                rules={[{ required: true, message: 'Seleccione oficina' }]}
+                <button
+                  type="button"
+                  className="show-btn"
+                  onClick={() => setShowPassword((p) => !p)}
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                >
+                  {showPassword ? <Icons.EyeOff /> : <Icons.EyeOpen />}
+                </button>
+              </div>
+
+              <OfficeSelect
+                options={officeOptions}
+                value={oficinaId}
+                hasError={officeError}
+                loading={oficinasQuery.isLoading}
+                disabled={submitting}
+                onChange={(id) => {
+                  setOficinaId(id)
+                  setOfficeError(false)
+                }}
+              />
+
+              <div className="options-row">
+                <label className="remember-label">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    disabled={submitting}
+                  />
+                  <span className="custom-checkbox">
+                    {rememberMe ? <Icons.Check size={12} strokeWidth={3} /> : null}
+                  </span>
+                  <span>Recordarme</span>
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                className="btn-primary"
+                disabled={submitting || (officeOptions.length === 0 && !oficinasQuery.isLoading)}
               >
-                <Select
-                  showSearch={!isCompact}
-                  optionFilterProp="label"
-                  prefix={<BankOutlined aria-hidden />}
-                  loading={oficinasQuery.isLoading}
-                  aria-label="Oficina"
-                  placeholder={
-                    oficinasQuery.isLoading
-                      ? 'Cargando oficinas…'
-                      : oficinaOptions.length
-                        ? 'Oficina'
-                        : 'Sin oficinas'
-                  }
-                  options={oficinaOptions}
-                  listHeight={isCompact ? 220 : 256}
-                  getPopupContainer={(node) => node.parentElement ?? document.body}
-                  notFoundContent={
-                    oficinasQuery.isLoading ? <Spin size="small" /> : (oficinasError ?? 'No hay datos')
-                  }
-                />
-              </Form.Item>
-
-              <Form.Item name="recordar" valuePropName="checked" className="credix-login-form__remember">
-                <Checkbox>Recordarme</Checkbox>
-              </Form.Item>
-
-              <Button
-                type="primary"
-                htmlType="submit"
-                block
-                className="credix-login-form__submit"
-                loading={submitting}
-                disabled={oficinaOptions.length === 0 && !oficinasQuery.isLoading}
-              >
-                Iniciar sesión
-              </Button>
-            </Form>
-
-            <p className="credix-login-form__foot">
-              ¿No es colaborador? Acérquese a una agencia.{' '}
-              <a href={soporte.href}>{soporte.label}</a>
-            </p>
+                {submitting ? 'Ingresando…' : 'Iniciar sesión'}
+              </button>
+            </form>
           </div>
         </section>
       </div>
