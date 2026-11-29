@@ -6,7 +6,6 @@ import {
   Empty,
   Grid,
   Input,
-  Modal,
   Select,
   Spin,
   Table,
@@ -20,6 +19,7 @@ import {
   type DashboardMoraTipo,
 } from '../../api/dashboard'
 import { ApiError } from '../../api/errors'
+import { CredixModal } from '../credix/CredixModal'
 import { formatMoney } from '../../utils/formatMoney'
 import { openSpaInformeInNewTab } from '../../utils/spaReportNavigation'
 
@@ -173,13 +173,12 @@ export function DashboardClientesMoraModal({ open, tipoInicial, onClose }: Props
   }, [abrirCreditosPersona, isMobile])
 
   return (
-    <Modal
+    <CredixModal
       open={open}
       onCancel={onClose}
       title="Clientes en mora"
       width={isMobile ? '100%' : 980}
       footer={null}
-      destroyOnHidden
       centered={!isMobile}
       className={`dash-mora-modal${isMobile ? ' dash-mora-modal--mobile' : ''}`}
       styles={{
@@ -279,7 +278,7 @@ export function DashboardClientesMoraModal({ open, tipoInicial, onClose }: Props
           }}
         />
       )}
-    </Modal>
+    </CredixModal>
   )
 }
 

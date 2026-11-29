@@ -1,5 +1,5 @@
-import { Modal } from 'antd'
 import type { AsignarCajaResult } from '../../../api/cajaAsignacion'
+import { CajaModal } from '../../../components/caja/CajaModal'
 import { AsignarCajaForm } from './asignarcajaform'
 
 type Props = {
@@ -11,13 +11,12 @@ type Props = {
 
 export function AsignarCajaModal({ open, oficinaId, onClose, onSuccess }: Props) {
   return (
-    <Modal
+    <CajaModal
       className="caja-asignar-modal"
       title="Asignar caja"
       open={open}
       onCancel={onClose}
       footer={null}
-      destroyOnHidden
       width={480}
     >
       {open ? (
@@ -28,6 +27,6 @@ export function AsignarCajaModal({ open, oficinaId, onClose, onSuccess }: Props)
           onSuccess={onSuccess}
         />
       ) : null}
-    </Modal>
+    </CajaModal>
   )
 }

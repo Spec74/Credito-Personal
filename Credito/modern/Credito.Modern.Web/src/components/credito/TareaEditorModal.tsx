@@ -5,7 +5,6 @@ import {
   Checkbox,
   Form,
   Input,
-  Modal,
   Progress,
   Select,
   Space,
@@ -23,6 +22,7 @@ import { formatMoney } from '../../utils/formatMoney'
 import { TareasBuscarCredito } from './TareasBuscarCredito'
 import type { CreditoTareaBuscar } from '../../api/tareas'
 import { FIELD_MAX } from '../../validation/formRules'
+import { CredixModal } from '../credix/CredixModal'
 
 const { Paragraph, Text } = Typography
 
@@ -107,13 +107,12 @@ export function TareaEditorModal({
   }
 
   return (
-    <Modal
+    <CredixModal
       className="credito-tareas-modal"
       title={editId > 0 ? `Tarea #${editId}` : 'Nueva tarea'}
       open={open}
       onCancel={onClose}
       width={720}
-      destroyOnClose
       footer={
         <Space wrap className="credito-tareas-modal__footer">
           <Button onClick={onClose}>Cancelar</Button>
@@ -276,6 +275,6 @@ export function TareaEditorModal({
           )}
         </>
       )}
-    </Modal>
+    </CredixModal>
   )
 }

@@ -10,7 +10,6 @@ import {
   Form,
   Input,
   InputNumber,
-  Modal,
   Radio,
   Select,
   Space,
@@ -45,6 +44,7 @@ import { crearSolicitudPrendaria, guardarBienesPrendario } from '../../api/prend
 import { InformeExportBar } from '../../components/informes/InformeExportBar'
 import {
   CredixDataTable,
+  CredixModal,
   CredixPage,
   CredixPanel,
   CredixWorkCanvas,
@@ -1603,12 +1603,11 @@ export function SimuladorCreditoPage() {
         )}
       />
 
-      <Modal
+      <CredixModal
         title="Alta rápida de persona"
         open={altaRapidaOpen}
         onCancel={() => setAltaRapidaOpen(false)}
         footer={null}
-        destroyOnHidden
       >
         <CrearPersonaRapidaModal
           initialDni={
@@ -1624,7 +1623,7 @@ export function SimuladorCreditoPage() {
             message.success('Persona registrada. Ya puede crear la solicitud.')
           }}
         />
-      </Modal>
+      </CredixModal>
     </CredixPage>
   )
 }

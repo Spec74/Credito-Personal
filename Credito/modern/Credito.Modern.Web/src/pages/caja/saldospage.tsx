@@ -9,7 +9,6 @@ import {
 import {
   Alert,
   Button,
-  Modal,
   Spin,
   Tabs,
   Tag,
@@ -43,6 +42,7 @@ import {
   CredixPanel,
   CredixTotalsRow,
   CredixWideTable,
+  credixError,
   type CredixStatItem,
   type CredixTotals,
 } from '../../components/credix'
@@ -436,7 +436,7 @@ export function SaldosPage() {
       return
     }
     if (descuadreResumenCierre) {
-      Modal.error({
+      credixError({
         title: 'No se puede iniciar el conteo',
         content: descuadreResumenCierre,
       })

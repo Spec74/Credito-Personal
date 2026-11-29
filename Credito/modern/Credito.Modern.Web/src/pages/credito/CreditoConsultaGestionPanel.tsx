@@ -10,7 +10,6 @@ import {
   Form,
   Input,
   InputNumber,
-  Modal,
   Radio,
   Row,
   Select,
@@ -47,7 +46,7 @@ import {
   type PrendaItem,
 } from '../../api/creditoGestion'
 import { PrendasEditor } from '../../components/credito/PrendasEditor'
-import { CredixDataTable } from '../../components/credix'
+import { CredixDataTable, CredixModal } from '../../components/credix'
 import { prendaAItem, prendaVacia, prendasValidas, validarPrendasForm } from '../../utils/prendas'
 import { abrirWhatsAppPrendario } from '../../utils/prendarioWhatsapp'
 import {
@@ -1043,7 +1042,7 @@ export function CreditoConsultaGestionPanel({
       ) : null}
       </div>
 
-      <Modal
+      <CredixModal
         title="Nuevo aval"
         open={modalNuevoAval}
         onCancel={() => setModalNuevoAval(false)}
@@ -1111,9 +1110,9 @@ export function CreditoConsultaGestionPanel({
             />
           </Form.Item>
         </Form>
-      </Modal>
+      </CredixModal>
 
-      <Modal
+      <CredixModal
         title="Observar crédito"
         open={modalObservar}
         onCancel={() => setModalObservar(false)}
@@ -1137,9 +1136,9 @@ export function CreditoConsultaGestionPanel({
           value={observacion}
           onChange={(e) => setObservacion(e.target.value)}
         />
-      </Modal>
+      </CredixModal>
 
-      <Modal
+      <CredixModal
         title="Condonar crédito"
         open={modalCondonar}
         onCancel={() => setModalCondonar(false)}
@@ -1285,9 +1284,9 @@ export function CreditoConsultaGestionPanel({
             />
           </Form.Item>
         </div>
-      </Modal>
+      </CredixModal>
 
-      <Modal
+      <CredixModal
         title="Nuevo cargo"
         open={modalCargo}
         onCancel={() => setModalCargo(false)}
@@ -1349,7 +1348,7 @@ export function CreditoConsultaGestionPanel({
             <Radio value="final">En la última cuota pendiente</Radio>
           </Radio.Group>
         </Form.Item>
-      </Modal>
+      </CredixModal>
     </>
   )
 }

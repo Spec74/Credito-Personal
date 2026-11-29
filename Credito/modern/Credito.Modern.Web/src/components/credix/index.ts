@@ -19,7 +19,12 @@ export { CredixDatePicker } from './CredixDatePicker'
 export { CredixSelect } from './CredixSelect'
 export { CredixArticuloSelect } from './CredixArticuloSelect'
 export { CredixModal } from './CredixModal'
-export { credixConfirm } from './credixConfirm'
+export {
+  credixConfirm,
+  credixSuccess,
+  credixWarning,
+  credixError,
+} from './credixConfirm'
 export { CredixWorkCanvas } from './CredixWorkCanvas'
 export { CredixQueue } from './CredixQueue'
 export { CredixRecord } from './CredixRecord'

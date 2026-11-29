@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Alert, Modal, Spin, Typography } from 'antd'
+import { Alert, Spin, Typography } from 'antd'
+import { CredixModal } from '../credix/CredixModal'
 import jsQR from 'jsqr'
 import { parseProductScanPayload } from '../../utils/productScanCode'
 import '../../styles/product-scan.css'
@@ -198,12 +199,11 @@ export function ProductScanCameraModal({ open, onClose, onScan }: Props) {
   }, [open])
 
   return (
-    <Modal
+    <CredixModal
       open={open}
       title="Escanear etiqueta"
       onCancel={onClose}
       footer={null}
-      destroyOnHidden
       width="min(440px, 96vw)"
       className="product-scan-modal"
       wrapClassName="credix-modal-operativo"
@@ -232,6 +232,6 @@ export function ProductScanCameraModal({ open, onClose, onScan }: Props) {
           </Text>
         </div>
       )}
-    </Modal>
+    </CredixModal>
   )
 }

@@ -7,7 +7,6 @@ import {
   Button,
   Input,
   InputNumber,
-  Modal,
   Space,
   Table,
   Tabs,
@@ -55,6 +54,7 @@ import { getCreditoEstadoMeta, resolverCreditoAccionesUi } from '../../utils/cre
 import { CreditoMoraModal } from '../../components/caja/CreditoMoraModal'
 import {
   CredixDataTable,
+  CredixModal,
   CredixPage,
   CredixPanel,
   type CredixStatItem,
@@ -804,7 +804,7 @@ export function ConsultaCreditoPage() {
         </CredixPanel>
       )}
 
-      <Modal
+      <CredixModal
         title={`Anular crédito ${activeId ?? ''}`}
         open={modalAnular}
         onCancel={() => {
@@ -858,9 +858,9 @@ export function ConsultaCreditoPage() {
           value={observacionAnular}
           onChange={(e) => setObservacionAnular(e.target.value)}
         />
-      </Modal>
+      </CredixModal>
 
-      <Modal
+      <CredixModal
         title={`Prorrogar crédito ${activeId ?? ''}`}
         open={modalProrrogar}
         onCancel={() => setModalProrrogar(false)}
@@ -883,9 +883,9 @@ export function ConsultaCreditoPage() {
             onChange={(v) => setDiasProrroga(v ?? 1)}
           />
         </Space>
-      </Modal>
+      </CredixModal>
 
-      <Modal
+      <CredixModal
         title={`Reprogramar crédito ${activeId ?? ''}`}
         open={modalReprogramar}
         onCancel={() => setModalReprogramar(false)}
@@ -941,7 +941,7 @@ export function ConsultaCreditoPage() {
             </ul>
           )}
         </Space>
-      </Modal>
+      </CredixModal>
 
       <CreditoMoraModal
         open={moraModalOpen}

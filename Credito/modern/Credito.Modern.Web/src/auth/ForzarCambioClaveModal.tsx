@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Alert, Form, Input, Modal, Typography, message } from 'antd'
+import { Alert, Form, Input, Typography, message } from 'antd'
+import { CredixModal } from '../components/credix/CredixModal'
 import { cambiarClave } from '../api/auth'
 import { ApiError } from '../api/errors'
 import { claveNuevaRule } from '../validation/formRules'
@@ -44,7 +45,7 @@ export function ForzarCambioClaveModal() {
   }
 
   return (
-    <Modal
+    <CredixModal
       open
       title="Cambio de clave obligatorio"
       closable={false}
@@ -55,7 +56,6 @@ export function ForzarCambioClaveModal() {
       confirmLoading={submitting}
       onOk={() => void onOk()}
       onCancel={() => logout()}
-      destroyOnHidden
     >
       <Paragraph type="secondary" style={{ marginBottom: 12 }}>
         Su clave es temporal. Debe definir una nueva (mínimo 8 caracteres, con letra y número)
@@ -93,6 +93,6 @@ export function ForzarCambioClaveModal() {
           <Input.Password autoComplete="new-password" />
         </Form.Item>
       </Form>
-    </Modal>
+    </CredixModal>
   )
 }

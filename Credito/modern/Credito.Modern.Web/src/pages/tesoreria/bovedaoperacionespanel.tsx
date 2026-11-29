@@ -7,7 +7,6 @@ import {
   Form,
   Input,
   InputNumber,
-  Modal,
   Select,
   Space,
   Typography,
@@ -34,7 +33,7 @@ import {
   type BovedaAbiertaDto,
   type BovedaTransferenciaPendiente,
 } from '../../api/boveda'
-import { confirmMoney, credixConfirm } from '../../components/credix'
+import { confirmMoney, credixConfirm, credixWarning } from '../../components/credix'
 import { formatFechaHora, toLegacyFechaTransferencia } from '../../utils/formatFecha'
 import { formatMoney } from '../../utils/formatMoney'
 import { moneyGreater } from '../../utils/money'
@@ -670,7 +669,7 @@ export function BovedaOperacionesPanel({
       ? validacionCierreTemporal.data
       : validacionCierre.data
     if (validacion?.puedeCerrar === false) {
-      Modal.warning({
+      credixWarning({
         title: 'Cierre bloqueado',
         content:
           validacion.mensaje ||

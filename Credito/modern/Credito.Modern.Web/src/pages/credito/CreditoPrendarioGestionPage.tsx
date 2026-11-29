@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalculatorOutlined, FilePdfOutlined, PlusOutlined, ShoppingOutlined, UploadOutlined, WhatsAppOutlined } from '@ant-design/icons'
-import { Alert, Button, Input, InputNumber, Modal, Select, Space, Tooltip, Typography, Upload, message } from 'antd'
+import { Alert, Button, Input, InputNumber, Select, Space, Tooltip, Typography, Upload, message } from 'antd'
 import {
   fetchCreditoContexto,
   fetchCreditosGrillaPersona,
@@ -32,7 +32,7 @@ import {
 } from '../../api/prendario'
 import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/useAuth'
-import { confirmMoney, CredixPage, CredixPanel, type CredixStatItem } from '../../components/credix'
+import { confirmMoney, CredixModal, CredixPage, CredixPanel, type CredixStatItem } from '../../components/credix'
 import { PrendaFotoThumb } from '../../components/credito/PrendaFotoThumb'
 import { PrendasEditor } from '../../components/credito/PrendasEditor'
 import { ProductoEtiquetaQr } from '../../components/ventas/ProductoEtiquetaQr'
@@ -806,7 +806,7 @@ export function CreditoPrendarioGestionPage() {
         </CredixPanel>
       ) : null}
 
-      <Modal
+      <CredixModal
         title={`Prorrogar crédito ${creditoId || ''}`}
         open={modalProrrogar}
         onCancel={() => setModalProrrogar(false)}
@@ -830,9 +830,9 @@ export function CreditoPrendarioGestionPage() {
           value={diasProrroga}
           onChange={(v) => setDiasProrroga(v ?? 7)}
         />
-      </Modal>
+      </CredixModal>
 
-      <Modal
+      <CredixModal
         title={
           modalCobro === 'renovar'
             ? `Renovar · crédito #${creditoId}`
@@ -941,9 +941,9 @@ export function CreditoPrendarioGestionPage() {
             </div>
           ) : null}
         </div>
-      </Modal>
+      </CredixModal>
 
-      <Modal
+      <CredixModal
         open={stockRemate != null}
         title="La prenda ya está en el punto de venta"
         className="credix-modal"
@@ -976,7 +976,7 @@ export function CreditoPrendarioGestionPage() {
             />
           </>
         ) : null}
-      </Modal>
+      </CredixModal>
     </CredixPage>
   )
 }

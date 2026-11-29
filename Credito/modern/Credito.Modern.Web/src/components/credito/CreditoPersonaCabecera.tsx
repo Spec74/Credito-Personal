@@ -5,7 +5,6 @@ import {
   Button,
   Dropdown,
   Input,
-  Modal,
   Space,
   Statistic,
   Tag,
@@ -29,6 +28,7 @@ import { depurarPersonaCredito, fetchPersonaCreditoFicha } from '../../api/credi
 import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/useAuth'
 import { cajaConfirm } from '../caja/cajaConfirm'
+import { CredixModal } from '../credix/CredixModal'
 import {
   puedeCrearSolicitudCreditoUi,
   puedeDepurarClienteCredito,
@@ -349,7 +349,7 @@ export function CreditoPersonaCabecera({
         </li>
       </ul>
 
-      <Modal
+      <CredixModal
         title="Depurar cliente"
         open={modalDepurar}
         onCancel={() => setModalDepurar(false)}
@@ -379,7 +379,7 @@ export function CreditoPersonaCabecera({
           value={obsDepurar}
           onChange={(e) => setObsDepurar(e.target.value)}
         />
-      </Modal>
+      </CredixModal>
     </header>
   )
 }

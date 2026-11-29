@@ -7,7 +7,6 @@ import {
   DatePicker,
   Empty,
   Input,
-  Modal,
   Select,
   Skeleton,
   Space,
@@ -37,6 +36,7 @@ import {
   CredixDataTable,
   CredixDatePicker,
   CredixFilterBar,
+  CredixModal,
   CredixPage,
   CredixPanel,
 } from '../../components/credix'
@@ -614,7 +614,7 @@ export function MorososEmpresaPage() {
         )}
       </CredixPanel>
 
-      <Modal
+      <CredixModal
         title="Exportar clientes morosos"
         open={exportOpen}
         onCancel={() => setExportOpen(false)}
@@ -622,7 +622,6 @@ export function MorososEmpresaPage() {
         cancelText="Cancelar"
         confirmLoading={excel.isPending}
         onOk={() => void excel.mutateAsync()}
-        destroyOnClose
       >
         <p className="morosos-export-desc">
           El archivo incluirá clientes cuya <strong>primera cuota vencida</strong> esté dentro del
@@ -648,7 +647,7 @@ export function MorososEmpresaPage() {
             />
           </label>
         </div>
-      </Modal>
+      </CredixModal>
     </CredixPage>
   )
 }

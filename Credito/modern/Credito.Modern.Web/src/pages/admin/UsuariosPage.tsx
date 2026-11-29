@@ -9,7 +9,6 @@ import {
   Form,
   Grid,
   Input,
-  Modal,
   Select,
   Space,
   Switch,
@@ -61,6 +60,7 @@ import {
   CredixDataTable,
   CredixDatePicker,
   credixConfirm,
+  credixSuccess,
 } from '../../components/credix'
 import { useAuth } from '../../auth/useAuth'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
@@ -233,7 +233,7 @@ export function UsuariosPage() {
 
   const mostrarCredenciales = (titulo: string, nombreUsuario: string, clave: string, extra?: string) => {
     const usuario = nombreUsuario.trim() || '—'
-    Modal.success({
+    credixSuccess({
       title: titulo,
       width: 440,
       content: (

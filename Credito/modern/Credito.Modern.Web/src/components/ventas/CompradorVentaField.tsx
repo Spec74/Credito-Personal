@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { UserAddOutlined } from '@ant-design/icons'
-import { Button, Modal, Space, Typography } from 'antd'
+import { Button, Space, Typography } from 'antd'
+import { CredixModal } from '../credix/CredixModal'
 import { ClienteBuscarAutoComplete } from '../caja/ClienteBuscarAutoComplete'
 import { dniFromSearchTerm } from '../caja/clienteBuscarResolve'
 import { CrearPersonaRapidaModal } from '../../pages/clientes/components/CrearPersonaRapidaModal'
@@ -58,12 +59,11 @@ export function CompradorVentaField({
       >
         Registrar comprador
       </Button>
-      <Modal
+      <CredixModal
         title="Registrar comprador"
         open={altaOpen}
         onCancel={() => setAltaOpen(false)}
         footer={null}
-        destroyOnHidden
       >
         <CrearPersonaRapidaModal
           initialDni={dniFromSearchTerm(termino)}
@@ -74,7 +74,7 @@ export function CompradorVentaField({
             setAltaOpen(false)
           }}
         />
-      </Modal>
+      </CredixModal>
     </>
   )
 }

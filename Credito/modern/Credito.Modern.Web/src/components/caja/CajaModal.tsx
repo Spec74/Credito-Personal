@@ -1,12 +1,13 @@
-import { Modal, type ModalProps } from 'antd'
+import type { ComponentProps } from 'react'
+import { CredixModal } from '../credix/CredixModal'
 
 const ROOT = 'caja-modal-root'
 
-export function CajaModal({ rootClassName, centered = true, ...props }: ModalProps) {
+type CredixModalProps = ComponentProps<typeof CredixModal>
+
+export function CajaModal({ rootClassName, ...props }: CredixModalProps) {
   return (
-    <Modal
-      centered={centered}
-      destroyOnClose
+    <CredixModal
       {...props}
       rootClassName={[ROOT, rootClassName].filter(Boolean).join(' ')}
     />

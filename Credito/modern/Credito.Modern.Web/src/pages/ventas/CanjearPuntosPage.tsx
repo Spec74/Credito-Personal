@@ -14,8 +14,6 @@ import {
 
   Input,
 
-  Modal,
-
   Space,
 
   Typography,
@@ -44,6 +42,7 @@ import { ApiError } from '../../api/errors'
 
 import {
   CredixDataTable,
+  CredixModal,
   CredixPage,
   CredixPanel,
   type CredixStatItem,
@@ -469,7 +468,7 @@ export function CanjearPuntosPage() {
 
 
 
-      <Modal
+      <CredixModal
 
         title="Canjear artículo"
 
@@ -521,7 +520,7 @@ export function CanjearPuntosPage() {
 
         )}
 
-      </Modal>
+      </CredixModal>
 
     </CredixPage>
 

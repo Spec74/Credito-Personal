@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { PlusOutlined, SearchOutlined, WhatsAppOutlined } from '@ant-design/icons'
-import { Alert, Badge, Button, Input, Modal, Space, Tag, Tooltip, Typography, message } from 'antd'
+import { Alert, Badge, Button, Input, Space, Tag, Tooltip, Typography, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
   enviarAvisosVencimientoPrendario,
@@ -19,7 +19,7 @@ import {
 } from '../../api/prendario'
 import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/useAuth'
-import { CredixDataTable, CredixPage, type CredixStatItem } from '../../components/credix'
+import { CredixDataTable, CredixModal, CredixPage, type CredixStatItem } from '../../components/credix'
 import { formatFecha, formatFechaHora } from '../../utils/formatFecha'
 import { formatMoney } from '../../utils/formatMoney'
 import { celularPrendarioEsValido } from '../../utils/prendarioWhatsapp'
@@ -445,7 +445,7 @@ export function CreditoPrendarioPage() {
             navigate(`/credito/prendario/gestionar/${row.personaId}?creditoId=${row.creditoId}`),
         })}
       />
-      <Modal
+      <CredixModal
         title="Avisos de vencimiento (3 días)"
         open={avisosOpen}
         onCancel={() => {
@@ -561,7 +561,7 @@ export function CreditoPrendarioPage() {
             },
           ]}
         />
-      </Modal>
+      </CredixModal>
     </CredixPage>
   )
 }

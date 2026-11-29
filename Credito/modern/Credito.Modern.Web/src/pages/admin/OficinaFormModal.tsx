@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Form, Grid, Input, Modal, Select, Switch, message } from 'antd'
+import { Form, Grid, Input, Select, Switch, message } from 'antd'
+import { CredixModal } from '../../components/credix'
 import { fetchCajaGestores } from '../../api/cajaMaestro'
 import { guardarOficina, type OficinaGestionRow } from '../../api/maestrosCrud'
 import { ApiError } from '../../api/errors'
@@ -85,14 +86,13 @@ export function OficinaFormModal({
   })
 
   return (
-    <Modal
+    <CredixModal
       title={editing ? `Editar oficina #${editing.oficinaId}` : 'Nueva oficina'}
       open={open}
       onCancel={onClose}
       onOk={() => form.submit()}
       confirmLoading={guardar.isPending}
       width={screens.md ? 760 : '100%'}
-      destroyOnHidden
       styles={{ body: { maxHeight: 'calc(100vh - 200px)', overflowY: 'auto' } }}
     >
       <Form
@@ -157,6 +157,6 @@ export function OficinaFormModal({
           />
         </Form.Item>
       </Form>
-    </Modal>
+    </CredixModal>
   )
 }

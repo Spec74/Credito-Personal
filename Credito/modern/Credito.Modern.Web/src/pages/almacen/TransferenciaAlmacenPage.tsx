@@ -8,7 +8,6 @@ import {
   Col,
   Form,
   Input,
-  Modal,
   Row,
   Select,
   Space,
@@ -32,7 +31,7 @@ import {
 } from '../../api/transferenciaAlmacen'
 import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/useAuth'
-import { CredixDataTable, CredixPage, CredixPanel, type CredixStatItem } from '../../components/credix'
+import { CredixDataTable, CredixModal, CredixPage, CredixPanel, type CredixStatItem } from '../../components/credix'
 import { formatFecha } from '../../utils/formatFecha'
 
 const { Paragraph, Text } = Typography
@@ -387,7 +386,7 @@ export function TransferenciaAlmacenPage() {
         ) : null}
       </Row>
 
-      <Modal
+      <CredixModal
         title="Nueva transferencia"
         open={nuevaOpen}
         onCancel={() => {
@@ -419,7 +418,7 @@ export function TransferenciaAlmacenPage() {
           showSearch
           optionFilterProp="label"
         />
-      </Modal>
+      </CredixModal>
     </CredixPage>
   )
 }

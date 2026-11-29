@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Form, InputNumber, Modal, Typography } from 'antd'
+import { Form, InputNumber, Typography } from 'antd'
+import { CajaModal } from '../../../components/caja/CajaModal'
+import { credixWarning } from '../../../components/credix'
 import { formatMoney } from '../../../utils/formatMoney'
 import { moneyGreater, roundMoney, sumMoney } from '../../../utils/money'
 
@@ -72,7 +74,7 @@ export function ConteoBilletesModal({
     const total = sumarConteo(values)
     const sobranteConfirm = Math.max(0, roundMoney(total - efectivoRequerido))
     if (moneyGreater(efectivoRequerido, total)) {
-      Modal.warning({
+      credixWarning({
         title: 'Conteo insuficiente',
         content: `El conteo de billetes (S/ ${formatMoney(total)}) debe ser mayor o igual al efectivo tipado en caja (S/ ${formatMoney(efectivoRequerido)}). Los medios digitales no se cuentan aquí: pasan a bóveda con su mismo tipo de pago.`,
       })
@@ -82,7 +84,7 @@ export function ConteoBilletesModal({
   }
 
   return (
-    <Modal
+    <CajaModal
       title="Conteo de billetes"
       open={open}
       onCancel={onCancel}
@@ -91,7 +93,6 @@ export function ConteoBilletesModal({
       cancelText="Salir"
       confirmLoading={loading}
       width={520}
-      destroyOnClose
       className="caja-saldos-conteo-modal"
     >
       <p className="caja-saldos-conteo-modal__resumen">
@@ -135,6 +136,6 @@ export function ConteoBilletesModal({
           Sobrante (efectivo): <strong>S/ {formatMoney(sobrante)}</strong>
         </Text>
       </div>
-    </Modal>
+    </CajaModal>
   )
 }
