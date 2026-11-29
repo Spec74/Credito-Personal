@@ -93,6 +93,9 @@ internal static class MaestroReadEndpoints
         })
         .WithName("Menu")
         .WithTags("read-only")
+        .WithSummary("Menú Credix por oficina/usuario")
+        .WithDescription(
+            "Lista ítems de MAESTRO.usp_MenuLst enriquecidos con ruta SPA canónica (ruta) y flag retirado. La SPA navega solo por ruta.")
         .Produces<List<MenuItemDto>>(StatusCodes.Status200OK, "application/json")
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status401Unauthorized)

@@ -40,4 +40,25 @@ public class MenuSpaPathResolverTests
         Assert.Null(items[1].Ruta);
         Assert.True(items[1].Retirado);
     }
+
+    [Fact]
+    public void Enrich_padres_no_reciben_ruta_hub()
+    {
+        var items = new List<MenuItemDto>
+        {
+            new()
+            {
+                MenuId = 10,
+                Denominacion = "CREDITO",
+                Modulo = "CREDITO",
+                IndPadre = true,
+                Orden = 1,
+            },
+        };
+
+        MenuSpaPathResolver.Enrich(items);
+
+        Assert.Null(items[0].Ruta);
+        Assert.False(items[0].Retirado);
+    }
 }

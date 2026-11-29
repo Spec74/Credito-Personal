@@ -65,16 +65,16 @@ export function buildAntMenuItems(items: MenuItemDto[]): AntMenuItem[] {
       if (parentOrden == null || ref == null || ref !== parentOrden) {
         return false
       }
+      // Sin ruta canónica no hay pantalla; no pintar placeholder en el menú.
+      if (!menuItemRuta(c)) {
+        return false
+      }
       // El ítem fijo «Dashboard» ya apunta a /inicio; no duplicar bajo REPORTES.
       return !isInicioDashboardItem(c)
     })
 
     if (children.length === 0) {
-      // Padre vacío (p. ej. solo tenía Dashboard) no se lista.
-      if (sorted.some((c) => !isPadre(c) && ordenKey(c.referencia) === parentOrden)) {
-        continue
-      }
-      submenuParents.push(toMenuNode(parent))
+      // Padre vacío o solo ítems sin pantalla / Dashboard: no listar como hoja.
       continue
     }
 
@@ -105,7 +105,9 @@ function isInicioDashboardItem(item: MenuItemDto): boolean {
 /** Solo si el SP no marca padres (datos atípicos). */
 function buildByModulo(items: MenuItemDto[]): AntMenuItem[] {
   const groups = new Map<string, MenuItemDto[]>()
-  for (const item of items.filter((i) => !isPadre(i) && !isInicioDashboardItem(i))) {
+  for (const item of items.filter(
+    (i) => !isPadre(i) && !isInicioDashboardItem(i) && menuItemRuta(i),
+  )) {
     const mod = item.modulo?.trim() || 'General'
     const list = groups.get(mod) ?? []
     list.push(item)
@@ -192,31 +194,3 @@ export function defaultOpenMenuKeys(
   return parents.length > 0 ? [`parent-${parents[0].menuId}`] : []
 }
 
-/** Accesos rápidos visibles si el menú del usuario incluye esa ruta/módulo.
- * AppShell muestra siempre los 5; se conserva por reuso / tests. */
-export function filterQuickActionsByMenu<
-  T extends { label: string; spaPath?: string; legacyPath?: string },
->(actions: T[], menuItems: MenuItemDto[]): T[] {
-  if (menuItems.length === 0) {
-    return actions
-  }
-  return actions.filter((action) => {
-    const spa = action.spaPath?.split('?')[0]?.toLowerCase()
-    if (spa) {
-      return menuItems.some((item) => {
-        const ruta = menuItemRuta(item)?.split('?')[0]?.toLowerCase()
-        return ruta === spa || (ruta != null && spa.startsWith(`${ruta}/`))
-      })
-    }
-    const segment = (action.legacyPath ?? '').replace(/^~\//, '').split('/').filter(Boolean)[0]
-    if (!segment) {
-      return false
-    }
-    const needle = segment.toLowerCase()
-    return menuItems.some((item) => {
-      const url = (item.url ?? '').toLowerCase()
-      const modulo = (item.modulo ?? '').toLowerCase()
-      return url.includes(needle) || modulo.includes(needle)
-    })
-  })
-}

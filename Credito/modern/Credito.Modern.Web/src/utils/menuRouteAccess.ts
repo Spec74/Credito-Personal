@@ -3,6 +3,11 @@ import { ADMIN_HUB_ENTRY_PATHS } from '../config/adminHubSections'
 import { resolveSpaPathFromModulo } from './legacyRoutes'
 import { resolveSpaPathFromMenuItem } from './resolveSpaPathFromMenuItem'
 
+function canonicalMenuRuta(item: MenuItemDto): string | null {
+  const ruta = item.ruta?.trim()
+  return ruta || null
+}
+
 const ALWAYS_ALLOWED = [
   '/inicio',
   '/modulo',
@@ -131,7 +136,12 @@ export function hasMenuRouteAccess(
 
   const allowedPaths = new Set<string>()
   for (const item of menuItems) {
+    if (item.retirado) {
+      continue
+    }
+    // Canon: item.ruta (API). Compat: resolver FE si falta (tests / API vieja).
     const spaPath =
+      canonicalMenuRuta(item) ??
       resolveSpaPathFromMenuItem(item.url, item.denominacion, item.modulo) ??
       resolveSpaPathFromModulo(item.modulo)
     if (spaPath) {

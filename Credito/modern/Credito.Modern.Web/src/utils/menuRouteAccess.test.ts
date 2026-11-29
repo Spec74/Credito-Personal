@@ -12,6 +12,7 @@ function menu(spaPath: string, denominacion = 'Menu'): MenuItemDto {
     indPadre: false,
     orden: null,
     referencia: null,
+    ruta: null,
   }
 }
 
@@ -233,5 +234,14 @@ describe('menuRouteAccess', () => {
     expect(hasMenuRouteAccess('/maestros/modelos', articulos)).toBe(true)
     expect(hasMenuRouteAccess('/maestros/tipos-articulo', articulos)).toBe(true)
     expect(hasMenuRouteAccess('/maestros/marcas', [menu('/clientes')])).toBe(false)
+  })
+
+  it('prioriza item.ruta canónica sobre url del maestro', () => {
+    const item: MenuItemDto = {
+      ...menu('/Home/Index', 'Atajo'),
+      ruta: '/caja/saldos',
+    }
+    expect(hasMenuRouteAccess('/caja/saldos', [item])).toBe(true)
+    expect(hasMenuRouteAccess('/inicio', [item], [], { includeAlwaysAllowed: false })).toBe(false)
   })
 })

@@ -143,6 +143,14 @@ public static class MenuSpaPathResolver
                 continue;
             }
 
+            // Padres solo agrupan; no deben llevar hub (/credito, /admin, …) que ampliaría permisos.
+            if (item.IndPadre == true)
+            {
+                item.Retirado = false;
+                item.Ruta = null;
+                continue;
+            }
+
             item.Retirado = false;
             item.Ruta = Resolve(item.Url, item.Denominacion, item.Modulo);
         }

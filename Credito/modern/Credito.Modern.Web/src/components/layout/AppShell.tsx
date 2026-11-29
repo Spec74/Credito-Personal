@@ -41,10 +41,10 @@ import {
   type QuickActionIcon,
 } from '../../config/quickActions'
 import {
-  openLegacyClientesInactivosGestor,
-  openLegacyCreditoObservado,
-  openLegacyMorosidadGestor,
-} from '../../config/legacyreporturls'
+  openClientesInactivosPdfGestorInTab,
+  openCreditoObservadoPdfInTab,
+  openCobroDiarioPdfInTab,
+} from '../../api/creditoPlanes'
 import {
   buildAntMenuItems,
   defaultOpenMenuKeys,
@@ -343,13 +343,11 @@ export function AppShell() {
 
       try {
         if (qa.kind === 'pdf-observados') {
-          // Legacy: pOficinaId=null (todas) + pUsuarioId.
-          openLegacyCreditoObservado(undefined, usuarioId, 'PDF')
+          void openCreditoObservadoPdfInTab({ oficinaId: 0, usuarioId })
         } else if (qa.kind === 'pdf-vencidos') {
-          // Legacy: pOficinaId=null + pUsuarioId → PDF morosidad gestor.
-          openLegacyMorosidadGestor(undefined, usuarioId, 'PDF')
+          void openCobroDiarioPdfInTab({ oficinaId: 0, usuarioId, soloMora: true })
         } else if (qa.kind === 'pdf-inactivos') {
-          openLegacyClientesInactivosGestor(oficinaId, usuarioId)
+          void openClientesInactivosPdfGestorInTab({ oficinaId, usuarioId })
         }
       } catch {
         message.error('No se pudo abrir el reporte. Permita ventanas emergentes.')
