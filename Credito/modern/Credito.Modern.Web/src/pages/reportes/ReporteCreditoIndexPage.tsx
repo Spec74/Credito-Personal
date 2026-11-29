@@ -14,7 +14,8 @@ import {
   WarningOutlined,
   WalletOutlined,
 } from '@ant-design/icons'
-import { Alert, Checkbox, InputNumber, Select, message } from 'antd'
+import { Alert, Checkbox, InputNumber, Select } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useAuth } from '../../auth/useAuth'
 import { useEsCentral } from '../../hooks/useEsCentral'

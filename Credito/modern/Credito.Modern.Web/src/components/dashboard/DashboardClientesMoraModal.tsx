@@ -1,17 +1,8 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ReloadOutlined, UserOutlined } from '@ant-design/icons'
-import {
-  Button,
-  Empty,
-  Grid,
-  Input,
-  Select,
-  Spin,
-  Table,
-  Typography,
-  message,
-} from 'antd'
+import { Button, Empty, Grid, Input, Select, Spin, Table, Typography } from 'antd'
+import { message } from '../credix/credixMessage'
 import type { ColumnsType } from 'antd/es/table'
 import {
   fetchDashboardClientesMora,

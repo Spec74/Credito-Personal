@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { Alert, Button, Descriptions, Input, InputNumber, Space, message } from 'antd'
+import { Alert, Button, Descriptions, Input, InputNumber, Space } from 'antd'
+import { message } from '../../../components/credix/credixMessage'
 import { SearchOutlined } from '@ant-design/icons'
 import {
   anularMovimientoCaja,

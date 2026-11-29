@@ -1,21 +1,8 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Alert,
-  Button,
-  Empty,
-  Form,
-  Input,
-  InputNumber,
-  Select,
-  Skeleton,
-  Space,
-  Tabs,
-  Tag,
-  Tooltip,
-  message,
-} from 'antd'
+import { Alert, Button, Empty, Form, Input, InputNumber, Select, Skeleton, Space, Tabs, Tag, Tooltip } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import {
   CheckCircleOutlined,
   CopyOutlined,

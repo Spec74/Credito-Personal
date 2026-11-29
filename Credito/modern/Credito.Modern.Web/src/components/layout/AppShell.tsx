@@ -1,7 +1,8 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, Grid, Menu, Result, Spin, Typography, message } from 'antd'
+import { Button, Grid, Menu, Result, Spin, Typography } from 'antd'
+import { message } from '../credix/credixMessage'
 import './app-shell.css'
 import {
   LogoutOutlined,

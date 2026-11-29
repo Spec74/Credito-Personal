@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
-import { Button, Dropdown, Space, Tooltip, Typography, message } from 'antd'
+import { Button, Dropdown, Space, Tooltip, Typography } from 'antd'
+import { message } from '../credix/credixMessage'
 import type { MenuProps } from 'antd'
 import {
   BellOutlined,

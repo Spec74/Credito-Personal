@@ -6,19 +6,8 @@ import {
   FileSearchOutlined,
   UserAddOutlined,
 } from '@ant-design/icons'
-import {
-  Alert,
-  Button,
-  Checkbox,
-  Col,
-  Input,
-  InputNumber,
-  Row,
-  Space,
-  Tag,
-  Typography,
-  message,
-} from 'antd'
+import { Alert, Button, Checkbox, Col, Input, InputNumber, Row, Space, Tag, Typography } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import dayjs, { type Dayjs } from 'dayjs'
 import { consultarDniApiPeru } from '../../api/apiperu'
 import { obtenerCliente, obtenerPersonaPorDocumento, toggleClienteActivo } from '../../api/clientes'

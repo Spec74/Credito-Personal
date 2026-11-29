@@ -1,22 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Alert,
-  Button,
-  DatePicker,
-  Form,
-  Grid,
-  Input,
-  Radio,
-  Select,
-  Space,
-  Spin,
-  Switch,
-  Upload,
-  message,
-  type UploadFile,
-} from 'antd'
+import { Alert, Button, DatePicker, Form, Grid, Input, Radio, Select, Space, Spin, Switch, Upload, type UploadFile } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import { UploadOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import {

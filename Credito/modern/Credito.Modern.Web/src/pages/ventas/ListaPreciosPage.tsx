@@ -4,28 +4,8 @@ import { Link } from 'react-router-dom'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import {
-
-  Button,
-
-  Checkbox,
-
-  Form,
-
-  Input,
-
-  InputNumber,
-
-  Space,
-
-  Switch,
-
-  Tag,
-
-  message,
-
-} from 'antd'
-
+import { Button, Checkbox, Form, Input, InputNumber, Space, Switch, Tag } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import { DownloadOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 
 import type { ColumnsType } from 'antd/es/table'
@@ -58,8 +38,6 @@ import {
   credixConfirm,
 } from '../../components/credix'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
-
-
 
 function downloadCsv(rows: ListaPrecioGestionRow[]) {
 
@@ -105,8 +83,6 @@ function downloadCsv(rows: ListaPrecioGestionRow[]) {
 
 }
 
-
-
 export function ListaPreciosPage() {
 
   const [articuloId, setArticuloId] = useState<number | undefined>()
@@ -137,8 +113,6 @@ export function ListaPreciosPage() {
 
   const queryClient = useQueryClient()
 
-
-
   const listaQuery = useQuery({
 
     queryKey: ['lista-precios-gestion', articuloId, incluirInactivos],
@@ -146,8 +120,6 @@ export function ListaPreciosPage() {
     queryFn: () => fetchListaPreciosGestion(incluirInactivos, articuloId),
 
   })
-
-
 
   const guardar = useMutation({
 
@@ -179,8 +151,6 @@ export function ListaPreciosPage() {
 
   })
 
-
-
   const activar = useMutation({
 
     mutationFn: activarListaPrecio,
@@ -207,8 +177,6 @@ export function ListaPreciosPage() {
 
   })
 
-
-
   const filtradas = useMemo(() => {
 
     const lista = listaQuery.data ?? []
@@ -230,8 +198,6 @@ export function ListaPreciosPage() {
   }, [listaQuery.data, filtro])
 
   const stats = useCrudListStats(filtradas, 'precios en lista')
-
-
 
   const columns: ColumnsType<ListaPrecioGestionRow> = [
 
@@ -360,8 +326,6 @@ export function ListaPreciosPage() {
     },
 
   ]
-
-
 
   return (
 

@@ -1,4 +1,4 @@
-import { message } from 'antd'
+import { message } from '../components/credix/credixMessage'
 
 /** Ejecuta apertura en pestaña (API con JWT o legacy) con feedback breve. */
 export function runOpenReport(label: string, open: () => void | Promise<void>): void {

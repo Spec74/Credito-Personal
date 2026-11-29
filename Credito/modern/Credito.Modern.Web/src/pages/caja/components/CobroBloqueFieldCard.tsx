@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { Button, Tooltip, message } from 'antd'
+import { Button, Tooltip } from 'antd'
+import { message } from '../../../components/credix/credixMessage'
 import { MontoCobrarInput } from './MontoCobrarInput'
 import {
   AimOutlined,

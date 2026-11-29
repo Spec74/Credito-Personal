@@ -6,22 +6,8 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 
 import { GiftOutlined, SearchOutlined } from '@ant-design/icons'
 
-import {
-
-  Alert,
-
-  Button,
-
-  Input,
-
-  Space,
-
-  Typography,
-
-  message,
-
-} from 'antd'
-
+import { Alert, Button, Input, Space, Typography } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import type { ColumnsType } from 'antd/es/table'
 
 import { buscarClientes } from '../../api/clientes'
@@ -50,19 +36,13 @@ import {
 
 import type { ClienteBuscarItem } from '../../types/api'
 
-
-
 const { Text } = Typography
-
-
 
 function errMsg(e: unknown): string {
 
   return e instanceof ApiError ? e.message : 'Error desconocido'
 
 }
-
-
 
 export function CanjearPuntosPage() {
 
@@ -78,15 +58,11 @@ export function CanjearPuntosPage() {
 
   const [errorCanje, setErrorCanje] = useState('')
 
-
-
   const busquedaCliente = useMutation({
 
     mutationFn: (t: string) => buscarClientes(t),
 
   })
-
-
 
   const tarjeta = useQuery({
 
@@ -100,8 +76,6 @@ export function CanjearPuntosPage() {
 
   })
 
-
-
   const articulos = useQuery({
 
     queryKey: ['articulos-canjear', personaId],
@@ -113,8 +87,6 @@ export function CanjearPuntosPage() {
     retry: false,
 
   })
-
-
 
   const canje = useMutation({
 
@@ -148,8 +120,6 @@ export function CanjearPuntosPage() {
 
   })
 
-
-
   const seleccionarCliente = (row: ClienteBuscarItem) => {
 
     setPersonaId(row.personaId)
@@ -161,8 +131,6 @@ export function CanjearPuntosPage() {
     busquedaCliente.reset()
 
   }
-
-
 
   const limpiarCliente = () => {
 
@@ -176,8 +144,6 @@ export function CanjearPuntosPage() {
 
   }
 
-
-
   const abrirCanje = () => {
 
     setNumeroSerie('')
@@ -187,8 +153,6 @@ export function CanjearPuntosPage() {
     setModalOpen(true)
 
   }
-
-
 
   const columns: ColumnsType<ArticuloCanjeListItem> = [
 
@@ -209,8 +173,6 @@ export function CanjearPuntosPage() {
     },
 
   ]
-
-
 
   const sinTarjeta =
     personaId != null &&
@@ -370,8 +332,6 @@ export function CanjearPuntosPage() {
 
       </CredixPanel>
 
-
-
       {personaId != null && (
 
         <>
@@ -465,8 +425,6 @@ export function CanjearPuntosPage() {
         </>
 
       )}
-
-
 
       <CredixModal
 

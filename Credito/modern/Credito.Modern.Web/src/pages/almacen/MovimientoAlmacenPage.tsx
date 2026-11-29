@@ -4,30 +4,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 
 import { useMutation, useQuery } from '@tanstack/react-query'
 
-import {
-
-  Alert,
-
-  Button,
-
-  Form,
-
-  Input,
-
-  InputNumber,
-
-  Select,
-
-  Space,
-
-  Switch,
-
-  Tabs,
-
-  message,
-
-} from 'antd'
-
+import { Alert, Button, Form, Input, InputNumber, Select, Space, Switch, Tabs } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import dayjs from 'dayjs'
 
 import {
@@ -52,15 +30,11 @@ import { useAuth } from '../../auth/useAuth'
 
 import { CredixDatePicker, CredixPage, CredixPanel, type CredixStatItem } from '../../components/credix'
 
-
-
 function errMsg(e: unknown): string {
 
   return e instanceof ApiError ? e.message : 'Error desconocido'
 
 }
-
-
 
 export function MovimientoAlmacenPage() {
 
@@ -78,15 +52,11 @@ export function MovimientoAlmacenPage() {
 
   ]
 
-
-
   const [cabForm] = Form.useForm()
 
   const [detForm] = Form.useForm()
 
   const [delForm] = Form.useForm()
-
-
 
   const tipos = useQuery({
 
@@ -95,8 +65,6 @@ export function MovimientoAlmacenPage() {
     queryFn: fetchTiposMovimientoAlmacen,
 
   })
-
-
 
   useEffect(() => {
 
@@ -110,8 +78,6 @@ export function MovimientoAlmacenPage() {
 
   }, [movimientoId, cabForm, detForm])
 
-
-
   const actualizar = useMutation({
 
     mutationFn: actualizarMovimientoAlmacen,
@@ -121,8 +87,6 @@ export function MovimientoAlmacenPage() {
     onError: (e) => message.error(errMsg(e)),
 
   })
-
-
 
   const confirmar = useMutation({
 
@@ -136,8 +100,6 @@ export function MovimientoAlmacenPage() {
 
   })
 
-
-
   const desconfirmar = useMutation({
 
     mutationFn: desconfirmarMovimientoAlmacen,
@@ -149,8 +111,6 @@ export function MovimientoAlmacenPage() {
     onError: (e) => message.error(errMsg(e)),
 
   })
-
-
 
   const crearDet = useMutation({
 
@@ -168,8 +128,6 @@ export function MovimientoAlmacenPage() {
 
   })
 
-
-
   const eliminarDet = useMutation({
 
     mutationFn: eliminarMovimientoDetalle,
@@ -179,8 +137,6 @@ export function MovimientoAlmacenPage() {
     onError: (e) => message.error(errMsg(e)),
 
   })
-
-
 
   const tipoOptions = (tipos.data ?? []).map((t) => ({
 
@@ -194,8 +150,6 @@ export function MovimientoAlmacenPage() {
     { value: movimientoId > 0 ? movimientoId : '—', label: 'Movimiento' },
     { value: oficinaId > 0 ? oficinaId : '—', label: 'Oficina' },
   ], [movimientoId, oficinaId])
-
-
 
   return (
 
@@ -226,8 +180,6 @@ export function MovimientoAlmacenPage() {
         />
 
       ) : null}
-
-
 
       <CredixPanel>
 
@@ -274,8 +226,6 @@ export function MovimientoAlmacenPage() {
         </Form>
 
       </CredixPanel>
-
-
 
       {oficinaId > 0 && movimientoId < 1 ? (
 
@@ -630,5 +580,4 @@ export function MovimientoAlmacenPage() {
   )
 
 }
-
 

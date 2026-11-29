@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalculatorOutlined, FilePdfOutlined, PlusOutlined, ShoppingOutlined, UploadOutlined, WhatsAppOutlined } from '@ant-design/icons'
-import { Alert, Button, Input, InputNumber, Select, Space, Tooltip, Typography, Upload, message } from 'antd'
+import { Alert, Button, Input, InputNumber, Select, Space, Tooltip, Typography, Upload } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import {
   fetchCreditoContexto,
   fetchCreditosGrillaPersona,

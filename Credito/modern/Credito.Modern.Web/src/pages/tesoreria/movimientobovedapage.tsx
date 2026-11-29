@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { PrinterOutlined, SearchOutlined } from '@ant-design/icons'
-import { Alert, Button, Form, InputNumber, message } from 'antd'
+import { Alert, Button, Form, InputNumber } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import type { ColumnsType } from 'antd/es/table'
 import {
   downloadMovimientoBovedaTicketPdf,

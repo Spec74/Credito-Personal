@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { DeleteOutlined, PlusOutlined, ScanOutlined } from '@ant-design/icons'
-import { Alert, Button, Input, InputNumber, Spin, Typography, message } from 'antd'
+import { Alert, Button, Input, InputNumber, Spin, Typography } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import { obtenerCliente } from '../../api/clientes'
 import {
   fetchArticuloVentaRapida,

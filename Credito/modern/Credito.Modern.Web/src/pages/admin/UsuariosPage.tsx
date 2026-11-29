@@ -1,20 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Alert,
-  Button,
-  Checkbox,
-  Form,
-  Grid,
-  Input,
-  Select,
-  Space,
-  Switch,
-  Tag,
-  Typography,
-  message,
-} from 'antd'
+import { Alert, Button, Checkbox, Form, Grid, Input, Select, Space, Switch, Tag, Typography } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import {
   CopyOutlined,
   EditOutlined,

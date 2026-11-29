@@ -1,23 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Alert,
-  Button,
-  Card,
-  Checkbox,
-  Descriptions,
-  Form,
-  Input,
-  InputNumber,
-  Radio,
-  Select,
-  Space,
-  Steps,
-  Tag,
-  Typography,
-  message,
-} from 'antd'
+import { Alert, Button, Card, Checkbox, Descriptions, Form, Input, InputNumber, Radio, Select, Space, Steps, Tag, Typography } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import {
   CalculatorOutlined,
   FileAddOutlined,

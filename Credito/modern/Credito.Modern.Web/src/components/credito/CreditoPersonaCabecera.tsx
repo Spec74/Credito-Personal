@@ -1,16 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Alert,
-  Button,
-  Dropdown,
-  Input,
-  Space,
-  Statistic,
-  Tag,
-  Typography,
-  message,
-} from 'antd'
+import { Alert, Button, Dropdown, Input, Space, Statistic, Tag, Typography } from 'antd'
+import { message } from '../credix/credixMessage'
 import type { MenuProps } from 'antd'
 import {
   FileAddOutlined,

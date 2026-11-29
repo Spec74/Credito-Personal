@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Alert, Form, Input, Typography, message } from 'antd'
+import { Alert, Form, Input, Typography } from 'antd'
+import { message } from '../components/credix/credixMessage'
 import { CredixModal } from '../components/credix/CredixModal'
 import { cambiarClave } from '../api/auth'
 import { ApiError } from '../api/errors'

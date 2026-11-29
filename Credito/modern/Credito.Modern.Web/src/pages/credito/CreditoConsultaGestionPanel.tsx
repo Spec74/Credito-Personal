@@ -1,24 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Alert,
-  Button,
-  Card,
-  Checkbox,
-  Col,
-  Descriptions,
-  Form,
-  Input,
-  InputNumber,
-  Radio,
-  Row,
-  Select,
-  Space,
-  Switch,
-  Typography,
-  Upload,
-  message,
-} from 'antd'
+import { Alert, Button, Card, Checkbox, Col, Descriptions, Form, Input, InputNumber, Radio, Row, Select, Space, Switch, Typography, Upload } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import type { ColumnsType } from 'antd/es/table'
 import { getAccessToken } from '../../auth/tokenStorage'
 import { buscarClientes, crearPersonaRapida } from '../../api/clientes'

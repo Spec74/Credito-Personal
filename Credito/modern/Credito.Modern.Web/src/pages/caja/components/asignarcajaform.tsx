@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Form, InputNumber, Select, Space, Typography, message } from 'antd'
+import { Alert, Button, Form, InputNumber, Select, Space, Typography } from 'antd'
+import { message } from '../../../components/credix/credixMessage'
 import {
   asignarCaja,
   fetchCajasParaAsignar,

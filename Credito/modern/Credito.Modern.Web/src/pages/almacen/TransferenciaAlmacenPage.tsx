@@ -2,19 +2,8 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckOutlined, PlusOutlined, ReloadOutlined, UndoOutlined } from '@ant-design/icons'
-import {
-  Alert,
-  Button,
-  Col,
-  Form,
-  Input,
-  Row,
-  Select,
-  Space,
-  Tag,
-  Typography,
-  message,
-} from 'antd'
+import { Alert, Button, Col, Form, Input, Row, Select, Space, Tag, Typography } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import type { ColumnsType } from 'antd/es/table'
 import { fetchAlmacenes } from '../../api/almacenes'
 import {

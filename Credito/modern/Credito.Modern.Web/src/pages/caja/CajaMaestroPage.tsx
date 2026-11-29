@@ -1,18 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Alert,
-  Button,
-  Checkbox,
-  Form,
-  Input,
-  Select,
-  Space,
-  Switch,
-  Tag,
-  message,
-} from 'antd'
+import { Alert, Button, Checkbox, Form, Input, Select, Space, Switch, Tag } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import { EditOutlined, PlusOutlined } from '@ant-design/icons'
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table'
 import { fetchOficinas } from '../../api/oficinas'

@@ -1,27 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Alert,
-  AutoComplete,
-  Button,
-  Checkbox,
-  Col,
-  Form,
-  Input,
-  InputNumber,
-  Radio,
-  Row,
-  Select,
-  Space,
-  Skeleton,
-  Tabs,
-  Tag,
-  Typography,
-  Dropdown,
-  message,
-  type FormProps,
-} from 'antd'
+import { Alert, AutoComplete, Button, Checkbox, Col, Form, Input, InputNumber, Radio, Row, Select, Space, Skeleton, Tabs, Tag, Typography, Dropdown, type FormProps } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import {
   AimOutlined,
   EditOutlined,

@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Alert, Button, Form, Input, InputNumber, Select, message } from 'antd'
+import { Alert, Button, Form, Input, InputNumber, Select } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import { SearchOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import {

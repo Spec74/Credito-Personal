@@ -6,15 +6,8 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import {
-  Alert,
-  Button,
-  Spin,
-  Tabs,
-  Tag,
-  Typography,
-  message,
-} from 'antd'
+import { Alert, Button, Spin, Tabs, Tag, Typography } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import type { ColumnsType } from 'antd/es/table'
 import { FilePdfOutlined } from '@ant-design/icons'
 import {

@@ -1,17 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import {
-  Alert,
-  Button,
-  Segmented,
-  Space,
-  Table,
-  Tabs,
-  Tag,
-  Upload,
-  message,
-} from 'antd'
+import { Alert, Button, Segmented, Space, Table, Tabs, Tag, Upload } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import {
   CheckOutlined,
   CloudUploadOutlined,

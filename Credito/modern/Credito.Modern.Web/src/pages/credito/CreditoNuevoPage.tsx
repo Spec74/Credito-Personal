@@ -2,20 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { FileAddOutlined, UserAddOutlined } from '@ant-design/icons'
-import {
-  Alert,
-  Button,
-  Checkbox,
-  Col,
-  Input,
-  InputNumber,
-  Row,
-  Space,
-  Steps,
-  Tag,
-  Typography,
-  message,
-} from 'antd'
+import { Alert, Button, Checkbox, Col, Input, InputNumber, Row, Space, Steps, Tag, Typography } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import dayjs, { type Dayjs } from 'dayjs'
 import { obtenerCliente } from '../../api/clientes'
 import { calcularGastosAdm } from '../../api/gastosAdm'

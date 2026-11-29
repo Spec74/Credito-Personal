@@ -1,4 +1,4 @@
-import { message } from 'antd'
+import { message } from '../../../components/credix/credixMessage'
 
 /** Éxitos de negocio (pago, cierre, anulación): breves y con clave estable. */
 const SUCCESS_MS = 2.4

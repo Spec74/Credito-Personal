@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { message } from 'antd'
+import { message } from '../../components/credix/credixMessage'
+
 import {
   openLegacyClientesInactivosGestor,
   openLegacyCreditoObservado,

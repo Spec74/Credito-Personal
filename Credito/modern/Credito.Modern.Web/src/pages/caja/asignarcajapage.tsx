@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Alert, Typography, message } from 'antd'
+import { Alert, Typography } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import { useAuth } from '../../auth/useAuth'
 import { getLoginProfile } from '../../auth/sessionProfile'
 import { CredixPage, CredixPanel, type CredixStatItem } from '../../components/credix'

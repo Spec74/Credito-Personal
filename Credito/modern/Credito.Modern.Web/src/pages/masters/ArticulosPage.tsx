@@ -1,23 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Alert,
-  Button,
-  Checkbox,
-  Col,
-  Form,
-  Grid,
-  Input,
-  InputNumber,
-  Row,
-  Space,
-  Switch,
-  Tag,
-  Typography,
-  Upload,
-  message,
-} from 'antd'
+import { Alert, Button, Checkbox, Col, Form, Grid, Input, InputNumber, Row, Space, Switch, Tag, Typography, Upload } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import { EditOutlined, PlusOutlined, ReloadOutlined, UploadOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { fetchMarcas } from '../../api/marcas'
@@ -156,7 +141,6 @@ export function ArticulosPage() {
     queryFn: () => fetchArticuloImagenes(articuloId),
     enabled: articuloId >= 1,
   })
-
 
   const guardar = useMutation({
     mutationFn: guardarArticulo,

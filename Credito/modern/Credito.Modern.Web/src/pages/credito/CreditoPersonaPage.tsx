@@ -1,12 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import {
-  Button,
-  Segmented,
-  Space,
-  message,
-} from 'antd'
+import { Button, Segmented, Space } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import type { ColumnsType } from 'antd/es/table'
 import { fetchCreditosGrillaPersona, type CreditoGrillaPersonaRow } from '../../api/creditoGestion'
 import { useAuth } from '../../auth/useAuth'

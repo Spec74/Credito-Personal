@@ -1,17 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import {
-  Alert,
-  Button,
-  Form,
-  Input,
-  InputNumber,
-  Select,
-  Space,
-  Typography,
-  message,
-} from 'antd'
+import { Alert, Button, Form, Input, InputNumber, Select, Space, Typography } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import {
   anularTransferenciaPendienteBoveda,
   asignarBovedaTemporal,
@@ -715,7 +706,6 @@ export function BovedaOperacionesPanel({
       </Button>
     </div>
   )
-
 
   const importeField = (
     <Form.Item name="importe" label="Importe" rules={moneyRequired()}>

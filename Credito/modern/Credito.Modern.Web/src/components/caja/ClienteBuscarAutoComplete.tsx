@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { AutoComplete, Button, Input, message, type InputRef } from 'antd'
+import { AutoComplete, Button, Input, type InputRef } from 'antd'
+import { message } from '../credix/credixMessage'
 import { LoadingOutlined, SearchOutlined, UserOutlined } from '@ant-design/icons'
 import { buscarClientes } from '../../api/cajaDiario'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'

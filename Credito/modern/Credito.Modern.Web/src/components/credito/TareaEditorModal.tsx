@@ -1,16 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Alert,
-  Button,
-  Checkbox,
-  Form,
-  Input,
-  Progress,
-  Select,
-  Space,
-  Typography,
-  message,
-} from 'antd'
+import { Alert, Button, Checkbox, Form, Input, Progress, Select, Space, Typography } from 'antd'
+import { message } from '../credix/credixMessage'
 import {
   DeleteOutlined,
   PlusOutlined,

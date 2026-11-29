@@ -4,8 +4,8 @@ import { Link } from 'react-router-dom'
 
 import { useMutation, useQuery } from '@tanstack/react-query'
 
-import { Button, Form, Input, Spin, message } from 'antd'
-
+import { Button, Form, Input, Spin } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import {
 
   actualizarParametrosSimulador,
@@ -19,13 +19,9 @@ import { ApiError } from '../../api/errors'
 import { CredixPage, CredixPanel, type CredixStatItem } from '../../components/credix'
 import { creditoStaleTime } from '../../utils/creditoQueryOptions'
 
-
-
 export function ParametrosSimuladorPage() {
 
   const [form] = Form.useForm<{ factorVariable: string; factorFijo: string }>()
-
-
 
   const query = useQuery({
 
@@ -36,8 +32,6 @@ export function ParametrosSimuladorPage() {
     staleTime: creditoStaleTime.master,
 
   })
-
-
 
   const guardar = useMutation({
 
@@ -57,8 +51,6 @@ export function ParametrosSimuladorPage() {
 
   })
 
-
-
   useEffect(() => {
 
     if (!query.data) return
@@ -77,8 +69,6 @@ export function ParametrosSimuladorPage() {
     { value: query.data ? 2 : 0, label: 'Parámetros' },
     { value: query.isLoading ? 'Cargando' : query.data ? 'Listo' : '—', label: 'Estado' },
   ], [query.data, query.isLoading])
-
-
 
   return (
 

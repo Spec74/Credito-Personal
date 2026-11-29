@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { PlusOutlined, SearchOutlined, WhatsAppOutlined } from '@ant-design/icons'
-import { Alert, Badge, Button, Input, Space, Tag, Tooltip, Typography, message } from 'antd'
+import { Alert, Badge, Button, Input, Space, Tag, Tooltip, Typography } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import type { ColumnsType } from 'antd/es/table'
 import {
   enviarAvisosVencimientoPrendario,

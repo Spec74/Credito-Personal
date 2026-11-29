@@ -1,15 +1,6 @@
 import { useMemo } from 'react'
-import {
-  Alert,
-  Button,
-  Col,
-  Row,
-  Space,
-  Statistic,
-  Tabs,
-  Tag,
-  message,
-} from 'antd'
+import { Alert, Button, Col, Row, Space, Statistic, Tabs, Tag } from 'antd'
+import { message } from '../credix/credixMessage'
 import type { ColumnsType } from 'antd/es/table'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { FilePdfOutlined, WalletOutlined } from '@ant-design/icons'

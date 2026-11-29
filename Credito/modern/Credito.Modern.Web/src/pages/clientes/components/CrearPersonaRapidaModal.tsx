@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { Button, Input, Space, Typography, message } from 'antd'
+import { Button, Input, Space, Typography } from 'antd'
+import { message } from '../../../components/credix/credixMessage'
 import { FileSearchOutlined } from '@ant-design/icons'
 import { consultarDniApiPeru } from '../../../api/apiperu'
 import { crearPersonaRapida, obtenerPersonaPorDocumento } from '../../../api/clientes'

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Alert, Button, Form, InputNumber, Spin, Tag, Tooltip, Typography, message } from 'antd'
+import { Alert, Button, Form, InputNumber, Spin, Tag, Tooltip, Typography } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table'
 import { FileExcelOutlined, SearchOutlined } from '@ant-design/icons'
 import {

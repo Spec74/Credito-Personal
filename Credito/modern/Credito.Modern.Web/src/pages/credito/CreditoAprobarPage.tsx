@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Tag, Tooltip, message } from 'antd'
+import { Alert, Button, Tag, Tooltip } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table'
 import {
   CheckOutlined,

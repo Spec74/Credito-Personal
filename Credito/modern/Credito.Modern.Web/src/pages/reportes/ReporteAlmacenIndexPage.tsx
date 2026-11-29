@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { message } from 'antd'
+import { message } from '../../components/credix/credixMessage'
+
 import { CredixPage } from '../../components/credix'
 import { CredixReportBox } from '../../components/reportes/CredixReportBox'
 import { ReportExportActions } from '../../components/reportes/ReportExportActions'

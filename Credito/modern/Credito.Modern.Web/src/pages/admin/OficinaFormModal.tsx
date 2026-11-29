@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Form, Grid, Input, Select, Switch, message } from 'antd'
+import { Form, Grid, Input, Select, Switch } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import { CredixModal } from '../../components/credix'
 import { fetchCajaGestores } from '../../api/cajaMaestro'
 import { guardarOficina, type OficinaGestionRow } from '../../api/maestrosCrud'

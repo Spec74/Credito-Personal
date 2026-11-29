@@ -10,18 +10,8 @@ import {
   ReloadOutlined,
   SearchOutlined,
 } from '@ant-design/icons'
-import {
-  Alert,
-  Button,
-  Input,
-  Progress,
-  Segmented,
-  Select,
-  Space,
-  Tag,
-  Typography,
-  message,
-} from 'antd'
+import { Alert, Button, Input, Progress, Segmented, Select, Space, Tag, Typography } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import type { ColumnsType } from 'antd/es/table'
 import { downloadRptCreditoTareaPdf } from '../../api/creditoPlanes'
 import {

@@ -2,20 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExclamationCircleOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
-import {
-  Alert,
-  Button,
-  Form,
-  Input,
-  InputNumber,
-  Space,
-  Spin,
-  Switch,
-  Tabs,
-  Tag,
-  Typography,
-  message,
-} from 'antd'
+import { Alert, Button, Form, Input, InputNumber, Space, Spin, Switch, Tabs, Tag, Typography } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import type { ColumnsType } from 'antd/es/table'
 import { CompradorVentaField } from '../../components/ventas/CompradorVentaField'
 import {

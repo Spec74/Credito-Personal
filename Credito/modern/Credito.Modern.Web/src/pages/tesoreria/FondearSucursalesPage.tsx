@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, InputNumber, Select, Spin, message } from 'antd'
+import { Alert, Button, InputNumber, Select, Spin } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import {
   fetchBovedaAbierta,
   fetchBovedasDestinoTransferencia,

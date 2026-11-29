@@ -1,17 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Button,
-  Checkbox,
-  Form,
-  Input,
-  Select,
-  Space,
-  Switch,
-  Tag,
-  message,
-} from 'antd'
+import { Button, Checkbox, Form, Input, Select, Space, Switch, Tag } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import { EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { denominacionRules, FIELD_MAX } from '../../validation/formRules'

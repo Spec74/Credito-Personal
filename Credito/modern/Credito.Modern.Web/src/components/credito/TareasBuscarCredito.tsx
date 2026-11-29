@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { AutoComplete, Button, Input, Typography, message } from 'antd'
+import { AutoComplete, Button, Input, Typography } from 'antd'
+import { message } from '../credix/credixMessage'
 import { LoadingOutlined, SearchOutlined } from '@ant-design/icons'
 import {
   buscarCreditosTarea,

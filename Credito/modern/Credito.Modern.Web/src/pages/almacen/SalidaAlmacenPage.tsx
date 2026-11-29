@@ -6,26 +6,8 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 
 import { DeleteOutlined } from '@ant-design/icons'
 
-import {
-
-  Alert,
-
-  Button,
-
-  Form,
-
-  Input,
-
-  Select,
-
-  Space,
-
-  Typography,
-
-  message,
-
-} from 'antd'
-
+import { Alert, Button, Form, Input, Select, Space, Typography } from 'antd'
+import { message } from '../../components/credix/credixMessage'
 import type { ColumnsType } from 'antd/es/table'
 
 import { fetchAlmacenes } from '../../api/almacenes'
@@ -48,19 +30,13 @@ import { useAuth } from '../../auth/useAuth'
 
 import { CredixDataTable, CredixPage, CredixPanel, type CredixStatItem } from '../../components/credix'
 
-
-
 const { Text } = Typography
-
-
 
 function errMsg(e: unknown): string {
 
   return e instanceof ApiError ? e.message : 'Error desconocido'
 
 }
-
-
 
 export function SalidaAlmacenPage() {
 
@@ -76,8 +52,6 @@ export function SalidaAlmacenPage() {
 
   const [carrito, setCarrito] = useState<SerieSalidaLinea[]>([])
 
-
-
   const almacenes = useQuery({
 
     queryKey: ['almacenes', oficinaId],
@@ -87,8 +61,6 @@ export function SalidaAlmacenPage() {
     enabled: oficinaId > 0,
 
   })
-
-
 
   const tiposSalida = useQuery({
 
@@ -168,8 +140,6 @@ export function SalidaAlmacenPage() {
 
   })
 
-
-
   const registrar = useMutation({
 
     mutationFn: () => {
@@ -205,8 +175,6 @@ export function SalidaAlmacenPage() {
     onError: (e) => message.error(errMsg(e)),
 
   })
-
-
 
   const columns: ColumnsType<SerieSalidaLinea> = [
 
@@ -244,8 +212,6 @@ export function SalidaAlmacenPage() {
 
   ]
 
-
-
   const almacenLabel = almacenes.data?.[0]?.denominacion ?? '—'
 
   const stats = useMemo((): CredixStatItem[] => [
@@ -253,8 +219,6 @@ export function SalidaAlmacenPage() {
     { value: tipoMovId ?? '—', label: 'Tipo movimiento' },
     { value: almacenLabel, label: 'Almacén' },
   ], [carrito.length, tipoMovId, almacenLabel])
-
-
 
   return (
 
@@ -287,8 +251,6 @@ export function SalidaAlmacenPage() {
             </Text>
 
           </CredixPanel>
-
-
 
           <CredixPanel title="Datos de salida">
 
@@ -360,8 +322,6 @@ export function SalidaAlmacenPage() {
 
           </CredixPanel>
 
-
-
           <CredixDataTable<SerieSalidaLinea>
 
             rowKey="serieId"
@@ -377,8 +337,6 @@ export function SalidaAlmacenPage() {
             locale={{ emptyText: 'Agregue series para salir del almacén' }}
 
           />
-
-
 
           <Space>
 
@@ -415,5 +373,4 @@ export function SalidaAlmacenPage() {
   )
 
 }
-
 
