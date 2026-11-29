@@ -44,9 +44,32 @@ public sealed class VoucherValidacionService(IOcrEngine ocr) : IVoucherValidacio
             name = Path.ChangeExtension(Path.GetFileNameWithoutExtension(name) + ".jpg", ".jpg");
         }
 
-        var text = await ocr.ExtractTextAsync(image, name, cancellationToken).ConfigureAwait(false);
+        // Buffer: permite 2 pasadas PSM sin re-leer el multipart.
+        await using var ms = new MemoryStream();
+        await image.CopyToAsync(ms, cancellationToken).ConfigureAwait(false);
+        ms.Position = 0;
+
         var expectedCanal = VoucherConstanciaParser.CanalDesdeMarcaOTipo(canalEsperado);
-        var parsed = VoucherConstanciaParser.Parse(text, montoEsperado, ahora: null, expectedCanal);
+
+        // PSM 11 (sparse) suele leer mejor montos grandes de pantallas Yape/Plin.
+        var textSparse = await ocr.ExtractTextAsync(ms, name, cancellationToken, "11")
+            .ConfigureAwait(false);
+        var parsed = VoucherConstanciaParser.Parse(textSparse, montoEsperado, ahora: null, expectedCanal);
+
+        if (!parsed.Ok)
+        {
+            ms.Position = 0;
+            var textBlock = await ocr.ExtractTextAsync(ms, name, cancellationToken, "6")
+                .ConfigureAwait(false);
+            var merged = string.IsNullOrWhiteSpace(textSparse)
+                ? textBlock
+                : textSparse + "\n" + textBlock;
+            var second = VoucherConstanciaParser.Parse(merged, montoEsperado, ahora: null, expectedCanal);
+            if (second.Ok || second.Advertencias.Count >= parsed.Advertencias.Count)
+            {
+                parsed = second;
+            }
+        }
 
         string? iso = null;
         string? local = null;

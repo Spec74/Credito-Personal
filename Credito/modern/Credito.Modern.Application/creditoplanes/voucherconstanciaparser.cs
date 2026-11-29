@@ -85,7 +85,10 @@ public static class VoucherConstanciaParser
 
         if (!TryExtractMonto(text, montoEsperado, out var monto, out var montoAmbiguo))
         {
-            return Fail(["No se leyó el monto (S/ …). Enfoque la cifra grande del voucher."], canal);
+            return Fail(
+                ["No se leyó el monto (S/ …). Enfoque la cifra grande del voucher."],
+                canal,
+                ocrPreview: text);
         }
 
         if (montoAmbiguo)
@@ -98,7 +101,8 @@ public static class VoucherConstanciaParser
             return Fail(
                 ["No se leyó fecha/hora del voucher. Pruebe otra foto más nítida."],
                 canal,
-                monto);
+                monto,
+                ocrPreview: text);
         }
 
         if (!tieneHora)
@@ -182,7 +186,8 @@ public static class VoucherConstanciaParser
     private static VoucherConstanciaParseResult Fail(
         IReadOnlyList<string> warnings,
         string? canal = null,
-        decimal? monto = null) =>
+        decimal? monto = null,
+        string? ocrPreview = null) =>
         new(
             Ok: false,
             CanalDetectado: canal,
@@ -192,7 +197,7 @@ public static class VoucherConstanciaParser
             CodigoOperacion: null,
             CoincideMonto: false,
             Advertencias: warnings,
-            TextoOcrPreview: null);
+            TextoOcrPreview: ocrPreview is null ? null : Truncate(ocrPreview, 400));
 
     private static string Normalize(string raw)
     {
@@ -213,9 +218,14 @@ public static class VoucherConstanciaParser
         }
 
         var s = sb.ToString();
-        // Ruido OCR frecuente en constancias peruanas
+        // Ruido OCR frecuente en constancias peruanas (S/ → 5/, $/, S1/, etc.)
         s = Regex.Replace(s, @"\bS\s*1\s*/", "S/", RegexOptions.IgnoreCase);
         s = Regex.Replace(s, @"\b5/\s*", "S/", RegexOptions.IgnoreCase);
+        s = Regex.Replace(s, @"\$/\s*", "S/", RegexOptions.IgnoreCase);
+        s = Regex.Replace(s, @"\b8/\s*", "S/", RegexOptions.IgnoreCase);
+        s = Regex.Replace(s, @"\bS\s*\.\s*", "S/", RegexOptions.IgnoreCase);
+        s = Regex.Replace(s, @"\bS\s*\\", "S/", RegexOptions.IgnoreCase);
+        s = Regex.Replace(s, @"¡\s*", "¡", RegexOptions.IgnoreCase);
         s = Regex.Replace(s, @"[ \t]{2,}", " ");
         return s;
     }
@@ -229,6 +239,7 @@ public static class VoucherConstanciaParser
     {
         var u = Fold(text);
         if (u.Contains("TE YAPEARON", StringComparison.Ordinal) ||
+            u.Contains("YAPEASTE", StringComparison.Ordinal) ||
             u.Contains("NUEVO YAPEO", StringComparison.Ordinal) ||
             (u.Contains("YAPE", StringComparison.Ordinal) &&
              (u.Contains("NRO DE OPERACION", StringComparison.Ordinal) ||
@@ -295,7 +306,26 @@ public static class VoucherConstanciaParser
             }
         }
 
-        if (candidates.Count == 0) return false;
+        if (candidates.Count == 0)
+        {
+            // OCR a veces pierde "S/" en el monto grande (¡Yapeaste!).
+            if (montoEsperado is > 0 && TryMontoEsperadoSinPrefijo(text, montoEsperado.Value, out monto))
+            {
+                ambiguo = false;
+                return true;
+            }
+
+            var labeledEmpty = TryMontoCercaEtiqueta(text, "YAPEASTE", permitirSinS: true)
+                ?? TryMontoCercaEtiqueta(text, "TE YAPEARON", permitirSinS: true)
+                ?? TryMontoCercaEtiqueta(text, "NUEVO YAPEO", permitirSinS: true);
+            if (labeledEmpty is > 0)
+            {
+                monto = labeledEmpty.Value;
+                return true;
+            }
+
+            return false;
+        }
 
         if (montoEsperado is > 0)
         {
@@ -308,7 +338,7 @@ public static class VoucherConstanciaParser
                 return true;
             }
 
-            // Tolerancia 1 céntimo por redondeo OCR
+            // Tolerancia 5 céntimos por redondeo OCR
             var near = candidates
                 .Select(c => (c, d: Math.Abs(c - esp)))
                 .OrderBy(x => x.d)
@@ -321,12 +351,12 @@ public static class VoucherConstanciaParser
             }
         }
 
-        // Heurística: preferir montos "hero" (no el cargo=monto+comisión si hay esperado fallido).
-        // Sin esperado: el mayor suele ser el del voucher (salvo BN con cargo total).
-        // Si hay "MONTO PAGADO" / "MONTO CARGADO", preferir el de esa zona.
+        // Heurística: preferir montos "hero" cerca de la etiqueta de la constancia.
         var labeled = TryMontoCercaEtiqueta(text, "MONTO PAGADO")
             ?? TryMontoCercaEtiqueta(text, "PAGO EXITOSO")
+            ?? TryMontoCercaEtiqueta(text, "YAPEASTE")
             ?? TryMontoCercaEtiqueta(text, "TE YAPEARON")
+            ?? TryMontoCercaEtiqueta(text, "NUEVO YAPEO")
             ?? TryMontoCercaEtiqueta(text, "TRANSFERISTE")
             ?? TryMontoCercaEtiqueta(text, "PAGASTE")
             ?? TryMontoCercaEtiqueta(text, "PLINEO");
@@ -342,12 +372,48 @@ public static class VoucherConstanciaParser
         return true;
     }
 
-    private static decimal? TryMontoCercaEtiqueta(string text, string etiqueta)
+    /// <summary>
+    /// Cuando OCR no lee "S/" pero el cobro tipado coincide con un número suelto cerca de Yape.
+    /// </summary>
+    private static bool TryMontoEsperadoSinPrefijo(string text, decimal esperado, out decimal monto)
+    {
+        monto = 0m;
+        var esp = decimal.Round(esperado, 2, MidpointRounding.AwayFromZero);
+        var fold = Fold(text);
+        var ancla = fold.IndexOf("YAPEASTE", StringComparison.Ordinal);
+        if (ancla < 0) ancla = fold.IndexOf("TE YAPEARON", StringComparison.Ordinal);
+        if (ancla < 0) ancla = fold.IndexOf("YAPE", StringComparison.Ordinal);
+        if (ancla < 0) return false;
+
+        var start = Math.Max(0, ancla - 20);
+        var len = Math.Min(text.Length - start, 160);
+        var slice = text.Substring(start, len);
+
+        foreach (Match m in Regex.Matches(
+                     slice,
+                     @"\b(?<m>\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?)\b"))
+        {
+            if (!YapeReporteParser.TryParseMonto(m.Groups["m"].Value, out var v) || v <= 0)
+            {
+                continue;
+            }
+
+            if (Math.Abs(v - esp) <= 0.05m)
+            {
+                monto = esp;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static decimal? TryMontoCercaEtiqueta(string text, string etiqueta, bool permitirSinS = false)
     {
         var idx = text.IndexOf(etiqueta, StringComparison.OrdinalIgnoreCase);
         if (idx < 0) return null;
         var start = Math.Max(0, idx - 40);
-        var len = Math.Min(text.Length - start, 120);
+        var len = Math.Min(text.Length - start, 140);
         var slice = text.Substring(start, len);
         var best = 0m;
         var found = false;
@@ -358,6 +424,33 @@ public static class VoucherConstanciaParser
             {
                 best = v;
                 found = true;
+            }
+        }
+
+        if (!found && permitirSinS)
+        {
+            foreach (Match m in Regex.Matches(
+                         slice,
+                         @"\b(?<m>\d{1,5}(?:[.,]\d{2})?)\b"))
+            {
+                if (!YapeReporteParser.TryParseMonto(m.Groups["m"].Value, out var v) || v < 1m)
+                {
+                    continue;
+                }
+
+                // Evitar códigos de seguridad (3 dígitos) y nros. de operación largos.
+                if (v is >= 1000 and < 100_000 && !m.Groups["m"].Value.Contains('.') &&
+                    !m.Groups["m"].Value.Contains(','))
+                {
+                    continue;
+                }
+
+                if (v is >= 100_000) continue;
+                if (!found || v > best)
+                {
+                    best = v;
+                    found = true;
+                }
             }
         }
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Alert, Button, Space, Typography } from 'antd'
-import { CameraOutlined, CheckCircleOutlined, UploadOutlined } from '@ant-design/icons'
+import { CameraOutlined, CheckCircleOutlined, LoadingOutlined, UploadOutlined } from '@ant-design/icons'
 import { ApiError } from '../../api/errors'
 import {
   validarVoucherCaptura,
@@ -12,8 +12,9 @@ import { formatMoney } from '../../utils/formatMoney'
 import '../../styles/medios-pago.css'
 
 const MAX_BYTES = 8 * 1024 * 1024
-const MAX_EDGE_PX = 1600
-const JPEG_QUALITY = 0.82
+/** Más resolución ayuda a Tesseract a leer el S/ grande de Yape. */
+const MAX_EDGE_PX = 2000
+const JPEG_QUALITY = 0.92
 
 export type VoucherValidadoPayload = {
   fechaOperacionLocal: string
@@ -40,7 +41,6 @@ async function prepareImageForOcr(file: File): Promise<File> {
     throw new Error('La foto es demasiado pesada (máx. ~8 MB).')
   }
 
-  // HEIC u otros: enviar tal cual si el navegador no puede dibujar.
   if (typeof createImageBitmap !== 'function') {
     if (file.size > MAX_BYTES) throw new Error('La foto supera 8 MB.')
     return file
@@ -60,7 +60,12 @@ async function prepareImageForOcr(file: File): Promise<File> {
       if (file.size > MAX_BYTES) throw new Error('La foto supera 8 MB.')
       return file
     }
+    // Fondo blanco + ligero contraste: mejora lectura de pantallas moradas Yape.
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, w, h)
+    ctx.filter = 'contrast(1.12) brightness(1.05)'
     ctx.drawImage(bitmap, 0, 0, w, h)
+    ctx.filter = 'none'
     bitmap.close()
 
     const blob = await new Promise<Blob | null>((resolve) =>
@@ -162,6 +167,7 @@ export function VoucherValidarCaptura({
 
   const applied =
     last?.ok === true && !!last.fechaOperacionLocal && !mut.isPending
+  const busy = mut.isPending
 
   return (
     <div className="voucher-validar">
@@ -169,23 +175,25 @@ export function VoucherValidarCaptura({
         <Button
           type="primary"
           icon={<CameraOutlined />}
-          disabled={disabled || oficinaId < 1 || mut.isPending}
-          loading={mut.isPending}
+          disabled={disabled || oficinaId < 1 || busy}
+          loading={busy}
           onClick={() => cameraRef.current?.click()}
         >
           Validar (cámara)
         </Button>
         <Button
-          icon={<UploadOutlined />}
-          disabled={disabled || oficinaId < 1 || mut.isPending}
+          icon={busy ? <LoadingOutlined /> : <UploadOutlined />}
+          disabled={disabled || oficinaId < 1 || busy}
+          loading={busy}
           onClick={() => fileRef.current?.click()}
         >
           Galería
         </Button>
       </Space>
       <p className="voucher-validar__hint">
-        Foto nítida a la pantalla del cliente (Yape, Plin, BCP, Interbank o Nación). Se comprime
-        en el dispositivo antes de enviar.
+        {busy
+          ? 'Leyendo constancia… (unos segundos).'
+          : 'Foto nítida a la pantalla del cliente (Yape, Plin, BCP, Interbank o Nación). Se prepara en el dispositivo antes de enviar.'}
         {montoEsperado != null && montoEsperado > 0
           ? ` Cobro esperado: ${formatMoney(montoEsperado)}.`
           : ' Indique el monto del cobro para contrastar.'}
@@ -205,7 +213,7 @@ export function VoucherValidarCaptura({
       <input
         ref={fileRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept="image/jpeg,image/png,image/webp,image/*"
         hidden
         onChange={(e) => {
           handleFile(e.target.files?.[0])
@@ -257,6 +265,15 @@ export function VoucherValidarCaptura({
               ) : null}
               {!last.ocrDisponible ? (
                 <div>Tipifique la fecha/hora manualmente en el campo del voucher.</div>
+              ) : null}
+              {!last.ok && last.textoOcrPreview ? (
+                <Typography.Paragraph
+                  type="secondary"
+                  style={{ marginTop: 8, marginBottom: 0, fontSize: 12 }}
+                  ellipsis={{ rows: 3, expandable: true, symbol: 'ver OCR' }}
+                >
+                  Texto leído: {last.textoOcrPreview}
+                </Typography.Paragraph>
               ) : null}
             </div>
           }

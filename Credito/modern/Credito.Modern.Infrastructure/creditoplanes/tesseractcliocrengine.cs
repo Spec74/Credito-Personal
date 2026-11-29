@@ -17,7 +17,8 @@ public sealed class TesseractCliOcrEngine(ILogger<TesseractCliOcrEngine> logger)
     public async Task<string> ExtractTextAsync(
         Stream image,
         string fileName,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string pageSegMode = "6")
     {
         if (!IsAvailable)
         {
@@ -26,6 +27,12 @@ public sealed class TesseractCliOcrEngine(ILogger<TesseractCliOcrEngine> logger)
         }
 
         ArgumentNullException.ThrowIfNull(image);
+        var psm = string.IsNullOrWhiteSpace(pageSegMode) ? "6" : pageSegMode.Trim();
+        if (psm.Length > 2 || !psm.All(char.IsDigit))
+        {
+            psm = "6";
+        }
+
         var ext = Path.GetExtension(fileName);
         if (string.IsNullOrWhiteSpace(ext) || ext.Length > 8)
         {
@@ -47,7 +54,8 @@ public sealed class TesseractCliOcrEngine(ILogger<TesseractCliOcrEngine> logger)
             var psi = new ProcessStartInfo
             {
                 FileName = ResolveTesseractBin(),
-                ArgumentList = { imgPath, outBase, "-l", "spa+eng", "--psm", "6" },
+                // spa+eng: montos/S/; PSM configurable (11 = pantallas Yape/Plin).
+                ArgumentList = { imgPath, outBase, "-l", "spa+eng", "--psm", psm },
                 RedirectStandardError = true,
                 RedirectStandardOutput = true,
                 UseShellExecute = false,
@@ -57,8 +65,9 @@ public sealed class TesseractCliOcrEngine(ILogger<TesseractCliOcrEngine> logger)
             using var proc = Process.Start(psi)
                 ?? throw new InvalidOperationException("No se pudo iniciar tesseract.");
 
+            // 12 s por pasada: el servicio puede intentar 2 PSM sin llegar a 25 s de espera ciega.
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeoutCts.CancelAfter(TimeSpan.FromSeconds(25));
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(12));
 
             try
             {
@@ -68,7 +77,7 @@ public sealed class TesseractCliOcrEngine(ILogger<TesseractCliOcrEngine> logger)
 
                 if (proc.ExitCode != 0)
                 {
-                    logger.LogWarning("tesseract exit {Code}: {Err}", proc.ExitCode, stderr);
+                    logger.LogWarning("tesseract exit {Code} psm={Psm}: {Err}", proc.ExitCode, psm, stderr);
                     throw new InvalidOperationException("No se pudo leer la captura con OCR.");
                 }
             }
@@ -120,7 +129,7 @@ public sealed class TesseractCliOcrEngine(ILogger<TesseractCliOcrEngine> logger)
             using var p = Process.Start(psi);
             if (p is null) return false;
             p.WaitForExit(4000);
-            return p.ExitCode == 0 || p.ExitCode == 1; // some builds return 1 on --version quirks
+            return p.ExitCode == 0 || p.ExitCode == 1;
         }
         catch
         {

@@ -18,8 +18,15 @@ public interface IMediosDigitalesConciliacionService
 
 public interface IOcrEngine
 {
-    /// <summary>Extrae texto de una imagen (jpg/png/webp). Vacío si no hay motor OCR.</summary>
-    Task<string> ExtractTextAsync(Stream image, string fileName, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Extrae texto de una imagen (jpg/png/webp).
+    /// <paramref name="pageSegMode"/> es el PSM de Tesseract (p. ej. 6 bloque, 11 sparse UI).
+    /// </summary>
+    Task<string> ExtractTextAsync(
+        Stream image,
+        string fileName,
+        CancellationToken cancellationToken = default,
+        string pageSegMode = "6");
 
     bool IsAvailable { get; }
 }

@@ -57,6 +57,70 @@ public sealed class VoucherConstanciaParserTests
     }
 
     [Fact]
+    public void Yape_yapeaste_salida_cliente_extrae_campos()
+    {
+        const string ocr = """
+            Yape
+            ¡Yapeaste!
+            S/ 182
+            Eber Sul*
+            29 nov. 2026 | 05:10 p. m.
+            Código de Seguridad
+            4 1 1
+            Datos de la transacción
+            Nro. de celular ****** 163
+            Destino Yape
+            Nro. de operación 20758411
+            """;
+
+        var r = VoucherConstanciaParser.Parse(ocr, 182m);
+        Assert.True(r.Ok);
+        Assert.Equal("Yape", r.CanalDetectado);
+        Assert.Equal(182m, r.Monto);
+        Assert.True(r.CoincideMonto);
+        Assert.Equal(new DateTime(2026, 11, 29, 17, 10, 0), r.FechaOperacion);
+        Assert.Equal("20758411", r.CodigoOperacion);
+    }
+
+    [Fact]
+    public void Yape_yapeaste_ocr_sin_S_usa_monto_esperado()
+    {
+        // Tesseract a veces pierde el prefijo S/ del monto grande.
+        const string ocr = """
+            ¡Yapeaste!
+            182
+            Eber Sul*
+            29 nov. 2026
+            05:10 p. m.
+            Código de Seguridad 411
+            Nro. de operación 20758411
+            Destino Yape
+            """;
+
+        var r = VoucherConstanciaParser.Parse(ocr, 182m);
+        Assert.True(r.Ok);
+        Assert.Equal("Yape", r.CanalDetectado);
+        Assert.Equal(182m, r.Monto);
+        Assert.Equal("20758411", r.CodigoOperacion);
+    }
+
+    [Fact]
+    public void Yape_ocr_ruido_dolar_slash_normaliza_a_soles()
+    {
+        const string ocr = """
+            ¡Yapeaste!
+            $/ 182
+            29 nov. 2026 05:10 p. m.
+            Nro. de operación 20758411
+            """;
+
+        var r = VoucherConstanciaParser.Parse(ocr, 182m);
+        Assert.True(r.Ok);
+        Assert.Equal(182m, r.Monto);
+        Assert.Equal("Yape", r.CanalDetectado);
+    }
+
+    [Fact]
     public void Bcp_transferencia_extrae_fecha_larga()
     {
         const string ocr = """
