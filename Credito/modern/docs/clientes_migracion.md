@@ -13,7 +13,7 @@ Paridad con `Web/Controllers/ClienteController.cs`, `Views/Cliente/Index.cshtml`
 | `/Cliente/Mantener/{id}` | `/clientes/nuevo`, `/clientes/editar/:personaId` | `GET /clientes/{id}`, `POST /guardar`, `POST .../ubicacion` |
 | `ObtenerClienteDNI` | Blur DNI en alta | `GET /clientes/por-documento` |
 | Activar / Bloquear | Botones en formulario | `POST .../activar`, `.../bloquear` |
-| Menú **Cliente** (módulo Crédito) | Directo `/clientes` | `resolveSpaPathFromMenuItem` |
+| Menú **Cliente** (módulo Crédito) | Directo `/clientes` | `MenuSpaPathResolver` → `ruta` |
 
 ## Listado (jqGrid)
 

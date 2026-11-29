@@ -25,7 +25,7 @@ Entrar al sistema, obtener menú por oficina/usuario y aterrizar en el tablero o
 - Login SPA (layout Gemini + logo CrediX encima del formulario), refresh JWT, `/auth/me`, hora SQL
 - Validación FE de acceso (`loginFormValidation`: open-redirect, límites, oficina del catálogo) + cooldown local ante fallos / HTTP 429
 - Esquema de color (toggle en login y cabecera, SSD-19; tokens propios en `credix-login.css`)
-- Resolución de menú → `MenuItemDto.ruta` en API (`MenuSpaPathResolver`); FE navega por `ruta`
+- Resolución de menú → `MenuItemDto.ruta` en API (`MenuSpaPathResolver`); FE navega y ACL solo por `ruta` (sin mapa MVC en cliente)
 - Tableros analista y admin (oficina JWT; Central: Tablero Red + `?sedeId=` en `/dashboard/admin/*`)
 - Ranking/podio analista (`usp_DashboardRanking` / `usp_DashboardTopAnterior`) y meta mes (cierre gerencial)
 - Almacenamiento de clave (claro legado o `$pbk2$`) y migración perezosa
@@ -103,7 +103,7 @@ La verificación de clave es en C# (`UsuarioPasswordHasher` / `UsuarioPasswordHa
 - [x] Analista ve tablero personal (KPIs; ranking/podio/meta si hay datos). — `smoke-local-api` / strangler Docker 2026-11-18
 - [x] Admin Central ve Tablero Red (`GET …/admin/red` 200). — smoke Docker 2026-11-18
 - [x] Admin sucursal no ve Red (`GET …/admin/red` 403). — smoke Docker 2026-11-18
-- [x] Reportes → Dashboard abre `/inicio`, no Informes. — `resolveSpaPathFromMenuItem.test.ts`
+- [x] Reportes → Dashboard abre `/inicio`, no Informes. — `MenuSpaPathResolverTests` + menú con `ruta`
 - [x] Padre CREDITO/SEGURIDAD no habilita consulta ni usuarios. — `menuRouteAccess.test.ts` + ACL SMOKE 2026-10-10
 - [ ] Refresh rota access token; Bearer vencido → 401 y re-login. — pendiente humo SPA refresh
 - [x] `dev/token` no existe fuera de Development (Production). — Azure HTTP 404 [SMOKE-SIGN-OFF](../SMOKE-SIGN-OFF.md) 2026-10-09

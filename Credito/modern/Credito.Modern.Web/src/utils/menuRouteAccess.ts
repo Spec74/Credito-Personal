@@ -1,12 +1,5 @@
 import type { MenuItemDto } from '../types/api'
 import { ADMIN_HUB_ENTRY_PATHS } from '../config/adminHubSections'
-import { resolveSpaPathFromModulo } from './legacyRoutes'
-import { resolveSpaPathFromMenuItem } from './resolveSpaPathFromMenuItem'
-
-function canonicalMenuRuta(item: MenuItemDto): string | null {
-  const ruta = item.ruta?.trim()
-  return ruta || null
-}
 
 const ALWAYS_ALLOWED = [
   '/inicio',
@@ -110,6 +103,9 @@ function adminHubIndexAccess(path: string, allowedPaths: Set<string>): boolean |
   return ADMIN_HUB_ENTRY_PATHS.some((leaf) => allowedPaths.has(leaf))
 }
 
+/**
+ * ACL de rutas: solo `MenuItemDto.ruta` (API). Sin reinterpretar URL del maestro.
+ */
 export function hasMenuRouteAccess(
   pathname: string,
   menuItems: MenuItemDto[],
@@ -139,11 +135,7 @@ export function hasMenuRouteAccess(
     if (item.retirado) {
       continue
     }
-    // Canon: item.ruta (API). Compat: resolver FE si falta (tests / API vieja).
-    const spaPath =
-      canonicalMenuRuta(item) ??
-      resolveSpaPathFromMenuItem(item.url, item.denominacion, item.modulo) ??
-      resolveSpaPathFromModulo(item.modulo)
+    const spaPath = item.ruta?.trim()
     if (spaPath) {
       allowedPaths.add(normalizePath(spaPath))
     }

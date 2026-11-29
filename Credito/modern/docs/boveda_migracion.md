@@ -15,7 +15,7 @@ Paridad con `Web/Controllers/BovedaController.cs` y `Views/Boveda/Index.cshtml`.
 | Grilla saldos caja | Historial (tabla 3) | `GET /credito/saldos-caja-diario-boveda` |
 | Operaciones (tabs) | `BovedaOperacionesPanel` | ingreso/egreso, transferencias, cierre |
 | Informe movimientos | `/tesoreria/movimiento-boveda` | PDF/CSV existentes |
-| Menú Crédito → Clientes / Bóveda | Hub `/credito` + enlace Bóveda | `legacyRoutes` `/Boveda/Index` |
+| Menú Crédito → Clientes / Bóveda | Hub `/credito` + enlace Bóveda | `MenuSpaPathResolver` → `/tesoreria/boveda` |
 
 ## Pantalla principal
 

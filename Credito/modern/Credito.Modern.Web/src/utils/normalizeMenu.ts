@@ -1,5 +1,4 @@
 import type { MenuItemDto } from '../types/api'
-import { isMenuItemRetirado, resolveSpaPathFromMenuItem } from './resolveSpaPathFromMenuItem'
 
 function readNumber(value: unknown): number | null {
   if (value == null || value === '') {
@@ -31,26 +30,19 @@ function readBool(value: unknown): boolean {
 }
 
 /**
- * Acepta camelCase y PascalCase del API.
- * `ruta` es canónica; si la API aún no la envía, se rellena una vez aquí (compat deploy).
+ * Normaliza el menú del API. `ruta` / `retirado` son canónicos (MenuSpaPathResolver);
+ * el FE no reinterpreta URLs del maestro.
  */
 export function normalizeMenuItem(raw: Record<string, unknown>): MenuItemDto {
-  const url = (raw.url ?? raw.Url ?? null) as string | null
-  const denominacion = (raw.denominacion ?? raw.Denominacion ?? null) as string | null
-  const modulo = (raw.modulo ?? raw.Modulo ?? null) as string | null
-  const retirado =
-    readBool(raw.retirado ?? raw.Retirado) || isMenuItemRetirado(url, denominacion)
-  const rutaApi = (raw.ruta ?? raw.Ruta ?? null) as string | null
-  const ruta =
-    retirado
-      ? null
-      : (rutaApi?.trim() || resolveSpaPathFromMenuItem(url, denominacion, modulo))
+  const retirado = readBool(raw.retirado ?? raw.Retirado)
+  const rutaRaw = (raw.ruta ?? raw.Ruta ?? null) as string | null
+  const ruta = retirado ? null : rutaRaw?.trim() || null
 
   return {
     menuId: readNumber(raw.menuId ?? raw.MenuId) ?? 0,
-    denominacion,
-    modulo,
-    url,
+    denominacion: (raw.denominacion ?? raw.Denominacion ?? null) as string | null,
+    modulo: (raw.modulo ?? raw.Modulo ?? null) as string | null,
+    url: (raw.url ?? raw.Url ?? null) as string | null,
     icono: (raw.icono ?? raw.Icono ?? null) as string | null,
     indPadre: readMenuIndPadre(raw.indPadre ?? raw.IndPadre),
     orden: readNumber(raw.orden ?? raw.Orden),
@@ -67,18 +59,13 @@ export function normalizeMenuItems(
     .map((row): MenuItemDto => {
       if ('menuId' in row && typeof (row as MenuItemDto).menuId === 'number') {
         const item = row as MenuItemDto
-        const retirado = item.retirado === true || isMenuItemRetirado(item.url, item.denominacion)
-        const ruta =
-          retirado
-            ? null
-            : (item.ruta?.trim() ||
-                resolveSpaPathFromMenuItem(item.url, item.denominacion, item.modulo))
+        const retirado = item.retirado === true
         return {
           ...item,
           indPadre: readMenuIndPadre(item.indPadre),
           orden: readNumber(item.orden),
           referencia: readNumber(item.referencia),
-          ruta,
+          ruta: retirado ? null : item.ruta?.trim() || null,
           retirado,
         }
       }

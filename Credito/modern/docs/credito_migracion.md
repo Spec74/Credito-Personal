@@ -133,7 +133,7 @@ Paridad con `Web/Views/Credito/Creditos.cshtml`, `CreditoController`, `CreditoBL
 
 **Archivos:** `TareasPage.tsx`, `TareaEditorModal.tsx`, `TareasBuscarCredito.tsx`, `credito-tareas.css`, `TareasReadService`, `TareasWriteService`.
 
-**Menú:** en legacy el ítem **Tareas** abre `/Tareas/Index` directo (no hub). En modern, `legacyRoutes` + `resolveSpaPathFromMenuItem` envían **Tareas** y **Cliente** a `/credito/tareas` y `/clientes`; el hub `/credito` queda para entradas genéricas o acceso desde Inicio.
+**Menú:** en legacy el ítem **Tareas** abre `/Tareas/Index` directo (no hub). En modern, `MenuSpaPathResolver` asigna `ruta` `/credito/tareas` y `/clientes`; el hub `/credito` queda para entradas genéricas o acceso desde Inicio.
 
 **Pendientes menores (no bloquean go-live):**
 
@@ -202,7 +202,7 @@ Paridad con `Web/Views/Credito/Creditos.cshtml`, `CreditoController`, `CreditoBL
 
 **Archivos:** `TareasPage.tsx`, `TareaEditorModal.tsx`, `TareasBuscarCredito.tsx`, `credito-tareas.css`, `TareasReadService`, `TareasWriteService`.
 
-**Menú:** en legacy el ítem **Tareas** abre `/Tareas/Index` directo (no hub). En modern, `legacyRoutes` + `resolveSpaPathFromMenuItem` envían **Tareas** y **Cliente** a `/credito/tareas` y `/clientes`; el hub `/credito` queda para entradas genéricas o acceso desde Inicio.
+**Menú:** en legacy el ítem **Tareas** abre `/Tareas/Index` directo (no hub). En modern, `MenuSpaPathResolver` asigna `ruta` `/credito/tareas` y `/clientes`; el hub `/credito` queda para entradas genéricas o acceso desde Inicio.
 
 **Pendientes menores (no bloquean go-live):**
 

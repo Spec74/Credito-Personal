@@ -16,7 +16,7 @@ El **paquete documental SSD (13/13) + arquitectura + índice** está cerrado al 
 - SPA: `npm run build` correcto.
 - Documentación: [DOCUMENTACION.md](../DOCUMENTACION.md) — **paquete 100% completo** (SSD 13/13 + arquitectura + glosario + ambientes + API + tests + ops).
 - UI: rutas modernas para Crédito, Clientes, Caja, Tesorería/Bóveda, Ventas, Almacén, Maestros, Admin, Informes y Reportes.
-- Strangler: proxy y scripts en `deploy/`; mapeo MVC → SPA en `Credito.Modern.Web/src/utils/legacyRoutes.ts`.
+- Strangler: proxy y scripts en `deploy/`; mapeo MVC → SPA en API (`MenuSpaPathResolver` → `MenuItemDto.ruta`).
 - Puentes aceptados: RDLC legacy vía `VITE_LEGACY_ORIGIN` solo si negocio exige el layout idéntico. Las pantallas de informe exportan por la API JWT (PDF tabular Credix).
 
 ## Pendientes no bloqueantes

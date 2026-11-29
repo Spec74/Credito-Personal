@@ -9,7 +9,7 @@ Spec SSD: [SSD-01-auth-inicio.md](../ssd/SSD-01-auth-inicio.md). Endurecimiento:
 3. `POST /api/v1/auth/login` valida usuario, oficina y acceso (rate limit `auth-login`).
 4. La SPA guarda sesión JWT en `AuthProvider` (`recordarSesion` → access localStorage / refresh según política).
 5. `GET /api/v1/auth/me` confirma claims vivos desde MAESTRO.
-6. Menú: `usp_MenuLst` + `MenuSpaPathResolver` → `ruta` canónica; el FE navega por `ruta` (compat FE solo si la API aún no la envía).
+6. Menú: `usp_MenuLst` + `MenuSpaPathResolver` → `ruta` canónica; el FE navega y aplica ACL solo con `ruta` (sin mapa MVC en el cliente).
 7. Post-login navega a `resolveLoginReturnTo(state.from)` (default `/inicio`).
 
 ## UI / marca

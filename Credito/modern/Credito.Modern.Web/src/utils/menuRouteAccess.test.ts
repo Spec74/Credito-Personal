@@ -2,42 +2,43 @@ import { describe, expect, it } from 'vitest'
 import { hasMenuRouteAccess } from './menuRouteAccess'
 import type { MenuItemDto } from '../types/api'
 
-function menu(spaPath: string, denominacion = 'Menu'): MenuItemDto {
+/** Ítem de menú ya enriquecido por la API (`ruta` canónica). */
+function menu(ruta: string | null, denominacion = 'Menu', extras?: Partial<MenuItemDto>): MenuItemDto {
   return {
     menuId: Math.floor(Math.random() * 100_000),
     denominacion,
     modulo: null,
-    url: spaPath,
+    url: null,
     icono: null,
     indPadre: false,
     orden: null,
     referencia: null,
-    ruta: null,
+    retirado: false,
+    ...extras,
+    ruta: extras?.ruta !== undefined ? extras.ruta : ruta,
   }
 }
 
-// Filas reales de MAESTRO.Menu creadas por deploy/sql/2026-09-prendario-modulo.sql.
-const menuPrendarioListado: MenuItemDto = {
-  ...menu('Prendario', 'PRENDARIO - Listado'),
+const menuPrendarioListado = menu('/credito/prendario', 'PRENDARIO - Listado', {
   modulo: 'PRENDARIO',
-}
-
-const menuPrendarioNuevo: MenuItemDto = {
-  ...menu('Prendario/Create', 'PRENDARIO - Nuevo'),
+})
+const menuPrendarioNuevo = menu('/credito/prendario/nuevo', 'PRENDARIO - Nuevo', {
   modulo: 'PRENDARIO',
-}
+})
 
 describe('menuRouteAccess', () => {
   it('hub admin no habilita rutas administrativas exactas', () => {
-    expect(hasMenuRouteAccess('/admin/usuarios', [menu('/administracion')])).toBe(false)
-    expect(hasMenuRouteAccess('/admin/roles', [menu('/administracion')])).toBe(false)
-    expect(hasMenuRouteAccess('/mantenimiento/oficinas', [menu('/administracion')])).toBe(false)
+    expect(hasMenuRouteAccess('/admin/usuarios', [menu('/admin')])).toBe(false)
+    expect(hasMenuRouteAccess('/admin/roles', [menu('/admin')])).toBe(false)
+    expect(hasMenuRouteAccess('/mantenimiento/oficinas', [menu('/admin')])).toBe(false)
   })
 
   it('menu administrativo exacto habilita su ruta', () => {
-    expect(hasMenuRouteAccess('/admin/usuarios', [menu('/usuario')])).toBe(true)
-    expect(hasMenuRouteAccess('/admin/roles', [menu('/rol')])).toBe(true)
-    expect(hasMenuRouteAccess('/mantenimiento/oficinas', [menu('/oficina')])).toBe(true)
+    expect(hasMenuRouteAccess('/admin/usuarios', [menu('/admin/usuarios')])).toBe(true)
+    expect(hasMenuRouteAccess('/admin/roles', [menu('/admin/roles')])).toBe(true)
+    expect(hasMenuRouteAccess('/mantenimiento/oficinas', [menu('/mantenimiento/oficinas')])).toBe(
+      true,
+    )
   })
 
   it('hub caja no habilita operaciones sensibles exactas', () => {
@@ -48,28 +49,16 @@ describe('menuRouteAccess', () => {
 
   it('menu caja exacto habilita operaciones asignadas', () => {
     expect(hasMenuRouteAccess('/caja/asignar', [menu('/caja/asignar')])).toBe(true)
-    expect(hasMenuRouteAccess('/caja/saldos', [menu('/saldos')])).toBe(true)
-    expect(hasMenuRouteAccess('/caja/verificar-pagos', [menu('/verificarpagos')])).toBe(true)
+    expect(hasMenuRouteAccess('/caja/saldos', [menu('/caja/saldos')])).toBe(true)
+    expect(hasMenuRouteAccess('/caja/verificar-pagos', [menu('/caja/verificar-pagos')])).toBe(true)
   })
 
   it('caja diario habilita Cobro campo (atajo operativo)', () => {
     expect(hasMenuRouteAccess('/caja/cobro', [menu('/caja/diario')])).toBe(true)
     expect(hasMenuRouteAccess('/caja/cobro-bloque', [menu('/caja/diario')])).toBe(true)
-    expect(hasMenuRouteAccess('/caja/cobro', [menu('/cajadiario')])).toBe(true)
-    expect(
-      hasMenuRouteAccess('/caja/cobro', [
-        { ...menu('Credito/CajaDiario', 'CAJA DIARIO'), modulo: 'CREDITO' },
-      ]),
-    ).toBe(true)
-    // Hub módulo CAJA (sin URL) habilita hijos /caja/*
-    expect(
-      hasMenuRouteAccess('/caja/cobro', [
-        { ...menu('', 'CAJA'), modulo: 'CAJA', url: null },
-      ]),
-    ).toBe(true)
-    // URL /caja legacy = maestro de cajas, no hub operativo
-    expect(hasMenuRouteAccess('/caja/cobro', [menu('/caja')])).toBe(false)
     expect(hasMenuRouteAccess('/caja/cobro', [menu('/clientes')])).toBe(false)
+    // Maestro de cajas ≠ hub operativo
+    expect(hasMenuRouteAccess('/caja/cobro', [menu('/mantenimiento/cajas')])).toBe(false)
   })
 
   it('extraAllowedPaths habilita asignar caja y Cobro por rol', () => {
@@ -77,9 +66,7 @@ describe('menuRouteAccess', () => {
       true,
     )
     expect(hasMenuRouteAccess('/caja/asignar', [menu('/caja/diario')])).toBe(false)
-    expect(
-      hasMenuRouteAccess('/caja/cobro', [menu('/clientes')], ['/caja/cobro']),
-    ).toBe(true)
+    expect(hasMenuRouteAccess('/caja/cobro', [menu('/clientes')], ['/caja/cobro'])).toBe(true)
   })
 
   it('hub credito no habilita aprobacion ni parametros de simulador', () => {
@@ -87,11 +74,10 @@ describe('menuRouteAccess', () => {
     expect(hasMenuRouteAccess('/credito/parametros-simulador', [menu('/credito')])).toBe(false)
   })
 
-  // Prendario es exclusivo del rol ANALISTA: tener el hub de credito no debe alcanzar.
   it('hub credito no habilita prendario', () => {
     expect(hasMenuRouteAccess('/credito/prendario', [menu('/credito')])).toBe(false)
-    expect(hasMenuRouteAccess('/credito/prendario', [menu('/credito/creditos')])).toBe(false)
-    expect(hasMenuRouteAccess('/credito/prendario', [menu('/tareas')])).toBe(false)
+    expect(hasMenuRouteAccess('/credito/prendario', [menu('/credito/consulta')])).toBe(false)
+    expect(hasMenuRouteAccess('/credito/prendario', [menu('/credito/tareas')])).toBe(false)
   })
 
   it('menu prendario del analista habilita la ruta', () => {
@@ -103,72 +89,66 @@ describe('menuRouteAccess', () => {
   it('listado no alcanza para el alta, y el hub de credito no alcanza gestionar', () => {
     expect(hasMenuRouteAccess('/credito/prendario/nuevo', [menuPrendarioListado])).toBe(false)
     expect(hasMenuRouteAccess('/credito/prendario/gestionar/8', [menu('/credito')])).toBe(false)
-    expect(hasMenuRouteAccess('/credito/prendario/gestionar/8', [menu('/credito/creditos')])).toBe(false)
+    expect(hasMenuRouteAccess('/credito/prendario/gestionar/8', [menu('/credito/consulta')])).toBe(
+      false,
+    )
   })
 
   it('menu boveda habilita el informe de movimientos de la misma oficina', () => {
-    expect(hasMenuRouteAccess('/tesoreria/boveda', [menu('/boveda')])).toBe(true)
-    expect(hasMenuRouteAccess('/tesoreria/movimiento-boveda', [menu('/boveda')])).toBe(true)
+    expect(hasMenuRouteAccess('/tesoreria/boveda', [menu('/tesoreria/boveda')])).toBe(true)
+    expect(hasMenuRouteAccess('/tesoreria/movimiento-boveda', [menu('/tesoreria/boveda')])).toBe(
+      true,
+    )
     expect(hasMenuRouteAccess('/tesoreria/movimiento-boveda', [menu('/tesoreria')])).toBe(true)
   })
 
   it('bóveda habilita fondeo y red; oficinas habilita el wizard de sucursal', () => {
-    expect(hasMenuRouteAccess('/tesoreria/fondear-sucursales', [menu('/boveda')])).toBe(true)
-    expect(hasMenuRouteAccess('/tesoreria/red', [menu('/boveda')])).toBe(true)
-    expect(hasMenuRouteAccess('/tesoreria', [menu('/boveda')])).toBe(true)
-    expect(hasMenuRouteAccess('/tesoreria', [])).toBe(false)
-    expect(hasMenuRouteAccess('/mantenimiento/oficinas/nueva-sucursal', [menu('/oficina')])).toBe(
+    expect(hasMenuRouteAccess('/tesoreria/fondear-sucursales', [menu('/tesoreria/boveda')])).toBe(
       true,
     )
+    expect(hasMenuRouteAccess('/tesoreria/red', [menu('/tesoreria/boveda')])).toBe(true)
+    expect(hasMenuRouteAccess('/tesoreria', [menu('/tesoreria/boveda')])).toBe(true)
+    expect(hasMenuRouteAccess('/tesoreria', [])).toBe(false)
+    expect(
+      hasMenuRouteAccess('/mantenimiento/oficinas/nueva-sucursal', [
+        menu('/mantenimiento/oficinas'),
+      ]),
+    ).toBe(true)
   })
 
   it('caja diario no habilita informe de movimiento boveda', () => {
-    expect(hasMenuRouteAccess('/tesoreria/movimiento-boveda', [menu('/cajadiario')])).toBe(false)
+    expect(hasMenuRouteAccess('/tesoreria/movimiento-boveda', [menu('/caja/diario')])).toBe(false)
   })
 
   it('hub admin habilita la pantalla reservada de comisiones', () => {
-    expect(hasMenuRouteAccess('/admin/comisiones', [menu('/administracion')])).toBe(true)
-    expect(hasMenuRouteAccess('/admin/comisiones', [menu('/comision')])).toBe(true)
+    expect(hasMenuRouteAccess('/admin/comisiones', [menu('/admin')])).toBe(true)
+    expect(hasMenuRouteAccess('/admin/comisiones', [menu('/admin/comisiones')])).toBe(true)
   })
 
   it('el padre SEGURIDAD del SP no habilita usuarios ni roles', () => {
-    const padre: MenuItemDto = {
-      ...menu('', 'SEGURIDAD'),
-      modulo: null,
-      url: null,
-      indPadre: true,
-    }
+    const padre = menu(null, 'SEGURIDAD', { indPadre: true })
     expect(hasMenuRouteAccess('/admin/usuarios', [padre])).toBe(false)
     expect(hasMenuRouteAccess('/admin/roles', [padre])).toBe(false)
   })
 
   it('el padre CREDITO del SP no habilita consulta (simulador sí: acceso rápido)', () => {
-    const padre: MenuItemDto = {
-      ...menu('', 'CREDITO'),
-      modulo: null,
-      url: null,
-      indPadre: true,
-    }
+    const padre = menu(null, 'CREDITO', { indPadre: true })
     expect(hasMenuRouteAccess('/credito/consulta', [padre])).toBe(false)
     expect(hasMenuRouteAccess('/credito/simulador', [padre])).toBe(true)
     expect(hasMenuRouteAccess('/credito/nuevo', [padre])).toBe(true)
   })
 
   it('hub /admin se habilita si el menú tiene usuarios/roles/oficinas (sin ítem Administración)', () => {
-    expect(hasMenuRouteAccess('/admin', [menu('/usuario')])).toBe(true)
-    expect(hasMenuRouteAccess('/admin', [menu('/rol')])).toBe(true)
-    expect(hasMenuRouteAccess('/admin', [menu('/oficina')])).toBe(true)
+    expect(hasMenuRouteAccess('/admin', [menu('/admin/usuarios')])).toBe(true)
+    expect(hasMenuRouteAccess('/admin', [menu('/admin/roles')])).toBe(true)
+    expect(hasMenuRouteAccess('/admin', [menu('/mantenimiento/oficinas')])).toBe(true)
     expect(hasMenuRouteAccess('/admin', [])).toBe(false)
   })
 
   it('alias maestro de cajas entre /caja/maestro y /mantenimiento/cajas', () => {
-    const menuCajaMaestro: MenuItemDto = {
-      ...menu('Caja', 'Caja'),
-      modulo: 'CAJA',
-    }
-    // Módulo CAJA / denominación Caja → /mantenimiento/cajas (o alias /caja/maestro)
-    expect(hasMenuRouteAccess('/mantenimiento/cajas', [menuCajaMaestro])).toBe(true)
-    expect(hasMenuRouteAccess('/caja/maestro', [menuCajaMaestro])).toBe(true)
+    expect(hasMenuRouteAccess('/mantenimiento/cajas', [menu('/mantenimiento/cajas')])).toBe(true)
+    expect(hasMenuRouteAccess('/caja/maestro', [menu('/mantenimiento/cajas')])).toBe(true)
+    expect(hasMenuRouteAccess('/mantenimiento/cajas', [menu('/caja/maestro')])).toBe(true)
   })
 
   it('accesos rápidos del layout: comisiones y lectura de avisos; publicar avisos solo con extra de rol', () => {
@@ -188,17 +168,14 @@ describe('menuRouteAccess', () => {
   it('menu Creditos (consulta) habilita ficha por persona', () => {
     expect(hasMenuRouteAccess('/credito/consulta', [menu('/credito/consulta')])).toBe(true)
     expect(hasMenuRouteAccess('/credito/persona/7942', [menu('/credito/consulta')])).toBe(true)
-    expect(hasMenuRouteAccess('/credito/consulta/persona/535707', [menu('/credito/consulta')])).toBe(
-      true,
-    )
+    expect(
+      hasMenuRouteAccess('/credito/consulta/persona/535707', [menu('/credito/consulta')]),
+    ).toBe(true)
     expect(hasMenuRouteAccess('/credito/persona/7942', [menu('/clientes')])).toBe(false)
   })
 
   it('hub reportes credito no habilita cierre gerencial sin ACL extra', () => {
-    const menuReportesCredito: MenuItemDto = {
-      ...menu('Reporte/Credito', 'CREDITO'),
-      modulo: 'REPORTES',
-    }
+    const menuReportesCredito = menu('/reportes/credito', 'CREDITO', { modulo: 'REPORTES' })
     expect(hasMenuRouteAccess('/informes/cierre-gerencial', [menuReportesCredito])).toBe(false)
     expect(hasMenuRouteAccess('/informes/cobro-diario', [menuReportesCredito])).toBe(true)
     expect(hasMenuRouteAccess('/informes/pla-uif', [menuReportesCredito])).toBe(true)
@@ -214,11 +191,7 @@ describe('menuRouteAccess', () => {
   })
 
   it('hub reportes credito no habilita morosos sin ACL extra', () => {
-    const menuReportesCredito: MenuItemDto = {
-      ...menu('Reporte/Credito', 'CREDITO'),
-      modulo: 'REPORTES',
-    }
-    expect(hasMenuRouteAccess('/informes/morosos', [menuReportesCredito])).toBe(false)
+    expect(hasMenuRouteAccess('/informes/morosos', [menu('/reportes/credito')])).toBe(false)
   })
 
   it('extraAllowedPaths habilita morosos (Morosidad.UsuarioConsultaIds)', () => {
@@ -226,9 +199,7 @@ describe('menuRouteAccess', () => {
   })
 
   it('menú Artículos habilita marcas, modelos y tipos', () => {
-    const articulos: MenuItemDto[] = [
-      { ...menu('/articulo', 'ARTICULOS'), modulo: 'MAESTRO' },
-    ]
+    const articulos = [menu('/maestros/articulos', 'ARTICULOS', { modulo: 'MAESTRO' })]
     expect(hasMenuRouteAccess('/maestros/articulos', articulos)).toBe(true)
     expect(hasMenuRouteAccess('/maestros/marcas', articulos)).toBe(true)
     expect(hasMenuRouteAccess('/maestros/modelos', articulos)).toBe(true)
@@ -236,12 +207,17 @@ describe('menuRouteAccess', () => {
     expect(hasMenuRouteAccess('/maestros/marcas', [menu('/clientes')])).toBe(false)
   })
 
-  it('prioriza item.ruta canónica sobre url del maestro', () => {
-    const item: MenuItemDto = {
-      ...menu('/Home/Index', 'Atajo'),
-      ruta: '/caja/saldos',
-    }
+  it('solo usa item.ruta; url del maestro no cuenta', () => {
+    const item = menu('/caja/saldos', 'Atajo', { url: '/Home/Index' })
     expect(hasMenuRouteAccess('/caja/saldos', [item])).toBe(true)
     expect(hasMenuRouteAccess('/inicio', [item], [], { includeAlwaysAllowed: false })).toBe(false)
+  })
+
+  it('ítem retirado no otorga acceso', () => {
+    expect(
+      hasMenuRouteAccess('/caja/saldos', [
+        menu('/caja/saldos', 'Saldos', { retirado: true, ruta: null }),
+      ]),
+    ).toBe(false)
   })
 })

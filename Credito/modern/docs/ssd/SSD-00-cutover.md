@@ -39,7 +39,7 @@ Poner la SPA y la API delante del MVC sin apagar el legado hasta que negocio fir
 |------------|---------|------|
 | `/api/v1/*`, `/health` | API moderna | No cae al MVC |
 | `/app/*` | SPA | Build con `VITE_BASE_URL=/app/` |
-| Rutas en `spa-legacy-redirects.conf` / `legacyRoutes.ts` | SPA | Cuando la rebanada está lista |
+| Rutas en `spa-legacy-redirects.conf` / `MenuSpaPathResolver` | SPA | Cuando la rebanada está lista |
 | Resto | MVC legado | Hasta firmar retiro |
 
 El strangler no cambia reglas de negocio. Hasta incluir redirects en nginx, el usuario puede abrir el MVC por URL directa.
