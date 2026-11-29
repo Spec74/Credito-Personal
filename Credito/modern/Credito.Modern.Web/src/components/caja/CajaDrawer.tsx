@@ -1,11 +1,15 @@
-import { Drawer, type DrawerProps } from 'antd'
+import type { ComponentProps } from 'react'
+import { CredixDrawer } from '../credix/CredixDrawer'
 
-export function CajaDrawer({ rootClassName, ...props }: DrawerProps) {
+const ROOT = 'caja-drawer-root'
+
+type CredixDrawerProps = ComponentProps<typeof CredixDrawer>
+
+export function CajaDrawer({ rootClassName, ...props }: CredixDrawerProps) {
   return (
-    <Drawer
-      destroyOnClose
+    <CredixDrawer
       {...props}
-      rootClassName={['caja-drawer-root', rootClassName].filter(Boolean).join(' ')}
+      rootClassName={[ROOT, rootClassName].filter(Boolean).join(' ')}
     />
   )
 }

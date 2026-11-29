@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import dayjs, { type Dayjs } from 'dayjs'
-import { Button, Calendar, DatePicker, Drawer, Grid, TimePicker, Tooltip } from 'antd'
+import { Button, Calendar, DatePicker, Grid, TimePicker, Tooltip } from 'antd'
+import { CajaDrawer } from '../../../components/caja/CajaDrawer'
 import { FieldTimeOutlined } from '@ant-design/icons'
 import '../../../styles/cobro-bloque-fecha-digital.css'
 
@@ -104,14 +105,13 @@ export function FechaHoraDigitalField({ value, onChange, status, compact = false
         </button>
         {ahoraBtn}
 
-        <Drawer
+        <CajaDrawer
           open={sheetOpen}
           onClose={() => setSheetOpen(false)}
           placement="bottom"
           height="auto"
           title="Fecha y hora del voucher"
           className="cobro-bloque-fecha-digital__sheet"
-          destroyOnClose
           styles={{
             body: { paddingTop: 8, paddingBottom: 12 },
             footer: { padding: '10px 16px calc(10px + env(safe-area-inset-bottom, 0px))' },
@@ -159,7 +159,7 @@ export function FechaHoraDigitalField({ value, onChange, status, compact = false
               />
             </div>
           </div>
-        </Drawer>
+        </CajaDrawer>
       </div>
     )
   }

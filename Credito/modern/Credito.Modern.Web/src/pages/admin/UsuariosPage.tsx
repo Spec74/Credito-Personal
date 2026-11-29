@@ -5,7 +5,6 @@ import {
   Alert,
   Button,
   Checkbox,
-  Drawer,
   Form,
   Grid,
   Input,
@@ -59,6 +58,7 @@ import {
   CredixCrudPage,
   CredixDataTable,
   CredixDatePicker,
+  CredixDrawer,
   credixConfirm,
   credixSuccess,
 } from '../../components/credix'
@@ -584,12 +584,11 @@ export function UsuariosPage() {
         </Space>
       }
       extra={
-        <Drawer
+        <CredixDrawer
           title={usuarioId >= 1 ? `Usuario #${usuarioId}` : 'Nuevo usuario'}
           width={screens.md ? 640 : '100%'}
           open={drawerOpen}
           onClose={() => setDrawerOpen(false)}
-          destroyOnClose
           footer={
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
               <Button onClick={() => setDrawerOpen(false)}>Cancelar</Button>
@@ -792,7 +791,7 @@ export function UsuariosPage() {
               </Form.Item>
             ) : null}
           </Form>
-        </Drawer>
+        </CredixDrawer>
       }
     >
       {usuariosQuery.isError ? (

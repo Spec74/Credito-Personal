@@ -5,7 +5,6 @@ import {
   Alert,
   Button,
   DatePicker,
-  Drawer,
   Form,
   Grid,
   Input,
@@ -34,7 +33,7 @@ import { archivosDeUpload } from '../../api/intranetParse'
 import { fetchOficinas } from '../../api/oficinas'
 import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/useAuth'
-import { CredixPage, credixConfirm } from '../../components/credix'
+import { CredixDrawer, CredixPage, credixConfirm } from '../../components/credix'
 import { useEsCentral } from '../../hooks/useEsCentral'
 import {
   esCreditoAdministrador,
@@ -351,12 +350,11 @@ export function AdminComunicadosPage() {
         </ul>
       )}
 
-      <Drawer
+      <CredixDrawer
         title={editando ? 'Editar aviso' : 'Nuevo aviso'}
         open={open}
         onClose={cerrar}
         width={movil ? '100%' : 480}
-        destroyOnHidden
         extra={
           <Space>
             <Button onClick={cerrar}>Cancelar</Button>
@@ -453,7 +451,7 @@ export function AdminComunicadosPage() {
             </Upload>
           </Form.Item>
         </Form>
-      </Drawer>
+      </CredixDrawer>
     </CredixPage>
   )
 }

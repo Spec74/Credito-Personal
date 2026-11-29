@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, Drawer, Grid, Menu, Result, Spin, Typography, message } from 'antd'
+import { Button, Grid, Menu, Result, Spin, Typography, message } from 'antd'
 import './app-shell.css'
 import {
   LogoutOutlined,
@@ -24,6 +24,7 @@ import { useAuth } from '../../auth/useAuth'
 import { getLoginProfile } from '../../auth/sessionProfile'
 import { BrandLogo } from '../brand/BrandLogo'
 import { CredixContextBar } from '../credix/CredixContextBar'
+import { CredixDrawer } from '../credix/CredixDrawer'
 import { CredixPage } from '../credix/CredixPage'
 import { CredixNotifyBell } from './CredixNotifyBell'
 import { CredixColorSchemeToggle } from './CredixColorSchemeToggle'
@@ -451,7 +452,7 @@ export function AppShell() {
           </aside>
         )}
 
-        <Drawer
+        <CredixDrawer
           title={branding.companyName}
           placement="left"
           open={isMobile && mobileNavOpen}
@@ -460,12 +461,12 @@ export function AppShell() {
           className="app-shell-drawer"
           rootClassName="app-shell-drawer-root"
           styles={{ body: { padding: 0 } }}
-          destroyOnClose={false}
+          destroyOnHidden={false}
         >
           <nav id="credix-mobile-nav" aria-label="Módulos">
             {navPanel}
           </nav>
-        </Drawer>
+        </CredixDrawer>
 
         <div className="credix-main">
           <main id="main-content" className="credix-content app-shell-content" tabIndex={-1}>

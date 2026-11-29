@@ -6,7 +6,6 @@ import {
   Button,
   Checkbox,
   Col,
-  Drawer,
   Form,
   Grid,
   Input,
@@ -36,7 +35,13 @@ import {
   type ArticuloGestionRow,
 } from '../../api/articulosCrud'
 import { ApiError } from '../../api/errors'
-import { CredixCrudPage, CredixDataTable, CredixSelect } from '../../components/credix'
+import {
+  CredixCrudPage,
+  CredixDataTable,
+  CredixDrawer,
+  CredixSelect,
+  credixConfirm,
+} from '../../components/credix'
 import {
   FIELD_MAX,
   denominacionRules,
@@ -90,7 +95,17 @@ function ArticuloImagenThumb({
       ) : (
         <Text type="secondary">{nombre}</Text>
       )}
-      <Button size="small" danger loading={eliminar.isPending} onClick={() => eliminar.mutate()}>
+      <Button
+        size="small"
+        danger
+        loading={eliminar.isPending}
+        onClick={() =>
+          credixConfirm({
+            title: '¿Eliminar imagen?',
+            onOk: () => eliminar.mutate(),
+          })
+        }
+      >
         Eliminar
       </Button>
     </Space>
@@ -456,7 +471,7 @@ export function ArticulosPage() {
         </div>
       }
       extra={
-        <Drawer
+        <CredixDrawer
           title={articuloId >= 1 ? `Artículo #${articuloId}` : 'Nuevo artículo'}
           width={screens.md ? 560 : '100%'}
           open={drawerOpen}
@@ -653,7 +668,7 @@ export function ArticulosPage() {
               Guarde el artículo primero para poder subir imágenes.
             </Paragraph>
           )}
-        </Drawer>
+        </CredixDrawer>
       }
     >
       <CredixDataTable<ArticuloGestionRow>

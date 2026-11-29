@@ -5,7 +5,6 @@ import {
   Alert,
   Button,
   Checkbox,
-  Drawer,
   Form,
   Grid,
   Input,
@@ -28,7 +27,13 @@ import {
 import { fetchValoresTabla } from '../../api/maestros'
 import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/useAuth'
-import { CredixCrudPage, CredixDataTable, CredixModal } from '../../components/credix'
+import {
+  CredixCrudPage,
+  CredixDataTable,
+  CredixDrawer,
+  CredixModal,
+  credixConfirm,
+} from '../../components/credix'
 import { QrEmvDisplay } from '../../components/caja/QrEmvDisplay'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
 import {
@@ -579,7 +584,10 @@ export function MediosPagoPage() {
           checkedChildren="Sí"
           unCheckedChildren="No"
           onChange={(checked) =>
-            activar.mutate({ id: row.oficinaMedioPagoId, activo: checked })
+            credixConfirm({
+              title: checked ? '¿Activar?' : '¿Desactivar?',
+              onOk: () => activar.mutate({ id: row.oficinaMedioPagoId, activo: checked }),
+            })
           }
         />
       ),
@@ -672,12 +680,11 @@ export function MediosPagoPage() {
       }
       extra={
         isMobile ? (
-          <Drawer
+          <CredixDrawer
             title={editorTitle}
             open={modalOpen}
             onClose={closeEditor}
             width="100%"
-            destroyOnClose
             extra={
               <Button type="primary" loading={guardar.isPending} onClick={() => form.submit()}>
                 Guardar
@@ -685,7 +692,7 @@ export function MediosPagoPage() {
             }
           >
             {editorForm}
-          </Drawer>
+          </CredixDrawer>
         ) : (
           <CredixModal
             title={editorTitle}

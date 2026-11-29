@@ -157,11 +157,6 @@ export function ComprobantesCajaChicaPage() {
         ) : null
       }
     >
-      <p className="credix-module-banner credix-module-banner--spaced">
-        Indique el rango de fechas y consulte. Puede buscar en los resultados y exportar CSV o PDF
-        tabular con los mismos datos.
-      </p>
-
       {!consulta.isSuccess && !consulta.isPending ? (
         <Text type="secondary">Seleccione fechas y pulse Consultar.</Text>
       ) : null}

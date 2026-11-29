@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Drawer, Form, Grid, Input, Radio, Segmented, Select, Space, Spin } from 'antd'
+import { Alert, Button, Form, Grid, Input, Radio, Segmented, Select, Space, Spin } from 'antd'
 import { LeftOutlined, PlusOutlined, RightOutlined } from '@ant-design/icons'
 import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
 import { bajaAgenda, fetchAgenda, saveAgenda, type AgendaEvento } from '../../api/intranet'
 import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/useAuth'
-import { CredixPage, credixConfirm } from '../../components/credix'
+import { CredixDrawer, CredixPage, credixConfirm } from '../../components/credix'
 import { useEsCentral } from '../../hooks/useEsCentral'
 import { esCreditoAdministrador, esCreditoEncargado } from '../../utils/creditoOperacionPermisos'
 import { AgendaCuandoFields } from './agenda/AgendaCuandoFields'
@@ -368,7 +368,7 @@ export function AgendaPage() {
         </button>
       ) : null}
 
-      <Drawer
+      <CredixDrawer
         title={editando ? (soloLectura ? 'Evento' : 'Editar evento') : 'Nuevo evento'}
         open={open}
         onClose={() => {
@@ -376,7 +376,6 @@ export function AgendaPage() {
           setEditando(null)
         }}
         width={movil ? '100%' : 420}
-        destroyOnHidden
         extra={
           soloLectura ? null : (
             <Space>
@@ -424,7 +423,7 @@ export function AgendaPage() {
             <Input.TextArea rows={3} maxLength={1000} />
           </Form.Item>
         </Form>
-      </Drawer>
+      </CredixDrawer>
     </CredixPage>
   )
 }

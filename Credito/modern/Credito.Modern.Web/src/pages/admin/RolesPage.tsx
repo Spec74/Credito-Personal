@@ -6,7 +6,6 @@ import {
   Button,
   Checkbox,
   Divider,
-  Drawer,
   Form,
   Grid,
   Input,
@@ -31,7 +30,7 @@ import {
   type RolMenuPlantilla,
 } from '../../api/rolesAdmin'
 import { ApiError } from '../../api/errors'
-import { CredixCrudPage, CredixDataTable, credixConfirm } from '../../components/credix'
+import { CredixCrudPage, CredixDataTable, CredixDrawer, credixConfirm } from '../../components/credix'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
 import { roleDisplayLabel } from '../../utils/roleDisplayLabels'
 import {
@@ -412,12 +411,11 @@ export function RolesPage() {
         </Space>
       }
       extra={
-        <Drawer
+        <CredixDrawer
           title={tituloDrawer}
           width={screens.md ? 640 : '100%'}
           open={drawerOpen}
           onClose={tryCloseDrawer}
-          destroyOnClose
           footer={
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
               <Button onClick={tryCloseDrawer}>Cancelar</Button>
@@ -536,7 +534,7 @@ export function RolesPage() {
               </>
             )}
           </Form>
-        </Drawer>
+        </CredixDrawer>
       }
     >
       {rolesQuery.isError ? (
