@@ -6,7 +6,6 @@ import {
   Checkbox,
   Form,
   Input,
-  Modal,
   Space,
   Switch,
   Tag,
@@ -23,7 +22,13 @@ import {
   type ModeloGestionRow,
 } from '../../api/maestrosCrud'
 import { ApiError } from '../../api/errors'
-import { CredixCrudPage, CredixDataTable, CredixSelect } from '../../components/credix'
+import {
+  CredixCrudPage,
+  CredixDataTable,
+  CredixModal,
+  CredixSelect,
+  credixConfirm,
+} from '../../components/credix'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
 
 export function ModelosPage() {
@@ -136,7 +141,7 @@ export function ModelosPage() {
             size="small"
             loading={activar.isPending}
             onClick={() =>
-              Modal.confirm({
+              credixConfirm({
                 title: row.estado ? '¿Desactivar modelo?' : '¿Activar modelo?',
                 onOk: () => activar.mutateAsync(row.modeloId),
               })
@@ -206,13 +211,13 @@ export function ModelosPage() {
         </Space>
       }
       extra={
-        <Modal
+        <CredixModal
           title={editing ? `Editar modelo #${editing.modeloId}` : 'Nuevo modelo'}
           open={modalOpen}
           onCancel={() => setModalOpen(false)}
           onOk={() => form.submit()}
           confirmLoading={guardar.isPending}
-          destroyOnClose
+          okText="Guardar"
         >
           <Form
             form={form}
@@ -244,7 +249,7 @@ export function ModelosPage() {
               <Switch />
             </Form.Item>
           </Form>
-        </Modal>
+        </CredixModal>
       }
     >
       <CredixDataTable<ModeloGestionRow>

@@ -56,7 +56,12 @@ import {
   type UsuarioGestionRow,
 } from '../../api/usuariosAdmin'
 import { ApiError } from '../../api/errors'
-import { CredixCrudPage, CredixDataTable, CredixDatePicker } from '../../components/credix'
+import {
+  CredixCrudPage,
+  CredixDataTable,
+  CredixDatePicker,
+  credixConfirm,
+} from '../../components/credix'
 import { useAuth } from '../../auth/useAuth'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
@@ -453,7 +458,7 @@ export function UsuariosPage() {
             size="small"
             loading={activar.isPending}
             onClick={() =>
-              Modal.confirm({
+              credixConfirm({
                 title: alcanceRed
                   ? row.estado
                     ? '¿Desactivar la cuenta?'
@@ -709,7 +714,7 @@ export function UsuariosPage() {
                 <Button
                   loading={resetClave.isPending}
                   onClick={() =>
-                    Modal.confirm({
+                    credixConfirm({
                       title: '¿Restablecer clave ahora?',
                       content:
                         'Se genera una clave temporal e invalida la actual. El usuario deberá cambiarla al iniciar sesión. No espera al botón Guardar.',

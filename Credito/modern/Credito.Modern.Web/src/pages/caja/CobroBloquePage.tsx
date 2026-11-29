@@ -7,7 +7,6 @@ import {
   Button,
   Grid,
   Input,
-  Modal,
   Space,
   Spin,
   Tabs,
@@ -31,7 +30,13 @@ import {
 } from '../../api/cajaDiario'
 import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/useAuth'
-import { CredixDataTable, CredixPage, CredixPanel } from '../../components/credix'
+import {
+  CredixDataTable,
+  CredixModal,
+  CredixPage,
+  CredixPanel,
+  confirmMoney,
+} from '../../components/credix'
 import { useEsCentral } from '../../hooks/useEsCentral'
 import { useMediosPagoOperativos } from '../../hooks/useMediosPagoOperativos'
 import { formatMoney } from '../../utils/formatMoney'
@@ -969,11 +974,11 @@ export function CobroBloquePage() {
       return
     }
 
-    Modal.confirm({
+    confirmMoney({
       title: 'Registrar cobros',
-      content: `¿Registrar ${resumen.conCobro} cobro(s) por S/ ${formatMoney(resumen.total)}? Pasarán a Enviados.`,
+      amount: resumen.total,
+      consequence: `Se registrarán ${resumen.conCobro} cobro(s) y pasarán a Enviados.`,
       okText: 'Sí, registrar',
-      cancelText: 'Cancelar',
       onOk: () => enviarPlanilla.mutateAsync(undefined),
     })
   }
@@ -1606,10 +1611,9 @@ export function CobroBloquePage() {
 
           {actionDock}
 
-          <Modal
+          <CredixModal
             title="Dividir cobro en varios medios"
             open={mixtoCreditoId != null}
-            centered
             className={fieldMode ? 'cobro-bloque-mixto-modal cobro-bloque-mixto-modal--field' : 'cobro-bloque-mixto-modal'}
             width={520}
             styles={{
@@ -1665,7 +1669,6 @@ export function CobroBloquePage() {
               setMixtoLineas([])
               message.success(`Mixto aplicado: ${formatMoney(total)}`)
             }}
-            destroyOnClose
           >
             <PagoMediosSplit
               lineas={mixtoLineas}
@@ -1712,7 +1715,7 @@ export function CobroBloquePage() {
                 Quitar mixto
               </Button>
             ) : null}
-          </Modal>
+          </CredixModal>
         </>
       )}
     </CredixPage>

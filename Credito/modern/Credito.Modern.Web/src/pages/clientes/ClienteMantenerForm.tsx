@@ -10,7 +10,6 @@ import {
   Form,
   Input,
   InputNumber,
-  Modal,
   Radio,
   Row,
   Select,
@@ -57,7 +56,14 @@ import { fetchValoresTabla } from '../../api/maestros'
 import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/useAuth'
 import { GoogleMapLocationPicker } from '../../components/maps/GoogleMapLocationPicker'
-import { CredixPage, CredixPanel, CredixDatePicker, type CredixStatItem } from '../../components/credix'
+import {
+  CredixPage,
+  CredixPanel,
+  CredixDatePicker,
+  CredixModal,
+  credixConfirm,
+  type CredixStatItem,
+} from '../../components/credix'
 import {
   esCreditoAdministrador,
   esCreditoAnalista,
@@ -686,7 +692,7 @@ export function ClienteMantenerForm({ esEdicion, personaId }: Props) {
                 size="small"
                 type="primary"
                 onClick={() => {
-                  Modal.confirm({
+                  credixConfirm({
                     title: 'Rehabilitar cliente',
                     content:
                       '¿Quitar la depuración? El cliente podrá volver a crear solicitudes de crédito.',
@@ -1272,12 +1278,11 @@ export function ClienteMantenerForm({ esEdicion, personaId }: Props) {
         </div>
       </Form>
 
-      <Modal
+      <CredixModal
         title="Crear persona (cónyuge / aval)"
         open={avalOpen}
         onCancel={() => setAvalOpen(false)}
         footer={null}
-        destroyOnHidden
       >
         <CrearPersonaRapidaModal
           onCreated={(id, label) => {
@@ -1286,7 +1291,7 @@ export function ClienteMantenerForm({ esEdicion, personaId }: Props) {
             setAvalOpen(false)
           }}
         />
-      </Modal>
+      </CredixModal>
     </CredixPage>
   )
 }

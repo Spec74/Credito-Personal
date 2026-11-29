@@ -6,7 +6,6 @@ import {
   Checkbox,
   Form,
   Input,
-  Modal,
   Select,
   Space,
   Switch,
@@ -23,7 +22,12 @@ import {
   type AlmacenGestionRow,
 } from '../../api/maestrosCrud'
 import { ApiError } from '../../api/errors'
-import { CredixCrudPage, CredixDataTable } from '../../components/credix'
+import {
+  CredixCrudPage,
+  CredixDataTable,
+  CredixModal,
+  credixConfirm,
+} from '../../components/credix'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
 import { useEsCentral } from '../../hooks/useEsCentral'
 
@@ -142,7 +146,7 @@ export function AlmacenesPage() {
             size="small"
             loading={activar.isPending}
             onClick={() =>
-              Modal.confirm({
+              credixConfirm({
                 title: row.estado ? '¿Desactivar almacén?' : '¿Activar almacén?',
                 onOk: () => activar.mutateAsync(row.almacenId),
               })
@@ -214,13 +218,13 @@ export function AlmacenesPage() {
         </Space>
       }
       extra={
-        <Modal
+        <CredixModal
           title={editing ? `Editar almacén #${editing.almacenId}` : 'Nuevo almacén'}
           open={modalOpen}
           onCancel={() => setModalOpen(false)}
           onOk={() => form.submit()}
           confirmLoading={guardar.isPending}
-          destroyOnClose
+          okText="Guardar"
         >
           <Form
             form={form}
@@ -254,7 +258,7 @@ export function AlmacenesPage() {
               <Switch />
             </Form.Item>
           </Form>
-        </Modal>
+        </CredixModal>
       }
     >
       <CredixDataTable<AlmacenGestionRow>

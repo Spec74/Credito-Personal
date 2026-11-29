@@ -8,7 +8,6 @@ import {
   Form,
   Input,
   InputNumber,
-  Modal,
   Space,
   Spin,
   Switch,
@@ -37,9 +36,11 @@ import { useAuth } from '../../auth/useAuth'
 import {
   CredixDataTable,
   CredixListToolbar,
+  CredixModal,
   CredixPage,
   CredixPanel,
   CredixSelect,
+  credixConfirm,
   type CredixStatItem,
 } from '../../components/credix'
 import { formatFecha } from '../../utils/formatFecha'
@@ -189,7 +190,7 @@ export function OrdenVentaPage() {
     content: string,
     onOk: () => Promise<unknown>,
   ) => {
-    Modal.confirm({
+    credixConfirm({
       title,
       icon: <ExclamationCircleOutlined />,
       content,
@@ -608,7 +609,7 @@ export function OrdenVentaPage() {
         </>
       )}
 
-      <Modal
+      <CredixModal
         title="Nueva orden de venta"
         open={nuevaOpen}
         onCancel={() => setNuevaOpen(false)}
@@ -651,7 +652,7 @@ export function OrdenVentaPage() {
             />
           </Form.Item>
         </Form>
-      </Modal>
+      </CredixModal>
     </CredixPage>
   )
 }

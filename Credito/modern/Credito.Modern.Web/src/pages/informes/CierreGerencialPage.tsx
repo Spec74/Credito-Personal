@@ -8,7 +8,6 @@ import {
   Form,
   Input,
   InputNumber,
-  Modal,
   Select,
   Skeleton,
   Space,
@@ -43,6 +42,7 @@ import {
   CredixDatePicker,
   CredixPage,
   CredixPanel,
+  credixConfirm,
 } from '../../components/credix'
 import { useEsCentral } from '../../hooks/useEsCentral'
 import { formatMoney } from '../../utils/formatMoney'
@@ -670,7 +670,7 @@ export function CierreGerencialPage() {
                     setTab('metas')
                     const save = () => void guardar.mutateAsync()
                     if (esCentral && sedeId == null) {
-                      Modal.confirm({
+                      credixConfirm({
                         title: 'Guardar metas de toda la red',
                         content:
                           'No hay sede seleccionada: se guardarán las metas visibles de todas las oficinas. ¿Continuar?',

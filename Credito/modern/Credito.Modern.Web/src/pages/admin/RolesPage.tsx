@@ -10,10 +10,8 @@ import {
   Form,
   Grid,
   Input,
-  Modal,
   Space,
   Switch,
-  Tabs,
   Tag,
   Tooltip,
   Typography,
@@ -33,9 +31,9 @@ import {
   type RolMenuPlantilla,
 } from '../../api/rolesAdmin'
 import { ApiError } from '../../api/errors'
-import { CredixCrudPage, CredixDataTable } from '../../components/credix'
+import { CredixCrudPage, CredixDataTable, credixConfirm } from '../../components/credix'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
-import { roleDisplayHint, roleDisplayLabel } from '../../utils/roleDisplayLabels'
+import { roleDisplayLabel } from '../../utils/roleDisplayLabels'
 import {
   isRoleCodigoBloqueado,
   isRoleLegacy,
@@ -44,33 +42,21 @@ import {
 
 const { Text } = Typography
 
-const PLANTILLAS: { key: RolMenuPlantilla; label: string; hint: string }[] = [
-  {
-    key: 'gerente-sede',
-    label: 'Encargado de sede',
-    hint: 'Módulos de sede (como admin, sin Roles / alta sucursal / cierre gerencial de red).',
-  },
-  {
-    key: 'admin-red',
-    label: 'Administrador de red',
-    hint: 'Todos los menús hoja del catálogo (red completa).',
-  },
-  {
-    key: 'cajero',
-    label: 'Cajero (CAJA)',
-    hint: 'Menús del rol CAJA (y legacy CAJA CENTRAL si aún existen en BD).',
-  },
-  {
-    key: 'analista',
-    label: 'Analista',
-    hint: 'Menús del rol ANALISTA.',
-  },
-  {
-    key: 'aprobador',
-    label: 'Aprobador',
-    hint: 'Menús del rol APROBADOR (incluye legacy 1/2 si quedan).',
-  },
+const PLANTILLAS: { key: RolMenuPlantilla; label: string }[] = [
+  { key: 'gerente-sede', label: 'Encargado de sede' },
+  { key: 'admin-red', label: 'Administrador de red' },
+  { key: 'cajero', label: 'Cajero' },
+  { key: 'analista', label: 'Analista' },
+  { key: 'aprobador', label: 'Aprobador' },
 ]
+
+const ROLES_SIN_MENU_WARN = new Set([
+  'ENCARGADO',
+  'ADMINISTRADOR',
+  'CAJA',
+  'ANALISTA',
+  'APROBADOR',
+])
 
 function sameIdSet(a: number[] | undefined, b: number[]): boolean {
   const left = [...(a ?? [])].sort((x, y) => x - y)
@@ -84,7 +70,6 @@ export function RolesPage() {
   const [filtro, setFiltro] = useState('')
   const [incluirInactivos, setIncluirInactivos] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState('datos')
   const [rolId, setRolId] = useState(0)
   const [form] = Form.useForm<{ denominacion: string; estado: boolean; menuIds: number[] }>()
   const denominacionWatch = Form.useWatch('denominacion', form)
@@ -121,22 +106,15 @@ export function RolesPage() {
     rolId >= 1 && isRoleCodigoBloqueado(String(menusQuery.data?.rol.denominacion ?? ''))
   const esLegacy = isRoleLegacy(String(denominacionWatch ?? menusQuery.data?.rol.denominacion ?? ''))
 
+  const invalidateRol = (id?: number) => {
+    void queryClient.invalidateQueries({ queryKey: ['roles-gestion'] })
+    if (id && id >= 1) {
+      void queryClient.invalidateQueries({ queryKey: ['rol-menus-detalle', id] })
+    }
+  }
+
   const guardar = useMutation({
     mutationFn: guardarRol,
-    onSuccess: (res) => {
-      if (!res.success) {
-        message.error(res.mensaje ?? 'No se pudo guardar')
-        return
-      }
-      message.success('Rol guardado')
-      const nuevoId = res.id ?? rolId
-      if (rolId < 1 && nuevoId) {
-        setRolId(nuevoId)
-        setActiveTab('menus')
-      }
-      void queryClient.invalidateQueries({ queryKey: ['roles-gestion'] })
-      if (nuevoId) void queryClient.invalidateQueries({ queryKey: ['rol-menus-detalle', nuevoId] })
-    },
     onError: (e: unknown) =>
       message.error(e instanceof ApiError ? e.message : 'Error al guardar'),
   })
@@ -145,11 +123,11 @@ export function RolesPage() {
     mutationFn: activarRol,
     onSuccess: (res) => {
       if (!res.success) {
-        message.error(res.mensaje ?? 'Error')
+        message.error(res.mensaje ?? 'No se pudo actualizar el estado')
         return
       }
       message.success('Estado actualizado')
-      void queryClient.invalidateQueries({ queryKey: ['roles-gestion'] })
+      invalidateRol()
     },
     onError: (e: unknown) =>
       message.error(e instanceof ApiError ? e.message : 'Error al activar/desactivar'),
@@ -158,15 +136,6 @@ export function RolesPage() {
   const asignarMenus = useMutation({
     mutationFn: ({ id, menuIds }: { id: number; menuIds: number[] }) =>
       asignarMenusRol(id, menuIds),
-    onSuccess: (res) => {
-      if (!res.success) {
-        message.error(res.mensaje ?? 'No se pudo asignar menú')
-        return
-      }
-      message.success('Menús guardados')
-      void queryClient.invalidateQueries({ queryKey: ['roles-gestion'] })
-      void menusQuery.refetch()
-    },
     onError: (e: unknown) =>
       message.error(e instanceof ApiError ? e.message : 'Error al asignar menús'),
   })
@@ -179,8 +148,8 @@ export function RolesPage() {
         message.error(res.mensaje ?? 'No se pudo aplicar la plantilla')
         return
       }
-      message.success('Plantilla aplicada y guardada')
-      void queryClient.invalidateQueries({ queryKey: ['roles-gestion'] })
+      message.success('Plantilla aplicada')
+      invalidateRol(rolId)
       void menusQuery.refetch()
     },
     onError: (e: unknown) =>
@@ -216,49 +185,91 @@ export function RolesPage() {
 
   const selectedCount = menuIdsWatch?.length ?? 0
   const totalMenus = menusQuery.data?.menus.length ?? 0
+  const saving = guardar.isPending || asignarMenus.isPending
 
-  const tryCloseDrawer = () => {
-    if (menusDirty) {
-      Modal.confirm({
-        title: 'Hay menús sin guardar',
-        content: 'Si cierra, se perderán los cambios de módulos. ¿Cerrar igual?',
-        okText: 'Cerrar sin guardar',
-        onOk: () => {
-          setDrawerOpen(false)
-          setRolId(0)
-          setActiveTab('datos')
-          form.resetFields()
-        },
-      })
-      return
-    }
+  const closeDrawer = () => {
     setDrawerOpen(false)
     setRolId(0)
-    setActiveTab('datos')
     form.resetFields()
+  }
+
+  const tryCloseDrawer = () => {
+    if (!menusDirty) {
+      closeDrawer()
+      return
+    }
+    credixConfirm({
+      title: 'Cambios sin guardar',
+      content: 'Hay módulos marcados que no se guardaron. ¿Cerrar igual?',
+      okText: 'Cerrar sin guardar',
+      onOk: () => closeDrawer(),
+    })
   }
 
   const openCreate = () => {
     setRolId(0)
-    setActiveTab('datos')
     form.setFieldsValue({ denominacion: '', estado: true, menuIds: [] })
     setDrawerOpen(true)
   }
 
   const openEdit = (row: RolGestionRow) => {
     setRolId(row.rolId)
-    setActiveTab('datos')
     setDrawerOpen(true)
   }
 
   const applyPlantilla = (key: RolMenuPlantilla) => {
     if (rolId < 1) return
     const meta = PLANTILLAS.find((p) => p.key === key)
-    Modal.confirm({
-      title: `¿Aplicar plantilla «${meta?.label ?? key}»?`,
-      content:
-        'Reemplaza y guarda los menús del rol con la plantilla. Puede ajustar casillas después y volver a guardar.',
+    credixConfirm({
+      title: `¿Aplicar «${meta?.label ?? key}»?`,
+      content: 'Reemplaza los menús del rol. Luego puede ajustar casillas.',
+      okText: 'Aplicar',
       onOk: () => plantilla.mutateAsync({ id: rolId, key }),
+    })
+  }
+
+  const guardarTodo = () => {
+    void form.validateFields(['denominacion', 'estado']).then(async (v) => {
+      if (isRoleLegacy(v.denominacion) && v.estado !== false) {
+        message.error(
+          legacyMigrationHint(v.denominacion) ?? 'No guarde roles legacy como activos.',
+        )
+        return
+      }
+
+      const res = await guardar.mutateAsync({
+        rolId,
+        denominacion: v.denominacion,
+        estado: v.estado ?? true,
+      })
+      if (!res.success) {
+        message.error(res.mensaje ?? 'No se pudo guardar')
+        return
+      }
+
+      const id = res.id && res.id >= 1 ? res.id : rolId
+      const eraNuevo = rolId < 1
+
+      if (eraNuevo && id >= 1) {
+        setRolId(id)
+        message.success('Rol creado. Asigne módulos y guarde.')
+        invalidateRol(id)
+        return
+      }
+
+      const menuIds = ((form.getFieldValue('menuIds') as number[]) ?? []).filter((x) => x >= 1)
+      if (id >= 1 && menusDirty) {
+        const menusRes = await asignarMenus.mutateAsync({ id, menuIds })
+        if (!menusRes.success) {
+          message.error(menusRes.mensaje ?? 'Rol guardado; no se pudieron guardar los menús')
+          invalidateRol(id)
+          return
+        }
+      }
+
+      message.success('Guardado')
+      invalidateRol(id)
+      closeDrawer()
     })
   }
 
@@ -274,23 +285,25 @@ export function RolesPage() {
       dataIndex: 'denominacion',
       sorter: (a, b) => a.denominacion.localeCompare(b.denominacion, 'es'),
       render: (denominacion: string) => {
-        const hint = roleDisplayHint(denominacion) ?? legacyMigrationHint(denominacion)
         const friendly = roleDisplayLabel(denominacion)
         const legacy = isRoleLegacy(denominacion)
-        const body = (
+        return (
           <Space direction="vertical" size={0}>
             <Space size={6} wrap>
               <span>{friendly}</span>
-              {legacy ? <Tag color="orange">Legacy</Tag> : null}
+              {legacy ? (
+                <Tooltip title={legacyMigrationHint(denominacion)}>
+                  <Tag color="orange">Legacy</Tag>
+                </Tooltip>
+              ) : null}
             </Space>
             {friendly.toUpperCase() !== denominacion.trim().toUpperCase() ? (
               <Text type="secondary" style={{ fontSize: 12 }}>
-                Código: {denominacion}
+                {denominacion}
               </Text>
             ) : null}
           </Space>
         )
-        return hint ? <Tooltip title={hint}>{body}</Tooltip> : body
       },
     },
     {
@@ -304,11 +317,9 @@ export function RolesPage() {
           row.estado &&
           !isRoleLegacy(row.denominacion) &&
           count === 0 &&
-          ['ENCARGADO', 'ADMINISTRADOR', 'CAJA', 'ANALISTA', 'APROBADOR'].includes(
-            row.denominacion.trim().toUpperCase(),
-          )
+          ROLES_SIN_MENU_WARN.has(row.denominacion.trim().toUpperCase())
         return (
-          <Tooltip title={warn ? 'Sin módulos: el usuario no verá pantallas con solo este rol' : undefined}>
+          <Tooltip title={warn ? 'Sin módulos: no verá pantallas con solo este rol' : undefined}>
             <Tag color={warn ? 'red' : count > 0 ? 'blue' : undefined}>{count}</Tag>
           </Tooltip>
         )
@@ -334,12 +345,14 @@ export function RolesPage() {
             size="small"
             loading={activar.isPending}
             onClick={() =>
-              Modal.confirm({
+              credixConfirm({
                 title: row.estado ? '¿Desactivar rol?' : '¿Activar rol?',
-                content: !row.estado && isRoleLegacy(row.denominacion)
-                  ? legacyMigrationHint(row.denominacion) ??
-                    'No se recomienda reactivar roles legacy.'
-                  : undefined,
+                content:
+                  !row.estado && isRoleLegacy(row.denominacion)
+                    ? legacyMigrationHint(row.denominacion) ??
+                      'No se recomienda reactivar roles legacy.'
+                    : undefined,
+                okText: row.estado ? 'Desactivar' : 'Activar',
                 onOk: () => activar.mutateAsync(row.rolId),
               })
             }
@@ -351,10 +364,14 @@ export function RolesPage() {
     },
   ]
 
+  const tituloDrawer =
+    rolId >= 1
+      ? `Rol #${rolId} · ${roleDisplayLabel(String(denominacionWatch ?? menusQuery.data?.rol.denominacion ?? ''))}`
+      : 'Nuevo rol'
+
   return (
     <CredixCrudPage
       title="Roles"
-      subtitle={undefined}
       stats={stats}
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
@@ -396,195 +413,145 @@ export function RolesPage() {
       }
       extra={
         <Drawer
-          title={
-            rolId >= 1
-              ? `Rol #${rolId} · ${roleDisplayLabel(String(denominacionWatch ?? menusQuery.data?.rol.denominacion ?? ''))}`
-              : 'Nuevo rol'
-          }
+          title={tituloDrawer}
           width={screens.md ? 640 : '100%'}
           open={drawerOpen}
           onClose={tryCloseDrawer}
           destroyOnClose
+          footer={
+            <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
+              <Button onClick={tryCloseDrawer}>Cancelar</Button>
+              <Button type="primary" loading={saving} onClick={guardarTodo}>
+                Guardar
+              </Button>
+            </Space>
+          }
         >
-          {esLegacy ? (
-            <Alert
-              type="warning"
-              showIcon
-              style={{ marginBottom: 12 }}
-              message="Rol legacy"
-              description={
-                legacyMigrationHint(String(denominacionWatch ?? '')) ??
-                'No use este código en altas. Prefiera el canónico (CAJA, APROBADOR, ADMINISTRADOR).'
-              }
-            />
-          ) : null}
+          <Form form={form} layout="vertical">
+            <div style={{ margin: '0 0 8px' }}>
+              <Text strong>1. Datos</Text>
+            </div>
+            <Form.Item name="denominacion" label="Código" rules={denominacionRules}>
+              <Input
+                maxLength={FIELD_MAX.denominacion}
+                disabled={codigoBloqueado}
+                placeholder="Ej. SUPERVISOR"
+              />
+            </Form.Item>
+            {codigoBloqueado || esLegacy ? (
+              <Text type="secondary" style={{ display: 'block', marginTop: -8, marginBottom: 12 }}>
+                {codigoBloqueado
+                  ? 'Código de política: solo activo y menús.'
+                  : legacyMigrationHint(String(denominacionWatch ?? ''))}
+              </Text>
+            ) : null}
+            <Form.Item name="estado" label="Activo" valuePropName="checked">
+              <Switch />
+            </Form.Item>
 
-          <Tabs
-            className="credix-tabs"
-            activeKey={activeTab}
-            onChange={setActiveTab}
-            items={[
-              {
-                key: 'datos',
-                label: 'Datos',
-                children: (
-                  <Form form={form} layout="vertical">
-                    <Form.Item
-                      name="denominacion"
-                      label="Denominación (código)"
-                      rules={denominacionRules}
-                      extra={roleDisplayHint(String(denominacionWatch ?? ''))}
-                    >
-                      <Input
-                        maxLength={FIELD_MAX.denominacion}
-                        disabled={codigoBloqueado}
-                        placeholder="Ej. SUPERVISOR"
-                      />
-                    </Form.Item>
-                    {codigoBloqueado ? (
-                      <Alert
-                        type="info"
-                        showIcon
-                        style={{ marginBottom: 12 }}
-                        message="Código de política bloqueado"
-                        description="La etiqueta amigable está en la UI. Aquí solo puede activar/desactivar y configurar menús."
-                      />
-                    ) : null}
-                    <Form.Item name="estado" label="Activo" valuePropName="checked">
-                      <Switch />
-                    </Form.Item>
+            <div style={{ margin: '16px 0 8px' }}>
+              <Text strong>2. Módulos</Text>
+              {menusDirty ? (
+                <Tag color="orange" style={{ marginLeft: 8 }}>
+                  Sin guardar
+                </Tag>
+              ) : null}
+            </div>
+
+            {rolId < 1 ? (
+              <Alert
+                type="info"
+                showIcon
+                style={{ marginBottom: 12 }}
+                message="Guarde el rol para asignar módulos"
+              />
+            ) : (
+              <>
+                <Text type="secondary" style={{ display: 'block', marginBottom: 8 }}>
+                  Plantillas
+                </Text>
+                <Space wrap style={{ marginBottom: 12 }}>
+                  {PLANTILLAS.map((p) => (
                     <Button
-                      type="primary"
-                      loading={guardar.isPending}
-                      onClick={() => {
-                        void form.validateFields(['denominacion', 'estado']).then((v) => {
-                          if (isRoleLegacy(v.denominacion) && v.estado !== false) {
-                            message.error(
-                              legacyMigrationHint(v.denominacion) ??
-                                'No guarde roles legacy como activos.',
-                            )
-                            return
-                          }
-                          guardar.mutate({
-                            rolId,
-                            denominacion: v.denominacion,
-                            estado: v.estado ?? true,
-                          })
-                        })
-                      }}
+                      key={p.key}
+                      size="small"
+                      loading={plantilla.isPending}
+                      onClick={() => applyPlantilla(p.key)}
                     >
-                      Guardar rol
+                      {p.label}
                     </Button>
-                  </Form>
-                ),
-              },
-              {
-                key: 'menus',
-                label: menusDirty ? 'Módulos / menú •' : 'Módulos / menú',
-                disabled: rolId < 1,
-                children: (
-                  <Form form={form} layout="vertical">
-                    {rolId >= 1 && selectedCount === 0 ? (
-                      <Alert
-                        type="warning"
-                        showIcon
-                        style={{ marginBottom: 12 }}
-                        message="Sin menús asignados"
-                        description="Un usuario con solo este rol no verá módulos. Use una plantilla o marque casillas y guarde."
-                      />
-                    ) : null}
+                  ))}
+                </Space>
 
-                    <Text strong>Plantillas rápidas</Text>
-                    <Space wrap style={{ marginTop: 8, marginBottom: 12 }}>
-                      {PLANTILLAS.map((p) => (
-                        <Tooltip key={p.key} title={p.hint}>
-                          <Button
-                            size="small"
-                            disabled={rolId < 1}
-                            loading={plantilla.isPending}
-                            onClick={() => applyPlantilla(p.key)}
-                          >
-                            {p.label}
-                          </Button>
-                        </Tooltip>
+                <Divider style={{ margin: '8px 0 16px' }} />
+
+                <Space style={{ marginBottom: 12 }} wrap>
+                  <Text type="secondary">
+                    {selectedCount} de {totalMenus}
+                  </Text>
+                  <Button
+                    size="small"
+                    disabled={totalMenus === 0}
+                    onClick={() =>
+                      form.setFieldsValue({
+                        menuIds: (menusQuery.data?.menus ?? []).map((m) => m.menuId),
+                      })
+                    }
+                  >
+                    Marcar todos
+                  </Button>
+                  <Button size="small" onClick={() => form.setFieldsValue({ menuIds: [] })}>
+                    Quitar todos
+                  </Button>
+                  {menusDirty ? (
+                    <Button
+                      size="small"
+                      onClick={() => form.setFieldsValue({ menuIds: savedMenuIds })}
+                    >
+                      Descartar
+                    </Button>
+                  ) : null}
+                </Space>
+
+                <Form.Item name="menuIds" style={{ marginBottom: 0 }}>
+                  <Checkbox.Group style={{ width: '100%' }} disabled={menusQuery.isLoading}>
+                    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+                      {menusPorModulo.map(([modulo, items]) => (
+                        <div key={modulo}>
+                          <Text strong style={{ display: 'block', marginBottom: 6 }}>
+                            {modulo}
+                          </Text>
+                          <Space direction="vertical" size={4}>
+                            {items.map((item) => (
+                              <Checkbox key={item.menuId} value={item.menuId}>
+                                {item.denominacion}
+                              </Checkbox>
+                            ))}
+                          </Space>
+                        </div>
                       ))}
                     </Space>
-
-                    <Divider style={{ margin: '8px 0 16px' }} />
-
-                    <Space style={{ marginBottom: 12 }} wrap>
-                      <Text type="secondary">
-                        {selectedCount} de {totalMenus} menús
-                        {menusDirty ? ' (sin guardar)' : ''}
-                      </Text>
-                      <Button
-                        size="small"
-                        disabled={rolId < 1 || totalMenus === 0}
-                        onClick={() =>
-                          form.setFieldsValue({
-                            menuIds: (menusQuery.data?.menus ?? []).map((m) => m.menuId),
-                          })
-                        }
-                      >
-                        Marcar todos
-                      </Button>
-                      <Button
-                        size="small"
-                        disabled={rolId < 1}
-                        onClick={() => form.setFieldsValue({ menuIds: [] })}
-                      >
-                        Quitar todos
-                      </Button>
-                      {menusDirty ? (
-                        <Button
-                          size="small"
-                          onClick={() => form.setFieldsValue({ menuIds: savedMenuIds })}
-                        >
-                          Descartar cambios
-                        </Button>
-                      ) : null}
-                    </Space>
-
-                    <Form.Item name="menuIds" style={{ marginBottom: 16 }}>
-                      <Checkbox.Group style={{ width: '100%' }} disabled={rolId < 1}>
-                        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-                          {menusPorModulo.map(([modulo, items]) => (
-                            <div key={modulo}>
-                              <Text strong style={{ display: 'block', marginBottom: 6 }}>
-                                {modulo}
-                              </Text>
-                              <Space direction="vertical" size={4}>
-                                {items.map((item) => (
-                                  <Checkbox key={item.menuId} value={item.menuId}>
-                                    {item.denominacion}
-                                  </Checkbox>
-                                ))}
-                              </Space>
-                            </div>
-                          ))}
-                        </Space>
-                      </Checkbox.Group>
-                    </Form.Item>
-
-                    <Button
-                      type="primary"
-                      disabled={rolId < 1 || !menusDirty}
-                      loading={asignarMenus.isPending}
-                      onClick={() => {
-                        const menuIds = (form.getFieldValue('menuIds') as number[]) ?? []
-                        asignarMenus.mutate({ id: rolId, menuIds })
-                      }}
-                    >
-                      Guardar menús
-                    </Button>
-                  </Form>
-                ),
-              },
-            ]}
-          />
+                  </Checkbox.Group>
+                </Form.Item>
+              </>
+            )}
+          </Form>
         </Drawer>
       }
     >
+      {rolesQuery.isError ? (
+        <Alert
+          type="error"
+          showIcon
+          style={{ marginBottom: 12 }}
+          message="No se pudieron cargar los roles"
+          description={
+            rolesQuery.error instanceof ApiError
+              ? rolesQuery.error.message
+              : 'Pulse Actualizar o revise la sesión.'
+          }
+        />
+      ) : null}
       <CredixDataTable<RolGestionRow>
         rowKey="rolId"
         columns={columns}

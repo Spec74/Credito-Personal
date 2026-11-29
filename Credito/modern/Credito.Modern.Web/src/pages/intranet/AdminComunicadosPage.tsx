@@ -35,7 +35,7 @@ import { archivosDeUpload } from '../../api/intranetParse'
 import { fetchOficinas } from '../../api/oficinas'
 import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/useAuth'
-import { CredixPage } from '../../components/credix'
+import { CredixPage, credixConfirm } from '../../components/credix'
 import { useEsCentral } from '../../hooks/useEsCentral'
 import {
   esCreditoAdministrador,
@@ -220,7 +220,7 @@ export function AdminComunicadosPage() {
   })
 
   const confirmarRetiro = (row: ComunicadoRow) => {
-    Modal.confirm({
+    credixConfirm({
       title: '¿Retirar este aviso?',
       content: `Dejará de verse en la campana y en la bandeja: “${row.titulo}”.`,
       okText: 'Retirar',

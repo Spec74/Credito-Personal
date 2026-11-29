@@ -14,7 +14,6 @@ import {
   Alert,
   Button,
   Input,
-  Modal,
   Progress,
   Segmented,
   Select,
@@ -37,7 +36,12 @@ import {
 } from '../../api/tareas'
 import { ApiError } from '../../api/errors'
 import { TareaEditorModal } from '../../components/credito/TareaEditorModal'
-import { CredixCrudPage, CredixDataTable, type CredixStatItem } from '../../components/credix'
+import {
+  CredixCrudPage,
+  CredixDataTable,
+  credixConfirm,
+  type CredixStatItem,
+} from '../../components/credix'
 import { creditoStaleTime } from '../../utils/creditoQueryOptions'
 import { formatMoney } from '../../utils/formatMoney'
 import { filtraTareasPorBusqueda } from '../../utils/tareaListSearch'
@@ -249,7 +253,7 @@ export function TareasPage() {
               size="small"
               danger
               onClick={() => {
-                Modal.confirm({
+                credixConfirm({
                   title: 'Eliminar tarea',
                   content: `¿Eliminar la tarea #${r.tareaId}?`,
                   okText: 'Eliminar',

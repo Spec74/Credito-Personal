@@ -6,7 +6,6 @@ import {
   Checkbox,
   Form,
   Input,
-  Modal,
   Space,
   Switch,
   Tag,
@@ -22,7 +21,12 @@ import {
   type MarcaGestionRow,
 } from '../../api/maestrosCrud'
 import { ApiError } from '../../api/errors'
-import { CredixCrudPage, CredixDataTable } from '../../components/credix'
+import {
+  CredixCrudPage,
+  CredixDataTable,
+  CredixModal,
+  credixConfirm,
+} from '../../components/credix'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
 
 function downloadCsv(rows: MarcaGestionRow[]) {
@@ -150,7 +154,7 @@ export function MarcasPage() {
             size="small"
             loading={activar.isPending}
             onClick={() => {
-              Modal.confirm({
+              credixConfirm({
                 title: row.estado ? '¿Desactivar marca?' : '¿Activar marca?',
                 onOk: () => activar.mutateAsync(row.marcaId),
               })
@@ -215,13 +219,13 @@ export function MarcasPage() {
         </Space>
       }
       extra={
-        <Modal
+        <CredixModal
           title={editing ? `Editar marca #${editing.marcaId}` : 'Nueva marca'}
           open={modalOpen}
           onCancel={() => setModalOpen(false)}
           onOk={() => form.submit()}
           confirmLoading={guardar.isPending}
-          destroyOnClose
+          okText="Guardar"
         >
           <Form
             form={form}
@@ -245,7 +249,7 @@ export function MarcasPage() {
               <Switch />
             </Form.Item>
           </Form>
-        </Modal>
+        </CredixModal>
       }
     >
       <CredixDataTable<MarcaGestionRow>

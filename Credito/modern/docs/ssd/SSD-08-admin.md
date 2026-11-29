@@ -25,7 +25,7 @@ Dar de alta oficinas, usuarios, roles/menús y (vacío a propósito) comisiones.
 
 - Hub `/admin` (mapa; no sustituye ítems exactos)
 - Usuarios: listado, ficha, guardar, activar, resetear clave (`123456` hasheada), oficinas y roles. Un login / DNI; varias sedes vía `UsuarioOficina` + `UsuarioRol.OficinaId`
-- Roles: listado, guardar, activar, menús por módulo (checkboxes), plantillas (`gerente-sede`, `admin-red`, `cajero`, `analista`, `aprobador`)
+- Roles: listado, drawer único (datos + módulos, como Usuarios), guardar, activar, menús por módulo (checkboxes), plantillas (`gerente-sede`, `admin-red`, `cajero`, `analista`, `aprobador`); confirmaciones vía `credixConfirm`
 - Oficinas: `/mantenimiento/oficinas` (`/admin/oficinas` redirige)
 - Comisiones: pantalla reservada (el MVC no calcula)
 

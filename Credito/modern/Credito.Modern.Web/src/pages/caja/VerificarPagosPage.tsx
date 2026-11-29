@@ -4,7 +4,6 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   Alert,
   Button,
-  Modal,
   Segmented,
   Space,
   Table,
@@ -35,8 +34,10 @@ import { useAuth } from '../../auth/useAuth'
 import {
   CredixCrudPage,
   CredixDataTable,
+  CredixModal,
   CredixQueue,
   confirmMoney,
+  credixConfirm,
   type CredixStatItem,
 } from '../../components/credix'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
@@ -567,15 +568,13 @@ export function VerificarPagosPage() {
         )}
       />
 
-      <Modal
+      <CredixModal
         title="Conciliar medios digitales"
         open={conciliarOpen && puedeConciliar}
         onCancel={cerrarConciliar}
         width={980}
-        centered
         rootClassName="caja-modal-root"
         className="caja-verificar-medios-modal"
-        destroyOnClose
         footer={[
           <Button key="close" onClick={cerrarConciliar}>
             Cerrar
@@ -599,7 +598,7 @@ export function VerificarPagosPage() {
             loading={applying}
             onClick={() => {
               if (!resultado) return
-              Modal.confirm({
+              credixConfirm({
                 title: `Auto-verificar ${resultado.auto} coincidencia(s) única(s)`,
                 content:
                   'Solo se marcan pares con monto y fecha/hora (minuto) únicos. Sugeridos y ambiguos quedan manuales.',
@@ -770,7 +769,7 @@ export function VerificarPagosPage() {
             />
           </div>
         ) : null}
-      </Modal>
+      </CredixModal>
     </CredixCrudPage>
   )
 }

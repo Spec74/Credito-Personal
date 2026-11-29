@@ -5,7 +5,6 @@ import {
   Button,
   Checkbox,
   Input,
-  Modal,
   Space,
   Tag,
   message,
@@ -19,7 +18,7 @@ import {
   type OficinaGestionRow,
 } from '../../api/maestrosCrud'
 import { ApiError } from '../../api/errors'
-import { CredixCrudPage, CredixDataTable } from '../../components/credix'
+import { CredixCrudPage, CredixDataTable, credixConfirm } from '../../components/credix'
 import { hasValidCoordinates } from '../../config/googleMaps'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
@@ -141,7 +140,7 @@ export function OficinasPage() {
             size="small"
             loading={activar.isPending}
             onClick={() =>
-              Modal.confirm({
+              credixConfirm({
                 title: row.estado ? '¿Desactivar oficina?' : '¿Activar oficina?',
                 onOk: () => activar.mutateAsync(row.oficinaId),
               })

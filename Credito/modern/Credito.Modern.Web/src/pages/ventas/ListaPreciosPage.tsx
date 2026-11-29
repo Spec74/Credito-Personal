@@ -16,8 +16,6 @@ import {
 
   InputNumber,
 
-  Modal,
-
   Space,
 
   Switch,
@@ -52,7 +50,13 @@ import { moneyRequired, nonNegativeNumber, positiveInt } from '../../validation/
 
 import { ApiError } from '../../api/errors'
 
-import { CredixArticuloSelect, CredixCrudPage, CredixDataTable } from '../../components/credix'
+import {
+  CredixArticuloSelect,
+  CredixCrudPage,
+  CredixDataTable,
+  CredixModal,
+  credixConfirm,
+} from '../../components/credix'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
 
 
@@ -333,7 +337,7 @@ export function ListaPreciosPage() {
 
             onClick={() =>
 
-              Modal.confirm({
+              credixConfirm({
 
                 title: row.estado ? '¿Desactivar?' : '¿Activar?',
 
@@ -501,7 +505,7 @@ export function ListaPreciosPage() {
 
       extra={
 
-        <Modal
+        <CredixModal
 
           title={editing ? `Editar #${editing.listaPrecioId}` : 'Nuevo precio'}
 
@@ -512,6 +516,8 @@ export function ListaPreciosPage() {
           onOk={() => form.submit()}
 
           confirmLoading={guardar.isPending}
+
+          okText="Guardar"
 
         >
 
@@ -583,7 +589,7 @@ export function ListaPreciosPage() {
 
           </Form>
 
-        </Modal>
+        </CredixModal>
 
       }
 

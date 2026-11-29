@@ -8,7 +8,7 @@ import dayjs from 'dayjs'
 import { bajaAgenda, fetchAgenda, saveAgenda, type AgendaEvento } from '../../api/intranet'
 import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/useAuth'
-import { CredixPage } from '../../components/credix'
+import { CredixPage, credixConfirm } from '../../components/credix'
 import { useEsCentral } from '../../hooks/useEsCentral'
 import { esCreditoAdministrador, esCreditoEncargado } from '../../utils/creditoOperacionPermisos'
 import { AgendaCuandoFields } from './agenda/AgendaCuandoFields'
@@ -200,7 +200,7 @@ export function AgendaPage() {
   }, [params, eventosQ.data, form, setParams])
 
   const confirmarQuitar = (e: AgendaEvento) => {
-    Modal.confirm({
+    credixConfirm({
       title: '¿Quitar este evento?',
       content: e.titulo,
       okText: 'Quitar',

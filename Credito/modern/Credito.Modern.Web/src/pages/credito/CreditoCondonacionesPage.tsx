@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Modal, Tag, message } from 'antd'
+import { Alert, Button, Tag, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { DeleteOutlined } from '@ant-design/icons'
 import {
@@ -14,6 +14,7 @@ import {
   CredixCrudPage,
   CredixCrudToolbar,
   CredixDataTable,
+  credixConfirm,
   type CredixStatItem,
 } from '../../components/credix'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
@@ -154,7 +155,7 @@ export function CreditoCondonacionesPage() {
               aria-label="Eliminar solicitud"
               onClick={(e) => {
                 e.stopPropagation()
-                Modal.confirm({
+                credixConfirm({
                   title: '¿Eliminar la solicitud de condonación?',
                   okText: 'Sí',
                   cancelText: 'No',

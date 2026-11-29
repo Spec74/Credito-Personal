@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Modal, Tag, Tooltip, message } from 'antd'
+import { Alert, Button, Tag, Tooltip, message } from 'antd'
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table'
 import {
   CheckOutlined,
@@ -23,6 +23,7 @@ import {
   CredixCrudPage,
   CredixDataTable,
   CredixQueue,
+  credixConfirm,
   type CredixStatItem,
 } from '../../components/credix'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
@@ -139,7 +140,7 @@ export function CreditoAprobarPage() {
   const confirmarAprobar = useCallback((row: CreditoPorAprobarRow) => {
     const esSegunda = row.estado === 'AP1'
     const opcion: 0 | 1 = esSegunda ? 1 : 0
-    Modal.confirm({
+    credixConfirm({
       title: esSegunda ? '2ª aprobación (APR)' : '1ª aprobación (AP1)',
       content: esSegunda
         ? `¿Confirmar 2ª aprobación del crédito ${row.creditoId} (${row.cliente ?? 'cliente'})? Quedará APR y listo para desembolso.`
@@ -151,7 +152,7 @@ export function CreditoAprobarPage() {
   }, [aprobar])
 
   const confirmarRechazar = useCallback((row: CreditoPorAprobarRow) => {
-    Modal.confirm({
+    credixConfirm({
       title: 'Rechazar solicitud',
       content: `¿Rechazar crédito ${row.creditoId}? Se registrará el rechazo según el flujo de solicitud vigente.`,
       okText: 'Rechazar',

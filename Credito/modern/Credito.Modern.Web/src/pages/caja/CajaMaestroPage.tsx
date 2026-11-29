@@ -7,7 +7,6 @@ import {
   Checkbox,
   Form,
   Input,
-  Modal,
   Select,
   Space,
   Switch,
@@ -26,7 +25,7 @@ import {
   type CajaGestionRow,
 } from '../../api/cajaMaestro'
 import { ApiError } from '../../api/errors'
-import { CredixCrudPage, CredixDataTable } from '../../components/credix'
+import { CredixCrudPage, CredixDataTable, CredixModal, credixConfirm } from '../../components/credix'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { mantenimientoCajasBreadcrumb } from '../../utils/mantenimientoBreadcrumbs'
 import { CajaListToolbar } from './components/CajaListToolbar'
@@ -161,7 +160,7 @@ export function CajaMaestroPage() {
             <Button
               size="small"
               onClick={() =>
-                Modal.confirm({
+                credixConfirm({
                   title: row.estado ? '¿Desactivar caja?' : '¿Activar caja?',
                   content: row.indAbierto
                     ? 'La caja figura como abierta (asignada). Revise si corresponde desactivar el maestro.'
@@ -247,14 +246,14 @@ export function CajaMaestroPage() {
         />
       }
       extra={
-        <Modal
+        <CredixModal
           title={editing ? `Editar caja #${editing.cajaId}` : 'Nueva caja'}
           open={modalOpen}
           onCancel={() => setModalOpen(false)}
           onOk={() => form.submit()}
           confirmLoading={guardar.isPending}
           width={480}
-          destroyOnClose
+          okText="Guardar"
         >
           <Form
             form={form}
@@ -299,13 +298,9 @@ export function CajaMaestroPage() {
               <Switch />
             </Form.Item>
           </Form>
-        </Modal>
+        </CredixModal>
       }
     >
-      <p className="credix-module-banner credix-module-banner--spaced">
-        Campos: denominación, oficina, gestor y estado activo. Paginación 15/30/45. Doble
-        clic abre el formulario de edición.
-      </p>
 
       {cajasQuery.isError ? (
         <Alert

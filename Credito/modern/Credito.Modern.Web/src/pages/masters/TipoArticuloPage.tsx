@@ -6,7 +6,6 @@ import {
   Checkbox,
   Form,
   Input,
-  Modal,
   Space,
   Switch,
   Tag,
@@ -22,7 +21,12 @@ import {
   type TipoArticuloGestionRow,
 } from '../../api/maestrosCrud'
 import { ApiError } from '../../api/errors'
-import { CredixCrudPage, CredixDataTable } from '../../components/credix'
+import {
+  CredixCrudPage,
+  CredixDataTable,
+  CredixModal,
+  credixConfirm,
+} from '../../components/credix'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
 
 export function TipoArticuloPage() {
@@ -125,7 +129,7 @@ export function TipoArticuloPage() {
             size="small"
             loading={activar.isPending}
             onClick={() =>
-              Modal.confirm({
+              credixConfirm({
                 title: row.estado ? '¿Desactivar tipo?' : '¿Activar tipo?',
                 onOk: () => activar.mutateAsync(row.tipoArticuloId),
               })
@@ -183,13 +187,13 @@ export function TipoArticuloPage() {
         </Space>
       }
       extra={
-        <Modal
+        <CredixModal
           title={editing ? `Editar tipo #${editing.tipoArticuloId}` : 'Nuevo tipo'}
           open={modalOpen}
           onCancel={() => setModalOpen(false)}
           onOk={() => form.submit()}
           confirmLoading={guardar.isPending}
-          destroyOnClose
+          okText="Guardar"
         >
           <Form
             form={form}
@@ -213,7 +217,7 @@ export function TipoArticuloPage() {
               <Switch />
             </Form.Item>
           </Form>
-        </Modal>
+        </CredixModal>
       }
     >
       <CredixDataTable<TipoArticuloGestionRow>

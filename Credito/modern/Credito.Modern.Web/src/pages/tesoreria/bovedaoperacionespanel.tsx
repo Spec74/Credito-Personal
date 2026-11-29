@@ -34,7 +34,7 @@ import {
   type BovedaAbiertaDto,
   type BovedaTransferenciaPendiente,
 } from '../../api/boveda'
-import { confirmMoney } from '../../components/credix'
+import { confirmMoney, credixConfirm } from '../../components/credix'
 import { formatFechaHora, toLegacyFechaTransferencia } from '../../utils/formatFecha'
 import { formatMoney } from '../../utils/formatMoney'
 import { moneyGreater } from '../../utils/money'
@@ -681,7 +681,7 @@ export function BovedaOperacionesPanel({
       return
     }
 
-    Modal.confirm({
+    credixConfirm({
       title: temporalOnly ? 'Cerrar bóveda temporal' : 'Cerrar bóveda principal',
       icon: <ExclamationCircleOutlined />,
       content: (
