@@ -1,7 +1,9 @@
 # Build Dockerfile (tesseract-ocr + spa) y publica en GHCR.
-# Imagen: ghcr.io/spec74/credito-api:basic
+# Imagen: ghcr.io/spec74/credito-api:basic (+ :sha-<commit>)
 #
-# Tras el push: Portal → api-credito-basic → Contenedor → esa imagen, puerto 8080.
+# App Service canónico del piloto: api-credito-ocr (contenedor).
+# Publicar la imagen NO actualiza sola Azure si el tag :basic no cambia de nombre:
+# hay que reiniciar / "Pull image" en Portal → api-credito-ocr (o az webapp restart).
 
 name: Publish API container (GHCR)
 
@@ -51,5 +53,12 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:${{ env.TAG }}
             ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:sha-${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Reminder — reiniciar api-credito-ocr
+        run: |
+          echo "Imagen publicada: ${{ env.IMAGE }}:${{ env.TAG }} y :sha-${{ github.sha }}"
+          echo "Azure no re-tira :basic solo. Portal → api-credito-ocr → Reiniciar (o Pull image)."
+          echo "Smoke: GET .../api/v1/usuarios/roles-disponibles?oficinaId=1 → 401 (no 404)."

@@ -35,6 +35,8 @@ Deploy ZIP / “Código” en App Service **no** trae Tesseract → mensaje *OCR
 Workflow imagen: `.github/workflows/publish-api-container.yml` → `ghcr.io/spec74/credito-api:basic` (paquete público).  
 Script local: `deploy/scripts/publish-api-container.ps1`.
 
+**Importante:** el push a GHCR **no** reinicia el App Service. Tras cada publicación de API, en Portal → `api-credito-ocr` → **Reiniciar** (o “Pull image”) para que cargue el digest nuevo del tag `:basic`. Smoke: `GET /api/v1/usuarios/roles-disponibles?oficinaId=1` debe devolver **401** (ruta existe), no **404**.
+
 ---
 
 ## 3. App Settings mínimas (API contenedor)

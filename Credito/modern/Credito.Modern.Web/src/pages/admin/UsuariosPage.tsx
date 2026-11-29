@@ -754,16 +754,14 @@ export function UsuariosPage() {
             <Form.Item
               name="rolIds"
               label="Roles"
-              rules={
-                usuarioId < 1
-                  ? []
-                  : [{ required: true, type: 'array', min: 1, message: 'Seleccione al menos un rol' }]
-              }
+              rules={[{ required: true, type: 'array', min: 1, message: 'Seleccione al menos un rol' }]}
               validateStatus={rolesCatalogoQuery.isError ? 'error' : undefined}
               help={
                 rolesCatalogoQuery.isError
                   ? rolesCatalogoQuery.error instanceof ApiError
-                    ? rolesCatalogoQuery.error.message
+                    ? rolesCatalogoQuery.error.status === 404
+                      ? 'La API no expone GET /usuarios/roles-disponibles. Redeploy/reinicie api-credito-ocr (imagen GHCR).'
+                      : rolesCatalogoQuery.error.message
                     : 'No se pudieron cargar los roles'
                   : undefined
               }
@@ -775,7 +773,11 @@ export function UsuariosPage() {
                 optionFilterProp="label"
                 placeholder="Qué puede hacer en el sistema"
                 notFoundContent={
-                  rolesCatalogoQuery.isLoading ? 'Cargando…' : 'Sin roles disponibles'
+                  rolesCatalogoQuery.isLoading
+                    ? 'Cargando…'
+                    : rolesCatalogoQuery.isError
+                      ? 'Error al cargar roles'
+                      : 'Sin roles disponibles'
                 }
               />
             </Form.Item>
