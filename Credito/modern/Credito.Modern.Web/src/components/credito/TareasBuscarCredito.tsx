@@ -7,15 +7,23 @@ import {
   buscarCreditosTarea,
   type CreditoTareaBuscar,
 } from '../../api/tareas'
+import { ApiError } from '../../api/errors'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { pickBestClienteMatch } from '../caja/clienteBuscarResolve'
 import { CredixDataTable } from '../credix'
 import { formatMoney } from '../../utils/formatMoney'
 
 const { Text } = Typography
+const TOAST_KEY = 'tareas-buscar-credito'
 
 type Props = {
   onSelect: (credito: CreditoTareaBuscar) => void
+}
+
+function errMsg(e: unknown): string {
+  if (e instanceof ApiError) return e.message
+  if (e instanceof Error && e.message) return e.message
+  return 'No se pudo buscar créditos'
 }
 
 export function TareasBuscarCredito({ onSelect }: Props) {
@@ -23,63 +31,99 @@ export function TareasBuscarCredito({ onSelect }: Props) {
   const [options, setOptions] = useState<CreditoTareaBuscar[]>([])
   const [open, setOpen] = useState(false)
   const debounced = useDebouncedValue(term.trim(), 300)
-  const lastFetchRef = useRef('')
+  /** Último término ya disparado (éxito o error) — evita reintentos en bucle. */
+  const lastAttemptRef = useRef('')
 
-  const buscar = useMutation({
+  const { mutate, isPending: busy } = useMutation({
     mutationFn: (t: string) => buscarCreditosTarea(t),
-    onSuccess: (hits, searchedTerm) => {
-      setOptions(hits)
-      lastFetchRef.current = searchedTerm
-      if (hits.length > 0) {
-        setOpen(true)
-      }
-    },
-    onError: () => message.error('No se pudo buscar créditos'),
   })
 
   useEffect(() => {
     if (debounced.length < 2) {
       setOptions([])
       setOpen(false)
+      lastAttemptRef.current = ''
       return
     }
-    if (debounced === lastFetchRef.current) {
+    if (debounced === lastAttemptRef.current) {
       return
     }
-    buscar.mutate(debounced)
-  }, [debounced, buscar])
+
+    let cancelled = false
+    lastAttemptRef.current = debounced
+
+    mutate(debounced, {
+      onSuccess: (hits) => {
+        if (cancelled) return
+        setOptions(hits)
+        if (hits.length > 0) {
+          setOpen(true)
+        }
+      },
+      onError: (e) => {
+        if (cancelled) return
+        setOptions([])
+        setOpen(false)
+        // Misma key: un solo toast, no pila infinita.
+        message.error({ content: errMsg(e), key: TOAST_KEY })
+      },
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [debounced, mutate])
+
+  const aplicarHits = useCallback(
+    (hits: CreditoTareaBuscar[], searched: string) => {
+      setOptions(hits)
+      if (hits.length === 1) {
+        onSelect(hits[0])
+        setTerm(hits[0].label)
+        setOpen(false)
+        message.success({ content: 'Crédito seleccionado', key: TOAST_KEY })
+        return
+      }
+      const best = pickBestClienteMatch(
+        searched,
+        hits.map((h) => ({ personaId: h.personaId, label: h.label })),
+      )
+      if (best) {
+        const hit = hits.find((h) => h.personaId === best.personaId && h.label === best.label)
+        if (hit) {
+          onSelect(hit)
+          setTerm(hit.label)
+          setOpen(false)
+          message.success({ content: 'Crédito seleccionado', key: TOAST_KEY })
+          return
+        }
+      }
+      if (hits.length > 0) {
+        setOpen(true)
+      }
+    },
+    [onSelect],
+  )
 
   const ejecutarBusqueda = useCallback(() => {
     const t = term.trim()
     if (t.length < 2) {
-      message.warning('Escriba al menos 2 caracteres (DNI, nombre o N° crédito)')
+      message.warning({
+        content: 'Escriba al menos 2 caracteres (DNI, nombre o N° crédito)',
+        key: TOAST_KEY,
+      })
       return
     }
-    buscar.mutate(t, {
-      onSuccess: (hits) => {
-        if (hits.length === 1) {
-          onSelect(hits[0])
-          setTerm(hits[0].label)
-          setOpen(false)
-          message.success('Crédito seleccionado')
-          return
-        }
-        const best = pickBestClienteMatch(
-          t,
-          hits.map((h) => ({ personaId: h.personaId, label: h.label })),
-        )
-        if (best) {
-          const hit = hits.find((h) => h.personaId === best.personaId && h.label === best.label)
-          if (hit) {
-            onSelect(hit)
-            setTerm(hit.label)
-            setOpen(false)
-            message.success('Crédito seleccionado')
-          }
-        }
+    // Botón: reintento explícito aunque el debounce ya falló con el mismo término.
+    lastAttemptRef.current = t
+    mutate(t, {
+      onSuccess: (hits) => aplicarHits(hits, t),
+      onError: (e) => {
+        setOptions([])
+        message.error({ content: errMsg(e), key: TOAST_KEY })
       },
     })
-  }, [term, buscar, onSelect])
+  }, [term, mutate, aplicarHits])
 
   const autoOptions = options.map((h) => ({
     value: h.label,
@@ -93,8 +137,6 @@ export function TareasBuscarCredito({ onSelect }: Props) {
     ),
     hit: h,
   }))
-
-  const busy = buscar.isPending
 
   return (
     <div className="credito-tareas-buscar">
