@@ -1,5 +1,7 @@
 import { apiFetch } from './client'
+import { ApiError } from './errors'
 import type { MaestroOperacionResponse } from './maestrosCrud'
+import { fetchRolesGestion } from './rolesAdmin'
 
 function postJson<T>(path: string, body: unknown): Promise<T> {
   return apiFetch<T>(path, {
@@ -117,10 +119,45 @@ export function fetchRolesAsignacion(
   return apiFetch(`/usuarios/${usuarioId}/roles-asignacion?${q}`)
 }
 
-/** Catálogo de roles asignables al crear usuario (sin usuarioId). */
-export function fetchRolesDisponibles(oficinaId: number): Promise<RolAsignacion[]> {
+/**
+ * Catálogo de roles para **alta** de usuario.
+ * Respaldo ante API a medio desplegar (evita 404 de /roles-disponibles):
+ * 1) /usuarios/0/roles-asignacion
+ * 2) /usuarios/roles-disponibles
+ * 3) /roles/gestion (si la política admite ENCARGADO)
+ */
+export async function fetchRolesDisponibles(oficinaId: number): Promise<RolAsignacion[]> {
   const q = new URLSearchParams({ oficinaId: String(oficinaId) })
-  return apiFetch(`/usuarios/roles-disponibles?${q}`)
+  const errors: string[] = []
+
+  try {
+    return await apiFetch(`/usuarios/0/roles-asignacion?${q}`)
+  } catch (err) {
+    errors.push(err instanceof ApiError ? `0/asignacion:${err.status}` : '0/asignacion')
+  }
+
+  try {
+    return await apiFetch(`/usuarios/roles-disponibles?${q}`)
+  } catch (err) {
+    errors.push(err instanceof ApiError ? `disponibles:${err.status}` : 'disponibles')
+  }
+
+  try {
+    const rows = await fetchRolesGestion(false)
+    return rows
+      .filter((r) => r.estado !== false)
+      .map((r) => ({
+        rolId: r.rolId,
+        denominacion: r.denominacion,
+        asignado: false,
+      }))
+  } catch (err) {
+    errors.push(err instanceof ApiError ? `gestion:${err.status}` : 'gestion')
+    throw new ApiError(
+      `No se pudo cargar roles (${errors.join(', ')}). Reinicie/redeploy la API.`,
+      err instanceof ApiError ? err.status : 502,
+    )
+  }
 }
 
 export function guardarUsuario(body: {

@@ -10,9 +10,11 @@ internal static class RolAdminEndpoints
 {
     public static void MapRolAdminEndpoints(this WebApplication app)
     {
+        // Lectura del catálogo: ENCARGADO también (picker en Usuarios). Escritura de roles sigue solo-admin.
         app.MapGet(
                 "/api/v1/roles/gestion",
                 async Task<Results<Ok<List<RolGestionListItemDto>>, ProblemHttpResult>> (
+                    HttpContext http,
                     bool? incluirInactivos,
                     IRolAdminReadService roles,
                     ILoggerFactory loggerFactory,
@@ -25,6 +27,15 @@ internal static class RolAdminEndpoints
                         var items = await roles
                             .ListGestionAsync(incluirInactivos == true, ct)
                             .ConfigureAwait(false);
+                        var claimRoles = http.User.FindAll(System.Security.Claims.ClaimTypes.Role)
+                            .Select(c => c.Value);
+                        if (!CreditoAuthorizationPolicies.HasAdministrador(claimRoles))
+                        {
+                            items = items
+                                .Where(r => !CreditoAuthorizationPolicies.EsRolReservadoAdminRed(r.Denominacion))
+                                .ToList();
+                        }
+
                         return TypedResults.Ok(items);
                     }
                     catch (Exception ex) when (ex is InvalidOperationException or DbException)
@@ -34,7 +45,7 @@ internal static class RolAdminEndpoints
                 })
             .WithName("RolesGestion")
             .WithTags("roles-admin")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolAdministrador)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador)
             .Produces<List<RolGestionListItemDto>>();
 
         app.MapGet(

@@ -11,7 +11,7 @@ Dar de alta oficinas, usuarios, roles/menús y (vacío a propósito) comisiones.
 
 | Rol | Uso |
 |-----|-----|
-| **Encargado de sede** (`ENCARGADO`) | Menú = plantilla sede (`RolMenu` completo menos Roles/alta sucursal/cierre gerencial red). Lista/escribe usuarios y cajas **solo de su oficina**; picker de roles vía `GET /usuarios/{id}/roles-asignacion` (no `/roles/gestion`); no asigna `ADMINISTRADOR`; no gestiona Roles globales. Medios/bóveda de su sede |
+| **Encargado de sede** (`ENCARGADO`) | Menú = plantilla sede (`RolMenu` completo menos Roles/alta sucursal/cierre gerencial red). Lista/escribe usuarios y cajas **solo de su oficina**; picker de roles: alta → `GET /usuarios/0/roles-asignacion` o `/usuarios/roles-disponibles` (fallback lectura `GET /roles/gestion` sin `ADMINISTRADOR`); edición → `/usuarios/{id}/roles-asignacion`. No asigna `ADMINISTRADOR`; no muta Roles globales. Medios/bóveda de su sede |
 | **Administrador de red** (`ADMINISTRADOR` + Central) | `AlcanceRed`: ve la red (`verRed`), asigna otras sedes, desactiva cuenta, muta sedes ajenas; cierre gerencial / morosos empresa por rol. UI: «Administrador de red» |
 | Administrador en sucursal (legado) | Si aún hay `ADMINISTRADOR` fuera de Central, `AlcanceRed=false`. Preferir `ENCARGADO` |
 | Cualquier autenticado | Combo de oficinas activas en login (SSD-01); gestores para filtros de informe |

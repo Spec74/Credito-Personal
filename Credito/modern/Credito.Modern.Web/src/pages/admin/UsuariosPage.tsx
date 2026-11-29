@@ -123,7 +123,8 @@ export function UsuariosPage() {
 
   /**
    * Admin de red: /roles/gestion.
-   * Encargado/sede: alta → /usuarios/roles-disponibles; edición → /roles-asignacion.
+   * Encargado/sede: alta → fetchRolesDisponibles (0/asignacion → disponibles → gestion);
+   * edición → /roles-asignacion.
    */
   const rolesCatalogoQuery = useQuery({
     queryKey: [
