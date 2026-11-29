@@ -59,7 +59,7 @@ Sin cambio de JWT. `color-scheme` solo informa al UA (scrollbars, inputs nativos
 ## 7. Criterios de aceptación (WCAG 2.2 AA)
 
 - [x] Lienzo ≠ `#000` (halo). Texto de cuerpo ≠ `#fff` puro.
-- [x] Login: paleta empresa (navy/accent/mark), no petrol Gemini; un solo toggle de contraseña (sin `::-ms-reveal`); oscuro `#141b22` + acción `#2e69ae`; logo sin invert.
+- [x] Login: paleta empresa; esferas sin highlight blanquecino; autofill sin “particiones”; un solo ojito (sin `::-ms-reveal`); oscuro `#141b22` + acción `#2e69ae`.
 - [x] Texto secundario ≥ 4.5:1 sobre canvas y cards (`--credix-text-muted`).
 - [x] Enlaces y selección en oscuro usan `--credix-ink-brand` (`#8cb6e8`), no navy `#114885` (falla contraste sobre fondo oscuro).
 - [x] Cabecera y botón primario conservan navy + blanco (≥ 8:1). Acción en canvas oscuro: `--credix-action` `#2e69ae`.
