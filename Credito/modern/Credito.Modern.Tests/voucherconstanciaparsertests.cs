@@ -257,4 +257,85 @@ public sealed class VoucherConstanciaParserTests
         Assert.Equal("Yape", r.CanalDetectado);
         Assert.Contains(r.Advertencias, w => w.Contains("BCP", StringComparison.OrdinalIgnoreCase));
     }
+
+    [Fact]
+    public void Plin_ocr_sin_S_usa_monto_esperado()
+    {
+        const string ocr = """
+            Constancia plin
+            ¡Pago exitoso!
+            250.00
+            Fecha y hora 01 Mar 2022 10:34 AM
+            Código de Operación 00051136547657787543
+            """;
+        var r = VoucherConstanciaParser.Parse(ocr, 250m);
+        Assert.True(r.Ok);
+        Assert.Equal("Plin", r.CanalDetectado);
+        Assert.Equal(250m, r.Monto);
+    }
+
+    [Fact]
+    public void Bcp_ocr_sin_S_usa_monto_esperado()
+    {
+        const string ocr = """
+            BCP
+            ¡Transferencia exitosa!
+            150.50
+            Jueves, 26 Noviembre 2026 - 08:24 a.m.
+            Número de operación 00800868
+            """;
+        var r = VoucherConstanciaParser.Parse(ocr, 150.50m);
+        Assert.True(r.Ok);
+        Assert.Equal("BCP", r.CanalDetectado);
+        Assert.Equal(150.50m, r.Monto);
+        Assert.Equal("00800868", r.CodigoOperacion);
+    }
+
+    [Fact]
+    public void Interbank_ocr_ruido_dolar_slash()
+    {
+        const string ocr = """
+            Interbank
+            Pagaste
+            $/ 300.00
+            Fecha y hora 30 Jul 2024 11:13 PM
+            Código de operación 7348946
+            """;
+        var r = VoucherConstanciaParser.Parse(ocr, 300m);
+        Assert.True(r.Ok);
+        Assert.Equal("Interbank", r.CanalDetectado);
+        Assert.Equal(300m, r.Monto);
+    }
+
+    [Fact]
+    public void Banco_nacion_ocr_sin_S_usa_monto_esperado()
+    {
+        const string ocr = """
+            ¡Gracias! La operación fue realizada con éxito
+            Nro. operación 0007764
+            26/04/2024 15:52:00
+            25.55
+            Entidad destino Banco de la Nación
+            """;
+        var r = VoucherConstanciaParser.Parse(ocr, 25.55m);
+        Assert.True(r.Ok);
+        Assert.Equal("BancoNacion", r.CanalDetectado);
+        Assert.Equal(25.55m, r.Monto);
+        Assert.Equal("0007764", r.CodigoOperacion);
+    }
+
+    [Fact]
+    public void Canal_esperado_variante_oficina_yape_compatible()
+    {
+        const string ocr = """
+            ¡Yapeaste!
+            S/ 50
+            29 nov. 2026 05:10 p. m.
+            Nro. de operación 11122233
+            """;
+        var r = VoucherConstanciaParser.Parse(ocr, 50m, canalEsperado: "Yape Gerente");
+        Assert.True(r.Ok);
+        Assert.Equal("Yape", r.CanalDetectado);
+        Assert.DoesNotContain(r.Advertencias, w => w.Contains("parece", StringComparison.OrdinalIgnoreCase));
+    }
 }

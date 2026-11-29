@@ -192,11 +192,11 @@ export function VoucherValidarCaptura({
       </Space>
       <p className="voucher-validar__hint">
         {busy
-          ? 'Leyendo constancia… (unos segundos).'
-          : 'Foto nítida a la pantalla del cliente (Yape, Plin, BCP, Interbank o Nación). Se prepara en el dispositivo antes de enviar.'}
+          ? 'Leyendo constancia digital… (unos segundos).'
+          : 'Constancia del celular del cliente: Yape, Plin, BCP, Interbank o Banco de la Nación. Tipifique el monto del cobro antes de validar para contrastar.'}
         {montoEsperado != null && montoEsperado > 0
           ? ` Cobro esperado: ${formatMoney(montoEsperado)}.`
-          : ' Indique el monto del cobro para contrastar.'}
+          : ''}
       </p>
 
       <input
