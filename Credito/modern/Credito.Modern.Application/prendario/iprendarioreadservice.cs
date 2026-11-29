@@ -2,8 +2,13 @@ namespace Credito.Modern.Application.Prendario;
 
 public interface IPrendarioReadService
 {
+    /// <param name="usuarioRegId">
+    /// Si tiene valor, acota a créditos del analista (<c>Credito.UsuarioRegId</c>).
+    /// <c>null</c> = toda la oficina (admin / job automático).
+    /// </param>
     Task<PrendarioResumenDto> ObtenerResumenAsync(
         int oficinaId,
+        int? usuarioRegId = null,
         CancellationToken cancellationToken = default);
 
     Task<PrendarioListaPageDto> ListarAsync(
@@ -12,6 +17,7 @@ public interface IPrendarioReadService
         int page,
         int pageSize,
         PrendarioCategoria? categoria = null,
+        int? usuarioRegId = null,
         CancellationToken cancellationToken = default);
 
     Task<PrendarioDocumentoConsulta<PrendarioContratoDto>> ObtenerContratoAsync(
@@ -32,6 +38,7 @@ public interface IPrendarioReadService
     Task<IReadOnlyList<PrendarioAvisoVencimientoDto>> ListarAvisosVencimientoAsync(
         int? oficinaId,
         int diasAntes,
+        int? usuarioRegId = null,
         CancellationToken cancellationToken = default);
 
     Task<bool> MarcarNotificadoWhatsAppAsync(

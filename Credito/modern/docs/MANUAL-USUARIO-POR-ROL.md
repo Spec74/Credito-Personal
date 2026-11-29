@@ -57,7 +57,7 @@ Originación de créditos personales y prendarios, atención de cliente, seguimi
 | Nueva solicitud | `/credito/nuevo` | Crédito personal |
 | Simulador | `/credito/simulador` | Armar plan antes de solicitar |
 | Consulta crédito | `/credito/consulta` | Plan, movimientos, mora, PDF |
-| Prendario listado / nuevo | `/credito/prendario`, `/credito/prendario/nuevo` | Bienes, contrato, desembolso prendario |
+| Prendario → Cartera / Nuevo | `/credito/prendario`, `/credito/prendario/nuevo` | Solo **su** cartera en la sede del login; admin ve toda la sede. Bienes, contrato, desembolso |
 | Tareas | `/credito/tareas` | Seguimiento de la **sede** del login (`Credito.OficinaId`). Elevado (admin / encargado / aprobador) ve todas las de la sede; gestor solo las de sus créditos. Alta solo elevado. Admin de red puede `verRed` |
 
 ### Flujo típico — crédito personal
@@ -71,10 +71,11 @@ Originación de créditos personales y prendarios, atención de cliente, seguimi
 
 ### Flujo típico — prendario
 
-1. **Prendario → Nuevo** → cliente + tasación de bienes.
+1. **Prendario → Nuevo** → cliente + tasación de bienes (queda en **su** cartera).
 2. Completar bienes (descripción y valor). El monto del crédito **no puede superar** la tasación.
 3. Solicitar → aprobar → desembolsar según permisos de caja.
-4. Imprimir contrato / acta según botones de la ficha.
+4. **Cartera** muestra solo sus créditos de la sede; otro analista de la misma oficina no los ve.
+5. Imprimir contrato / acta según botones de la ficha.
 
 ### Mora (consulta)
 

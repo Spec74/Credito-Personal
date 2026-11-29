@@ -64,7 +64,13 @@ public sealed class PrendarioVencimientoWhatsAppHostedService(
             var envio = scope.ServiceProvider.GetRequiredService<IPrendarioAvisoEnvioService>();
             var dias = Math.Clamp(options.Value.DiasAntes, 1, 30);
             var resumen = await envio
-                .EnviarPendientesAsync(oficinaId: null, dias, creditoId: null, origen, stoppingToken)
+                .EnviarPendientesAsync(
+                    oficinaId: null,
+                    diasAntes: dias,
+                    creditoId: null,
+                    origen: origen,
+                    usuarioRegId: null,
+                    cancellationToken: stoppingToken)
                 .ConfigureAwait(false);
             logger.LogInformation(
                 "Pasada WhatsApp prendario ({Origen}): enviados {Enviados}, fallidos {Fallidos}, omitidos {Omitidos}.",

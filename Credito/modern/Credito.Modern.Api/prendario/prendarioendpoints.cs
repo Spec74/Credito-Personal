@@ -63,10 +63,16 @@ internal static class PrendarioEndpoints
                     if (oficinaError is not null)
                         return oficinaError;
 
+                    var alcanceError = TryResolverAlcanceAnalista(httpContext, out var usuarioRegId);
+                    if (alcanceError is not null)
+                        return alcanceError;
+
                     var log = loggerFactory.CreateLogger("PrendarioResumen");
                     try
                     {
-                        var resumen = await prendarioRead.ObtenerResumenAsync(oficinaId, ct).ConfigureAwait(false);
+                        var resumen = await prendarioRead
+                            .ObtenerResumenAsync(oficinaId, usuarioRegId, ct)
+                            .ConfigureAwait(false);
                         return TypedResults.Ok(resumen);
                     }
                     catch (InvalidOperationException ex)
@@ -90,7 +96,7 @@ internal static class PrendarioEndpoints
                     }
                 })
             .WithName("PrendarioResumen")
-            .WithSummary("Tarjetas del listado prendario sobre cartera desembolsada de la oficina.")
+            .WithSummary("Tarjetas del listado prendario: oficina JWT; analista solo su cartera (admin = sede).")
             .WithTags("prendario")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolPrendario)
             .Produces<PrendarioResumenDto>(StatusCodes.Status200OK, "application/json")
@@ -127,6 +133,10 @@ internal static class PrendarioEndpoints
                     if (oficinaError is not null)
                         return oficinaError;
 
+                    var alcanceError = TryResolverAlcanceAnalista(httpContext, out var usuarioRegId);
+                    if (alcanceError is not null)
+                        return alcanceError;
+
                     var log = loggerFactory.CreateLogger("PrendarioListar");
                     try
                     {
@@ -138,7 +148,7 @@ internal static class PrendarioEndpoints
                         }
 
                         var pagina = await prendarioRead
-                            .ListarAsync(oficinaId, buscar, page, pageSize, filtro, ct)
+                            .ListarAsync(oficinaId, buscar, page, pageSize, filtro, usuarioRegId, ct)
                             .ConfigureAwait(false);
                         return TypedResults.Ok(pagina);
                     }
@@ -163,7 +173,7 @@ internal static class PrendarioEndpoints
                     }
                 })
             .WithName("PrendarioListar")
-            .WithSummary("Listado paginado de créditos prendarios de la oficina, con categoría y días para vencer.")
+            .WithSummary("Listado paginado prendario: oficina JWT + analista (UsuarioRegId); admin ve toda la sede.")
             .WithTags("prendario")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolPrendario)
             .Produces<PrendarioListaPageDto>(StatusCodes.Status200OK, "application/json")
@@ -568,11 +578,15 @@ internal static class PrendarioEndpoints
                     if (oficinaError is not null)
                         return oficinaError;
 
+                    var alcanceError = TryResolverAlcanceAnalista(httpContext, out var usuarioRegId);
+                    if (alcanceError is not null)
+                        return alcanceError;
+
                     var log = loggerFactory.CreateLogger("PrendarioAvisosVencimiento");
                     try
                     {
                         var avisos = await prendarioRead
-                            .ListarAvisosVencimientoAsync(oficinaId, diasAntes, ct)
+                            .ListarAvisosVencimientoAsync(oficinaId, diasAntes, usuarioRegId, ct)
                             .ConfigureAwait(false);
                         return TypedResults.Ok(avisos);
                     }
@@ -597,7 +611,7 @@ internal static class PrendarioEndpoints
                     }
                 })
             .WithName("PrendarioAvisosVencimiento")
-            .WithSummary("Créditos prendarios desembolsados que vencen en N días. Acotado a la oficina.")
+            .WithSummary("Vencen en N días: oficina JWT + analista; admin ve toda la sede.")
             .WithTags("prendario")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolPrendario)
             .Produces<IReadOnlyList<PrendarioAvisoVencimientoDto>>(StatusCodes.Status200OK, "application/json")
@@ -711,11 +725,21 @@ internal static class PrendarioEndpoints
                     if (oficinaError is not null)
                         return oficinaError;
 
+                    var alcanceError = TryResolverAlcanceAnalista(httpContext, out var usuarioRegId);
+                    if (alcanceError is not null)
+                        return alcanceError;
+
                     var log = loggerFactory.CreateLogger("PrendarioEnviarAvisos");
                     try
                     {
                         var resumen = await envio
-                            .EnviarPendientesAsync(body.OficinaId, diasAntes, body.CreditoId, "manual", ct)
+                            .EnviarPendientesAsync(
+                                body.OficinaId,
+                                diasAntes,
+                                body.CreditoId,
+                                "manual",
+                                usuarioRegId,
+                                ct)
                             .ConfigureAwait(false);
                         return TypedResults.Ok(resumen);
                     }
@@ -1367,6 +1391,26 @@ internal static class PrendarioEndpoints
                 statusCode: StatusCodes.Status503ServiceUnavailable,
                 title: "Error de base de datos"));
         }
+    }
+
+    /// <summary>
+    /// Admin: <c>null</c> (toda la oficina). Analista: JWT <c>usuario_id</c> → <c>Credito.UsuarioRegId</c>.
+    /// </summary>
+    static ProblemHttpResult? TryResolverAlcanceAnalista(
+        HttpContext httpContext,
+        out int? usuarioRegId)
+    {
+        usuarioRegId = null;
+        var roles = httpContext.User.FindAll(ClaimTypes.Role).Select(static c => c.Value);
+        if (CreditoAuthorizationPolicies.HasAdministrador(roles))
+            return null;
+
+        var usuarioError = CajaCreditoWriteGuards.ValidateJwtUsuario(httpContext, out var usuarioId);
+        if (usuarioError is not null)
+            return usuarioError;
+
+        usuarioRegId = usuarioId;
+        return null;
     }
 
     }

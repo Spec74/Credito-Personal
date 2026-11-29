@@ -383,14 +383,6 @@ export function CobroBloqueFieldCard({
             <CobroMedioInstrucciones
               tipoPagoId={edit.tipoPagoId}
               monto={edit.montoPagar}
-              onVoucherValidated={(v) => {
-                onPatch({ fechaHoraTrans: v.fechaOperacionLocal })
-                if (!v.coincideMonto) {
-                  message.warning(
-                    'Monto del voucher no coincide con el cobro; revise antes de confirmar',
-                  )
-                }
-              }}
             />
           </div>
         ) : null}
@@ -407,19 +399,6 @@ export function CobroBloqueFieldCard({
                   <CobroMedioInstrucciones
                     tipoPagoId={m.tipoPagoId}
                     monto={m.importe}
-                    onVoucherValidated={(v) => {
-                      const next = edit.medios!.map((row, idx) =>
-                        idx === i
-                          ? { ...row, fechaHoraTrans: v.fechaOperacionLocal }
-                          : row,
-                      )
-                      onPatch({ medios: next, fechaHoraTrans: v.fechaOperacionLocal })
-                      if (!v.coincideMonto) {
-                        message.warning(
-                          'Monto del voucher no coincide; revise antes de confirmar',
-                        )
-                      }
-                    }}
                   />
                 </div>
               ))

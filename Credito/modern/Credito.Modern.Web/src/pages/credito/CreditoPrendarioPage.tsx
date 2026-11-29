@@ -25,6 +25,7 @@ import { formatFecha, formatFechaHora } from '../../utils/formatFecha'
 import { formatMoney } from '../../utils/formatMoney'
 import { celularPrendarioEsValido } from '../../utils/prendarioWhatsapp'
 import '../../styles/credito-prendario-gestion.css'
+import { esCreditoAdministrador } from '../../utils/creditoOperacionPermisos'
 import { situacionPrendario } from '../../utils/prendarioSituacion'
 
 const { Text } = Typography
@@ -44,10 +45,14 @@ function etiquetaAccionListado(row: PrendarioCreditoRow): string {
   return 'Gestionar'
 }
 
-function textoVacioListado(categoria: PrendarioCategoria | undefined): string {
+function textoVacioListado(
+  categoria: PrendarioCategoria | undefined,
+  alcanceOficina: boolean,
+): string {
+  const ambito = alcanceOficina ? 'en esta oficina' : 'en su cartera'
   switch (categoria) {
     case 'Otro':
-      return 'No hay solicitudes en trámite en esta oficina'
+      return `No hay solicitudes en trámite ${ambito}`
     case 'SinBienes':
       return 'No hay créditos prendarios sin bienes'
     case 'PorVencer':
@@ -57,7 +62,7 @@ function textoVacioListado(categoria: PrendarioCategoria | undefined): string {
     case 'Rematado':
       return 'No hay créditos en cola de remate ni rematados'
     default:
-      return 'No hay créditos prendarios en esta oficina. Pulse Nuevo para originar.'
+      return `No hay créditos prendarios ${ambito}. Pulse Nuevo para originar.`
   }
 }
 
@@ -148,6 +153,8 @@ export function CreditoPrendarioPage() {
   const navigate = useNavigate()
   const { session } = useAuth()
   const oficinaId = session?.oficinaId ?? 0
+  /** Admin ve toda la sede; analista solo su cartera (mismo criterio que la API). */
+  const alcanceOficina = esCreditoAdministrador(session?.roles ?? [])
   const [buscar, setBuscar] = useState('')
   const [termino, setTermino] = useState('')
   const [page, setPage] = useState(1)
@@ -367,7 +374,7 @@ export function CreditoPrendarioPage() {
     <CredixPage
       className="credito-prendario-page"
       title="Crédito prendario"
-      subtitle="Bandeja de la oficina"
+      subtitle={alcanceOficina ? 'Cartera de la oficina' : 'Mi cartera prendaria'}
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
         { title: <Link to="/credito">Crédito</Link> },
@@ -438,7 +445,7 @@ export function CreditoPrendarioPage() {
           showSizeChanger: false,
           onChange: (p) => setPage(p),
         }}
-        locale={{ emptyText: textoVacioListado(categoria) }}
+        locale={{ emptyText: textoVacioListado(categoria, alcanceOficina) }}
         tableLayout="fixed"
         onRow={(row) => ({
           style: { cursor: 'pointer' },
@@ -496,7 +503,9 @@ export function CreditoPrendarioPage() {
           dataSource={avisos.data ?? []}
           locale={{
             emptyText: canalListo
-              ? 'Nadie vence en 3 días en esta oficina. El automático (si está activo) corre a las 08:00 Lima.'
+              ? alcanceOficina
+                ? 'Nadie vence en 3 días en esta oficina. El automático (si está activo) corre a las 08:00 Lima.'
+                : 'Nadie de su cartera vence en 3 días. El automático (si está activo) corre a las 08:00 Lima.'
               : 'No hay pendientes. Configure WhatsApp Business para enviar la plantilla.',
           }}
           columns={[

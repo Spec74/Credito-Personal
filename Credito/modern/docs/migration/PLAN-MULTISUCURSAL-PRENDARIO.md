@@ -17,6 +17,7 @@ Relacionado: [SSD-04](../ssd/SSD-04-boveda.md) · [SSD-06](../ssd/SSD-06-prendar
 | Usuarios / cierre / morosos | **No** | Mismos USP. Alcance sucursal vs Central en API + SPA (2026-10-24). |
 | Cobranza / maestro cajas / tablero | **No** | Spec Kit `004-alcance-red`: sucursal = JWT; Central = red o sede. |
 | Prendario unificado | **No** | `Credito` + `Prenda` + PDFs ya existen. Orquestar UX en una pantalla. |
+| Prendario por analista | **No** | Misma tabla `Credito`: filtro `OficinaId` + `UsuarioRegId` (analista); admin = sede. |
 
 ---
 
@@ -81,6 +82,7 @@ Listado: solo consulta + reimpresión + WhatsApp
 | P-03 | P2 | Unificar simular + generar + PDFs en una sola pantalla | Pendiente |
 | P-04 | P2 | Listado sin originación forzada (solo consulta/reimpresión) | Pendiente |
 | P-05 | P3 | Endpoint compuesto opcional `originar-prendario` | Opcional |
+| P-06 | P1 | Alcance: sede JWT + analista (`UsuarioRegId`); menú Prendario/Cartera/Nuevo | **Hecho** 2026-11-29 |
 
 ---
 

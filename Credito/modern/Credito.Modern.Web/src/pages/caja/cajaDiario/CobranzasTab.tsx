@@ -1220,18 +1220,6 @@ export function CobranzasTab({
                           key={l.key}
                           tipoPagoId={l.tipoPagoId}
                           monto={l.importe}
-                          onVoucherValidated={(v) => {
-                            setMediosCuota((prev) =>
-                              prev.map((row) =>
-                                row.key === l.key
-                                  ? {
-                                      ...row,
-                                      fechaTransferencia: v.fechaOperacionLocal,
-                                    }
-                                  : row,
-                              ),
-                            )
-                          }}
                         />
                       ))}
                   </>
@@ -1254,16 +1242,6 @@ export function CobranzasTab({
                     <CobroMedioInstrucciones
                       tipoPagoId={tipoPagoId}
                       monto={importeRecibido ?? selectedTotal}
-                      onVoucherValidated={(v) => {
-                        setFechaTransferencia(v.fechaOperacionLocal)
-                        if (!v.coincideMonto) {
-                          cajaToastWarning(
-                            'Monto del voucher no coincide con el cobro; revise antes de confirmar',
-                          )
-                        } else {
-                          cajaToastSuccess('Hora del voucher aplicada')
-                        }
-                      }}
                     />
                   </>
                 )}
@@ -1289,18 +1267,6 @@ export function CobranzasTab({
                           key={l.key}
                           tipoPagoId={l.tipoPagoId}
                           monto={l.importe}
-                          onVoucherValidated={(v) => {
-                            setMediosLibre((prev) =>
-                              prev.map((row) =>
-                                row.key === l.key
-                                  ? {
-                                      ...row,
-                                      fechaTransferencia: v.fechaOperacionLocal,
-                                    }
-                                  : row,
-                              ),
-                            )
-                          }}
                         />
                       ))}
                     <Button
@@ -1389,16 +1355,6 @@ export function CobranzasTab({
                     <CobroMedioInstrucciones
                       tipoPagoId={tipoPagoLibreId}
                       monto={pagoLibre}
-                      onVoucherValidated={(v) => {
-                        setFechaPagoLibre(v.fechaOperacionLocal)
-                        if (!v.coincideMonto) {
-                          cajaToastWarning(
-                            'Monto del voucher no coincide con el cobro; revise antes de confirmar',
-                          )
-                        } else {
-                          cajaToastSuccess('Hora del voucher aplicada')
-                        }
-                      }}
                     />
                   </>
                 )}

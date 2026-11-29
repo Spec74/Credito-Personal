@@ -19,10 +19,10 @@ function menu(ruta: string | null, denominacion = 'Menu', extras?: Partial<MenuI
   }
 }
 
-const menuPrendarioListado = menu('/credito/prendario', 'PRENDARIO - Listado', {
+const menuPrendarioListado = menu('/credito/prendario', 'Cartera', {
   modulo: 'PRENDARIO',
 })
-const menuPrendarioNuevo = menu('/credito/prendario/nuevo', 'PRENDARIO - Nuevo', {
+const menuPrendarioNuevo = menu('/credito/prendario/nuevo', 'Nuevo', {
   modulo: 'PRENDARIO',
 })
 

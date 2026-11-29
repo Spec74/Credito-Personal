@@ -5,10 +5,6 @@ import { fetchOficinaMediosPago, type OficinaMedioPago } from '../../api/mediosP
 import { useAuth } from '../../auth/useAuth'
 import { formatMoney } from '../../utils/formatMoney'
 import { QrEmvDisplay } from './QrEmvDisplay'
-import {
-  VoucherValidarCaptura,
-  type VoucherValidadoPayload,
-} from './VoucherValidarCaptura'
 import '../../styles/medios-pago.css'
 
 function flattenMedios(items: OficinaMedioPago[]): OficinaMedioPago[] {
@@ -22,20 +18,17 @@ function flattenMedios(items: OficinaMedioPago[]): OficinaMedioPago[] {
   return out
 }
 
-/** Instrucciones de cobro digital según configuración de la oficina (PC + móvil). */
+/** Instrucciones de cobro digital: QR, celular y cuenta/CCI (sin captura OCR). */
 export function CobroMedioInstrucciones({
   tipoPagoId,
   monto,
   montoLabel,
-  onVoucherValidated,
 }: {
   tipoPagoId: number
   /** Monto PEN a incrustar en el QR dinámico (tag 54). */
   monto?: number | null
   /** Etiqueta opcional; si no hay, se arma desde `monto`. */
   montoLabel?: string
-  /** Tras OCR exitoso: rellenar fecha/hora del voucher en el cobro. */
-  onVoucherValidated?: (data: VoucherValidadoPayload) => void
 }) {
   const { session } = useAuth()
   const oficinaId = session?.oficinaId ?? 0
@@ -111,7 +104,7 @@ export function CobroMedioInstrucciones({
         <p className="cobro-medio__hint">
           {showQr && montoNum != null
             ? 'Muestre el QR · el cliente debe ver el monto al escanear'
-            : 'Muestre al cliente · verifique en su app'}
+            : 'Muestre al cliente · tipifique fecha/hora del voucher al confirmar'}
         </p>
       </header>
 
@@ -134,14 +127,6 @@ export function CobroMedioInstrucciones({
             size={isMobile ? 200 : 220}
             compact={isMobile}
             label={medio.qrNota ?? 'Cliente: escanear con Yape, Plin o banca móvil'}
-          />
-        ) : null}
-
-        {medio.esDigital ? (
-          <VoucherValidarCaptura
-            montoEsperado={montoNum}
-            canalEsperado={medio.marcaCodigo || medio.nombre}
-            onValidated={onVoucherValidated}
           />
         ) : null}
 

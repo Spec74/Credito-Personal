@@ -130,24 +130,24 @@ GO
 -- usp_MenuLst deriva el menu padre uniendo Menu.Orden con Referencia de los hijos concedidos,
 -- por eso el padre no lleva fila en RolMenu.
 
-IF NOT EXISTS (SELECT 1 FROM MAESTRO.Menu WHERE Denominacion = 'CREDI PRENDARIO')
+IF NOT EXISTS (SELECT 1 FROM MAESTRO.Menu WHERE Denominacion IN ('Prendario', 'CREDI PRENDARIO') AND IndPadre = 1)
 BEGIN
     INSERT INTO MAESTRO.Menu (Denominacion, Modulo, Url, Icono, IndPadre, Orden, Referencia)
-    VALUES ('CREDI PRENDARIO', '', NULL, 'img/icons/packs/fugue/16x16/box.png', 1, 70.0, NULL);
+    VALUES ('Prendario', '', NULL, 'img/icons/packs/fugue/16x16/box.png', 1, 70.0, NULL);
 END
 GO
 
-IF NOT EXISTS (SELECT 1 FROM MAESTRO.Menu WHERE Denominacion = 'PRENDARIO - Listado')
+IF NOT EXISTS (SELECT 1 FROM MAESTRO.Menu WHERE Denominacion IN ('Cartera', 'PRENDARIO - Listado') AND Modulo = 'PRENDARIO')
 BEGIN
     INSERT INTO MAESTRO.Menu (Denominacion, Modulo, Url, Icono, IndPadre, Orden, Referencia)
-    VALUES ('PRENDARIO - Listado', 'PRENDARIO', 'Prendario', 'icon-list', 0, 70.1, 70.0);
+    VALUES ('Cartera', 'PRENDARIO', 'Prendario', 'icon-list', 0, 70.1, 70.0);
 END
 GO
 
-IF NOT EXISTS (SELECT 1 FROM MAESTRO.Menu WHERE Denominacion = 'PRENDARIO - Nuevo')
+IF NOT EXISTS (SELECT 1 FROM MAESTRO.Menu WHERE Denominacion IN ('Nuevo', 'PRENDARIO - Nuevo') AND Modulo = 'PRENDARIO')
 BEGIN
     INSERT INTO MAESTRO.Menu (Denominacion, Modulo, Url, Icono, IndPadre, Orden, Referencia)
-    VALUES ('PRENDARIO - Nuevo', 'PRENDARIO', 'Prendario/Create', 'icon-list', 0, 70.2, 70.0);
+    VALUES ('Nuevo', 'PRENDARIO', 'Prendario/Create', 'icon-list', 0, 70.2, 70.0);
 END
 GO
 
@@ -160,7 +160,8 @@ SELECT r.RolId, m.MenuId
 FROM MAESTRO.Rol AS r
 CROSS JOIN MAESTRO.Menu AS m
 WHERE r.Denominacion = 'ANALISTA'
-  AND m.Denominacion IN ('PRENDARIO - Listado', 'PRENDARIO - Nuevo')
+  AND m.Denominacion IN ('Cartera', 'Nuevo', 'PRENDARIO - Listado', 'PRENDARIO - Nuevo')
+  AND m.Modulo = 'PRENDARIO'
   AND NOT EXISTS (
       SELECT 1 FROM MAESTRO.RolMenu AS rm
       WHERE rm.RolId = r.RolId AND rm.MenuId = m.MenuId);

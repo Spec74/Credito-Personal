@@ -4,6 +4,46 @@ Registro de cada punto donde el sistema moderno se aparta del comportamiento del
 con el motivo. Existe para que cualquier diferencia de resultado frente al sistema viejo tenga
 una respuesta documentada en lugar de una discusión.
 
+### 2026-11-29 — Login: colores de empresa + un solo ojito
+
+**Qué hay:** `credix-login.css` deja el petrol/cian Gemini y usa tokens de
+marca (`#114885` / `#2e69ae` / `#3DB5EA`) en claro y oscuro (acción oscura
+`#2e69ae`, SSD-19). Se oculta `::-ms-reveal` / autofill webkit para que no
+duplique el botón mostrar contraseña.
+
+**Qué no hay:** rediseño de layout; el split Gemini se mantiene.
+
+**Por qué:** el login debe reconocerse como CrediConfiable, no como plantilla
+teal genérica; Edge/Chrome añaden un segundo ojo nativo.
+
+### 2026-11-29 — Cobro digital: sin captura OCR de constancia
+
+**Qué hay:** en cobro (diario / cobro campo / mixto) el medio digital muestra
+**QR dinámico**, celular, N° cuenta y CCI (copiables). La hora del voucher se
+**tipifica** con `FechaHoraDigitalField`. Se retiró `VoucherValidarCaptura` y el
+cliente FE `voucherValidacion` (cámara/galería → OCR).
+
+**Qué no hay:** OCR de constancia en el camino de cobro. Conciliar Plin/Yape en
+`/caja/verificar-pagos` (encargado) **sigue** con Excel/OCR de contenedor.
+
+**Por qué:** el OCR de voucher aportaba poco frente a tipar monto/fecha/hora; el
+QR y los datos de cuenta sí son útiles en mostrador.
+
+### 2026-11-29 — Prendario: cartera por sucursal **y** por analista
+
+**Qué hay:** listado/resumen/avisos prendarios ya filtraban `OficinaId` JWT.
+Ahora el **analista** además se acota a `Credito.UsuarioRegId` (= JWT
+`usuario_id`). **ADMINISTRADOR** ve toda la sede. Job WhatsApp automático sigue
+sin filtro de analista (toda la red). Menú: `CREDI PRENDARIO` /
+`PRENDARIO - Listado` / `PRENDARIO - Nuevo` → **Prendario / Cartera / Nuevo**
+(`deploy/sql/2026-11-29-prendario-menu-nombres.sql`).
+
+**Qué no hay:** alcance “ver red” en prendario (ni admin de Central ve otras
+sedes: `ValidateJwtOficina`).
+
+**Por qué:** cada sucursal es independiente y cada analista solo opera sus
+clientes prendarios (paridad tablero analista / tareas).
+
 ### 2026-11-28 — Login Gemini, logo CrediX y endurecimiento FE
 
 **Qué hay:** `/login` con layout Gemini (hero + formulario). Orden de marca:

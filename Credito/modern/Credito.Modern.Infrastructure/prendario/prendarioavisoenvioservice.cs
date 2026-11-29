@@ -17,6 +17,7 @@ public sealed class PrendarioAvisoEnvioService(
         int diasAntes,
         int? creditoId,
         string origen,
+        int? usuarioRegId = null,
         CancellationToken cancellationToken = default)
     {
         var cfg = options.Value;
@@ -33,7 +34,7 @@ public sealed class PrendarioAvisoEnvioService(
         }
 
         var pendientes = await prendarioRead
-            .ListarAvisosVencimientoAsync(oficinaId, diasAntes, cancellationToken)
+            .ListarAvisosVencimientoAsync(oficinaId, diasAntes, usuarioRegId, cancellationToken)
             .ConfigureAwait(false);
         if (creditoId is > 0)
         {

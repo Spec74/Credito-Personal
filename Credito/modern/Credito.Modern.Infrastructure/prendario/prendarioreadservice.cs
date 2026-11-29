@@ -7,10 +7,9 @@ using Microsoft.Extensions.Options;
 namespace Credito.Modern.Infrastructure.Prendario;
 
 /// <summary>
-/// Listado y tarjetas del módulo prendario. Paridad <c>PrendarioController</c>, con dos
-/// diferencias registradas en <c>docs/migration/BITACORA-DESVIACIONES.md</c>: los resultados se
-/// acotan a la oficina de la sesión, y la categoría se calcula en SQL para poder paginar sobre
-/// el conjunto completo.
+/// Listado y tarjetas del módulo prendario. Paridad <c>PrendarioController</c>, con diferencias
+/// registradas en bitácora: acote por oficina JWT, por analista (<c>UsuarioRegId</c>) salvo admin,
+/// y categoría en SQL para paginar el conjunto completo.
 /// </summary>
 public sealed class PrendarioReadService(IOptions<SqlDatabaseOptions> options) : IPrendarioReadService
 {
@@ -36,6 +35,7 @@ public sealed class PrendarioReadService(IOptions<SqlDatabaseOptions> options) :
 
     public async Task<PrendarioResumenDto> ObtenerResumenAsync(
         int oficinaId,
+        int? usuarioRegId = null,
         CancellationToken cancellationToken = default)
     {
         EnsureConnection();
@@ -67,9 +67,15 @@ public sealed class PrendarioReadService(IOptions<SqlDatabaseOptions> options) :
                 CROSS APPLY (SELECT {SqlCategoria} AS Categoria) AS cat
                 WHERE c.OficinaId = @OficinaId
                   AND (c.EsPrendario = CAST(1 AS bit) OR c.ProductoId = 2)
-                  AND c.Estado <> 'ANU';
+                  AND c.Estado <> 'ANU'
+                  AND (@UsuarioRegId IS NULL OR c.UsuarioRegId = @UsuarioRegId);
                 """,
-                new { OficinaId = oficinaId, DiasAviso = DiasAvisoVencimiento },
+                new
+                {
+                    OficinaId = oficinaId,
+                    UsuarioRegId = usuarioRegId,
+                    DiasAviso = DiasAvisoVencimiento,
+                },
                 cancellationToken: cancellationToken)).ConfigureAwait(false);
 
         return resumen;
@@ -81,6 +87,7 @@ public sealed class PrendarioReadService(IOptions<SqlDatabaseOptions> options) :
         int page,
         int pageSize,
         PrendarioCategoria? categoria = null,
+        int? usuarioRegId = null,
         CancellationToken cancellationToken = default)
     {
         var pagina = page < 1 ? 1 : page;
@@ -125,6 +132,7 @@ public sealed class PrendarioReadService(IOptions<SqlDatabaseOptions> options) :
                 WHERE c.OficinaId = @OficinaId
                   AND (c.EsPrendario = CAST(1 AS bit) OR c.ProductoId = 2)
                   AND c.Estado <> 'ANU'
+                  AND (@UsuarioRegId IS NULL OR c.UsuarioRegId = @UsuarioRegId)
                   AND (@Buscar IS NULL
                        OR p.NombreCompleto LIKE '%' + @Buscar + '%'
                        OR p.NumeroDocumento LIKE '%' + @Buscar + '%'
@@ -157,6 +165,7 @@ public sealed class PrendarioReadService(IOptions<SqlDatabaseOptions> options) :
                 new
                 {
                     OficinaId = oficinaId,
+                    UsuarioRegId = usuarioRegId,
                     Buscar = termino,
                     BuscarId = int.TryParse(termino, out var creditoBuscado) ? creditoBuscado : (int?)null,
                     Categoria = categoria is { } cat ? (int)cat : (int?)null,
@@ -430,6 +439,7 @@ public sealed class PrendarioReadService(IOptions<SqlDatabaseOptions> options) :
     public async Task<IReadOnlyList<PrendarioAvisoVencimientoDto>> ListarAvisosVencimientoAsync(
         int? oficinaId,
         int diasAntes,
+        int? usuarioRegId = null,
         CancellationToken cancellationToken = default)
     {
         if (diasAntes < 1 || diasAntes > 30)
@@ -457,12 +467,13 @@ public sealed class PrendarioReadService(IOptions<SqlDatabaseOptions> options) :
                 FROM CREDITO.Credito AS c
                 INNER JOIN MAESTRO.Persona AS p ON p.PersonaId = c.PersonaId
                 WHERE (@OficinaId IS NULL OR c.OficinaId = @OficinaId)
+                  AND (@UsuarioRegId IS NULL OR c.UsuarioRegId = @UsuarioRegId)
                   AND c.EsPrendario = CAST(1 AS bit)
                   AND c.Estado = 'DES'
                   AND c.FechaVencimiento = @Objetivo
                 ORDER BY c.CreditoId;
                 """,
-                new { OficinaId = oficinaId, DiasAntes = diasAntes },
+                new { OficinaId = oficinaId, UsuarioRegId = usuarioRegId, DiasAntes = diasAntes },
                 cancellationToken: cancellationToken)).ConfigureAwait(false);
 
         return rows

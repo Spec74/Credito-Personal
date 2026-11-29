@@ -20,8 +20,6 @@ type Props = {
   items: CobroBloqueDigitalDockItem[]
   activeKey: string | null
   onActiveKeyChange: (key: string) => void
-  onVoucherValidated: (item: CobroBloqueDigitalDockItem, fechaOperacionLocal: string) => void
-  onMontoMismatch?: () => void
 }
 
 /**
@@ -32,8 +30,6 @@ export function CobroBloqueDigitalDock({
   items,
   activeKey,
   onActiveKeyChange,
-  onVoucherValidated,
-  onMontoMismatch,
 }: Props) {
   if (items.length === 0) return null
 
@@ -94,10 +90,6 @@ export function CobroBloqueDigitalDock({
         <CobroMedioInstrucciones
           tipoPagoId={active.tipoPagoId}
           monto={active.importe}
-          onVoucherValidated={(v) => {
-            onVoucherValidated(active, v.fechaOperacionLocal)
-            if (!v.coincideMonto) onMontoMismatch?.()
-          }}
         />
       </div>
     </aside>

@@ -1570,31 +1570,6 @@ export function CobroBloquePage() {
                 items={digitalDockItems}
                 activeKey={digitalDockKey}
                 onActiveKeyChange={setDigitalDockKey}
-                onVoucherValidated={(item, fechaOperacionLocal) => {
-                  const row = filas.find((r) => r.creditoId === item.creditoId)
-                  if (!row) return
-                  const e = getEdit(row)
-                  if ((e.medios?.length ?? 0) >= 2 && e.medios) {
-                    const next = e.medios.map((m) =>
-                      m.tipoPagoId === item.tipoPagoId &&
-                      Math.abs(m.importe - item.importe) < 0.01
-                        ? { ...m, fechaHoraTrans: fechaOperacionLocal }
-                        : m,
-                    )
-                    patchEdit(
-                      row.creditoId,
-                      { medios: next, fechaHoraTrans: fechaOperacionLocal },
-                      row,
-                    )
-                  } else {
-                    patchEdit(row.creditoId, { fechaHoraTrans: fechaOperacionLocal }, row)
-                  }
-                }}
-                onMontoMismatch={() =>
-                  message.warning(
-                    'Monto del voucher no coincide; revise antes de confirmar',
-                  )
-                }
               />
             ) : null}
           </CredixPanel>
@@ -1672,20 +1647,6 @@ export function CobroBloquePage() {
                   key={l.key}
                   tipoPagoId={l.tipoPagoId}
                   monto={l.importe}
-                  onVoucherValidated={(v) => {
-                    setMixtoLineas((prev) =>
-                      prev.map((row) =>
-                        row.key === l.key
-                          ? { ...row, fechaTransferencia: v.fechaOperacionLocal }
-                          : row,
-                      ),
-                    )
-                    if (!v.coincideMonto) {
-                      message.warning(
-                        'Monto del voucher no coincide; revise antes de confirmar',
-                      )
-                    }
-                  }}
                 />
               ))}
             {mixtoCreditoId != null ? (

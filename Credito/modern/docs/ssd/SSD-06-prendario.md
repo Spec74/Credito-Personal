@@ -1,6 +1,6 @@
 # SSD-06 — Crédito prendario y WhatsApp
 
-**Estado:** as-built · 2026-10-26 (ficha / remate / cobros 005) · originación 2026-10-16 · ver [SSD-12](SSD-12-validacion.md)  
+**Estado:** as-built · 2026-11-29 (alcance analista + menú) · 2026-10-26 (ficha / remate / cobros 005) · originación 2026-10-16 · ver [SSD-12](SSD-12-validacion.md)  
 **Código:** `/credito/prendario`, `/nuevo`, `/gestionar/:personaId` · `/credito/simulador` (producto prendario) · `/api/v1/prendario/*`  
 **Fuente legacy:** `PrendarioController`, `PrendaBL`, `CrearSolicitudCreditoPrendario` (rama Prendario-Eber)  
 **Doc de ingeniería:** [PARIDAD-PRENDARIO.md](../migration/PARIDAD-PRENDARIO.md) · [PLAN-MULTISUCURSAL-PRENDARIO.md](../migration/PLAN-MULTISUCURSAL-PRENDARIO.md)
@@ -11,8 +11,8 @@ Cartera prendaria: listado, alta de solicitud, bienes en custodia, contrato/acta
 
 | Rol | Uso |
 |-----|-----|
-| Analista | Único rol de menú (`PRENDARIO - Listado` / `Nuevo`) |
-| Administrador | API `CreditoRolPrendario` también (analista o admin); el menú SQL es ANALISTA |
+| Analista | Menú `Prendario` → **Cartera** / **Nuevo**; ve **solo su** cartera (`UsuarioRegId`) en la sede del JWT |
+| Administrador | API `CreditoRolPrendario`; ve **toda** la cartera prendaria de **su** oficina |
 | Gestor | El hub crédito **no** abre prendario |
 
 ## 2. Alcance
@@ -34,8 +34,8 @@ Cartera prendaria: listado, alta de solicitud, bienes en custodia, contrato/acta
 
 | Legacy | SPA | Observación |
 |--------|-----|-------------|
-| `Prendario` | `/credito/prendario` | Exact menu |
-| `Prendario/Create` | `/credito/prendario/nuevo` | Exact; no redirige a Mantener vacío: busca o `/clientes/nuevo` |
+| `Prendario` (menú **Cartera**) | `/credito/prendario` | Exact menu; etiqueta ya no es `PRENDARIO - Listado` |
+| `Prendario/Create` (menú **Nuevo**) | `/credito/prendario/nuevo` | Exact; no redirige a Mantener vacío: busca o `/clientes/nuevo` |
 | `Prendario/Gestionar` | `/credito/prendario/gestionar/:personaId` | Listado habilita gestionar |
 | Contrato / acta RDLC | `contrato-pdf`, `acta-entrega-pdf` | 409 si no hay bienes |
 | WhatsApp IIS / clave de prueba | Hosted service 08:00 Lima + `POST avisos-vencimiento/enviar` | Token user-secrets |
@@ -87,14 +87,16 @@ Chat WhatsApp de gestión no pasa por Cloud API (`prendarioWhatsapp.ts` → `wa.
 ## 6. Seguridad
 
 - `EXACT_MENU_ROUTES`: `/credito/prendario`, `/credito/prendario/nuevo`. Hub `/credito` no alcanza.
-- Listado moderno **filtra oficina JWT** (el MVC no filtraba oficina).
+- Listado/resumen/avisos: **oficina JWT** (`ValidateJwtOficina`) + **analista** (`UsuarioRegId`); admin = toda la sede. El MVC no filtraba oficina ni analista.
+- Sucursales independientes: no hay cruce de `OficinaId` aunque el usuario sea admin de Central.
 - Token Meta nunca en Git ni en `GET .../estado`.
 
 ## 7. Criterios de aceptación
 
 > **Documentación:** criterios redactados al 100%. Las casillas registran **evidencia de ejecución** (Development / preprod), no huecos de spec.
 
-- [ ] ANALISTA con menú listado entra a `/credito/prendario`; sin menú, 403 de ruta.
+- [ ] ANALISTA con menú Cartera entra a `/credito/prendario`; sin menú, 403 de ruta.
+- [ ] ANALISTA solo ve créditos con su `UsuarioRegId`; ADMIN ve toda la sede (mismo JWT oficina).
 - [ ] Hub crédito no abre prendario ni gestionar.
 - [ ] Nuevo no crea segunda solicitud CRE abierta (bitácora alta repetida).
 - [ ] Guardar prendas reemplaza el detalle; `MontoTasacion` = suma insertada.
@@ -113,6 +115,7 @@ Relato en [BITACORA-DESVIACIONES.md](../migration/BITACORA-DESVIACIONES.md):
 - 2026-10-06 — retirada `FechaNotifWhatsapp3d` (aviso wa.me / Cloud sin idempotencia en `Credito`)
 - **2026-10-16 — Originación unificada (gerencia):** menos pasos; bienes + crédito juntos; PDFs en la misma ventana. Ver [PLAN-MULTISUCURSAL-PRENDARIO.md](../migration/PLAN-MULTISUCURSAL-PRENDARIO.md). Sin cambio de tablas.
 - **2026-10-26 — Ciclo empeño (005):** ficha, remate ejecutado, renovar/abonar/liberar. Ver [BITACORA](../migration/BITACORA-DESVIACIONES.md). Script `deploy/sql/2026-10-26-prendario-ficha-remate-cobros.sql`.
+- **2026-11-29 — Alcance analista + menú:** `UsuarioRegId` en listado; etiquetas Prendario/Cartera/Nuevo (`2026-11-29-prendario-menu-nombres.sql`).
 
 ## 9. Pruebas y evidencia
 

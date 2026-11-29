@@ -1,6 +1,6 @@
 # SSD-03 — Caja (diario, chica, saldos, verificar)
 
-**Estado:** as-built · 2026-09-11 · Cobro campo 2026-10-12 · tickets 2026-11-09 · conteo billetes robusto 2026-11-11 ([SSD-12](SSD-12-validacion.md))  
+**Estado:** as-built · 2026-09-11 · Cobro campo 2026-10-12 · tickets 2026-11-09 · conteo billetes 2026-11-11 · cobro digital sin OCR constancia 2026-11-29 ([SSD-12](SSD-12-validacion.md))  
 **Código:** `/caja/*` · `/api/v1/credito/*` (caja) + venta rápida de mostrador  
 **Fuente legacy:** `CajaDiarioController`, `CajaChicaController`, `SaldosController`, `VerificarPagosController`, `CajaController` (maestro), vista `Credito/CajaDiario.cshtml`  
 **Doc de ingeniería:** [caja_diario_migracion.md](../caja_diario_migracion.md), [caja_saldos_migracion.md](../caja_saldos_migracion.md), [caja_chica_verificar_migracion.md](../caja_chica_verificar_migracion.md), [tickets_comprobantes.md](../tickets_comprobantes.md)
@@ -95,6 +95,14 @@ El C# no recalcula `TotalPago` ni saldos de cuota.
 | Offline | Tipados en Cartera; sync omite ya enviados / sin deuda; errores por crédito |
 | Completar impagos | Solo Caja Diario → Cobranzas |
 
+### Cobro digital (Yape / transferencia / QR)
+
+| Concepto | Comportamiento |
+|----------|----------------|
+| Instrucciones | `CobroMedioInstrucciones`: QR dinámico (monto), celular, cuenta, CCI |
+| Constancia | **No** hay cámara/galería ni OCR en el cobro; tipificar fecha/hora del voucher |
+| Verificar | Encargado en `/caja/verificar-pagos` (Excel Yape / capturas Plin OCR en contenedor) |
+
 ### Cobro campo — GPS (producto)
 
 | Regla | Comportamiento |
@@ -140,6 +148,7 @@ El C# no recalcula `TotalPago` ni saldos de cuota.
 - **2026-10-24 — maestro de cajas por sede:** sucursal no lista ni crea cajas ajenas ([004-alcance-red](../speckit/004-alcance-red/spec.md)).
 - 2026-09-09 — mora postergada y `SCOPE_IDENTITY` en liquidación
 - **2026-11-11 — céntimos ROUND 2:** conteo de billetes solo efectivo tipado, moneda 0.05, cierre masivo valida 409 y sobrante ≥ 0. Saldo final sin perder céntimos: SQL `usp_RecalcularCajaDiario` / `usp_CerrarCajasDiarios` con `ROUND(,2)` y C# `CajaDiarioCierreService` (`SaldoFinal` ROUND 2, antes 1 decimal). Detalle en [caja_saldos_migracion](../caja_saldos_migracion.md); deploy en `deploy/sql/2026-11-06-caja-saldo-final-centimos.sql` y `2026-11-11-usp-cerrar-cajas-diarios-centimos.sql` ([orden](../migration/DEPLOY-AL-SUBIR.md), [README Azure](../../deploy/sql/README-2026-11-08-AZURE.md); [BITACORA](../migration/BITACORA-DESVIACIONES.md))
+- **2026-11-29 — cobro digital sin OCR de constancia:** QR/cuenta/CCI + tipado de hora; verificar Plin/Yape intacto ([BITACORA](../migration/BITACORA-DESVIACIONES.md)).
 
 Aceptadas de producto: grilla de desembolsos APR (el MVC era un formulario); modal de movimientos de toda la caja; tickets auto cuando el SP devuelve id; rendiciones de caja chica en línea (no pixel-perfect de modales legacy); Saldos Anular aplica bloqueo INI+PAG aunque el MVC lo tenía comentado; cobro de cuota admite tipo pago digital (legacy solo efectivo) **con** Extension/Verificar.
 

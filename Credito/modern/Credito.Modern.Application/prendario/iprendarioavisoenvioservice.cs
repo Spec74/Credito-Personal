@@ -7,5 +7,6 @@ public interface IPrendarioAvisoEnvioService
         int diasAntes,
         int? creditoId,
         string origen,
+        int? usuarioRegId = null,
         CancellationToken cancellationToken = default);
 }
