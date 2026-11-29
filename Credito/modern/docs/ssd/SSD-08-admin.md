@@ -11,7 +11,7 @@ Dar de alta oficinas, usuarios, roles/menús y (vacío a propósito) comisiones.
 
 | Rol | Uso |
 |-----|-----|
-| **Encargado de sede** (`ENCARGADO`) | Menú = plantilla sede (`RolMenu` completo menos Roles/alta sucursal/cierre gerencial red). Lista/escribe usuarios y cajas **solo de su oficina**; picker de roles: alta → `GET /usuarios/0/roles-asignacion` o `/usuarios/roles-disponibles` (fallback lectura `GET /roles/gestion` sin `ADMINISTRADOR`); edición → `/usuarios/{id}/roles-asignacion`. No asigna `ADMINISTRADOR`; no muta Roles globales. Medios/bóveda de su sede |
+| **Encargado de sede** (`ENCARGADO`) | Menú = plantilla sede (`RolMenu` completo menos Roles/alta sucursal/cierre gerencial red). Lista/escribe usuarios y cajas **solo de su oficina**; picker de roles: alta → `GET /usuarios/roles-disponibles`; edición → `GET /usuarios/{id}/roles-asignacion`. No asigna `ADMINISTRADOR`; no muta Roles globales (`/roles/gestion` solo Admin). Medios/bóveda de su sede |
 | **Administrador de red** (`ADMINISTRADOR` + Central) | `AlcanceRed`: ve la red (`verRed`), asigna otras sedes, desactiva cuenta, muta sedes ajenas; cierre gerencial / morosos empresa por rol. UI: «Administrador de red» |
 | Administrador en sucursal (legado) | Si aún hay `ADMINISTRADOR` fuera de Central, `AlcanceRed=false`. Preferir `ENCARGADO` |
 | Cualquier autenticado | Combo de oficinas activas en login (SSD-01); gestores para filtros de informe |
@@ -62,6 +62,8 @@ Resetear clave: paridad MVC (`123456`) con hash `$pbk2$` para el login moderno.
 | Método y ruta | Política | Pantalla |
 |---------------|----------|----------|
 | `GET /api/v1/usuarios/gestion`, `GET .../detalle` | `CreditoRolEncargadoOAdministrador` | `/admin/usuarios` |
+| `GET /usuarios/roles-disponibles` | Encargado o Admin | Picker roles en **alta** |
+| `GET /usuarios/{id}/roles-asignacion` (`id` ≥ 1) | Encargado o Admin | Picker roles en **edición** |
 | `POST /usuarios/guardar`, `.../activar`, `.../resetear-clave` | Encargado o Admin | Usuarios |
 | `POST .../asignar-oficinas`, `.../asignar-roles` | Encargado o Admin (roles `ADMIN*` solo Admin) | Usuarios |
 | `GET /usuarios/reporte-gestores` | `CreditoUser` | Combos de informes |

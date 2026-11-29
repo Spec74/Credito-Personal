@@ -56,4 +56,18 @@ public class UsuariosAdminEndpointTests : IClassFixture<CreditoModernWebApplicat
             new { oficinaId = 1, rolIds = new[] { 1 } });
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Roles_disponibles_sin_jwt_devuelve_401()
+    {
+        var response = await _client.GetAsync("/api/v1/usuarios/roles-disponibles?oficinaId=1");
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Roles_asignacion_sin_jwt_devuelve_401()
+    {
+        var response = await _client.GetAsync("/api/v1/usuarios/1/roles-asignacion?oficinaId=1");
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }

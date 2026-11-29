@@ -253,6 +253,7 @@ internal static class UsuarioAdminEndpoints
                     }
                 })
             .WithName("UsuarioRolesDisponibles")
+            .WithSummary("Catálogo de roles activos para alta de usuario (sin usuarioId).")
             .WithTags("usuarios-admin")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador)
             .Produces<List<RolAsignacionDto>>();
@@ -268,13 +269,13 @@ internal static class UsuarioAdminEndpoints
                     IHostEnvironment env,
                     CancellationToken ct) =>
                 {
-                    // usuarioId = 0 también válido (compat); preferir /roles-disponibles en altas.
-                    if (usuarioId < 0 || oficinaId < 1)
+                    // Alta sin usuario: usar GET /usuarios/roles-disponibles.
+                    if (usuarioId < 1 || oficinaId < 1)
                     {
                         return TypedResults.Problem(
                             statusCode: StatusCodes.Status400BadRequest,
                             title: "Solicitud inválida",
-                            detail: "oficinaId debe ser >= 1; usuarioId puede ser 0 (nuevo) o >= 1.");
+                            detail: "usuarioId y oficinaId deben ser >= 1. Para alta use /usuarios/roles-disponibles.");
                     }
 
                     var log = loggerFactory.CreateLogger("UsuarioRolesAsignacion");
@@ -297,6 +298,7 @@ internal static class UsuarioAdminEndpoints
                     }
                 })
             .WithName("UsuarioRolesAsignacion")
+            .WithSummary("Roles activos y flag asignado para un usuario existente (usuarioId >= 1).")
             .WithTags("usuarios-admin")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador)
             .Produces<List<RolAsignacionDto>>();

@@ -42,7 +42,6 @@ import {
 import dayjs from 'dayjs'
 import { consultarDniApiPeru } from '../../api/apiperu'
 import { fetchOficinas } from '../../api/oficinas'
-import { fetchRolesGestion } from '../../api/rolesAdmin'
 import {
   activarUsuario,
   fetchRolesAsignacion,
@@ -122,27 +121,17 @@ export function UsuariosPage() {
     : oficinaSesionId
 
   /**
-   * Admin de red: /roles/gestion.
-   * Encargado/sede: alta → fetchRolesDisponibles (0/asignacion → disponibles → gestion);
-   * edición → /roles-asignacion.
+   * Picker de asignación (admin y encargado):
+   * alta → GET /usuarios/roles-disponibles; edición → GET /usuarios/{id}/roles-asignacion.
+   * CRUD de roles globales sigue en /admin/roles → /roles/gestion.
    */
   const rolesCatalogoQuery = useQuery({
     queryKey: [
       'usuarios-roles-catalogo',
-      alcanceRed,
-      alcanceRed ? 'gestion' : usuarioId >= 1 ? usuarioId : 'nuevo',
+      usuarioId >= 1 ? usuarioId : 'nuevo',
       oficinaRolesId,
     ],
     queryFn: async () => {
-      if (alcanceRed) {
-        const rows = await fetchRolesGestion(false)
-        return rows.map((r) => ({
-          rolId: r.rolId,
-          denominacion: r.denominacion,
-          estado: r.estado,
-          asignado: false,
-        }))
-      }
       const rows =
         usuarioId >= 1
           ? await fetchRolesAsignacion(usuarioId, oficinaRolesId)
@@ -154,7 +143,7 @@ export function UsuariosPage() {
         asignado: r.asignado,
       }))
     },
-    enabled: drawerOpen && (alcanceRed || oficinaRolesId >= 1),
+    enabled: drawerOpen && oficinaRolesId >= 1,
   })
 
   const guardar = useMutation({
