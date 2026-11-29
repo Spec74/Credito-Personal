@@ -214,6 +214,49 @@ internal static class UsuarioAdminEndpoints
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador)
             .Produces<ValidarDniResponse>();
 
+        // Catálogo para alta (sin usuario aún). Debe ir antes de rutas con {usuarioId}.
+        app.MapGet(
+                "/api/v1/usuarios/roles-disponibles",
+                async Task<Results<Ok<List<RolAsignacionDto>>, ProblemHttpResult>> (
+                    HttpContext http,
+                    int oficinaId,
+                    IUsuarioAdminReadService usuarios,
+                    ILoggerFactory loggerFactory,
+                    IHostEnvironment env,
+                    CancellationToken ct) =>
+                {
+                    if (oficinaId < 1)
+                    {
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status400BadRequest,
+                            title: "Solicitud inválida",
+                            detail: "oficinaId debe ser >= 1.");
+                    }
+
+                    var log = loggerFactory.CreateLogger("UsuarioRolesDisponibles");
+                    var (scope, scopeError) = await RequireScopeAsync(http, usuarios, ct).ConfigureAwait(false);
+                    if (scopeError is not null)
+                    {
+                        return scopeError;
+                    }
+
+                    try
+                    {
+                        var roles = await usuarios
+                            .GetRolesAsignacionAsync(scope!, usuarioId: 0, oficinaId, ct)
+                            .ConfigureAwait(false);
+                        return TypedResults.Ok(roles);
+                    }
+                    catch (Exception ex) when (ex is InvalidOperationException or DbException)
+                    {
+                        return ReadError(log, env, ex);
+                    }
+                })
+            .WithName("UsuarioRolesDisponibles")
+            .WithTags("usuarios-admin")
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador)
+            .Produces<List<RolAsignacionDto>>();
+
         app.MapGet(
                 "/api/v1/usuarios/{usuarioId:int}/roles-asignacion",
                 async Task<Results<Ok<List<RolAsignacionDto>>, ProblemHttpResult>> (
@@ -225,7 +268,7 @@ internal static class UsuarioAdminEndpoints
                     IHostEnvironment env,
                     CancellationToken ct) =>
                 {
-                    // usuarioId = 0: catálogo para alta de usuario (sin filas UsuarioRol).
+                    // usuarioId = 0 también válido (compat); preferir /roles-disponibles en altas.
                     if (usuarioId < 0 || oficinaId < 1)
                     {
                         return TypedResults.Problem(

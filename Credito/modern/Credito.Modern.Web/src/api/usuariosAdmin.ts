@@ -117,6 +117,12 @@ export function fetchRolesAsignacion(
   return apiFetch(`/usuarios/${usuarioId}/roles-asignacion?${q}`)
 }
 
+/** Catálogo de roles asignables al crear usuario (sin usuarioId). */
+export function fetchRolesDisponibles(oficinaId: number): Promise<RolAsignacion[]> {
+  const q = new URLSearchParams({ oficinaId: String(oficinaId) })
+  return apiFetch(`/usuarios/roles-disponibles?${q}`)
+}
+
 export function guardarUsuario(body: {
   usuarioId: number
   apePaterno: string

@@ -46,6 +46,7 @@ import { fetchRolesGestion } from '../../api/rolesAdmin'
 import {
   activarUsuario,
   fetchRolesAsignacion,
+  fetchRolesDisponibles,
   fetchUsuarioDetalle,
   fetchUsuariosGestion,
   generarClaveTemporal,
@@ -121,14 +122,14 @@ export function UsuariosPage() {
     : oficinaSesionId
 
   /**
-   * Admin de red: catálogo /roles/gestion.
-   * Encargado/sede: /usuarios/{id}/roles-asignacion (usuarioId=0 en alta).
+   * Admin de red: /roles/gestion.
+   * Encargado/sede: alta → /usuarios/roles-disponibles; edición → /roles-asignacion.
    */
   const rolesCatalogoQuery = useQuery({
     queryKey: [
       'usuarios-roles-catalogo',
       alcanceRed,
-      alcanceRed ? 'gestion' : usuarioId,
+      alcanceRed ? 'gestion' : usuarioId >= 1 ? usuarioId : 'nuevo',
       oficinaRolesId,
     ],
     queryFn: async () => {
@@ -141,7 +142,10 @@ export function UsuariosPage() {
           asignado: false,
         }))
       }
-      const rows = await fetchRolesAsignacion(usuarioId >= 1 ? usuarioId : 0, oficinaRolesId)
+      const rows =
+        usuarioId >= 1
+          ? await fetchRolesAsignacion(usuarioId, oficinaRolesId)
+          : await fetchRolesDisponibles(oficinaRolesId)
       return rows.map((r) => ({
         rolId: r.rolId,
         denominacion: r.denominacion,
