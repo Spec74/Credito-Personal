@@ -114,7 +114,8 @@ function normalizeLabel(value: string): string {
 }
 
 /**
- * Resuelve ruta SPA desde ítem de menú (URL legacy o etiqueta del menú Reportes).
+ * Compat FE: resuelve ruta SPA si la API no envió `ruta`.
+ * Preferir siempre `item.ruta` en navegación.
  */
 function isCajaChicaRetirada(
   url: string | null | undefined,

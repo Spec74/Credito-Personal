@@ -44,11 +44,16 @@ export interface MenuItemDto {
   menuId: number
   denominacion: string | null
   modulo: string | null
+  /** Metadato del maestro SQL (MVC). No usar para navegar. */
   url: string | null
   icono: string | null
   indPadre: boolean | null
   orden: number | null
   referencia: number | null
+  /** Ruta SPA canónica desde la API. */
+  ruta: string | null
+  /** Ítem retirado en Credix (no pintar). */
+  retirado?: boolean
 }
 
 export interface ProblemDetails {

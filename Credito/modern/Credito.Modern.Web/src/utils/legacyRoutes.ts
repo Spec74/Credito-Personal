@@ -1,4 +1,8 @@
-/** Mapeo URL MVC → ruta SPA (orden: rutas específicas antes que genéricas). */
+/**
+ * Compat: URL del maestro SQL → ruta SPA.
+ * La navegación del menú usa `MenuItemDto.ruta` (API). Este mapa queda para
+ * deep-links / placeholder y relleno en normalizeMenu si la API aún no envía ruta.
+ */
 const LEGACY_TO_SPA: Array<{ match: RegExp; spaPath: string }> = [
   { match: /^\/home\/index$/i, spaPath: '/inicio' },
   { match: /^\/home$/i, spaPath: '/inicio' },

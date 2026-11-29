@@ -29,7 +29,8 @@ public sealed class MenuReadService(IOptions<SqlDatabaseOptions> options) : IMen
             commandType: CommandType.StoredProcedure,
             cancellationToken: cancellationToken);
 
-        var rows = await connection.QueryAsync<MenuItemDto>(command).ConfigureAwait(false);
-        return rows.ToList();
+        var rows = (await connection.QueryAsync<MenuItemDto>(command).ConfigureAwait(false)).ToList();
+        MenuSpaPathResolver.Enrich(rows);
+        return rows;
     }
 }

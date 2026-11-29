@@ -1,10 +1,8 @@
 import type { MenuProps } from 'antd'
 import type { MenuItemDto } from '../types/api'
 import { formatMenuLabel } from './formatMenuLabel'
-import { resolveSpaPathFromModulo } from './legacyRoutes'
 import { dashboardMenuIcon, menuItemIcon, parentMenuIcon } from './menuIcons'
 import { readMenuIndPadre } from './normalizeMenu'
-import { isMenuItemRetirado, resolveSpaPathFromMenuItem } from './resolveSpaPathFromMenuItem'
 
 type AntMenuItem = Required<MenuProps>['items'][number]
 
@@ -35,14 +33,17 @@ function isPadre(item: MenuItemDto): boolean {
 
 /** Gerencia: módulos retirados. No se pintan aunque el menú aún exista en SQL. */
 function isMenuRetirado(item: MenuItemDto): boolean {
-  return isMenuItemRetirado(item.url, item.denominacion)
+  return item.retirado === true
+}
+
+/** Ruta SPA canónica del ítem (viene de la API / normalizeMenu). */
+export function menuItemRuta(item: MenuItemDto): string | null {
+  const ruta = item.ruta?.trim()
+  return ruta || null
 }
 
 /**
- * Misma regla que Web/Views/Shared/_Layout.cshtml:
- * - Padres: IndPadre = true (REPORTES, CREDITO, …)
- * - Hijos: Referencia = Orden del padre (no MenuId del padre)
- * - Sin ítems huérfanos sueltos (el MVC no los pinta).
+ * Árbol de menú Credix (jerarquía del maestro: IndPadre + Referencia = Orden del padre).
  */
 export function buildAntMenuItems(items: MenuItemDto[]): AntMenuItem[] {
   const sorted = sortItems(items.filter((i) => !isMenuRetirado(i)))
@@ -98,8 +99,7 @@ export function buildAntMenuItems(items: MenuItemDto[]): AntMenuItem[] {
 
 /** Ítem del SP que abre el mismo tablero que el Dashboard fijo del chrome. */
 function isInicioDashboardItem(item: MenuItemDto): boolean {
-  const spa = resolveSpaPathFromMenuItem(item.url, item.denominacion, item.modulo)
-  return spa === '/inicio'
+  return menuItemRuta(item) === '/inicio'
 }
 
 /** Solo si el SP no marca padres (datos atípicos). */
@@ -149,13 +149,11 @@ export function findSelectedMenuKeys(
     if (isPadre(item)) {
       continue
     }
-    const spa =
-      resolveSpaPathFromMenuItem(item.url, item.denominacion, item.modulo) ??
-      resolveSpaPathFromModulo(item.modulo)
+    const spa = menuItemRuta(item)
     if (!spa) {
       continue
     }
-    const target = spa.replace(/\/+$/, '') || '/'
+    const target = spa.split('?')[0].replace(/\/+$/, '') || '/'
     if (path === target || path.startsWith(`${target}/`)) {
       if (!best || target.length > best.len) {
         best = { key: String(item.menuId), len: target.length }
@@ -194,17 +192,23 @@ export function defaultOpenMenuKeys(
   return parents.length > 0 ? [`parent-${parents[0].menuId}`] : []
 }
 
-/** Accesos rápidos visibles solo si el menú del usuario incluye ese módulo MVC.
- * Nota: AppShell ya no filtra (paridad `_Layout.cshtml` = siempre los 5);
- * se conserva por reuso / tests. */
+/** Accesos rápidos visibles si el menú del usuario incluye esa ruta/módulo.
+ * AppShell muestra siempre los 5; se conserva por reuso / tests. */
 export function filterQuickActionsByMenu<
-  T extends { label: string; legacyPath: string },
+  T extends { label: string; spaPath?: string; legacyPath?: string },
 >(actions: T[], menuItems: MenuItemDto[]): T[] {
   if (menuItems.length === 0) {
     return actions
   }
   return actions.filter((action) => {
-    const segment = action.legacyPath.replace(/^~\//, '').split('/').filter(Boolean)[0]
+    const spa = action.spaPath?.split('?')[0]?.toLowerCase()
+    if (spa) {
+      return menuItems.some((item) => {
+        const ruta = menuItemRuta(item)?.split('?')[0]?.toLowerCase()
+        return ruta === spa || (ruta != null && spa.startsWith(`${ruta}/`))
+      })
+    }
+    const segment = (action.legacyPath ?? '').replace(/^~\//, '').split('/').filter(Boolean)[0]
     if (!segment) {
       return false
     }

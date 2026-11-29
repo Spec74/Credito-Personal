@@ -16,7 +16,7 @@ Entrar al sistema, obtener menú por oficina/usuario y aterrizar en el tablero o
 | Administrador Central (`IndPrincipal`) | **Tablero Red** por defecto (consolidado + liga de sedes); selector sede → tablero operativo; `?vista=modulos` mapa; `?vista=analista` si también es ANALISTA |
 | Administrador sucursal | Tablero gerencial de **su oficina JWT** (sin Red) |
 | Gestor / cajero / encargado / aprobador | Mapa de módulos (hub), filtrado en enlaces de crédito |
-| Todos | Menú lateral desde `usp_MenuLst` traducido a SPA |
+| Todos | Menú lateral desde `usp_MenuLst` con `ruta` SPA canónica (`MenuSpaPathResolver`) |
 
 ## 2. Alcance
 
@@ -25,7 +25,7 @@ Entrar al sistema, obtener menú por oficina/usuario y aterrizar en el tablero o
 - Login SPA (layout Gemini + logo CrediX encima del formulario), refresh JWT, `/auth/me`, hora SQL
 - Validación FE de acceso (`loginFormValidation`: open-redirect, límites, oficina del catálogo) + cooldown local ante fallos / HTTP 429
 - Esquema de color (toggle en login y cabecera, SSD-19; tokens propios en `credix-login.css`)
-- Resolución de menú MVC → SPA (`legacyRoutes`, `resolveSpaPathFromMenuItem`)
+- Resolución de menú → `MenuItemDto.ruta` en API (`MenuSpaPathResolver`); FE navega por `ruta`
 - Tableros analista y admin (oficina JWT; Central: Tablero Red + `?sedeId=` en `/dashboard/admin/*`)
 - Ranking/podio analista (`usp_DashboardRanking` / `usp_DashboardTopAnterior`) y meta mes (cierre gerencial)
 - Almacenamiento de clave (claro legado o `$pbk2$`) y migración perezosa

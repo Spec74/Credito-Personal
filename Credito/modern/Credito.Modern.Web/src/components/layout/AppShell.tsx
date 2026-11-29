@@ -50,9 +50,8 @@ import {
   defaultOpenMenuKeys,
   findMenuItem,
   findSelectedMenuKeys,
+  menuItemRuta,
 } from '../../utils/menuTree'
-import { resolveSpaPathFromModulo } from '../../utils/legacyRoutes'
-import { resolveSpaPathFromMenuItem } from '../../utils/resolveSpaPathFromMenuItem'
 import { hasMenuRouteAccess } from '../../utils/menuRouteAccess'
 import { puedeAsignarCajaUi, puedeCobroBloqueUi } from '../../utils/cajaSaldosPermisos'
 import { puedeGestionarSedeUi, puedePublicarAvisos } from '../../utils/creditoOperacionPermisos'
@@ -270,32 +269,9 @@ export function AppShell() {
   }, [isMobile])
 
   const navigateMenuItem = (item: (typeof navigationMenuData)[number]) => {
-    const spaFromMenu = resolveSpaPathFromMenuItem(
-      item.url,
-      item.denominacion,
-      item.modulo,
-    )
-    if (spaFromMenu) {
-      navigate(spaFromMenu)
-      closeMobileNav()
-      return
-    }
-
-    if (item.url?.trim()) {
-      navigate(`/modulo/${item.menuId}`, {
-        state: {
-          titulo: item.denominacion,
-          modulo: item.modulo,
-          legacyUrl: item.url,
-        },
-      })
-      closeMobileNav()
-      return
-    }
-
-    const hubSinUrl = resolveSpaPathFromModulo(item.modulo)
-    if (hubSinUrl) {
-      navigate(hubSinUrl)
+    const spa = menuItemRuta(item)
+    if (spa) {
+      navigate(spa)
       closeMobileNav()
       return
     }
