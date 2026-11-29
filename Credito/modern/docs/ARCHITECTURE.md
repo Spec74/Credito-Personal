@@ -90,7 +90,7 @@ Se revisaría el modelo físico solo ante otra RUC, 20+ sedes con reportes pesad
 | Access JWT | Claims `vendix:usuario_id`, `vendix:oficina_id`, `vendix:usuario_oficina_id`, roles |
 | Refresh | `POST /auth/refresh` + versión de refresh |
 | Escrituras | `CajaCreditoWriteGuards`: JWT oficina = body; crédito/caja de esa oficina |
-| Menú | `MAESTRO.usp_MenuLst`; SPA `EXACT_MENU_ROUTES` para ítems sensibles |
+| Menú | `MAESTRO.usp_MenuLst` + `MenuSpaPathResolver` → `ruta`; ACL FE por `ruta` / `EXACT_MENU_ROUTES` |
 | Production | `AllowDevToken=false`, sin query de menú, rate limit, cliente acceso |
 
 Detalle auth: [SSD-01](ssd/SSD-01-auth-inicio.md).
