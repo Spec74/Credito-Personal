@@ -35,19 +35,7 @@ export function ReporteAlmacenIndexPage() {
       breadcrumb={reportesAlmacenIndexBreadcrumb()}
     >
       <div className="credix-reportes-shell">
-        <div className="credix-reportes-intro">
-          Consulte existencias y movimientos anulados. Los catálogos de artículos y movimientos están
-          en <strong>Almacén</strong> y <strong>Maestros</strong>.
-        </div>
-        <ol className="credix-reportes-steps" aria-label="Cómo usar los reportes">
-          <li>Elija oficina si aplica</li>
-          <li>Exporte PDF o Excel</li>
-          <li>O abra Ver pantalla</li>
-        </ol>
-        <ReportesSection
-          title="Inventario"
-          description="Stock vigente y productos con movimientos anulados."
-        >
+        <ReportesSection title="Inventario">
         <CredixReportBox
           title="Stock general de productos"
           actions={

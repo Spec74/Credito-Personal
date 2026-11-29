@@ -104,12 +104,6 @@ export function UsuariosPage() {
     enabled: drawerOpen,
   })
 
-  const rolesCatalogoQuery = useQuery({
-    queryKey: ['roles-gestion', false],
-    queryFn: () => fetchRolesGestion(false),
-    enabled: drawerOpen,
-  })
-
   // alcanceRed = permiso de red. Compat: APIs anteriores lo enviaban como esCentral.
   const alcanceRed = usuariosQuery.data?.alcanceRed ?? usuariosQuery.data?.esCentral === true
   const oficinaSesionId =
@@ -118,6 +112,45 @@ export function UsuariosPage() {
     usuariosQuery.data?.oficina?.trim() ||
     session?.oficinaDenominacion?.trim() ||
     'esta sucursal'
+
+  /** Oficina para catálogo/asignación de roles en el drawer. */
+  const oficinaRolesId = alcanceRed
+    ? ((Form.useWatch('oficinaIds', form) as number[] | undefined)?.[0] ??
+      detalleQuery.data?.oficinas.find((o) => o.asignado)?.oficinaId ??
+      oficinaSesionId)
+    : oficinaSesionId
+
+  /**
+   * Admin de red: catálogo /roles/gestion.
+   * Encargado/sede: /usuarios/{id}/roles-asignacion (usuarioId=0 en alta).
+   */
+  const rolesCatalogoQuery = useQuery({
+    queryKey: [
+      'usuarios-roles-catalogo',
+      alcanceRed,
+      alcanceRed ? 'gestion' : usuarioId,
+      oficinaRolesId,
+    ],
+    queryFn: async () => {
+      if (alcanceRed) {
+        const rows = await fetchRolesGestion(false)
+        return rows.map((r) => ({
+          rolId: r.rolId,
+          denominacion: r.denominacion,
+          estado: r.estado,
+          asignado: false,
+        }))
+      }
+      const rows = await fetchRolesAsignacion(usuarioId >= 1 ? usuarioId : 0, oficinaRolesId)
+      return rows.map((r) => ({
+        rolId: r.rolId,
+        denominacion: r.denominacion,
+        estado: true,
+        asignado: r.asignado,
+      }))
+    },
+    enabled: drawerOpen && (alcanceRed || oficinaRolesId >= 1),
+  })
 
   const guardar = useMutation({
     mutationFn: guardarUsuario,
@@ -302,19 +335,14 @@ export function UsuariosPage() {
   }, [detalleQuery.data, alcanceRed, form, oficinaSesionId, usuarioId])
 
   useEffect(() => {
-    if (usuarioId < 1 || !drawerOpen) return
-    const oficinaRol = alcanceRed
-      ? ((form.getFieldValue('oficinaIds') as number[] | undefined)?.[0] ??
-        detalleQuery.data?.oficinas.find((o) => o.asignado)?.oficinaId)
-      : oficinaSesionId
-    if (!oficinaRol || oficinaRol < 1) return
-    void fetchRolesAsignacion(usuarioId, oficinaRol).then((roles) => {
-      form.setFieldValue(
-        'rolIds',
-        roles.filter((r) => r.asignado).map((r) => r.rolId),
-      )
-    })
-  }, [detalleQuery.data, drawerOpen, alcanceRed, form, oficinaSesionId, usuarioId])
+    if (!drawerOpen || usuarioId < 1) return
+    const rows = rolesCatalogoQuery.data
+    if (!rows?.length) return
+    form.setFieldValue(
+      'rolIds',
+      rows.filter((r) => r.asignado).map((r) => r.rolId),
+    )
+  }, [drawerOpen, usuarioId, rolesCatalogoQuery.data, form])
 
   const aplicarClaveGenerada = () => {
     const clave = generarClaveTemporal()
@@ -482,7 +510,6 @@ export function UsuariosPage() {
   const rolesOptions = useMemo(() => {
     const catalog = rolesCatalogoQuery.data ?? []
     const canonicos = filterRolesParaAsignacion(catalog)
-    // Mantener legacy ya asignados visibles (para poder quitarlos) sin ofrecerlos en altas.
     const assignedIds = new Set(rolIdsWatch.filter((id) => id >= 1))
     const extras = catalog.filter(
       (r) => assignedIds.has(r.rolId) && isRoleLegacy(r.denominacion),
@@ -499,13 +526,7 @@ export function UsuariosPage() {
   return (
     <CredixCrudPage
       title="Usuarios"
-      subtitle={
-        alcanceRed
-          ? verRed
-            ? 'Toda la red · puede crear identidad y asignar sede/rol después'
-            : `Personal de ${oficinaSesionNombre} · sede/rol opcionales al crear`
-          : `Personal de ${oficinaSesionNombre}`
-      }
+      subtitle={alcanceRed ? (verRed ? 'Toda la red' : oficinaSesionNombre) : oficinaSesionNombre}
       stats={stats}
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
@@ -582,9 +603,6 @@ export function UsuariosPage() {
           <Form form={form} layout="vertical" requiredMark>
             <div style={{ marginBottom: 8 }}>
               <Text strong>1. Identidad</Text>
-              <Paragraph type="secondary" style={{ marginTop: 4 }}>
-                Valide el DNI para completar nombres. Luego defina acceso y asignación.
-              </Paragraph>
             </div>
             <Form.Item
               name="numeroDocumento"
@@ -658,11 +676,6 @@ export function UsuariosPage() {
 
             <div style={{ margin: '16px 0 8px' }}>
               <Text strong>2. Acceso</Text>
-              <Paragraph type="secondary" style={{ marginTop: 4 }}>
-                {usuarioId < 1
-                  ? 'Ya hay una clave generada. Puede copiarla o generar otra. Mínimo 8 caracteres, con letra y número.'
-                  : 'Deje la clave vacía para no cambiarla. «Generar» escribe una nueva; «Restablecer» la aplica ya y obliga a cambiarla al entrar.'}
-              </Paragraph>
             </div>
             <Form.Item name="nombreUsuario" label="Usuario de ingreso" rules={requiredText(FIELD_MAX.usuario)}>
               <Input maxLength={FIELD_MAX.usuario} autoComplete="off" />
@@ -718,13 +731,6 @@ export function UsuariosPage() {
 
             <div style={{ margin: '16px 0 8px' }}>
               <Text strong>3. Oficina y rol</Text>
-              <Paragraph type="secondary" style={{ marginTop: 4 }}>
-                {usuarioId < 1
-                  ? 'Opcional al crear: puede guardar solo la identidad y asignar sede/rol después. Sin ambos no podrá iniciar sesión.'
-                  : alcanceRed
-                    ? 'Los mismos roles se aplican a todas las sedes que marque.'
-                    : `Queda en ${oficinaSesionNombre}. Debe tener al menos un rol.`}
-              </Paragraph>
             </div>
             {alcanceRed ? (
               <Form.Item
@@ -749,21 +755,23 @@ export function UsuariosPage() {
                 showIcon
                 style={{ marginBottom: 12 }}
                 message={`Oficina: ${oficinaSesionNombre}`}
-                description="Central es quien habilita más de una sede."
               />
             )}
             <Form.Item
               name="rolIds"
               label="Roles"
-              extra={
-                alcanceRed
-                  ? 'Canónicos: ADMINISTRADOR (red), ENCARGADO (sede), CAJA (cajero), ANALISTA, APROBADOR. No CAJA CENTRAL ni APROBADOR 1/2. Caja física «central» = maestro de cajas.'
-                  : 'ENCARGADO gestiona esta oficina. CAJA = cajero. No puede asignar ADMINISTRADOR. Preferir APROBADOR (no 1/2).'
-              }
               rules={
                 usuarioId < 1
                   ? []
                   : [{ required: true, type: 'array', min: 1, message: 'Seleccione al menos un rol' }]
+              }
+              validateStatus={rolesCatalogoQuery.isError ? 'error' : undefined}
+              help={
+                rolesCatalogoQuery.isError
+                  ? rolesCatalogoQuery.error instanceof ApiError
+                    ? rolesCatalogoQuery.error.message
+                    : 'No se pudieron cargar los roles'
+                  : undefined
               }
             >
               <Select
@@ -772,6 +780,9 @@ export function UsuariosPage() {
                 options={rolesOptions}
                 optionFilterProp="label"
                 placeholder="Qué puede hacer en el sistema"
+                notFoundContent={
+                  rolesCatalogoQuery.isLoading ? 'Cargando…' : 'Sin roles disponibles'
+                }
               />
             </Form.Item>
             {alcanceRed ? (
@@ -805,7 +816,7 @@ export function UsuariosPage() {
         locale={{
           emptyText: usuariosQuery.isError
             ? 'Error al listar usuarios.'
-            : 'No hay usuarios en esta sede (falta vínculo en UsuarioOficina o aún no hay altas).',
+            : 'No hay usuarios en esta sede.',
         }}
       />
     </CredixCrudPage>

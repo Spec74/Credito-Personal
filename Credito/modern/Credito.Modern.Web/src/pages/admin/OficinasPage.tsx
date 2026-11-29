@@ -2,7 +2,6 @@ import { startTransition, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  Alert,
   Button,
   Checkbox,
   Input,
@@ -166,7 +165,7 @@ export function OficinasPage() {
   return (
     <CredixCrudPage
       title={isMantenimiento ? 'Mantenimiento de oficinas' : 'Oficinas'}
-      subtitle="Primero la sede (responsable = usted). Luego asigne usuarios a esa sede."
+      subtitle={undefined}
       stats={stats}
       breadcrumb={breadcrumb}
       actions={
@@ -183,13 +182,6 @@ export function OficinasPage() {
         </Space>
       }
       toolbar={
-        <Space wrap direction="vertical" style={{ width: '100%' }}>
-        <Alert
-          type="info"
-          showIcon
-          message="Procedimiento"
-          description="1) Nueva oficina (queda usted como responsable). 2) Administración → Usuarios: cree o edite personas y asígneles esa oficina + rol. No hace falta un usuario nuevo antes de crear la sede."
-        />
         <Space wrap>
           <Input.Search
             allowClear
@@ -215,7 +207,6 @@ export function OficinasPage() {
           >
             Actualizar
           </Button>
-        </Space>
         </Space>
       }
       extra={

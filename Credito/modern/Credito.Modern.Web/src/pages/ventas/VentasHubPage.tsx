@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { Alert } from 'antd'
 import { CredixModuleHubPage } from '../../components/credix'
 import { useAclHubSections } from '../../hooks/useAclHubSections'
 
@@ -63,22 +62,7 @@ export function VentasHubPage() {
       ]}
       searchable
       sections={sections}
-      intro={
-        <Alert
-          type="info"
-          showIcon
-          message="Flujo de giro Credix"
-          description={
-            <>
-              Remate prendario → stock en almacén → <strong>venta rápida</strong> (punto de venta).
-              No hay compra a proveedores en este sistema.{' '}
-              <Link to="/informes/reporte-stock">Ver stock</Link>
-              {' · '}
-              <Link to="/maestros/articulos">Artículos</Link>
-            </>
-          }
-        />
-      }
+      intro={undefined}
     />
   )
 }

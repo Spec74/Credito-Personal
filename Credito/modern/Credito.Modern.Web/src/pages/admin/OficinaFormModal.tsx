@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Alert, Form, Grid, Input, Modal, Select, Switch, message } from 'antd'
+import { Form, Grid, Input, Modal, Select, Switch, message } from 'antd'
 import { fetchCajaGestores } from '../../api/cajaMaestro'
 import { guardarOficina, type OficinaGestionRow } from '../../api/maestrosCrud'
 import { ApiError } from '../../api/errors'
@@ -95,13 +95,6 @@ export function OficinaFormModal({
       destroyOnHidden
       styles={{ body: { maxHeight: 'calc(100vh - 200px)', overflowY: 'auto' } }}
     >
-      <Alert
-        type="info"
-        showIcon
-        style={{ marginBottom: 16 }}
-        message="Orden profesional"
-        description="La oficina se crea con el administrador actual como responsable (puede cambiarlo). Los usuarios de esa sede se crean o asignan después en Administración → Usuarios."
-      />
       <Form
         form={form}
         layout="vertical"

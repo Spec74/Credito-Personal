@@ -225,12 +225,13 @@ internal static class UsuarioAdminEndpoints
                     IHostEnvironment env,
                     CancellationToken ct) =>
                 {
-                    if (usuarioId < 1 || oficinaId < 1)
+                    // usuarioId = 0: catálogo para alta de usuario (sin filas UsuarioRol).
+                    if (usuarioId < 0 || oficinaId < 1)
                     {
                         return TypedResults.Problem(
                             statusCode: StatusCodes.Status400BadRequest,
                             title: "Solicitud inválida",
-                            detail: "usuarioId y oficinaId deben ser >= 1.");
+                            detail: "oficinaId debe ser >= 1; usuarioId puede ser 0 (nuevo) o >= 1.");
                     }
 
                     var log = loggerFactory.CreateLogger("UsuarioRolesAsignacion");

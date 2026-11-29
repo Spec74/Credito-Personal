@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import {
   AuditOutlined,
   BankOutlined,
@@ -249,13 +248,6 @@ export function ReporteCreditoIndexPage() {
       breadcrumb={reportesCreditoIndexBreadcrumb()}
     >
       <div className="credix-reportes-shell">
-        <div className="credix-reportes-intro">
-          Genere solo el informe que responde su pregunta de negocio (cada tarjeta es un corte
-          distinto). PDF/Excel usan los filtros de la tarjeta. Excel = CSV UTF-8, salvo{' '}
-          <Link to="/reportes/cobranza">Cobranza pagos</Link>. Operaciones:{' '}
-          <Link to="/credito">Crédito → Operaciones</Link>.
-        </div>
-
         {esCentral ? (
           <div className="credix-reportes-toolbar credix-reportes-toolbar--sede">
             <ReporteField label="Sede a consultar">
@@ -264,23 +256,10 @@ export function ReporteCreditoIndexPage() {
                 onChange={onSedeChange}
               />
             </ReporteField>
-            <p className="credix-reportes-toolbar__meta">
-              Central: elija la sede; todos los reportes de esta pantalla usan esa oficina. Sin
-              selección, se usa la oficina del token de sesión.
-            </p>
           </div>
         ) : null}
 
-        <ol className="credix-reportes-steps" aria-label="Cómo usar los reportes">
-          <li>{esCentral ? 'Elija la sede' : 'Confirme su oficina'}</li>
-          <li>Ajuste filtros de la tarjeta</li>
-          <li>Exporte o abra Ver pantalla</li>
-        </ol>
-
-        <ReportesSection
-          title="Cobranza y morosidad"
-          description="Morosidad por días (corte de cartera) ≠ cobro del día por gestor ≠ solo mora del día."
-        >
+        <ReportesSection title="Cobranza y morosidad">
         <CredixReportBox
           title="Morosidad por días de atraso"
           icon={<AuditOutlined />}

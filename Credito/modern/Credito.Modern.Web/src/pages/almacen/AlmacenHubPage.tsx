@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { Alert } from 'antd'
 import { CredixModuleHubPage } from '../../components/credix'
 import { useAclHubSections } from '../../hooks/useAclHubSections'
 
@@ -68,20 +67,7 @@ export function AlmacenHubPage() {
       ]}
       searchable
       sections={sections}
-      intro={
-        <Alert
-          type="info"
-          showIcon
-          message="Sin entrada por compra"
-          description={
-            <>
-              El ingreso de mercadería de proveedores no opera en Credix. El stock de giro nace al
-              rematar y se liquida en <Link to="/ventas/venta-rapida">venta rápida</Link>. Use
-              kardex y stock para controlar existencias.
-            </>
-          }
-        />
-      }
+      intro={undefined}
     />
   )
 }

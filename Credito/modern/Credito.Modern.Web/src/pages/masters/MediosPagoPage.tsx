@@ -244,7 +244,7 @@ function MedioFormFields({
       </div>
 
       <div className="medios-pago-form__section">
-        <p className="medios-pago-form__section-title">Cuenta de bóveda (ledger)</p>
+        <p className="medios-pago-form__section-title">Cuenta de bóveda</p>
         <Form.Item name="familiaCodigo" label="Familia (rollup)">
           <Select
             allowClear
@@ -628,7 +628,7 @@ export function MediosPagoPage() {
   return (
     <CredixCrudPage
       title="Medios de pago"
-      subtitle="Son las mismas cuentas de bóveda (Efectivo, Yape, Interbank, BCP…). Aquí configura celular, CCI y QR por sucursal; el saldo sigue en Tesorería."
+      subtitle={undefined}
       stats={stats}
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
@@ -719,7 +719,7 @@ export function MediosPagoPage() {
           description={
             listQuery.error instanceof ApiError
               ? listQuery.error.message
-              : 'Revise que exista CREDITO.OficinaMedioPago (script 2026-11-25-oficina-medio-pago.sql) y pulse Actualizar.'
+              : 'No se pudieron cargar los medios. Pulse Actualizar o contacte a soporte.'
           }
         />
       ) : null}

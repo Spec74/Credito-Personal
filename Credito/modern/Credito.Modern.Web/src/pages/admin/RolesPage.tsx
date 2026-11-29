@@ -42,7 +42,7 @@ import {
   legacyMigrationHint,
 } from '../../utils/roleCatalog'
 
-const { Paragraph, Text } = Typography
+const { Text } = Typography
 
 const PLANTILLAS: { key: RolMenuPlantilla; label: string; hint: string }[] = [
   {
@@ -354,7 +354,7 @@ export function RolesPage() {
   return (
     <CredixCrudPage
       title="Roles"
-      subtitle="Códigos estables en BD/JWT. Un puesto = un código canónico. Menús configurables por rol; el alcance lo da la oficina."
+      subtitle={undefined}
       stats={stats}
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
@@ -429,19 +429,11 @@ export function RolesPage() {
                 label: 'Datos',
                 children: (
                   <Form form={form} layout="vertical">
-                    <Paragraph type="secondary" style={{ marginBottom: 12 }}>
-                      Canónicos: ADMINISTRADOR (red), ENCARGADO (sede), CAJA (cajero), ANALISTA,
-                      APROBADOR. No cree CAJA CENTRAL ni APROBADOR 1/2. Códigos de política no se
-                      renombran.
-                    </Paragraph>
                     <Form.Item
                       name="denominacion"
                       label="Denominación (código)"
                       rules={denominacionRules}
-                      extra={
-                        roleDisplayHint(String(denominacionWatch ?? '')) ??
-                        'Mayúsculas; no renombre códigos de políticas.'
-                      }
+                      extra={roleDisplayHint(String(denominacionWatch ?? ''))}
                     >
                       <Input
                         maxLength={FIELD_MAX.denominacion}
@@ -492,11 +484,6 @@ export function RolesPage() {
                 disabled: rolId < 1,
                 children: (
                   <Form form={form} layout="vertical">
-                    <Paragraph type="secondary" style={{ marginBottom: 8 }}>
-                      Marque los módulos del rol. El alcance (sede vs red) lo define la oficina de
-                      sesión + ADMINISTRADOR en Central — no solo el menú.
-                    </Paragraph>
-
                     {rolId >= 1 && selectedCount === 0 ? (
                       <Alert
                         type="warning"

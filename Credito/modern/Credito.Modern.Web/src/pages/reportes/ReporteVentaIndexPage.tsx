@@ -1,5 +1,3 @@
-import { Link } from 'react-router-dom'
-import { Alert } from 'antd'
 import dayjs from 'dayjs'
 import { CredixPage } from '../../components/credix'
 import { CredixReportBox } from '../../components/reportes/CredixReportBox'
@@ -20,35 +18,11 @@ export function ReporteVentaIndexPage() {
   return (
     <CredixPage
       title="Reportes de venta"
-      subtitle="Margen del mes y precios · oficina de sesión"
+      subtitle={undefined}
       breadcrumb={reportesVentaIndexBreadcrumb()}
     >
       <div className="credix-reportes-shell">
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 12 }}
-          message="Qué medir aquí"
-          description={
-            <>
-              Rentabilidad compara precio de entrada (remate/tasación) vs precio de venta. Operar el
-              mostrador en <Link to="/ventas/venta-rapida">punto de venta</Link>.
-            </>
-          }
-        />
-        <div className="credix-reportes-intro">
-          Exportaciones del mes en curso con un clic; abra «Ver informe» para rango y filtros
-          completos.
-        </div>
-        <ol className="credix-reportes-steps" aria-label="Cómo usar los reportes">
-          <li>Revise la tarjeta</li>
-          <li>Exporte PDF o Excel del mes en curso</li>
-          <li>O abra Ver informe para filtros completos</li>
-        </ol>
-        <ReportesSection
-          title="Ventas"
-          description="Rentabilidad del periodo y catálogo de precios vigentes."
-        >
+        <ReportesSection title="Ventas">
         <CredixReportBox
           title="Rentabilidad de ventas"
           actions={
