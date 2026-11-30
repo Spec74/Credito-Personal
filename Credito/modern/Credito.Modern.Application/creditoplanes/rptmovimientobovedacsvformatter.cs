@@ -15,7 +15,7 @@ public static class RptMovimientoBovedaCsvFormatter
     {
         var sb = new StringBuilder(capacity: Math.Max(256, rows.Count * 96));
         sb.AppendLine(
-            "MovimientoBovedaId,FechaReg,CodOperacion,Glosa,Entrada,Salida,TipoPago,Agente");
+            "MovimientoBovedaId,FechaReg,CodOperacion,Glosa,Entrada,Salida,TipoPago,UsuarioReg,AgenteCaja,Agente");
         var inv = CultureInfo.InvariantCulture;
         foreach (var r in rows)
         {
@@ -26,6 +26,8 @@ public static class RptMovimientoBovedaCsvFormatter
                 .Append(r.Entrada?.ToString(inv) ?? string.Empty).Append(',')
                 .Append(r.Salida?.ToString(inv) ?? string.Empty).Append(',')
                 .Append(CsvUtf8BomEncoding.EscapeField(r.TipoPago)).Append(',')
+                .Append(CsvUtf8BomEncoding.EscapeField(r.UsuarioReg)).Append(',')
+                .Append(CsvUtf8BomEncoding.EscapeField(r.AgenteCaja)).Append(',')
                 .Append(CsvUtf8BomEncoding.EscapeField(r.Agente))
                 .AppendLine();
         }

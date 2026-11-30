@@ -24,6 +24,11 @@ export interface RptMovimientoBovedaRow {
   entrada: number | null
   salida: number | null
   tipoPago: string | null
+  /** Quien registró el asiento (BovedaMov.UsuarioRegId). */
+  usuarioReg?: string | null
+  /** Cajero de caja diaria vinculada (si aplica). */
+  agenteCaja?: string | null
+  /** Coalesce usuarioReg || agenteCaja (compat). */
   agente: string | null
 }
 

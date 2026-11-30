@@ -25,13 +25,16 @@ import { OficinaSelect } from '../../../components/reportes/ReporteFiltrosMaestr
 import { useSecondaryDataReady } from '../../../hooks/useSecondaryDataReady'
 import { formatFecha, formatFechaHora } from '../../../utils/formatFecha'
 import { formatMoney } from '../../../utils/formatMoney'
-import { matchesSearchText } from '../../../utils/normalizeSearch'
+import { matchesSearchText, normalizeSearchText } from '../../../utils/normalizeSearch'
 import { TipoPagoCell } from './TipoPagoBrand'
 import {
   cajasPendientesTre,
   etiquetaCodOperacion,
   etiquetaTipoBoveda,
+  matchMovimientoBusqueda,
+  nombreResponsableMov,
   netoSesion,
+  responsablesUnicos,
   resumenMovimientos,
 } from './bovedaHistorialModel'
 
@@ -56,22 +59,6 @@ const SECTIONS: { key: HistorialSection; label: string }[] = [
   { key: 'movimientos', label: 'Movimientos' },
   { key: 'cajas', label: 'Cajas del día' },
 ]
-
-function haystackMov(row: RptMovimientoBovedaRow): string {
-  return [
-    row.movimientoBovedaId,
-    formatFecha(row.fechaReg),
-    row.codOperacion,
-    etiquetaCodOperacion(row.codOperacion),
-    row.glosa,
-    row.tipoPago,
-    row.agente,
-    row.entrada,
-    row.salida,
-  ]
-    .filter((v) => v != null && v !== '')
-    .join(' ')
-}
 
 function haystackCierre(row: BovedaListadoRow): string {
   return [
@@ -112,10 +99,15 @@ export function BovedaHistorialGrillas({
   onOficinaChange,
   sedeNombre,
 }: Props) {
-  const [section, setSection] = useState<HistorialSection>('cierres')
+  const vistaRed = puedeElegirSede
+  /** Encargado/sede: arrancar en movimientos del día si hay bóveda abierta. */
+  const [section, setSection] = useState<HistorialSection>(() =>
+    !vistaRed && bovedaAbiertaId ? 'movimientos' : 'cierres',
+  )
   const [query, setQuery] = useState('')
   const [filtroCod, setFiltroCod] = useState<string | undefined>()
   const [filtroMedio, setFiltroMedio] = useState<string | undefined>()
+  const [filtroResponsable, setFiltroResponsable] = useState<string | undefined>()
   const [page, setPage] = useState(1)
   const [cajasPage, setCajasPage] = useState(1)
   const mismaSede = oficinaId === oficinaSesionId
@@ -130,9 +122,11 @@ export function BovedaHistorialGrillas({
     setQuery('')
     setFiltroCod(undefined)
     setFiltroMedio(undefined)
-    setSelectedId(oficinaId === oficinaSesionId ? bovedaAbiertaId : undefined)
-    setSection('cierres')
-  }, [oficinaId, oficinaSesionId, bovedaAbiertaId])
+    setFiltroResponsable(undefined)
+    const misma = oficinaId === oficinaSesionId
+    setSelectedId(misma ? bovedaAbiertaId : undefined)
+    setSection(!vistaRed && misma && bovedaAbiertaId ? 'movimientos' : 'cierres')
+  }, [oficinaId, oficinaSesionId, bovedaAbiertaId, vistaRed])
 
   const historial = useQuery({
     queryKey: ['boveda-listar', oficinaId, page, CIERRES_PAGE_SIZE],
@@ -189,6 +183,11 @@ export function BovedaHistorialGrillas({
     return rows.filter((row) => matchesSearchText(haystackCierre(row), query))
   }, [historial.data?.rows, query])
 
+  const responsablesOpts = useMemo(
+    () => responsablesUnicos(movimientos.data ?? []),
+    [movimientos.data],
+  )
+
   const movs = useMemo(() => {
     let rows = movimientos.data ?? []
     if (filtroCod) {
@@ -199,8 +198,20 @@ export function BovedaHistorialGrillas({
     if (filtroMedio) {
       rows = rows.filter((r) => (r.tipoPago ?? '').trim() === filtroMedio)
     }
-    return rows.filter((row) => matchesSearchText(haystackMov(row), query))
-  }, [movimientos.data, query, filtroCod, filtroMedio])
+    if (filtroResponsable) {
+      const key = normalizeSearchText(filtroResponsable)
+      rows = rows.filter(
+        (r) => normalizeSearchText(nombreResponsableMov(r)) === key,
+      )
+    }
+    return rows.filter((row) => matchMovimientoBusqueda(row, query))
+  }, [
+    movimientos.data,
+    query,
+    filtroCod,
+    filtroMedio,
+    filtroResponsable,
+  ])
 
   const kpisMov = useMemo(() => resumenMovimientos(movs), [movs])
 
@@ -333,11 +344,27 @@ export function BovedaHistorialGrillas({
     },
     { title: 'Detalle', dataIndex: 'glosa', ellipsis: true },
     {
-      title: 'Responsable',
-      dataIndex: 'agente',
-      width: 140,
+      title: 'Registró',
+      key: 'usuarioReg',
+      width: 150,
       ellipsis: true,
-      render: (v: string | null) => v?.trim() || '—',
+      render: (_, row) => {
+        const nombre = nombreResponsableMov(row)
+        const caja = row.agenteCaja?.trim()
+        const reg = row.usuarioReg?.trim()
+        if (!nombre) return '—'
+        return (
+          <Tooltip
+            title={
+              caja && reg && caja !== reg
+                ? `Registró: ${reg} · Caja: ${caja}`
+                : undefined
+            }
+          >
+            <span>{nombre}</span>
+          </Tooltip>
+        )
+      },
     },
     {
       title: 'Entrada',
@@ -428,18 +455,25 @@ export function BovedaHistorialGrillas({
 
   const placeholder =
     section === 'movimientos'
-      ? 'Buscar glosa, medio, responsable…'
+      ? vistaRed
+        ? 'Buscar en la sede: glosa, medio, quien registró…'
+        : 'Buscar en su bóveda: glosa, medio, quien registró…'
       : section === 'cierres'
-        ? 'Nº de bóveda, principal/temporal…'
+        ? 'Nº de sesión, principal/temporal…'
         : 'Caja o responsable…'
+
+  const lead = vistaRed
+    ? 'Consulta de red (solo lectura). Elija sede y sesión para ver el ledger; no modifica operaciones de otras oficinas.'
+    : 'Historial de su oficina. Revise qué entró y salió hoy, quién registró cada movimiento y si las cajas ya devolvieron saldo a bóveda.'
 
   return (
     <div className="boveda-historial">
+      <p className="boveda-historial-lead">{lead}</p>
       <div className="boveda-historial-contexto">
         <div className="boveda-historial-contexto__main">
-          {puedeElegirSede ? (
+          {vistaRed ? (
             <label className="boveda-historial-sede">
-              <span>Sede</span>
+              <span>Sede a consultar</span>
               <OficinaSelect
                 size="middle"
                 value={oficinaId}
@@ -448,11 +482,15 @@ export function BovedaHistorialGrillas({
                 }}
               />
             </label>
-          ) : sedeNombre ? (
+          ) : (
             <p className="boveda-historial-sede-fija">
-              Sede: <strong>{sedeNombre}</strong>
+              Su sede: <strong>{sedeNombre ?? 'Oficina actual'}</strong>
+              <span className="boveda-historial-sede-fija__hint">
+                {' '}
+                · solo ve movimientos de esta oficina
+              </span>
             </p>
-          ) : null}
+          )}
 
           {sesionSeleccionada ? (
             <p className="boveda-historial-sesion">
@@ -466,7 +504,9 @@ export function BovedaHistorialGrillas({
             </p>
           ) : (
             <p className="boveda-historial-sesion boveda-historial-sesion--hint">
-              Elija una sesión en la pestaña Sesiones para ver movimientos y cajas.
+              {vistaRed
+                ? 'Elija sede y luego una sesión para ver movimientos y cajas.'
+                : 'Elija una sesión (o use la abierta del día) para ver el detalle.'}
             </p>
           )}
         </div>
@@ -528,15 +568,31 @@ export function BovedaHistorialGrillas({
             </button>
           ))}
         </nav>
-        <Input
-          allowClear
-          prefix={<SearchOutlined aria-hidden />}
-          placeholder={placeholder}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="boveda-historial-search"
-          aria-label="Buscar en el historial"
-        />
+        <div className="boveda-historial-search-pro">
+          <Input
+            allowClear
+            size="middle"
+            prefix={<SearchOutlined aria-hidden />}
+            placeholder={placeholder}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="boveda-historial-search"
+            aria-label={
+              vistaRed
+                ? 'Buscar en la sede seleccionada'
+                : 'Buscar en el historial de su oficina'
+            }
+          />
+          {query.trim() || filtroResponsable || filtroCod || filtroMedio ? (
+            <span className="boveda-historial-count" aria-live="polite">
+              {section === 'movimientos'
+                ? `${movs.length} de ${movimientos.data?.length ?? 0}`
+                : section === 'cierres'
+                  ? `${cierres.length} de ${historial.data?.rows.length ?? 0}`
+                  : `${cajasFiltradas.length} de ${cajas.data?.rows.length ?? 0}`}
+            </span>
+          ) : null}
+        </div>
         {bovedaId ? (
           <div className="boveda-historial-exports">
             <Button
@@ -596,6 +652,16 @@ export function BovedaHistorialGrillas({
             </li>
           </ul>
           <div className="boveda-historial-filtros">
+            <Select
+              allowClear
+              showSearch
+              optionFilterProp="label"
+              placeholder="Quien registró"
+              options={responsablesOpts}
+              value={filtroResponsable}
+              onChange={(v) => setFiltroResponsable(v)}
+              className="boveda-historial-filtro boveda-historial-filtro--responsable"
+            />
             <Select
               allowClear
               placeholder="Tipo de movimiento"

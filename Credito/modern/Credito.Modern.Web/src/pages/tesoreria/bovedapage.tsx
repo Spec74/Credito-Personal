@@ -174,6 +174,41 @@ export function BovedaPage() {
     ? 'Red consolidada por medio. Yape e Interbank agrupan Gerente/René; el ledger sigue separado. «En caja» es pendiente de TRE.'
     : 'Posición por medio (bóveda + temporal + pendiente en caja). Los cobros digitales siguen visibles hasta el retorno a bóveda.'
 
+  const historialPanel = (
+    <CredixPanel
+      title="Historial de bóveda"
+      className="boveda-panel-historial"
+      extra={
+        puedeElegirSedeHistorial ? (
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            Admin de red: consulte sesiones por sede
+          </Text>
+        ) : (
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            Solo su oficina · quien registró cada movimiento
+          </Text>
+        )
+      }
+    >
+      <Suspense
+        fallback={
+          <div className="boveda-page__loading">
+            <Spin />
+          </div>
+        }
+      >
+        <BovedaHistorialGrillas
+          oficinaId={oficinaHistorialEfectiva}
+          oficinaSesionId={oficinaId}
+          bovedaAbiertaId={boveda.data?.bovedaId}
+          puedeElegirSede={puedeElegirSedeHistorial}
+          onOficinaChange={setOficinaHistorial}
+          sedeNombre={sedeHistorialNombre}
+        />
+      </Suspense>
+    </CredixPanel>
+  )
+
   return (
     <CredixPage
       className="boveda-page"
@@ -236,9 +271,10 @@ export function BovedaPage() {
             showIcon
             className="boveda-alert"
             message="No hay bóveda abierta para esta oficina."
-            description="La bóveda del día se crea al iniciar sesión. Revise con soporte si el problema persiste."
+            description="La bóveda del día se crea al iniciar sesión. Puede consultar sesiones cerradas en el historial."
           />
           {liquidezPanel}
+          {historialPanel}
         </>
       ) : boveda.isError ? (
         <div translate="no">
@@ -301,37 +337,13 @@ export function BovedaPage() {
             />
           )}
 
-          <CredixPanel
-            title="Historial de bóveda"
-            className="boveda-panel-historial"
-            extra={
-              puedeElegirSedeHistorial ? (
-                <Text type="secondary" style={{ fontSize: 12 }}>
-                  Admin de red: consulte sesiones por sede
-                </Text>
-              ) : null
-            }
-          >
-            <Suspense
-              fallback={
-                <div className="boveda-page__loading">
-                  <Spin />
-                </div>
-              }
-            >
-              <BovedaHistorialGrillas
-                oficinaId={oficinaHistorialEfectiva}
-                oficinaSesionId={oficinaId}
-                bovedaAbiertaId={boveda.data.bovedaId}
-                puedeElegirSede={puedeElegirSedeHistorial}
-                onOficinaChange={setOficinaHistorial}
-                sedeNombre={sedeHistorialNombre}
-              />
-            </Suspense>
-          </CredixPanel>
+          {historialPanel}
         </>
       ) : (
-        liquidezPanel
+        <>
+          {liquidezPanel}
+          {historialPanel}
+        </>
       )}
     </CredixPage>
   )

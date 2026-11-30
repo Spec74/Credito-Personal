@@ -1083,6 +1083,14 @@
   background: var(--credix-brand-light, #e8f2fc) !important;
 }
 
+.boveda-historial-lead {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--credix-text-muted, #6b7280);
+  max-width: 52rem;
+}
+
 .boveda-historial-contexto {
   display: flex;
   flex-wrap: wrap;
@@ -1094,6 +1102,25 @@
   border: 1px solid var(--credix-border, #e5e7eb);
   border-radius: 10px;
   background: var(--credix-surface-muted, #f8fafc);
+}
+
+.boveda-historial-sede-fija__hint {
+  font-weight: 500;
+  color: var(--credix-text-muted, #6b7280);
+}
+
+.boveda-historial-search-pro {
+  display: flex;
+  flex: 1 1 240px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.boveda-historial-filtro--responsable {
+  min-width: 200px;
+  max-width: 280px;
 }
 
 .boveda-historial-sede {

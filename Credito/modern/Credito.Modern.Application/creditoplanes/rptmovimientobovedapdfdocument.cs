@@ -191,7 +191,7 @@ public static class RptMovimientoBovedaPdfDocument
             {
                 foreach (var label in new[]
                 {
-                    "Fecha", "Cód.", "Glosa", "Entrada", "Salida", "Tipo pago", "Agente",
+                    "Fecha", "Cód.", "Glosa", "Entrada", "Salida", "Tipo pago", "Registró",
                 })
                 {
                     h.Cell().Element(CajaSaldosPdfStyle.HeaderCell)
@@ -210,7 +210,10 @@ public static class RptMovimientoBovedaPdfDocument
                 Money(table, r.Entrada, bg);
                 Money(table, r.Salida, bg);
                 Cell(table, r.TipoPago, bg, center: true);
-                Cell(table, r.Agente, bg);
+                Cell(
+                    table,
+                    string.IsNullOrWhiteSpace(r.UsuarioReg) ? r.Agente : r.UsuarioReg,
+                    bg);
             }
 
             table.Cell().ColumnSpan(3).Element(CajaSaldosPdfStyle.TotalsCell)

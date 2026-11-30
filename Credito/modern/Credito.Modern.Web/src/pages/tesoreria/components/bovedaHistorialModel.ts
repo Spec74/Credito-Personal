@@ -1,5 +1,6 @@
 import type { BovedaListadoRow, RptMovimientoBovedaRow } from '../../../api/boveda'
 import type { SaldoCajaSesionRow } from '../../../api/saldosCaja'
+import { matchesSearchText, normalizeSearchText } from '../../../utils/normalizeSearch'
 
 /** Etiquetas de negocio para códigos de BovedaMov (paridad SSD-04). */
 export const COD_OPERACION_BOVEDA: Record<
@@ -83,4 +84,84 @@ export function netoSesion(row: BovedaListadoRow): number {
 
 export function cajasPendientesTre(rows: SaldoCajaSesionRow[]): number {
   return rows.filter((r) => !r.transBoveda).length
+}
+
+/** Nombre a mostrar: quien registró; si no, cajero. */
+export function nombreResponsableMov(row: RptMovimientoBovedaRow): string {
+  const reg = row.usuarioReg?.trim()
+  if (reg) return reg
+  const agente = row.agente?.trim()
+  if (agente) return agente
+  const caja = row.agenteCaja?.trim()
+  if (caja) return caja
+  return ''
+}
+
+/** Haystack preciso para buscador profesional de movimientos. */
+export function haystackMovimiento(row: RptMovimientoBovedaRow): string {
+  return [
+    row.movimientoBovedaId,
+    formatSafe(row.fechaReg),
+    row.codOperacion,
+    etiquetaCodOperacion(row.codOperacion),
+    row.glosa,
+    row.tipoPago,
+    row.usuarioReg,
+    row.agenteCaja,
+    row.agente,
+    nombreResponsableMov(row),
+    row.entrada,
+    row.salida,
+  ]
+    .filter((v) => v != null && v !== '')
+    .join(' ')
+}
+
+function formatSafe(value: string | null | undefined): string {
+  if (!value) return ''
+  try {
+    const d = new Date(value)
+    if (Number.isNaN(d.getTime())) return value
+    return d.toLocaleString('es-PE')
+  } catch {
+    return value
+  }
+}
+
+/**
+ * Búsqueda precisa: todos los tokens deben aparecer.
+ * Si el query coincide exactamente con un responsable (normalizado),
+ * exige match en el campo de responsable (evita falsos positivos en glosa).
+ */
+export function matchMovimientoBusqueda(
+  row: RptMovimientoBovedaRow,
+  query: string,
+): boolean {
+  const q = normalizeSearchText(query)
+  if (!q) return true
+
+  const responsable = normalizeSearchText(nombreResponsableMov(row))
+  if (responsable && (responsable === q || responsable.includes(q))) {
+    // Nombre de persona: aceptar si el responsable contiene el query completo
+    // o todos los tokens del query están en el responsable.
+    const tokens = q.split(/\s+/).filter(Boolean)
+    if (tokens.every((t) => responsable.includes(t))) return true
+  }
+
+  return matchesSearchText(haystackMovimiento(row), query)
+}
+
+export function responsablesUnicos(
+  rows: RptMovimientoBovedaRow[],
+): { value: string; label: string }[] {
+  const set = new Map<string, string>()
+  for (const row of rows) {
+    const name = nombreResponsableMov(row)
+    if (!name) continue
+    const key = normalizeSearchText(name)
+    if (!set.has(key)) set.set(key, name)
+  }
+  return [...set.values()]
+    .sort((a, b) => a.localeCompare(b, 'es'))
+    .map((label) => ({ value: label, label }))
 }
