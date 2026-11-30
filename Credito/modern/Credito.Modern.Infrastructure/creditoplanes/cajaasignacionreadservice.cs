@@ -41,7 +41,7 @@ public sealed class CajaAsignacionReadService(IOptions<SqlDatabaseOptions> optio
         return rows.ToList();
     }
 
-    public async Task<(decimal Monto, bool EsBovedaTemporal)> ObtenerMontoBovedaAsignacionAsync(
+    public async Task<MontoBovedaAsignacionResponse> ObtenerMontoBovedaAsignacionAsync(
         int oficinaId,
         int usuarioId,
         CancellationToken cancellationToken = default)
@@ -61,7 +61,6 @@ public sealed class CajaAsignacionReadService(IOptions<SqlDatabaseOptions> optio
         await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
 
         // Mismo criterio que el write: temporal abierta → temporal; si no → principal.
-        // Monto = efectivo disponible (TipoPagoId=1), no SaldoFinal total (evita overdraw visual).
         var usarTemporal = await connection.ExecuteScalarAsync<bool>(
             new CommandDefinition(
                 BovedaOperativaSql.ExisteTemporalAbierta,
@@ -76,16 +75,64 @@ public sealed class CajaAsignacionReadService(IOptions<SqlDatabaseOptions> optio
 
         if (bovedaId is null)
         {
-            return (0m, usarTemporal);
+            return new MontoBovedaAsignacionResponse(0m, usarTemporal, Array.Empty<BovedaMedioDisponibleItemDto>());
         }
 
-        var efectivo = await connection.ExecuteScalarAsync<decimal>(
-            new CommandDefinition(
-                BovedaCuadreSql.EfectivoDisponible,
-                new { BovedaId = bovedaId.Value },
-                cancellationToken: cancellationToken)).ConfigureAwait(false);
+        const string mediosSql = """
+            DECLARE @HayCuentas bit = CASE
+                WHEN EXISTS (SELECT 1 FROM CREDITO.BovedaCuenta WHERE BovedaId = @BovedaId)
+                THEN 1 ELSE 0 END;
 
-        return (efectivo, usarTemporal);
+            ;WITH Saldos AS (
+                SELECT
+                    vt.ItemId AS TipoPagoId,
+                    COALESCE(
+                        NULLIF(LTRIM(RTRIM(omp.Nombre)), N''),
+                        NULLIF(LTRIM(RTRIM(vt.Denominacion)), N''),
+                        CONCAT(N'Tipo ', vt.ItemId)) AS Nombre,
+                    CAST(ROUND(
+                        CASE
+                            WHEN @HayCuentas = 1 THEN ISNULL((
+                                SELECT bc.SaldoInicial
+                                FROM CREDITO.BovedaCuenta AS bc
+                                WHERE bc.BovedaId = @BovedaId AND bc.TipoPagoId = vt.ItemId), 0)
+                            WHEN vt.ItemId = 1 THEN ISNULL((
+                                SELECT b0.SaldoInicial FROM CREDITO.Boveda AS b0 WHERE b0.BovedaId = @BovedaId), 0)
+                            ELSE CAST(0 AS decimal(16, 2))
+                        END
+                        + ISNULL((
+                            SELECT SUM(IIF(m.IndEntrada = 1, m.Importe, -m.Importe))
+                            FROM CREDITO.BovedaMov AS m
+                            WHERE m.BovedaId = @BovedaId
+                              AND m.Estado = 1
+                              AND m.TipoPagoId = vt.ItemId), 0)
+                    , 2) AS decimal(16, 2)) AS Monto
+                FROM MAESTRO.ValorTabla AS vt
+                LEFT JOIN CREDITO.OficinaMedioPago AS omp
+                    ON omp.OficinaId = @OficinaId
+                   AND omp.TipoPagoId = vt.ItemId
+                   AND omp.Activo = CAST(1 AS bit)
+                WHERE vt.TablaId = 13
+                  AND vt.ItemId > 0
+                  AND vt.ItemId NOT BETWEEN 6 AND 8
+                  AND ISNULL(vt.DesCorta, N'') <> N'OBSOLETO'
+            )
+            SELECT TipoPagoId, Nombre, Monto
+            FROM Saldos
+            WHERE TipoPagoId = 1 OR Monto <> 0
+            ORDER BY CASE WHEN TipoPagoId = 1 THEN 0 ELSE 1 END, TipoPagoId;
+            """;
+
+        var medios = (await connection
+            .QueryAsync<BovedaMedioDisponibleItemDto>(
+                new CommandDefinition(
+                    mediosSql,
+                    new { BovedaId = bovedaId.Value, OficinaId = oficinaId },
+                    cancellationToken: cancellationToken))
+            .ConfigureAwait(false)).ToList();
+
+        var efectivo = medios.FirstOrDefault(m => m.TipoPagoId == 1)?.Monto ?? 0m;
+        return new MontoBovedaAsignacionResponse(efectivo, usarTemporal, medios);
     }
 
     private void EnsureConnection()

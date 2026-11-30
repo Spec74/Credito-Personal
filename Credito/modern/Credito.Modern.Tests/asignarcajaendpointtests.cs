@@ -29,6 +29,32 @@ public class AsignarCajaEndpointTests : IClassFixture<CreditoModernWebApplicatio
     }
 
     [Fact]
+    public async Task Monto_boveda_asignacion_con_jwt_incluye_medios()
+    {
+        if (string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1 });
+        tokenRes.EnsureSuccessStatusCode();
+        using var doc = await JsonDocument.ParseAsync(await tokenRes.Content.ReadAsStreamAsync());
+        var token = doc.RootElement.GetProperty("accessToken").GetString();
+
+        using var req = new HttpRequestMessage(
+            HttpMethod.Get,
+            "/api/v1/credito/monto-boveda-asignacion?oficinaId=1");
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var res = await _client.SendAsync(req);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        using var body = await JsonDocument.ParseAsync(await res.Content.ReadAsStreamAsync());
+        Assert.True(body.RootElement.TryGetProperty("monto", out _));
+        Assert.True(body.RootElement.TryGetProperty("esBovedaTemporal", out _));
+        Assert.True(body.RootElement.TryGetProperty("medios", out var medios));
+        Assert.Equal(JsonValueKind.Array, medios.ValueKind);
+    }
+
+    [Fact]
     public async Task Asignar_caja_sin_jwt_devuelve_401()
     {
         var response = await _client.PostAsJsonAsync(

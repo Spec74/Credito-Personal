@@ -836,7 +836,7 @@ export function BovedaOperacionesPanel({
               type="info"
               showIcon
               style={{ marginBottom: 14 }}
-              message="Elija el medio con saldo en bóveda. Entra el mismo medio en la caja (sin convertir a efectivo)."
+              message="Elija el medio con saldo en bóveda. Entra el mismo medio en la caja (sin convertir a efectivo). Requiere caja diaria ya abierta (Asignar caja puede abrir con SI 0 y dotar digitales)."
             />
           )}
           <div className="boveda-operaciones-form__row">

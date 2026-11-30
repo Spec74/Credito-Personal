@@ -13,7 +13,8 @@ Ciclo de vida del crédito personal (no prendario): consultar cartera, **origina
 |-----|-----|
 | Gestor / cajero | Consulta, solicitud, seguimiento, enlace a cobro en caja |
 | Analista | Misma operación de cartera (el prendario es SSD-06) |
-| Aprobador 1 | Bandeja 1.ª / 2.ª; sin otros roles operativos solo ve `/credito/aprobar` |
+| Aprobador | Bandeja 1.ª / 2.ª (PEN→AP1→APR); sin otros roles operativos solo ve `/credito/aprobar` |
+| Encargado de sede | Misma bandeja de aprobación de **su** oficina (personal y prendario) |
 | Administrador | Reprogramar, condonar, parámetros del simulador, bandeja de solicitudes de condonación |
 | Lectura | Consulta e impresos; sin alta ni gestión |
 
@@ -74,7 +75,8 @@ Prefijo `/api/v1/credito`. JWT con `vendix:oficina_id` / `vendix:usuario_id`.
 | `GET/POST rpt-plan-pagos-pdf`, `rpt-estado-credito-pdf`, `rpt-cliente-pdf` | `CreditoUser` | Impresos (pestaña nueva) |
 | `POST simulador-credito`, `POST crear-solicitud-credito`, `POST crear-credito` | `CreditoUser` | `/credito/nuevo` (originar) · `/credito/simulador` (cotizar) |
 | `GET/POST parametros-simulador` | User / `CreditoRolAdministrador` | `/credito/parametros-simulador` |
-| `GET creditos-por-aprobar`, `POST aprobar-credito`, `POST rechazar-credito` | Aprobador1 o admin | `/credito/aprobar` |
+| `GET creditos-por-aprobar` | `CreditoUser` (oficina JWT) | `/credito/aprobar` |
+| `POST aprobar-credito`, `POST rechazar-credito` | `CreditoRolAprobarCredito` (APROBADOR / ENCARGADO / admin) | `/credito/aprobar` |
 | `GET/POST tareas/*` | `CreditoUser` (alta: elevado sede; datos por `Credito.OficinaId`) | `/credito/tareas` |
 | `POST condonar-credito` | `CreditoRolSoloAdministrador` | Gestión en consulta |
 | `GET condonaciones-pendientes`, `POST solicitar-condonacion` | `CreditoRolOperador` | `/credito/condonaciones` + caja |

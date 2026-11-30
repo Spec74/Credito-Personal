@@ -292,9 +292,9 @@ internal static class CreditoCicloEndpoints
                 })
             .WithName("CreditoAprobarCredito")
             .WithSummary(
-                "Escritura: CREDITO.usp_Credito_Upd. opcion 0 = 1ª aprobación (PEN→AP1); 1 = 2ª aprobación (→APR). APROBADOR (unificado) o ADMIN.")
+                "Escritura: CREDITO.usp_Credito_Upd. opcion 0 = 1ª (PEN→AP1); 1 = 2ª (→APR). APROBADOR, ENCARGADO de sede o ADMIN.")
             .WithTags("credito")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolAprobadorOAdministrador)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolAprobarCredito)
             .Produces<CreditoCicloOperacionResponse>(StatusCodes.Status200OK, "application/json")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -967,9 +967,9 @@ internal static class CreditoCicloEndpoints
                 })
             .WithName("CreditoRechazarCredito")
             .WithSummary(
-                "Escritura: usp_OrdenVenta_Del o usp_SolicitudCredito_Del. Limpia hijos PEN (Aprobacion/Prenda/...). Paridad CreditoBL.RechazarCredito.")
+                "Escritura: usp_OrdenVenta_Del o usp_SolicitudCredito_Del. Limpia hijos PEN. APROBADOR, ENCARGADO de sede o ADMIN.")
             .WithTags("credito")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolAprobador1OAdministrador)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolAprobarCredito)
             .Produces<CreditoCicloOperacionResponse>(StatusCodes.Status200OK, "application/json")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)

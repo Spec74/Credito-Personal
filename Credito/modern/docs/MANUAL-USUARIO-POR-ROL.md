@@ -87,7 +87,7 @@ Originación de créditos personales y prendarios, atención de cliente, seguimi
 
 ### Qué no debe hacer (salvo que también tenga el rol)
 
-- Aprobar créditos (falta `APROBADOR`).
+- Aprobar créditos (falta `APROBADOR` o `ENCARGADO` de la sede).
 - Cerrar caja / asignar cajas (falta `ENCARGADO` / saldos).
 - Administrar usuarios y roles.
 
@@ -144,7 +144,7 @@ Abrir sesión de caja, cobrar cuotas, pagos libres, desembolsos autorizados, emi
 
 ### Qué hace
 
-Revisar solicitudes en **PEN** y aprobar o rechazar.
+Revisar solicitudes en **PEN** / **AP1** y aprobar o rechazar (personales y prendarios de **su** oficina). El **ENCARGADO** de sede también puede (misma bandeja).
 
 ### Pantallas habituales
 
@@ -172,12 +172,13 @@ Revisar solicitudes en **PEN** y aprobar o rechazar.
 
 ### Qué hace
 
-Control de efectivo de la oficina: bóveda local / saldos, asignación de cajas, verificación de transferencias, apoyo a cierre.
+Control de efectivo de la oficina: bóveda local / saldos, asignación de cajas, verificación de transferencias, apoyo a cierre. También **aprueba / rechaza** solicitudes de crédito (personal y prendario) de **su** sede (Central o sucursal).
 
 ### Pantallas habituales
 
 | Pantalla | Ruta | Para qué |
 |----------|------|----------|
+| Aprobar créditos | `/credito/aprobar` | 1ª (PEN→AP1) y 2ª (→APR) / rechazo |
 | Saldos caja | `/caja/saldos` | Cierre, conteo, asignar caja |
 | Verificar pagos | `/caja/verificar-pagos` | Conciliar digitales |
 | Bóveda | `/tesoreria/boveda` | Movimientos locales; **Fondeo** (Central) o **A Central** (sucursal); **Ticket** por movimiento (oficina, medio, glosa) |
@@ -186,8 +187,8 @@ Control de efectivo de la oficina: bóveda local / saldos, asignación de cajas,
 
 ### Flujo típico — inicio de día
 
-1. Revisar **bóveda / saldos**.
-2. **Asignar caja** al cajero (importe inicial).
+1. Revisar **bóveda / saldos** (desglose por medio: efectivo, BCP, Yape…).
+2. **Asignar caja** al cajero: el **saldo inicial es solo efectivo** (puede ser **0** si el fondeo llegó en BCP u otro medio). Opcionalmente agregue **dotación digital** (elige medio → entra el mismo medio en la caja, sin convertir a efectivo). Si ya abrió la caja, use **Bóveda → A caja** con el medio.
 3. Confirmar que el cajero abre **Caja diario**.
 
 ### Red de efectivo (fondeo / remesa)
@@ -310,6 +311,6 @@ Roles **legacy / migrar:** `APROBADOR 1`, `APROBADOR 2` → `APROBADOR` (`deploy
 Roles **inactivos** (catálogo histórico, no usar en alta nueva):  
 `VENDEDOR`, `ALMACEN`, `PROMOTOR`.
 
-**Políticas API (escritura):** `CreditoRolOperador` acepta `CAJA` (y alias legacy `CAJERO`/`CAJA CENTRAL` por compat) además de admin, encargado, analista y gestor. Aprobar exige `APROBADOR` u admin. Usuarios/cajas/medios de sede: `CreditoRolEncargadoOAdministrador`.
+**Políticas API (escritura):** `CreditoRolOperador` acepta `CAJA` (y alias legacy `CAJERO`/`CAJA CENTRAL` por compat) además de admin, encargado, analista y gestor. Aprobar/rechazar: `CreditoRolAprobarCredito` (`APROBADOR`, `ENCARGADO` o admin) acotado a oficina JWT. Usuarios/cajas/medios de sede: `CreditoRolEncargadoOAdministrador`.
 
 La asignación real de menús se administra en **Admin → Roles**; este manual describe la operación esperada, no sustituye el ACL de cada usuario.

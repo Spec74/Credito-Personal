@@ -98,6 +98,7 @@ La puerta de negocio es el menú BOVEDA en la SPA. La API replica al MVC: autent
 - **2026-10-24 — marcas 1–5:** wordmark oficial PNG (Yape, BCP, Interbank, BN, CASH). 6–8 no son catálogo vigente. Huanta = `OficinaId`, no medio legado.
 - **2026-11-08/09 — ticket bóveda:** deja de hardcodear oficina/usuario; imprime `DisplayLabel` del medio y montos E/S ([BITACORA](../migration/BITACORA-DESVIACIONES.md)).
 - **2026-11-13 — módulo al 100% código:** tab caja chica visible; analista embudo→efectivo; a caja mismo medio; retorno cajas→temporal; cierre temporal con validación propia; `saldos-caja-diario-boveda` exige `bovedaId` de la sede JWT.
+- **2026-11-30 — asignar vs medios:** apertura = efectivo (o 0); digitales vía dotación post-apertura / tab A caja (mismo medio). `monto-boveda-asignacion` incluye `medios[]`.
 
 Producto: destino inter-oficina por ID de bóveda, no combo de oficina.
 
@@ -107,7 +108,7 @@ Producto: destino inter-oficina por ID de bóveda, no combo de oficina.
 |------|-------|-----------|
 | Alta sucursal | Admin | `/mantenimiento/oficinas` → crea `MAESTRO.Oficina` + `CREDITO.Boveda` |
 | Fondear | Central (Huamanga) | Interoficina → bóveda de Pichari / Huanta / Andahuaylas |
-| Operar | Encargado sucursal | Transferir / asignar a cajeros; Caja Diario |
+| Operar | Encargado sucursal | Asignar caja (SI efectivo o 0 + dotación digital 1:1) / Transferir a caja; Caja Diario |
 | Cerrar día | Sucursal | Cerrar cajas → bóveda; cerrar bóveda arrastra saldo |
 | Ida y vuelta | Central ↔ sucursal | Misma transferencia inter-oficina |
 

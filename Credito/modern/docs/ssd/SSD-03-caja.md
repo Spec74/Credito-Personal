@@ -39,7 +39,7 @@ Operación de efectivo del día: cobrar, desembolsar, arqueo, cierre, caja chica
 | `/Credito/CajaDiario` | `/caja/diario` | Tabs vs pestañas jQuery; mismos `usp_*` |
 | `/CajaChica` | `/caja/chica` | Gastos, rendición, arqueo, transferir bóveda |
 | `/Saldos` | `/caja/saldos` | Asignadas, saldos, cierre masivo, conteo billetes |
-| Asignar (modal Saldos) | Modal en `/caja/saldos` + ruta `/caja/asignar` | Mismo formulario; menú exacto sigue en `/caja/asignar` |
+| Asignar (modal Saldos) | Modal en `/caja/saldos` + ruta `/caja/asignar` | SI = efectivo (o 0) + dotación digital opcional 1:1; menú exacto `/caja/asignar` |
 | `/VerificarPagos` | `/caja/verificar-pagos` | Exact menu |
 | `/Caja` (mantenimiento) | `/mantenimiento/cajas` | Ítem CAJA módulo MANTENIMIENTO |
 | Impresos RDLC cajas / saldo / bóveda desde Saldos | PDF API (`downloadCajasAsignadasPdf`, `downloadRptSaldosCajaPdf`, movimiento bóveda) | Ya no se abre MVC |
@@ -73,7 +73,10 @@ El C# no recalcula `TotalPago` ni saldos de cuota.
 | `POST entrada-salida-caja-diario`, `POST confirmar-clave-caja-diario` | Operador | Egreso (clave) |
 | `POST anular-movimiento-caja` | `CreditoRolAnularMovimientoCaja` | Arqueo |
 | `POST transferir-saldos-caja-diario`, `POST reconciliar-caja-diario`, `POST cerrar-caja-diario` | Operador | Arqueo / cierre |
-| `GET pagos-no-verificados`, `POST verificar-pago-transferencia` | Operador | `/caja/verificar-pagos` |
+| `GET pagos-no-verificados` | CreditoUser (+ menú) | `/caja/verificar-pagos` (listado) |
+| `POST verificar-pago-transferencia` | Encargado/Admin | Verificar transferencia |
+| `GET monto-boveda-asignacion` | CreditoUser | Efectivo + `medios[]` para asignar |
+| `POST asignar-caja` | `CreditoNoLecturaSaldo` | Abre caja; SI efectivo; dotación digital en SPA vía `transferir-boveda-caja` |
 | `POST …/conciliar-pagos-yape`, `POST …/conciliar-pagos-plin` | Encargado/Admin | Verificar: Excel Yape (TE PAGÓ) / capturas Plin OCR |
 | `GET saldos-caja-diario*`, cierre masivo / asignar | Según rol / `LECTURA_SALDO` | `/caja/saldos`, `/caja/asignar` |
 | Caja chica E/S, rendición, `cerrar-caja-chica-diario`, transferir bóveda | Operador | `/caja/chica` |

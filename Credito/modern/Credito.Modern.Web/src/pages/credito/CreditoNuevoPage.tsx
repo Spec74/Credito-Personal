@@ -40,7 +40,7 @@ import {
 } from '../../utils/internalReturnTo'
 import {
   esCreditoAdministrador,
-  esCreditoAprobador1,
+  puedeAprobarCreditoUi,
 } from '../../utils/creditoOperacionPermisos'
 import { esObservacionReprogramacion } from '../../utils/creditoEstados'
 import type { SimuladorCreditoCuota } from '../../types/api'
@@ -69,7 +69,7 @@ export function CreditoNuevoPage() {
   const { session } = useAuth()
   const oficinaId = session?.oficinaId ?? 0
   const roles = session?.roles ?? []
-  const puedeIrAAprobar = esCreditoAprobador1(roles) || esCreditoAdministrador(roles)
+  const puedeIrAAprobar = puedeAprobarCreditoUi(roles)
   const personaIdUrl = Number(searchParams.get('personaId') ?? 0)
   const solicitudUrl = Number(searchParams.get('solicitudCreditoId') ?? 0)
   const productoUrl = Number(searchParams.get('productoId') ?? 0)

@@ -4,6 +4,35 @@ Registro de cada punto donde el sistema moderno se aparta del comportamiento del
 con el motivo. Existe para que cualquier diferencia de resultado frente al sistema viejo tenga
 una respuesta documentada en lugar de una discusión.
 
+### 2026-11-30 — Asignar caja: desglose de medios + dotación digital
+
+**Qué hay:** `GET monto-boveda-asignacion` sigue exponiendo `monto` = **efectivo**
+(SI de apertura) y ahora también `medios[]` (desglose). SPA de asignar muestra
+el desglose, permite **SI = 0** y, opcionalmente, líneas de **dotación digital**
+que tras abrir ejecutan `transferir-boveda-caja` (mismo medio 1:1). No convierte
+BCP→efectivo. Caja chica: solo efectivo. `AsignarCajaResponse` incluye `cajaId`.
+
+**Qué no hay:** el SI de `CajaDiario` no mezcla digitales (conteo/cierre siguen
+efectivo-céntricos). No hay embudo automático al asignar.
+
+**Por qué:** fondeo Central→sucursal en BCP dejaba efectivo = 0 y el encargado
+creía que no podía abrir; el camino correcto es abrir + dotar el medio, no
+forzar Entre medios BCP→efectivo.
+
+### 2026-11-30 — Encargado de sede aprueba créditos (personal y prendario)
+
+**Qué hay:** política `CreditoRolAprobarCredito` / `HasAprobarCredito` =
+`APROBADOR` **o** `ENCARGADO` **o** admin. Aplica a `POST aprobar-credito` y
+`POST rechazar-credito`. SPA: `puedeAprobarCreditoUi`. Listado sigue filtrando
+`OficinaId` JWT (Central y sucursales independientes). Flujo: analista genera
+(`usp_Credito_Ins` → PEN) → encargado/aprobador 1ª (AP1) → 2ª (APR).
+
+**Qué no hay:** ENCARGADO no gana anular/prorrogar/cambiar analista (siguen
+APROBADOR|ADMIN). No se salta el doble paso PEN→AP1→APR.
+
+**Por qué:** el menú plantilla del encargado ya incluía APROBACION, pero la
+API/UI solo dejaban APROBADOR/ADMIN: veía la bandeja y no podía actuar.
+
 ### 2026-11-29 — Login: colores de empresa + un solo ojito
 
 **Qué hay:** `credix-login.css` deja el petrol/cian Gemini y usa tokens de

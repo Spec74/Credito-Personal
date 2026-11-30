@@ -123,6 +123,18 @@ export function esCreditoEncargado(roles: string[]): boolean {
   return hasRoleLike(roles, 'ENCARGADO')
 }
 
+/**
+ * Bandeja `/credito/aprobar`: 1ª/2ª aprobación y rechazo.
+ * Paridad API `HasAprobarCredito` — sede JWT (Central o sucursal).
+ */
+export function puedeAprobarCreditoUi(roles: string[]): boolean {
+  return (
+    esCreditoAprobador(roles) ||
+    esCreditoEncargado(roles) ||
+    esCreditoAdministrador(roles)
+  )
+}
+
 /** Consola de avisos: ADMIN o ENCARGADO (no ANALISTA/CAJA por substring). */
 export function puedePublicarAvisos(roles: string[]): boolean {
   return esCreditoAdministrador(roles) || esCreditoEncargado(roles)

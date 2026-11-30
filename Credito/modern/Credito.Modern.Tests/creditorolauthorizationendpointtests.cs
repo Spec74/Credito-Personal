@@ -123,6 +123,26 @@ public class CreditoRolAuthorizationEndpointTests : IClassFixture<CreditoModernW
     }
 
     [Fact]
+    public async Task Aprobar_credito_encargado_sede_no_devuelve_403_por_rol()
+    {
+        if (string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var token = await DevTokenAsync(["ENCARGADO"]);
+        using var req = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/api/v1/credito/aprobar-credito")
+        {
+            Content = JsonContent.Create(new { oficinaId = 1, creditoId = 1, opcion = 0 }),
+        };
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var res = await _client.SendAsync(req);
+        Assert.NotEqual(HttpStatusCode.Forbidden, res.StatusCode);
+    }
+
+    [Fact]
     public async Task Crear_solicitud_reporteparcial_devuelve_403()
     {
         if (string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase))

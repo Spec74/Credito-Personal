@@ -7,6 +7,7 @@ import {
   esCreditoPerfilSoloBandeja,
   esRolCaja,
   puedeOperarCreditoCompleto,
+  puedeAprobarCreditoUi,
   puedeCompletarBienesPrendarioUi,
   esCreditoProductoPrendario,
   puedeAnularCreditoUi,
@@ -44,6 +45,14 @@ describe('creditoOperacionPermisos', () => {
     expect(puedeAnularCreditoUi(['APROBADOR 2'])).toBe(true)
     expect(puedeAnularCreditoUi(['APROBADOR 1'])).toBe(true)
     expect(puedeAnularCreditoUi(['APROBADOR'])).toBe(true)
+  })
+
+  it('bandeja aprobar: APROBADOR, ENCARGADO o ADMIN (no ANALISTA solo)', () => {
+    expect(puedeAprobarCreditoUi(['APROBADOR'])).toBe(true)
+    expect(puedeAprobarCreditoUi(['ENCARGADO'])).toBe(true)
+    expect(puedeAprobarCreditoUi(['ADMINISTRADOR'])).toBe(true)
+    expect(puedeAprobarCreditoUi(['ANALISTA'])).toBe(false)
+    expect(puedeAprobarCreditoUi(['CAJA'])).toBe(false)
   })
 })
 

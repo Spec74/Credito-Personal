@@ -183,6 +183,13 @@ builder.Services.AddAuthorization(options =>
             policy.RequireAssertion(ctx => CreditoAuthorizationPolicies.HasAprobadorOAdministrador(GetRoleClaims(ctx.User)));
         });
     options.AddPolicy(
+        CreditoAuthorizationPolicies.CreditoRolAprobarCredito,
+        static policy =>
+        {
+            policy.RequireAuthenticatedUser();
+            policy.RequireAssertion(ctx => CreditoAuthorizationPolicies.HasAprobarCredito(GetRoleClaims(ctx.User)));
+        });
+    options.AddPolicy(
         CreditoAuthorizationPolicies.CreditoRolSoloAdministrador,
         static policy =>
         {

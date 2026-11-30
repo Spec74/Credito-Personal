@@ -569,10 +569,10 @@ internal static partial class CreditoBovedaOperacionEndpoints
                     var log = loggerFactory.CreateLogger("MontoBovedaAsignacion");
                     try
                     {
-                        var (monto, esTemporal) = await cajaAsignacion
+                        var result = await cajaAsignacion
                             .ObtenerMontoBovedaAsignacionAsync(oficinaId, usuarioId, ct)
                             .ConfigureAwait(false);
-                        return TypedResults.Ok(new MontoBovedaAsignacionResponse(monto, esTemporal));
+                        return TypedResults.Ok(result);
                     }
                     catch (InvalidOperationException ex)
                     {
@@ -604,7 +604,7 @@ internal static partial class CreditoBovedaOperacionEndpoints
                 })
             .WithName("CreditoMontoBovedaAsignacion")
             .WithSummary(
-                "Solo lectura: saldo de la bóveda fuente para asignar caja (temporal si está abierta; si no, principal).")
+                "Solo lectura: efectivo (SI de apertura) + desglose por medio de la bóveda fuente (temporal si abierta; si no, principal). Digitales se dotan tras abrir con transferir-boveda-caja.")
             .WithTags("credito")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
             .Produces<MontoBovedaAsignacionResponse>(StatusCodes.Status200OK, "application/json")

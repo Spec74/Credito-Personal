@@ -17,7 +17,7 @@ export function AsignarCajaModal({ open, oficinaId, onClose, onSuccess }: Props)
       open={open}
       onCancel={onClose}
       footer={null}
-      width={480}
+      width={640}
     >
       {open ? (
         <AsignarCajaForm

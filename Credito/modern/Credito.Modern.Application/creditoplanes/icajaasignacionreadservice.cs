@@ -7,10 +7,10 @@ public interface ICajaAsignacionReadService
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Saldo de la bóveda que usará <c>asignar-caja</c>: temporal si el usuario tiene
-    /// <c>UsuarioRol.ENCARGADO</c> en la oficina; principal en caso contrario.
+    /// Saldo de la bóveda fuente para <c>asignar-caja</c>: temporal si está abierta;
+    /// si no, principal. <c>Monto</c> = efectivo; <c>Medios</c> = desglose completo.
     /// </summary>
-    Task<(decimal Monto, bool EsBovedaTemporal)> ObtenerMontoBovedaAsignacionAsync(
+    Task<MontoBovedaAsignacionResponse> ObtenerMontoBovedaAsignacionAsync(
         int oficinaId,
         int usuarioId,
         CancellationToken cancellationToken = default);

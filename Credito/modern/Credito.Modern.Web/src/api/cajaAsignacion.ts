@@ -10,6 +10,23 @@ export interface CajaParaAsignarRow {
 export interface AsignarCajaResult {
   cajaDiarioId: number | null
   esCajaChica: boolean
+  /** Caja física abierta; sirve para encadenar transferir-boveda-caja. */
+  cajaId: number
+}
+
+export interface BovedaMedioDisponibleItem {
+  tipoPagoId: number
+  nombre: string
+  monto: number
+}
+
+export interface MontoBovedaAsignacion {
+  /** Efectivo (TipoPagoId=1) disponible para el saldo inicial de apertura. */
+  monto: number
+  /** True = hay bóveda temporal abierta → el SI de caja sale de esa temporal. */
+  esBovedaTemporal: boolean
+  /** Desglose por medio de la misma fuente (efectivo + digitales con saldo). */
+  medios: BovedaMedioDisponibleItem[]
 }
 
 export function fetchCajasParaAsignar(
@@ -18,12 +35,6 @@ export function fetchCajasParaAsignar(
   return apiFetch<CajaParaAsignarRow[]>(
     `/credito/cajas-para-asignar?oficinaId=${oficinaId}`,
   )
-}
-
-export interface MontoBovedaAsignacion {
-  monto: number
-  /** True = hay bóveda temporal abierta → el SI de caja sale de esa temporal. */
-  esBovedaTemporal: boolean
 }
 
 export function fetchMontoBovedaAsignacion(

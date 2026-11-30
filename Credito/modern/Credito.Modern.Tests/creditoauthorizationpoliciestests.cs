@@ -61,6 +61,17 @@ public class CreditoAuthorizationPoliciesTests
         Assert.True(CreditoAuthorizationPolicies.HasAprobadorOAdministrador(["APROBADOR"]));
         Assert.True(CreditoAuthorizationPolicies.HasAprobadorOAdministrador(["ADMINISTRADOR"]));
         Assert.False(CreditoAuthorizationPolicies.HasAprobador(["ENCARGADO"]));
+        Assert.False(CreditoAuthorizationPolicies.HasAprobadorOAdministrador(["ENCARGADO"]));
+    }
+
+    [Fact]
+    public void HasAprobarCredito_incluye_encargado_de_sede()
+    {
+        Assert.True(CreditoAuthorizationPolicies.HasAprobarCredito(["APROBADOR"]));
+        Assert.True(CreditoAuthorizationPolicies.HasAprobarCredito(["ENCARGADO"]));
+        Assert.True(CreditoAuthorizationPolicies.HasAprobarCredito(["ADMINISTRADOR"]));
+        Assert.False(CreditoAuthorizationPolicies.HasAprobarCredito(["ANALISTA"]));
+        Assert.False(CreditoAuthorizationPolicies.HasAprobarCredito(["CAJA"]));
     }
 
     [Fact]

@@ -59,7 +59,7 @@ import { creditoStaleTime } from '../../utils/creditoQueryOptions'
 import {
   esCreditoAdministrador,
   esCreditoAnalista,
-  esCreditoAprobador1,
+  puedeAprobarCreditoUi,
 } from '../../utils/creditoOperacionPermisos'
 import {
   PRENDA_MAX,
@@ -152,7 +152,7 @@ export function SimuladorCreditoPage() {
   const { session } = useAuth()
   const oficinaId = session?.oficinaId ?? 0
   const roles = useMemo(() => session?.roles ?? [], [session?.roles])
-  const puedeIrAAprobar = esCreditoAprobador1(roles) || esCreditoAdministrador(roles)
+  const puedeIrAAprobar = puedeAprobarCreditoUi(roles)
   /** Misma política API CreditoRolPrendario: analista o administrador. */
   const puedeOriginacionPrendaria = esCreditoAnalista(roles) || esCreditoAdministrador(roles)
   const [cuotas, setCuotas] = useState<SimuladorCreditoCuota[]>([])

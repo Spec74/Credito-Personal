@@ -39,11 +39,11 @@ const ROLE_META: Record<string, RoleMeta> = {
   ENCARGADO: {
     label: 'Encargado de sede',
     hint:
-      'Gestiona todos los módulos operativos de su oficina (usuarios, cajas, medios, bóveda, crédito, cobros, informes de sede). Datos acotados a esa oficina. No edita Roles globales ni alta de sucursales; no asigna ADMINISTRADOR.',
+      'Gestiona la oficina (usuarios, cajas, medios, bóveda, cobros, informes) y aprueba/rechaza créditos personales y prendarios de su sede. Datos acotados a esa oficina. No edita Roles globales ni alta de sucursales; no asigna ADMINISTRADOR.',
   },
   APROBADOR: {
     label: 'Aprobador',
-    hint: 'Bandeja y ciclo de aprobación de créditos. Un solo rol; los pasos PEN→AP1→APR son del crédito, no dos roles.',
+    hint: 'Bandeja y ciclo de aprobación (misma capacidad que ENCARGADO en su sede). Un solo rol; los pasos PEN→AP1→APR son del crédito.',
   },
   'APROBADOR 1': {
     label: 'Aprobador (legacy)',

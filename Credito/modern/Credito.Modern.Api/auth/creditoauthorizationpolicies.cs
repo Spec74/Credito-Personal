@@ -29,6 +29,12 @@ public static class CreditoAuthorizationPolicies
     /// <summary>Alias semántico de <see cref="CreditoRolAprobador1OAdministrador"/>.</summary>
     public const string CreditoRolAprobadorOAdministrador = "CreditoRolAprobadorOAdministrador";
 
+    /// <summary>
+    /// Aprobar / rechazar solicitudes de la sede: APROBADOR, ENCARGADO (gerente de sede) o ADMINISTRADOR.
+    /// Alcance de datos = oficina JWT (Central y sucursales).
+    /// </summary>
+    public const string CreditoRolAprobarCredito = "CreditoRolAprobarCredito";
+
     /// <summary>Solo ADMINISTRADOR o ADMIN (reprogramar, condonar, catálogo de roles).</summary>
     public const string CreditoRolSoloAdministrador = "CreditoRolSoloAdministrador";
 
@@ -151,6 +157,13 @@ public static class CreditoAuthorizationPolicies
 
     public static bool HasAprobadorOAdministrador(IEnumerable<string> roles) =>
         HasAprobador1OAdministrador(roles);
+
+    /// <summary>
+    /// Quién puede ejecutar 1ª/2ª aprobación y rechazo en la bandeja de la sede.
+    /// No sustituye a <see cref="HasAprobadorOAdministrador"/> en anular/prorrogar/etc.
+    /// </summary>
+    public static bool HasAprobarCredito(IEnumerable<string> roles) =>
+        HasAprobador(roles) || HasEncargado(roles) || HasAdministrador(roles);
 
     public static bool HasEncargado(IEnumerable<string> roles) =>
         HasExact(roles, RolDenominacionEncargado)

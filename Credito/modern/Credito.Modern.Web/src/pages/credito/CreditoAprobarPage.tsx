@@ -33,10 +33,7 @@ import { getCreditoEstadoMeta } from '../../utils/creditoEstados'
 import { formatMoney } from '../../utils/formatMoney'
 import { sumMoney } from '../../utils/money'
 import { creditoStaleTime } from '../../utils/creditoQueryOptions'
-import {
-  esCreditoAdministrador,
-  esCreditoAprobador,
-} from '../../utils/creditoOperacionPermisos'
+import { puedeAprobarCreditoUi } from '../../utils/creditoOperacionPermisos'
 import { AprobarSearchToolbar } from './components/AprobarSearchToolbar'
 import { AprobarTableEmpty } from './components/AprobarTableEmpty'
 import '../../styles/credito-aprobacion-module.css';
@@ -49,7 +46,7 @@ export function CreditoAprobarPage() {
   const { session } = useAuth()
   const oficinaId = session?.oficinaId ?? 0
   const roles = useMemo(() => session?.roles ?? [], [session?.roles])
-  const puedeAprobar = esCreditoAprobador(roles) || esCreditoAdministrador(roles)
+  const puedeAprobar = puedeAprobarCreditoUi(roles)
 
   const [buscar, setBuscar] = useState('')
   const buscarResuelto = useMemo(() => resolveAprobarBuscar(buscar), [buscar])
@@ -417,7 +414,7 @@ export function CreditoAprobarPage() {
           type="warning"
           showIcon
           style={{ marginBottom: 16 }}
-          message="Tu usuario puede consultar esta bandeja, pero solo APROBADOR o ADMINISTRADOR puede aprobar o rechazar."
+          message="Tu usuario puede consultar esta bandeja, pero solo APROBADOR, ENCARGADO de sede o ADMINISTRADOR puede aprobar o rechazar."
         />
       ) : null}
 

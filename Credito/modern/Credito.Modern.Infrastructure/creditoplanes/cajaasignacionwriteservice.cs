@@ -303,7 +303,7 @@ public sealed class CajaAsignacionWriteService(IOptions<SqlDatabaseOptions> opti
             }
 
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-            return (null, new AsignarCajaResponse(cajaDiarioId, esCajaChica));
+            return (null, new AsignarCajaResponse(cajaDiarioId, esCajaChica, cajaId));
         }
         catch
         {

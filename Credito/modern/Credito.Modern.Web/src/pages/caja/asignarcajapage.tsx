@@ -62,8 +62,10 @@ export function AsignarCajaPage() {
       )}
 
       <Paragraph type="secondary" style={{ marginTop: 16 }}>
-        Tras asignar permanece en <Link to="/caja/saldos">Saldos caja</Link>. La caja
-        diario del cajero se abre en <Link to="/caja/diario">Caja diario</Link>.
+        El saldo inicial es solo <strong>efectivo</strong> (puede ser 0). Si el fondeo
+        llegó en BCP/Yape/etc., agregue una dotación digital en el formulario o, con la
+        caja ya abierta, use <Link to="/tesoreria/boveda">Bóveda → A caja</Link> eligiendo
+        el medio. Tras asignar vuelve a <Link to="/caja/saldos">Saldos caja</Link>.
       </Paragraph>
     </CredixPage>
   )
