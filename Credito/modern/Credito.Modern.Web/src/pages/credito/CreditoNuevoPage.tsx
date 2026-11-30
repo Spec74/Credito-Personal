@@ -38,10 +38,7 @@ import {
   labelClienteFicha,
   withSearchParam,
 } from '../../utils/internalReturnTo'
-import {
-  esCreditoAdministrador,
-  puedeAprobarCreditoUi,
-} from '../../utils/creditoOperacionPermisos'
+import { puedeAprobarCreditoUi } from '../../utils/creditoOperacionPermisos'
 import { esObservacionReprogramacion } from '../../utils/creditoEstados'
 import type { SimuladorCreditoCuota } from '../../types/api'
 import '../../styles/credito-prendario-nuevo.css'
