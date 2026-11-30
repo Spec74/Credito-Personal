@@ -10,5 +10,6 @@ public interface IEntradaSalidaCajaDiarioWriteService
         string descripcion,
         int usuarioId,
         int tipoPagoId,
+        string? fechaPagoTransferencia = null,
         CancellationToken cancellationToken = default);
 }

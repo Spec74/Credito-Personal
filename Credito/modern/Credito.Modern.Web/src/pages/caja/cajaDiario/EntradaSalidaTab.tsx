@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
+  Alert,
   Button,
   Form,
   Input,
@@ -16,15 +17,32 @@ import {
 import { useEsCentral } from '../../../hooks/useEsCentral'
 import { useMediosPagoOperativos } from '../../../hooks/useMediosPagoOperativos'
 import { ClienteBuscarAutoComplete } from '../../../components/caja/ClienteBuscarAutoComplete'
+import { CobroMedioInstrucciones } from '../../../components/caja/CobroMedioInstrucciones'
+import { TipoPagoChips } from '../../../components/caja/TipoPagoChips'
 import { CajaModal } from '../../../components/caja/CajaModal'
 import { cajaConfirm } from '../../../components/caja/cajaConfirm'
 import type { TipoOperacionListItem } from '../../../types/api'
+import { toLegacyFechaTransferencia } from '../../../utils/formatFecha'
+import { esTipoPagoDigital } from '../../../utils/tipoPago'
 import { FIELD_MAX, glosaRules, moneyRequired } from '../../../validation/formRules'
+import {
+  FechaHoraDigitalField,
+  nowDatetimeLocal,
+} from '../components/FechaHoraDigitalField'
 import { cajaToastError, cajaToastSuccess } from './cajaFeedback'
 import type { CajaSession } from './types'
 import { errMsg } from './types'
 
 const { Paragraph } = Typography
+
+type EsFormValues = {
+  personaId: number
+  tipoOperacionId: number
+  importe: number
+  descripcion?: string
+  tipoPagoId: number
+  fechaPagoTransferencia?: string
+}
 
 export function EntradaSalidaTab({
   ctx,
@@ -34,17 +52,11 @@ export function EntradaSalidaTab({
   onChanged: () => void
 }) {
   const { esCentral } = useEsCentral()
-  const [form] = Form.useForm()
+  const [form] = Form.useForm<EsFormValues>()
   const [clienteLabel, setClienteLabel] = useState('')
   const [claveModalOpen, setClaveModalOpen] = useState(false)
   const [claveAdmin, setClaveAdmin] = useState('')
-  const [pendingValues, setPendingValues] = useState<{
-    personaId: number
-    tipoOperacionId: number
-    importe: number
-    descripcion?: string
-    tipoPagoId: number
-  } | null>(null)
+  const [pendingValues, setPendingValues] = useState<EsFormValues | null>(null)
   const tiposQuery = useQuery({
     queryKey: ['tipo-operaciones'],
     queryFn: fetchTipoOperaciones,
@@ -59,13 +71,7 @@ export function EntradaSalidaTab({
   const tiposCaja = (tiposQuery.data ?? []).filter((t) => t.indCajaDiario)
 
   const guardar = useMutation({
-    mutationFn: (values: {
-      personaId: number
-      tipoOperacionId: number
-      importe: number
-      descripcion?: string
-      tipoPagoId: number
-    }) =>
+    mutationFn: (values: EsFormValues) =>
       entradaSalidaCajaDiario({
         oficinaId: ctx.oficinaId,
         cajaDiarioId: ctx.cajaDiarioId,
@@ -74,10 +80,18 @@ export function EntradaSalidaTab({
         importe: values.importe,
         descripcion: values.descripcion ?? null,
         tipoPagoId: values.tipoPagoId,
+        fechaPagoTransferencia: esTipoPagoDigital(values.tipoPagoId)
+          ? toLegacyFechaTransferencia(values.fechaPagoTransferencia) ??
+            values.fechaPagoTransferencia
+          : undefined,
       }),
     onSuccess: (r) => {
       cajaToastSuccess(`Registrado (código ${r.resultCode})`, 'caja-es')
       form.resetFields()
+      form.setFieldsValue({
+        tipoPagoId: 1,
+        fechaPagoTransferencia: nowDatetimeLocal(),
+      })
       setClienteLabel('')
       onChanged()
     },
@@ -85,37 +99,56 @@ export function EntradaSalidaTab({
   })
 
   const tipoSel = Form.useWatch('tipoOperacionId', form)
+  const tipoPagoWatch = Form.useWatch('tipoPagoId', form) ?? 1
+  const fechaWatch = Form.useWatch('fechaPagoTransferencia', form) ?? ''
   const tipoOp = tiposCaja.find((t) => t.tipoOperacionId === tipoSel)
   const esEgreso = tipoOp != null && !tipoOp.indEntrada
+  const digital = esTipoPagoDigital(tipoPagoWatch)
+
+  const ejecutarGuardar = (v: EsFormValues) => {
+    if (digital && !String(v.fechaPagoTransferencia ?? '').trim()) {
+      cajaToastError('Indique fecha y hora del voucher / transferencia.')
+      return
+    }
+    if (esEgreso) {
+      setPendingValues(v)
+      setClaveModalOpen(true)
+      return
+    }
+    guardar.mutate(v)
+  }
 
   return (
     <div className="caja-diario-entrada-salida">
       {esEgreso ? (
         <div className="caja-diario-entrada-salida-hint is-warning" role="note">
           <Paragraph type="warning" style={{ margin: 0 }}>
-            Los egresos requieren clave de administrador.
+            Los egresos requieren clave de administrador. El importe actualiza el
+            saldo de la caja; al transferir/cerrar a bóveda se mueve por medio.
           </Paragraph>
         </div>
-      ) : null}
+      ) : (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 12 }}
+          message="Ingresos y egresos tipados actualizan MovimientoCaja y el saldo diario. Medios digitales quedan pendientes de verificación del encargado."
+        />
+      )}
 
       <Form
         className="caja-diario-entrada-salida-form"
         form={form}
         layout="vertical"
-        initialValues={{ tipoPagoId: 1 }}
+        initialValues={{
+          tipoPagoId: 1,
+          fechaPagoTransferencia: nowDatetimeLocal(),
+        }}
         onFinish={(v) => {
-          const ejecutar = () => {
-            if (esEgreso) {
-              setPendingValues(v)
-              setClaveModalOpen(true)
-              return
-            }
-            guardar.mutate(v)
-          }
           cajaConfirm({
             title: 'Confirmar operación',
             content: '¿Confirmar para realizar esta operación en caja?',
-            onOk: ejecutar,
+            onOk: () => ejecutarGuardar(v),
           })
         }}
       >
@@ -145,7 +178,7 @@ export function EntradaSalidaTab({
           <Form.Item
             name="tipoOperacionId"
             label="Tipo operación"
-            rules={[{ required: true }]}
+            rules={[{ required: true, message: 'Seleccione el tipo' }]}
           >
             <Select
               loading={tiposQuery.isLoading}
@@ -155,24 +188,57 @@ export function EntradaSalidaTab({
               }))}
               showSearch
               optionFilterProp="label"
+              placeholder="Seleccione…"
             />
           </Form.Item>
           <Form.Item name="importe" label="Importe" rules={moneyRequired()}>
-            <InputNumber style={{ width: '100%' }} min={0.01} step={0.01} precision={2} />
-          </Form.Item>
-          <Form.Item
-            name="tipoPagoId"
-            label="Tipo pago"
-            rules={[{ required: true }]}
-          >
-            <Select
-              loading={mediosLoading}
-              options={tipoPagoOptions}
-              showSearch
-              optionFilterProp="label"
-              placeholder="Tipo de pago"
+            <InputNumber
+              style={{ width: '100%' }}
+              min={0.01}
+              step={0.01}
+              precision={2}
             />
           </Form.Item>
+          <Form.Item name="tipoPagoId" hidden rules={[{ required: true }]}>
+            <InputNumber />
+          </Form.Item>
+          <Form.Item
+            className="caja-diario-es-grid__full"
+            label="Tipo pago"
+            required
+          >
+            <TipoPagoChips
+              value={tipoPagoWatch}
+              options={tipoPagoOptions}
+              onChange={(id) => form.setFieldValue('tipoPagoId', id)}
+              disabled={mediosLoading || guardar.isPending}
+              wrap
+            />
+          </Form.Item>
+          {digital ? (
+            <>
+              <Form.Item name="fechaPagoTransferencia" hidden>
+                <Input />
+              </Form.Item>
+              <Form.Item
+                className="caja-diario-es-grid__full"
+                label="Fecha/hora voucher"
+                required
+              >
+                <FechaHoraDigitalField
+                  value={fechaWatch}
+                  onChange={(next) =>
+                    form.setFieldValue('fechaPagoTransferencia', next)
+                  }
+                />
+              </Form.Item>
+            </>
+          ) : null}
+          {digital ? (
+            <div className="caja-diario-es-grid__full">
+              <CobroMedioInstrucciones tipoPagoId={tipoPagoWatch} />
+            </div>
+          ) : null}
           <Form.Item
             className="caja-diario-es-grid__full"
             name="descripcion"

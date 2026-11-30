@@ -78,6 +78,8 @@ public sealed class CajaAsignacionReadService(IOptions<SqlDatabaseOptions> optio
             return new MontoBovedaAsignacionResponse(0m, usarTemporal, Array.Empty<BovedaMedioDisponibleItemDto>());
         }
 
+        // Nombres desde ValorTabla (catálogo FE refuerza etiquetas). Sin join a
+        // OficinaMedioPago: evita filas duplicadas por variantes OFI.
         const string mediosSql = """
             DECLARE @HayCuentas bit = CASE
                 WHEN EXISTS (SELECT 1 FROM CREDITO.BovedaCuenta WHERE BovedaId = @BovedaId)
@@ -85,9 +87,8 @@ public sealed class CajaAsignacionReadService(IOptions<SqlDatabaseOptions> optio
 
             ;WITH Saldos AS (
                 SELECT
-                    vt.ItemId AS TipoPagoId,
+                    CAST(vt.ItemId AS smallint) AS TipoPagoId,
                     COALESCE(
-                        NULLIF(LTRIM(RTRIM(omp.Nombre)), N''),
                         NULLIF(LTRIM(RTRIM(vt.Denominacion)), N''),
                         CONCAT(N'Tipo ', vt.ItemId)) AS Nombre,
                     CAST(ROUND(
@@ -108,10 +109,6 @@ public sealed class CajaAsignacionReadService(IOptions<SqlDatabaseOptions> optio
                               AND m.TipoPagoId = vt.ItemId), 0)
                     , 2) AS decimal(16, 2)) AS Monto
                 FROM MAESTRO.ValorTabla AS vt
-                LEFT JOIN CREDITO.OficinaMedioPago AS omp
-                    ON omp.OficinaId = @OficinaId
-                   AND omp.TipoPagoId = vt.ItemId
-                   AND omp.Activo = CAST(1 AS bit)
                 WHERE vt.TablaId = 13
                   AND vt.ItemId > 0
                   AND vt.ItemId NOT BETWEEN 6 AND 8
@@ -127,7 +124,7 @@ public sealed class CajaAsignacionReadService(IOptions<SqlDatabaseOptions> optio
             .QueryAsync<BovedaMedioDisponibleItemDto>(
                 new CommandDefinition(
                     mediosSql,
-                    new { BovedaId = bovedaId.Value, OficinaId = oficinaId },
+                    new { BovedaId = bovedaId.Value },
                     cancellationToken: cancellationToken))
             .ConfigureAwait(false)).ToList();
 

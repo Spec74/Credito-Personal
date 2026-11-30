@@ -332,11 +332,18 @@ export function pagarCuentaPorCobrar(body: {
   cajaDiarioId: number
   ordenVentaId: number
   cuentaxCobrarId: number
+  /** Medio de la oficina (1 = efectivo). Digitales: Yape/Plin/BCP… */
+  tipoPagoId?: number
+  /** Obligatoria si el medio es digital. */
+  fechaPagoTransferencia?: string | null
 }): Promise<PagoCajaResult> {
   return apiFetch<PagoCajaResult>('/credito/pagar-cuenta-por-cobrar', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify({
+      tipoPagoId: 1,
+      ...body,
+    }),
   })
 }
 
@@ -373,6 +380,8 @@ export function entradaSalidaCajaDiario(body: {
   importe: number
   descripcion: string | null
   tipoPagoId: number
+  /** Obligatoria si el medio es digital (entra a Verificar pagos). */
+  fechaPagoTransferencia?: string | null
 }): Promise<{ resultCode: number }> {
   return apiFetch('/credito/entrada-salida-caja-diario', {
     method: 'POST',

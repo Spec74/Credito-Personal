@@ -55,6 +55,7 @@ import {
 import { hasMenuRouteAccess } from '../../utils/menuRouteAccess'
 import { puedeAsignarCajaUi, puedeCobroBloqueUi } from '../../utils/cajaSaldosPermisos'
 import { puedeGestionarSedeUi, puedePublicarAvisos } from '../../utils/creditoOperacionPermisos'
+import { useMobileNavGestures } from './useMobileNavGestures'
 
 const { Text } = Typography
 
@@ -268,6 +269,19 @@ export function AppShell() {
     }
   }, [isMobile])
 
+  const openMobileNav = useCallback(() => {
+    if (isMobile) {
+      setMobileNavOpen(true)
+    }
+  }, [isMobile])
+
+  useMobileNavGestures({
+    enabled: isMobile,
+    open: mobileNavOpen,
+    onOpen: openMobileNav,
+    onClose: closeMobileNav,
+  })
+
   const navigateMenuItem = (item: (typeof navigationMenuData)[number]) => {
     const spa = menuItemRuta(item)
     if (spa) {
@@ -431,7 +445,8 @@ export function AppShell() {
           title={branding.companyName}
           placement="left"
           open={isMobile && mobileNavOpen}
-          onClose={() => setMobileNavOpen(false)}
+          onClose={closeMobileNav}
+          maskClosable
           width={Math.min(300, typeof window !== 'undefined' ? window.innerWidth * 0.88 : 300)}
           className="app-shell-drawer"
           rootClassName="app-shell-drawer-root"

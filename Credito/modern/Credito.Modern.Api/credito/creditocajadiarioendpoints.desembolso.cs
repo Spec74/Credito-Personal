@@ -393,6 +393,11 @@ internal static partial class CreditoCajaDiarioEndpoints
                     if (medioError is not null)
                         return medioError;
 
+                    var fechaEsErr = ProblemResults.IfInvalid(
+                        TipoPagoRules.RequireDigitalFecha(tipoPagoEs, body.FechaPagoTransferencia));
+                    if (fechaEsErr is not null)
+                        return fechaEsErr;
+
                     var usuarioError = CajaCreditoWriteGuards.ValidateJwtUsuario(httpContext, out var usuarioId);
                     if (usuarioError is not null)
                     {
@@ -415,7 +420,7 @@ internal static partial class CreditoCajaDiarioEndpoints
                             body.TipoOperacionId,
                             body.Importe,
                             body.Descripcion,
-                            body.TipoPagoId,
+                            tipoPagoEs,
                             entradaSalidaRead,
                             ct).ConfigureAwait(false);
                         if (preError is not null)
@@ -431,7 +436,8 @@ internal static partial class CreditoCajaDiarioEndpoints
                                 body.Importe,
                                 body.Descripcion!.Trim(),
                                 usuarioId,
-                                body.TipoPagoId,
+                                tipoPagoEs,
+                                body.FechaPagoTransferencia,
                                 ct)
                             .ConfigureAwait(false);
 
@@ -585,6 +591,8 @@ internal static partial class CreditoCajaDiarioEndpoints
                     ICuentaPorCobrarPagoWriteService cuentaPorCobrarPagoWrite,
                     ICajaDiarioOficinaReadService cajaDiarioOficina,
                     IEntradaSalidaCajaDiarioReadService entradaSalidaRead,
+                    IOficinaMedioPagoService mediosPago,
+                    IOficinaReadService oficinas,
                     ILoggerFactory loggerFactory,
                     IHostEnvironment env,
                     CancellationToken ct) =>
@@ -616,6 +624,22 @@ internal static partial class CreditoCajaDiarioEndpoints
                     {
                         return oficinaError;
                     }
+
+                    var (sesionTipoCxc, sesionTipoCxcErr) = await SesionOficina
+                        .ResolverAsync(httpContext, oficinas, null, ct)
+                        .ConfigureAwait(false);
+                    if (sesionTipoCxcErr is not null)
+                        return sesionTipoCxcErr;
+
+                    var tipoPagoCxc = body.TipoPagoId < 1 ? 1 : body.TipoPagoId;
+                    var medioCxcError = ProblemResults.IfInvalid(
+                        TipoPagoRules.RequireCobroPermitido(tipoPagoCxc, sesionTipoCxc!.EsCentral)
+                        ?? TipoPagoRules.RequireDigitalFecha(tipoPagoCxc, body.FechaPagoTransferencia)
+                        ?? await mediosPago
+                            .ValidateMedioActivoAsync(body.OficinaId, tipoPagoCxc, ct)
+                            .ConfigureAwait(false));
+                    if (medioCxcError is not null)
+                        return medioCxcError;
 
                     var usuarioError = CajaCreditoWriteGuards.ValidateJwtUsuario(httpContext, out var usuarioId);
                     if (usuarioError is not null)
@@ -654,7 +678,14 @@ internal static partial class CreditoCajaDiarioEndpoints
                         }
 
                         var response = await cuentaPorCobrarPagoWrite
-                            .PagarAsync(body.OrdenVentaId, body.CuentaxCobrarId, body.CajaDiarioId, usuarioId, ct)
+                            .PagarAsync(
+                                body.OrdenVentaId,
+                                body.CuentaxCobrarId,
+                                body.CajaDiarioId,
+                                usuarioId,
+                                tipoPagoCxc,
+                                body.FechaPagoTransferencia,
+                                ct)
                             .ConfigureAwait(false);
 
                         var resultError = CajaCreditoWriteGuards.MapPagoResult(response);
@@ -695,7 +726,7 @@ internal static partial class CreditoCajaDiarioEndpoints
                 })
             .WithName("CreditoPagarCuentaxCobrar")
             .WithSummary(
-                "Escritura: CREDITO.usp_PagarCuentaxCobrar. Paridad CajaDiarioBL.RealizarPagarCuentaxCobrar. cuentaxCobrarId=0 = orden venta CON.")
+                "Escritura: CREDITO.usp_PagarCuentaxCobrar + tipado de medio (OficinaMedioPago). Digital exige fecha y entra a Verificar pagos. cuentaxCobrarId=0 = orden CON.")
             .WithTags("credito")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolOperador)
             .Produces<PagoCajaResultResponse>(StatusCodes.Status200OK, "application/json")

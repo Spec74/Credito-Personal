@@ -7,5 +7,7 @@ public interface ICuentaPorCobrarPagoWriteService
         int cuentaxCobrarId,
         int cajaDiarioId,
         int usuarioId,
+        int tipoPagoId = 1,
+        string? fechaPagoTransferencia = null,
         CancellationToken cancellationToken = default);
 }

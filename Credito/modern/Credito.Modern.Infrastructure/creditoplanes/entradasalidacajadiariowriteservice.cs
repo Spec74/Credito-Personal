@@ -19,6 +19,7 @@ public sealed class EntradaSalidaCajaDiarioWriteService(IOptions<SqlDatabaseOpti
         string descripcion,
         int usuarioId,
         int tipoPagoId,
+        string? fechaPagoTransferencia = null,
         CancellationToken cancellationToken = default)
     {
         if (cajaDiarioId < 1)
@@ -49,6 +50,12 @@ public sealed class EntradaSalidaCajaDiarioWriteService(IOptions<SqlDatabaseOpti
         if (usuarioId < 1)
         {
             throw new ArgumentOutOfRangeException(nameof(usuarioId), "usuarioId debe ser >= 1.");
+        }
+
+        var fechaErr = TipoPagoRules.RequireDigitalFecha(tipoPagoId, fechaPagoTransferencia);
+        if (fechaErr is not null)
+        {
+            throw new ArgumentOutOfRangeException(nameof(fechaPagoTransferencia), fechaErr);
         }
 
         if (string.IsNullOrWhiteSpace(_connectionString))
@@ -84,6 +91,56 @@ public sealed class EntradaSalidaCajaDiarioWriteService(IOptions<SqlDatabaseOpti
                 cancellationToken: cancellationToken);
             await connection.ExecuteAsync(command).ConfigureAwait(false);
             var resultCode = dynamicParams.Get<int>("ReturnValue");
+
+            // SP no devuelve MovimientoCajaId: localizamos el último de esta caja/usuario en la misma tran.
+            if (TipoPagoRules.IsDigital(tipoPagoId))
+            {
+                var movId = await connection.ExecuteScalarAsync<int?>(
+                    new CommandDefinition(
+                        """
+                        SELECT TOP (1) MovimientoCajaId
+                        FROM CREDITO.MovimientoCaja WITH (UPDLOCK, HOLDLOCK)
+                        WHERE CajaDiarioId = @CajaDiarioId
+                          AND UsuarioRegId = @UsuarioId
+                          AND Estado = CAST(1 AS bit)
+                          AND TipoPagoId = @TipoPagoId
+                          AND ImportePago = @Importe
+                        ORDER BY MovimientoCajaId DESC;
+                        """,
+                        new
+                        {
+                            CajaDiarioId = cajaDiarioId,
+                            UsuarioId = usuarioId,
+                            TipoPagoId = tipoPagoId,
+                            Importe = importe,
+                        },
+                        transaction: transaction,
+                        cancellationToken: cancellationToken)).ConfigureAwait(false);
+
+                if (movId is > 0)
+                {
+                    var stamp = (fechaPagoTransferencia ?? string.Empty).Trim();
+                    await connection.ExecuteAsync(
+                        new CommandDefinition(
+                            """
+                            IF NOT EXISTS (
+                                SELECT 1 FROM CREDITO.MovimientoCajaExtension
+                                WHERE MovimientoCajaId = @MovimientoCajaId
+                            )
+                            INSERT INTO CREDITO.MovimientoCajaExtension
+                                (MovimientoCajaId, FechaTransferencia, IndTransferenciaVerificada)
+                            VALUES (@MovimientoCajaId, @FechaTransferencia, 0);
+                            """,
+                            new
+                            {
+                                MovimientoCajaId = movId.Value,
+                                FechaTransferencia = stamp,
+                            },
+                            transaction: transaction,
+                            cancellationToken: cancellationToken)).ConfigureAwait(false);
+                }
+            }
+
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             return new EntradaSalidaCajaDiarioResponse(resultCode);
         }

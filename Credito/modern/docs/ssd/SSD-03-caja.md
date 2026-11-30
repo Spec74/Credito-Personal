@@ -77,6 +77,8 @@ El C# no recalcula `TotalPago` ni saldos de cuota.
 | `POST verificar-pago-transferencia` | Encargado/Admin | Verificar transferencia |
 | `GET monto-boveda-asignacion` | CreditoUser | Efectivo + `medios[]` para asignar |
 | `POST asignar-caja` | `CreditoNoLecturaSaldo` | Abre caja; SI efectivo; dotación digital en SPA vía `transferir-boveda-caja` |
+| `POST pagar-cuenta-por-cobrar` | Operador | GAD/CxC con `tipoPagoId` + fecha digital |
+| `POST entrada-salida-caja-diario` | Operador | E/S tipado; digital → extensión / verificar |
 | `POST …/conciliar-pagos-yape`, `POST …/conciliar-pagos-plin` | Encargado/Admin | Verificar: Excel Yape (TE PAGÓ) / capturas Plin OCR |
 | `GET saldos-caja-diario*`, cierre masivo / asignar | Según rol / `LECTURA_SALDO` | `/caja/saldos`, `/caja/asignar` |
 | Caja chica E/S, rendición, `cerrar-caja-chica-diario`, transferir bóveda | Operador | `/caja/chica` |
