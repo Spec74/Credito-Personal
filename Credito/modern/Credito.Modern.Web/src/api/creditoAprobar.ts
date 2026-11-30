@@ -62,15 +62,16 @@ export function fetchCreditosPorAprobar(
   )
 }
 
+/** Aprobación única PEN/AP1 → APR (listo para desembolso). */
 export function aprobarCredito(
   oficinaId: number,
   creditoId: number,
-  opcion: 0 | 1,
 ): Promise<CreditoCicloOperacionResult> {
   return apiFetch<CreditoCicloOperacionResult>('/credito/aprobar-credito', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ oficinaId, creditoId, opcion }),
+    // opcion=1 compat API; el servidor aprueba a APR en un solo paso.
+    body: JSON.stringify({ oficinaId, creditoId, opcion: 1 }),
   })
 }
 

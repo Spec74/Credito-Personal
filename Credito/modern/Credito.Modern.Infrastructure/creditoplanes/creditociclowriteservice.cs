@@ -11,16 +11,96 @@ public sealed class CreditoCicloWriteService(IOptions<SqlDatabaseOptions> option
 {
     private readonly string _connectionString = options.Value.ConnectionString;
 
-    public Task<CreditoCicloOperacionResponse> AprobarAsync(
+    /// <summary>
+    /// Aprobación única: PEN o AP1 → APR (listo para desembolso).
+    /// <paramref name="opcion"/> se ignora (compat JSON); siempre se ejecuta la vía definitiva
+    /// (<c>usp_Credito_Upd</c> opcion=1). Si venía en PEN, se registra antes Nivel 1 (auditoría)
+    /// en la misma transacción.
+    /// </summary>
+    public async Task<CreditoCicloOperacionResponse> AprobarAsync(
         int creditoId,
         int opcion,
         int usuarioId,
-        CancellationToken cancellationToken = default) =>
-        ExecuteProcAsync(
-            "CREDITO.usp_Credito_Upd",
-            new { Opcion = opcion, CreditoId = creditoId, UsuarioId = usuarioId },
-            creditoId,
-            cancellationToken);
+        CancellationToken cancellationToken = default)
+    {
+        _ = opcion; // legado 0/1; producto = un solo paso a APR
+
+        if (creditoId < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(creditoId), "creditoId debe ser >= 1.");
+        }
+
+        if (usuarioId < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(usuarioId), "usuarioId debe ser >= 1.");
+        }
+
+        if (string.IsNullOrWhiteSpace(_connectionString))
+        {
+            throw new InvalidOperationException(
+                "Configure CreditoDatabase:ConnectionString (appsettings, variables de entorno o dotnet user-secrets).");
+        }
+
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var transaction = (SqlTransaction)await connection
+            .BeginTransactionAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        try
+        {
+            var estado = await connection.ExecuteScalarAsync<string>(
+                new CommandDefinition(
+                    """
+                    SELECT Estado
+                    FROM CREDITO.Credito WITH (UPDLOCK, HOLDLOCK)
+                    WHERE CreditoId = @CreditoId;
+                    """,
+                    new { CreditoId = creditoId },
+                    transaction: transaction,
+                    cancellationToken: cancellationToken)).ConfigureAwait(false);
+
+            if (string.IsNullOrWhiteSpace(estado))
+            {
+                throw new InvalidOperationException("No existe el crédito indicado.");
+            }
+
+            var est = estado.Trim().ToUpperInvariant();
+            if (est is not ("PEN" or "AP1"))
+            {
+                throw new InvalidOperationException(
+                    $"Solo se aprueban créditos en PEN o AP1. Estado actual: {est}.");
+            }
+
+            // Auditoría Nivel 1 si aún no pasó por AP1 (misma persona, un clic).
+            if (est == "PEN")
+            {
+                await connection.ExecuteAsync(
+                    new CommandDefinition(
+                        "CREDITO.usp_Credito_Upd",
+                        new { Opcion = 0, CreditoId = creditoId, UsuarioId = usuarioId },
+                        transaction: transaction,
+                        commandType: CommandType.StoredProcedure,
+                        cancellationToken: cancellationToken)).ConfigureAwait(false);
+            }
+
+            await connection.ExecuteAsync(
+                new CommandDefinition(
+                    "CREDITO.usp_Credito_Upd",
+                    new { Opcion = 1, CreditoId = creditoId, UsuarioId = usuarioId },
+                    transaction: transaction,
+                    commandType: CommandType.StoredProcedure,
+                    cancellationToken: cancellationToken)).ConfigureAwait(false);
+
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            return new CreditoCicloOperacionResponse(creditoId);
+        }
+        catch
+        {
+            await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
+            throw;
+        }
+    }
 
     public Task<CreditoCicloOperacionResponse> AnularAsync(
         int creditoId,

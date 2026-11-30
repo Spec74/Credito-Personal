@@ -35,16 +35,29 @@ efectivo-céntricos). No hay embudo automático al asignar.
 creía que no podía abrir; el camino correcto es abrir + dotar el medio, no
 forzar Entre medios BCP→efectivo.
 
+### 2026-11-30 — Aprobación única (PEN/AP1 → APR)
+
+**Qué hay:** un solo clic **Aprobar** deja el crédito en **APR** (listo para
+desembolso). API `AprobarAsync` valida PEN|AP1; si es PEN registra Nivel 1 y
+luego ejecuta `usp_Credito_Upd` opcion=1 en la misma transacción. Créditos
+legacy en AP1 también aprueban en un paso. UI sin «1ª/2ª».
+
+**Qué no hay:** segundo paso obligatorio para el operador. El estado AP1 sigue
+existiendo solo como residuo histórico en bandeja hasta aprobar/rechazar.
+
+**Por qué:** el doble paso incomodaba (mismo rol ya unificado APROBADOR/
+ENCARGADO); el SP definitivo ya no exigía estar en AP1.
+
 ### 2026-11-30 — Encargado de sede aprueba créditos (personal y prendario)
 
 **Qué hay:** política `CreditoRolAprobarCredito` / `HasAprobarCredito` =
 `APROBADOR` **o** `ENCARGADO` **o** admin. Aplica a `POST aprobar-credito` y
 `POST rechazar-credito`. SPA: `puedeAprobarCreditoUi`. Listado sigue filtrando
 `OficinaId` JWT (Central y sucursales independientes). Flujo: analista genera
-(`usp_Credito_Ins` → PEN) → encargado/aprobador 1ª (AP1) → 2ª (APR).
+(`usp_Credito_Ins` → PEN) → encargado/aprobador **aprueba una vez** → APR.
 
 **Qué no hay:** ENCARGADO no gana anular/prorrogar/cambiar analista (siguen
-APROBADOR|ADMIN). No se salta el doble paso PEN→AP1→APR.
+APROBADOR|ADMIN).
 
 **Por qué:** el menú plantilla del encargado ya incluía APROBACION, pero la
 API/UI solo dejaban APROBADOR/ADMIN: veía la bandeja y no podía actuar.

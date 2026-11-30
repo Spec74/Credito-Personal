@@ -14,7 +14,7 @@ En la práctica casi nadie tiene **un solo** rol. El sistema combina **capacidad
 |-------------------|---------------------|------------|
 | **Gestor / Analista** | `ANALISTA` (+ a veces `CAJA`) | Originación, clientes, consulta, prendario, tareas de su sede |
 | **Cajero** | `CAJA` (+ a veces `ANALISTA`) | Caja diario, cobros, tickets. La caja física «CAJA CENTRAL» es del maestro, no un rol |
-| **Aprobador** | `APROBADOR` (legacy `APROBADOR 1` / `2` migrados) | Aprueba / rechaza; pasos PEN→AP1→APR son del crédito, no dos roles |
+| **Aprobador** | `APROBADOR` (legacy `APROBADOR 1` / `2` migrados) | Aprueba / rechaza en un paso (PEN→APR); mismo poder que ENCARGADO en su sede |
 | **Encargado de sede** | `ENCARGADO` (plantilla menús de sede) | Todos los módulos operativos de **su** oficina: usuarios, cajas, medios, bóveda, crédito, cobros, informes de sede. **No** edita Roles globales ni alta sucursales; **no** asigna `ADMINISTRADOR` |
 | **Administrador de red** | `ADMINISTRADOR` en Central (`IndPrincipal`) | Control de la red (Central + sucursales): dashboard, cierre gerencial, morosidad, reportes y soporte R/W. En Central puede ir junto a `ENCARGADO` si también opera bóveda |
 | **Solo lectura / reportes** | `LECTURA`, `REPORTE`, `REPORTEPARCIAL`, `LECTURA_SALDO` | Consultar e imprimir, sin mutar |
@@ -144,7 +144,7 @@ Abrir sesión de caja, cobrar cuotas, pagos libres, desembolsos autorizados, emi
 
 ### Qué hace
 
-Revisar solicitudes en **PEN** / **AP1** y aprobar o rechazar (personales y prendarios de **su** oficina). El **ENCARGADO** de sede también puede (misma bandeja).
+Revisar solicitudes en **PEN** (o **AP1** residual) y **aprobar** o rechazar en un paso (personales y prendarios de **su** oficina). El **ENCARGADO** de sede también puede (misma bandeja).
 
 ### Pantallas habituales
 
@@ -178,7 +178,7 @@ Control de efectivo de la oficina: bóveda local / saldos, asignación de cajas,
 
 | Pantalla | Ruta | Para qué |
 |----------|------|----------|
-| Aprobar créditos | `/credito/aprobar` | 1ª (PEN→AP1) y 2ª (→APR) / rechazo |
+| Aprobar créditos | `/credito/aprobar` | Aprobar (PEN/AP1→APR) / rechazo |
 | Saldos caja | `/caja/saldos` | Cierre, conteo, asignar caja |
 | Verificar pagos | `/caja/verificar-pagos` | Conciliar digitales |
 | Bóveda | `/tesoreria/boveda` | Movimientos locales; **Fondeo** (Central) o **A Central** (sucursal); **Ticket** por movimiento (oficina, medio, glosa) |

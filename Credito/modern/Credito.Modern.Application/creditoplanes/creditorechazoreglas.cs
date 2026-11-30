@@ -1,18 +1,19 @@
 namespace Credito.Modern.Application.CreditoPlanes;
 
 /// <summary>
-/// Reglas de rechazo de solicitud (bandeja PEN). No inventa cuotas ni %:
-/// solo decide si se puede borrar la solicitud o hay que anular.
+/// Reglas de rechazo de solicitud (bandeja PEN / AP1 residual).
+/// Solo decide si se puede borrar la solicitud o hay que anular.
 /// </summary>
 public static class CreditoRechazoReglas
 {
     public const string EstadoPendiente = "PEN";
+    public const string EstadoAprobadoParcial = "AP1";
 
     public static string? MensajeSiNoRechazable(string? estado, bool tieneMovimientosFinancieros)
     {
-        if (!EsPendiente(estado))
+        if (!EsPendienteDeAprobacion(estado))
         {
-            return "Solo se puede rechazar un crédito pendiente de aprobación (PEN). Si ya está aprobado o desembolsado, use anular.";
+            return "Solo se puede rechazar un crédito pendiente de aprobación (PEN o AP1). Si ya está aprobado o desembolsado, use anular.";
         }
 
         if (tieneMovimientosFinancieros)
@@ -38,4 +39,11 @@ public static class CreditoRechazoReglas
 
     public static bool EsPendiente(string? estado) =>
         string.Equals(estado?.Trim(), EstadoPendiente, StringComparison.OrdinalIgnoreCase);
+
+    public static bool EsPendienteDeAprobacion(string? estado)
+    {
+        var e = estado?.Trim();
+        return string.Equals(e, EstadoPendiente, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(e, EstadoAprobadoParcial, StringComparison.OrdinalIgnoreCase);
+    }
 }

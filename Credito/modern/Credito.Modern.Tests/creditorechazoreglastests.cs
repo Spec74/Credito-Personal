@@ -8,6 +8,8 @@ public class CreditoRechazoReglasTests
     [InlineData("PEN", false, null)]
     [InlineData("pen", false, null)]
     [InlineData(" PEN ", false, null)]
+    [InlineData("AP1", false, null)]
+    [InlineData("ap1", false, null)]
     public void Pendiente_sin_movimientos_se_puede_rechazar(string estado, bool financieros, string? esperado)
     {
         Assert.Equal(esperado, CreditoRechazoReglas.MensajeSiNoRechazable(estado, financieros));

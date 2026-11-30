@@ -86,19 +86,12 @@ export function CreditoAprobarPage() {
   }
 
   const aprobar = useMutation({
-    mutationFn: ({
-      creditoId,
-      opcion,
-    }: {
-      creditoId: number
-      opcion: 0 | 1
-    }) => aprobarCredito(oficinaId, creditoId, opcion),
-    onSuccess: (_data, vars) => {
-      const listoDesembolso = vars.opcion === 1
+    mutationFn: (creditoId: number) => aprobarCredito(oficinaId, creditoId),
+    onSuccess: () => {
       message.success({
-        content: listoDesembolso ? (
+        content: (
           <span>
-            2ª aprobación lista (APR).{' '}
+            Crédito aprobado (APR).{' '}
             <Button
               type="link"
               size="small"
@@ -108,8 +101,6 @@ export function CreditoAprobarPage() {
               Ir a desembolso
             </Button>
           </span>
-        ) : (
-          '1ª aprobación registrada (AP1). Falta la 2ª aprobación para desembolsar.'
         ),
         duration: 8,
       })
@@ -136,16 +127,12 @@ export function CreditoAprobarPage() {
   })
 
   const confirmarAprobar = useCallback((row: CreditoPorAprobarRow) => {
-    const esSegunda = row.estado === 'AP1'
-    const opcion: 0 | 1 = esSegunda ? 1 : 0
     credixConfirm({
-      title: esSegunda ? '2ª aprobación (APR)' : '1ª aprobación (AP1)',
-      content: esSegunda
-        ? `¿Confirmar 2ª aprobación del crédito ${row.creditoId} (${row.cliente ?? 'cliente'})? Quedará APR y listo para desembolso.`
-        : `¿Registrar 1ª aprobación del crédito ${row.creditoId} (${row.cliente ?? 'cliente'})? Pasará a AP1; luego hace falta la 2ª aprobación.`,
-      okText: esSegunda ? 'Aprobar definitivo' : '1ª aprobación',
+      title: 'Aprobar crédito',
+      content: `¿Aprobar el crédito ${row.creditoId} (${row.cliente ?? 'cliente'})? Quedará APR y listo para desembolso.`,
+      okText: 'Aprobar',
       cancelText: 'Cancelar',
-      onOk: () => aprobar.mutateAsync({ creditoId: row.creditoId, opcion }),
+      onOk: () => aprobar.mutateAsync(row.creditoId),
     })
   }, [aprobar])
 
@@ -277,13 +264,7 @@ export function CreditoAprobarPage() {
             ) : null}
             {puedeAprobar && (row.estado === 'PEN' || row.estado === 'AP1') ? (
               <>
-                <Tooltip
-                  title={
-                    row.estado === 'AP1'
-                      ? '2ª aprobación: deja el crédito en APR para desembolso'
-                      : '1ª aprobación: deja el crédito en AP1'
-                  }
-                >
+                <Tooltip title="Aprobar: deja el crédito en APR listo para desembolso">
                   <Button
                     size="small"
                     type="primary"
@@ -295,7 +276,7 @@ export function CreditoAprobarPage() {
                       confirmarAprobar(row)
                     }}
                   >
-                    {row.estado === 'AP1' ? '2ª aprobación' : '1ª aprobación'}
+                    Aprobar
                   </Button>
                 </Tooltip>
                 <Tooltip title="Rechazar solicitud">
@@ -305,7 +286,7 @@ export function CreditoAprobarPage() {
                     className="credito-aprobacion-actions__btn credito-aprobacion-actions__btn--rechazar"
                     icon={<CloseOutlined />}
                     loading={rechazar.isPending}
-                    disabled={row.estado !== 'PEN'}
+                    disabled={row.estado !== 'PEN' && row.estado !== 'AP1'}
                     onClick={(e) => {
                       e.stopPropagation()
                       confirmarRechazar(row)

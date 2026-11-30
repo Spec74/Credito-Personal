@@ -219,12 +219,13 @@ internal static class CreditoCicloEndpoints
                         return idError;
                     }
 
+                    // Opcion 0|1 = compat JSON; la escritura siempre aprueba a APR en un paso.
                     if (body.Opcion is not (0 or 1))
                     {
                         return TypedResults.Problem(
                             statusCode: StatusCodes.Status400BadRequest,
                             title: "Solicitud inv?lida",
-                            detail: "opcion debe ser 0 (primera aprobaci?n) o 1 (segunda aprobaci?n).");
+                            detail: "opcion debe ser 0 o 1 (compat); la aprobación es única PEN/AP1→APR.");
                     }
 
                     var oficinaError = CajaCreditoWriteGuards.ValidateJwtOficina(httpContext, body.OficinaId);
@@ -292,7 +293,7 @@ internal static class CreditoCicloEndpoints
                 })
             .WithName("CreditoAprobarCredito")
             .WithSummary(
-                "Escritura: CREDITO.usp_Credito_Upd. opcion 0 = 1ª (PEN→AP1); 1 = 2ª (→APR). APROBADOR, ENCARGADO de sede o ADMIN.")
+                "Escritura: aprobación única PEN/AP1→APR (usp_Credito_Upd). APROBADOR, ENCARGADO de sede o ADMIN.")
             .WithTags("credito")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolAprobarCredito)
             .Produces<CreditoCicloOperacionResponse>(StatusCodes.Status200OK, "application/json")

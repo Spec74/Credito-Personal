@@ -77,7 +77,7 @@ export function debeMostrarDashboardAdmin(roles: string[], vista?: string | null
 
 /**
  * APROBADOR unificado (incluye legacy APROBADOR 1 / 2 y alias cortos).
- * Los pasos PEN→AP1→APR son del ciclo del crédito, no niveles de rol.
+ * Aprobación única PEN/AP1→APR (no hay dos niveles de rol ni dos clics).
  */
 export function esCreditoAprobador(roles: string[]): boolean {
   return norm(roles).some((role) => {
@@ -124,7 +124,7 @@ export function esCreditoEncargado(roles: string[]): boolean {
 }
 
 /**
- * Bandeja `/credito/aprobar`: 1ª/2ª aprobación y rechazo.
+ * Bandeja `/credito/aprobar`: aprobación única y rechazo.
  * Paridad API `HasAprobarCredito` — sede JWT (Central o sucursal).
  */
 export function puedeAprobarCreditoUi(roles: string[]): boolean {

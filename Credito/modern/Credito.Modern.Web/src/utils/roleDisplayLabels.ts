@@ -43,7 +43,7 @@ const ROLE_META: Record<string, RoleMeta> = {
   },
   APROBADOR: {
     label: 'Aprobador',
-    hint: 'Bandeja y ciclo de aprobación (misma capacidad que ENCARGADO en su sede). Un solo rol; los pasos PEN→AP1→APR son del crédito.',
+    hint: 'Bandeja de aprobación (misma capacidad que ENCARGADO en su sede). Un solo clic PEN→APR.',
   },
   'APROBADOR 1': {
     label: 'Aprobador (legacy)',

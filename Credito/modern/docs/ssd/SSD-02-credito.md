@@ -13,7 +13,7 @@ Ciclo de vida del crédito personal (no prendario): consultar cartera, **origina
 |-----|-----|
 | Gestor / cajero | Consulta, solicitud, seguimiento, enlace a cobro en caja |
 | Analista | Misma operación de cartera (el prendario es SSD-06) |
-| Aprobador | Bandeja 1.ª / 2.ª (PEN→AP1→APR); sin otros roles operativos solo ve `/credito/aprobar` |
+| Aprobador | Bandeja: aprobar en un paso (PEN/AP1→APR); sin otros roles operativos solo ve `/credito/aprobar` |
 | Encargado de sede | Misma bandeja de aprobación de **su** oficina (personal y prendario) |
 | Administrador | Reprogramar, condonar, parámetros del simulador, bandeja de solicitudes de condonación |
 | Lectura | Consulta e impresos; sin alta ni gestión |
@@ -101,7 +101,7 @@ Archivos: `creditoOperacionPermisos.ts`, `creditoHubFilter.ts`, `CreditoAuthoriz
 - [ ] Simular con `monto <= 0` no llama al SP (lista vacía, paridad MVC).
 - [ ] APROBADOR sin gestor/admin no entra a consulta ni simulador por menú; sí a `/credito/aprobar`.
 - [ ] Tareas de sede A no listan ni buscan créditos de sede B; alta rechaza crédito ajeno.
-- [ ] Aprobar 1.ª / 2.ª y rechazar llaman los mismos `usp_*` que el MVC.
+- [ ] Aprobar (un paso PEN/AP1→APR) y rechazar usan `usp_Credito_Upd` / rechazo; sin segundo clic.
 - [ ] Impresos abren PDF JWT (no MVC RDLC) con plan / estado / movimientos.
 - [ ] Admin condona en ficha; la solicitud previa nace en caja y aparece en `/credito/condonaciones` acotada a la oficina.
 - [ ] LECTURA no crea solicitud ni gestiona.
