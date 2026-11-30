@@ -14,10 +14,12 @@ import {
   esTipoPagoInterbankFamilia,
   esTipoPagoSedeObsoleto,
   esTipoPagoYapeFamilia,
+  esParInteroficinaCompatible,
   mapFondeoDestino,
   mapRemesaOrigen,
   marcaDesdeTipoPagoId,
   medioNombrePorItemId,
+  sugerirMedioDestinoInteroficina,
 } from './tipoPago'
 
 describe('tipoPago multisucursal', () => {
@@ -67,6 +69,27 @@ describe('tipoPago multisucursal', () => {
     expect(mapFondeoDestino(TIPO_PAGO_YAPE_GERENTE)).toBe(TIPO_PAGO_YAPE)
     expect(mapFondeoDestino(TIPO_PAGO_INTERBANK_RENE)).toBe(TIPO_PAGO_INTERBANK)
     expect(mapFondeoDestino(9)).toBe(9)
+  })
+
+  it('par interoficina: mismo id o familia; sugestión editable', () => {
+    expect(esParInteroficinaCompatible(TIPO_PAGO_EFECTIVO, TIPO_PAGO_EFECTIVO)).toBe(true)
+    expect(esParInteroficinaCompatible(TIPO_PAGO_YAPE_GERENTE, TIPO_PAGO_YAPE)).toBe(true)
+    expect(esParInteroficinaCompatible(TIPO_PAGO_YAPE, TIPO_PAGO_YAPE_RENE)).toBe(true)
+    expect(esParInteroficinaCompatible(TIPO_PAGO_YAPE_GERENTE, 4)).toBe(false)
+    expect(
+      sugerirMedioDestinoInteroficina(TIPO_PAGO_YAPE_GERENTE, false, [
+        TIPO_PAGO_YAPE,
+        4,
+        TIPO_PAGO_EFECTIVO,
+      ]),
+    ).toBe(TIPO_PAGO_YAPE)
+    expect(
+      sugerirMedioDestinoInteroficina(TIPO_PAGO_YAPE, true, [
+        TIPO_PAGO_YAPE_GERENTE,
+        TIPO_PAGO_YAPE_RENE,
+        4,
+      ]),
+    ).toBe(TIPO_PAGO_YAPE_GERENTE)
   })
 
   it('catálogo UI: nombres, marcas y filtro de combo', () => {

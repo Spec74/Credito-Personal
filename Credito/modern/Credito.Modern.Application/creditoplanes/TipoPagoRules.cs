@@ -104,6 +104,44 @@ public static class TipoPagoRules
     public static short MapRemesaOrigen(short tipoPagoDestinoCentral) =>
         MapFamiliaGenerica(tipoPagoDestinoCentral);
 
+    /// <summary>
+    /// Par interoficina con tipado explícito: cada lado respeta catálogo de sede.
+    /// Compatibles: mismo id, o misma familia Yape/Interbank (billetera↔genérico).
+    /// </summary>
+    public static string? RequireParInteroficina(
+        int tipoPagoOrigenId,
+        int tipoPagoDestinoId,
+        bool origenEsCentral,
+        bool destinoEsCentral,
+        string origenField = "tipoPagoOrigenId",
+        string destinoField = "tipoPagoDestinoId")
+    {
+        var origenErr = RequireCobroPermitido(tipoPagoOrigenId, origenEsCentral, origenField);
+        if (origenErr is not null)
+            return origenErr;
+
+        var destinoErr = RequireCobroPermitido(tipoPagoDestinoId, destinoEsCentral, destinoField);
+        if (destinoErr is not null)
+            return destinoErr;
+
+        if (tipoPagoOrigenId == tipoPagoDestinoId)
+            return null;
+
+        if (IsYapeFamily(tipoPagoOrigenId) && IsYapeFamily(tipoPagoDestinoId))
+            return null;
+
+        if (IsInterbankFamily(tipoPagoOrigenId) && IsInterbankFamily(tipoPagoDestinoId))
+            return null;
+
+        return $"{destinoField}: el medio destino debe ser el mismo o de la misma familia (Yape/Interbank) que el origen.";
+    }
+
+    /// <summary>Sugerencia de destino al tipar origen (no bloquea otra elección compatible).</summary>
+    public static short SuggestDestinoInteroficina(short tipoPagoOrigenId, bool destinoEsCentral) =>
+        destinoEsCentral
+            ? tipoPagoOrigenId // remesa: si origen es genérico, el caller elige billetera; 1:1 si banco
+            : MapFondeoDestino(tipoPagoOrigenId);
+
     public static string? RequireDigitalFecha(
         int tipoPagoId,
         string? fechaPagoTransferencia,

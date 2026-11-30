@@ -21,5 +21,7 @@ public interface IBovedaWriteService
         int flagAceptar,
         int bovedaMovTempId,
         short tipoPagoId = 1,
+        short tipoPagoOrigenId = 0,
+        short tipoPagoDestinoId = 0,
         CancellationToken cancellationToken = default);
 }

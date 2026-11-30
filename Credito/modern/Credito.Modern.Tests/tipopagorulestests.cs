@@ -66,6 +66,41 @@ public sealed class TipoPagoRulesTests
             TipoPagoRules.MapRemesaOrigen((short)TipoPagoRules.YapeGerente));
     }
 
+    [Fact]
+    public void RequireParInteroficina_MismoMedioOFamilia()
+    {
+        Assert.Null(
+            TipoPagoRules.RequireParInteroficina(
+                TipoPagoRules.Efectivo,
+                TipoPagoRules.Efectivo,
+                origenEsCentral: true,
+                destinoEsCentral: false));
+        Assert.Null(
+            TipoPagoRules.RequireParInteroficina(
+                TipoPagoRules.YapeGerente,
+                TipoPagoRules.Yape,
+                origenEsCentral: true,
+                destinoEsCentral: false));
+        Assert.Null(
+            TipoPagoRules.RequireParInteroficina(
+                TipoPagoRules.Yape,
+                TipoPagoRules.YapeRene,
+                origenEsCentral: false,
+                destinoEsCentral: true));
+        Assert.NotNull(
+            TipoPagoRules.RequireParInteroficina(
+                TipoPagoRules.YapeGerente,
+                Bcp,
+                origenEsCentral: true,
+                destinoEsCentral: false));
+        Assert.NotNull(
+            TipoPagoRules.RequireParInteroficina(
+                TipoPagoRules.Yape,
+                TipoPagoRules.YapeGerente,
+                origenEsCentral: true,
+                destinoEsCentral: false));
+    }
+
     [Theory]
     [InlineData(TipoPagoRules.Efectivo, true)]
     [InlineData(TipoPagoRules.Efectivo, false)]

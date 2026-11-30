@@ -31,10 +31,10 @@ import { moneyGreater } from '../../utils/money'
 import {
   TIPO_PAGO_YAPE,
   TIPO_PAGO_YAPE_GERENTE,
+  esParInteroficinaCompatible,
   esTipoPagoDigital,
-  mapFondeoDestino,
-  mapRemesaOrigen,
   medioNombrePorItemId,
+  sugerirMedioDestinoInteroficina,
 } from '../../utils/tipoPago'
 import {
   FechaHoraDigitalField,
@@ -203,7 +203,7 @@ export function BovedaOperacionesPanel({
   existeTemporal,
   temporalListo,
 }: Props) {
-  const { esCentral, oficinas } = useEsCentral()
+  const { esCentral } = useEsCentral()
   const navGroups = useMemo(() => opsGroups(esCentral), [esCentral])
   const stageCopy = useMemo(() => opsCopy(esCentral), [esCentral])
   const queryClient = useQueryClient()
@@ -245,19 +245,11 @@ export function BovedaOperacionesPanel({
   })
   const tiposBoveda = (tiposQuery.data ?? []).filter((t) => t.indBoveda)
 
-  const centralOficinaId =
-    oficinas.find((o) => o.indPrincipal)?.oficinaId ?? (esCentral ? oficinaId : 0)
   const mediosEnabled = oficinaOk && secondaryReady
   const { options: tipoPagoOptions, isLoading: mediosLoading } =
     useMediosPagoOperativos(oficinaId, {
       esCentral,
       enabled: mediosEnabled,
-    })
-  /** Fondeo/remesa: medios activos de Central (billeteras Gerente/René + bancos). */
-  const { options: tipoPagoOptionsRed, isLoading: mediosRedLoading } =
-    useMediosPagoOperativos(esCentral ? oficinaId : centralOficinaId, {
-      esCentral: true,
-      enabled: mediosEnabled && (esCentral || centralOficinaId > 0),
     })
   /** Analista: no efectivo. Central tipa billeteras 10–13; sucursal tipa genéricos 2/3…. */
   const tipoPagoOptionsAnalista = useMemo(
@@ -304,13 +296,10 @@ export function BovedaOperacionesPanel({
   const needsDestinos = activeTab === 'interoficina'
   const needsCierre = activeTab === 'cierre'
 
-  const medioRedWatch = Form.useWatch('tipoPagoId', fondeoForm)
+  const medioOrigenWatch = Form.useWatch('tipoPagoOrigenId', fondeoForm)
+  const medioDestinoWatch = Form.useWatch('tipoPagoDestinoId', fondeoForm)
+  const bovedaDestinoWatch = Form.useWatch('bovedaDestinoId', fondeoForm)
   const montoRedWatch = Form.useWatch('monto', fondeoForm)
-  const medioRedId =
-    typeof medioRedWatch === 'number' && medioRedWatch > 0 ? medioRedWatch : 1
-  /** Débito local (ledger USP) y crédito destino según dirección. */
-  const tipoPagoDebitoId = esCentral ? medioRedId : mapRemesaOrigen(medioRedId)
-  const tipoPagoCreditoId = esCentral ? mapFondeoDestino(medioRedId) : medioRedId
 
   const cajasQuery = useQuery({
     queryKey: ['cajas-transferencia-boveda', oficinaId],
@@ -323,6 +312,39 @@ export function BovedaOperacionesPanel({
     queryFn: () => fetchBovedasDestinoTransferencia(oficinaId),
     enabled: oficinaOk && needsDestinos,
   })
+
+  const destinoSeleccionado = useMemo(() => {
+    const id = Number(bovedaDestinoWatch)
+    if (!Number.isFinite(id) || id < 1) return undefined
+    return (bovedasDestinoQuery.data ?? []).find((d) => d.bovedaId === id)
+  }, [bovedaDestinoWatch, bovedasDestinoQuery.data])
+
+  const destinoOficinaId = destinoSeleccionado?.oficinaId ?? 0
+  const destinoEsCentral = destinoSeleccionado?.indPrincipal === true
+
+  /** Origen: catálogo de esta sede. Destino: catálogo de la oficina destino. */
+  const { options: tipoPagoOptionsOrigenRed, isLoading: mediosOrigenRedLoading } =
+    useMediosPagoOperativos(oficinaId, {
+      esCentral,
+      enabled: mediosEnabled && needsDestinos,
+    })
+  const { options: tipoPagoOptionsDestinoRed, isLoading: mediosDestinoRedLoading } =
+    useMediosPagoOperativos(destinoOficinaId, {
+      esCentral: destinoEsCentral,
+      enabled:
+        mediosEnabled &&
+        needsDestinos &&
+        destinoOficinaId > 0,
+    })
+
+  const tipoPagoDebitoId =
+    typeof medioOrigenWatch === 'number' && medioOrigenWatch > 0
+      ? medioOrigenWatch
+      : 0
+  const tipoPagoCreditoId =
+    typeof medioDestinoWatch === 'number' && medioDestinoWatch > 0
+      ? medioDestinoWatch
+      : 0
 
   const saldoMedioOrigenQuery = useQuery({
     queryKey: ['boveda-saldo-medio', bovedaId, tipoPagoDebitoId],
@@ -355,6 +377,52 @@ export function BovedaOperacionesPanel({
       fondeoForm.setFieldsValue({ bovedaDestinoId: destinos[0].bovedaId })
     }
   }, [esCentral, needsDestinos, bovedasDestinoQuery.data, fondeoForm])
+
+  // Default origen: efectivo si está; si no, primer medio de la sede.
+  useEffect(() => {
+    if (!needsDestinos || tipoPagoOptionsOrigenRed.length === 0) return
+    const actual = fondeoForm.getFieldValue('tipoPagoOrigenId') as number | undefined
+    const allowed = new Set(tipoPagoOptionsOrigenRed.map((o) => o.value))
+    if (actual != null && allowed.has(actual)) return
+    const preferred =
+      tipoPagoOptionsOrigenRed.find((o) => o.value === 1)?.value ??
+      tipoPagoOptionsOrigenRed[0]?.value
+    if (preferred != null) {
+      fondeoForm.setFieldsValue({ tipoPagoOrigenId: preferred })
+    }
+  }, [needsDestinos, tipoPagoOptionsOrigenRed, fondeoForm])
+
+  // Al cambiar origen o catálogo destino: sugerir par compatible (editable).
+  useEffect(() => {
+    if (!needsDestinos || tipoPagoOptionsDestinoRed.length === 0) return
+    const origen = Number(fondeoForm.getFieldValue('tipoPagoOrigenId'))
+    if (!Number.isFinite(origen) || origen < 1) return
+    const actual = Number(fondeoForm.getFieldValue('tipoPagoDestinoId'))
+    const allowed = tipoPagoOptionsDestinoRed.map((o) => o.value)
+    if (
+      Number.isFinite(actual) &&
+      actual > 0 &&
+      allowed.includes(actual) &&
+      esParInteroficinaCompatible(origen, actual)
+    ) {
+      return
+    }
+    const sugerido = sugerirMedioDestinoInteroficina(
+      origen,
+      destinoEsCentral,
+      allowed,
+    )
+    if (sugerido != null) {
+      fondeoForm.setFieldsValue({ tipoPagoDestinoId: sugerido })
+    }
+  }, [
+    needsDestinos,
+    medioOrigenWatch,
+    tipoPagoOptionsDestinoRed,
+    destinoEsCentral,
+    destinoOficinaId,
+    fondeoForm,
+  ])
 
   const transferenciasPendientesQuery = useQuery({
     queryKey: ['boveda-transferencias-pendientes', bovedaId],
@@ -493,7 +561,7 @@ export function BovedaOperacionesPanel({
     mutationFn: transferirBoveda,
     onSuccess: (r) => {
       fondeoForm.resetFields()
-      fondeoForm.setFieldsValue({ tipoPagoId: 1 })
+      fondeoForm.setFieldsValue({ tipoPagoOrigenId: 1 })
       onOk(`Transferencia (código ${r.resultCode})`)
     },
     onError: (e) => message.error(errMsg(e)),
@@ -510,20 +578,32 @@ export function BovedaOperacionesPanel({
     bovedaDestinoId: number
     monto: number
     glosa: string
-    tipoPagoId?: number
+    tipoPagoOrigenId?: number
+    tipoPagoDestinoId?: number
   }) => {
     const dest = bovedasDestinoQuery.data?.find((d) => d.bovedaId === v.bovedaDestinoId)
-    const medioId = v.tipoPagoId && v.tipoPagoId > 0 ? v.tipoPagoId : 1
+    const debitoId =
+      v.tipoPagoOrigenId && v.tipoPagoOrigenId > 0 ? v.tipoPagoOrigenId : 0
+    const creditoId =
+      v.tipoPagoDestinoId && v.tipoPagoDestinoId > 0 ? v.tipoPagoDestinoId : 0
+    if (debitoId < 1 || creditoId < 1) {
+      message.error('Seleccione medio de origen y de destino.')
+      return
+    }
+    if (!esParInteroficinaCompatible(debitoId, creditoId)) {
+      message.error(
+        'Origen y destino deben ser el mismo medio o de la misma familia (Yape/Interbank).',
+      )
+      return
+    }
     const haciaCentral = !esCentral
-    const debitoId = haciaCentral ? mapRemesaOrigen(medioId) : medioId
-    const creditoId = haciaCentral ? medioId : mapFondeoDestino(medioId)
     const nombreDebito =
       medioNombrePorItemId(debitoId) ??
-      tipoPagoOptionsRed.find((o) => o.value === debitoId)?.label ??
+      tipoPagoOptionsOrigenRed.find((o) => o.value === debitoId)?.label ??
       `Medio #${debitoId}`
     const nombreCredito =
       medioNombrePorItemId(creditoId) ??
-      tipoPagoOptionsRed.find((o) => o.value === creditoId)?.label ??
+      tipoPagoOptionsDestinoRed.find((o) => o.value === creditoId)?.label ??
       `Medio #${creditoId}`
     if (
       saldoOrigenDisponible != null &&
@@ -562,7 +642,8 @@ export function BovedaOperacionesPanel({
           bovedaDestinoId: v.bovedaDestinoId,
           glosa: v.glosa,
           monto: v.monto,
-          tipoPagoId: medioId,
+          tipoPagoOrigenId: debitoId,
+          tipoPagoDestinoId: creditoId,
         })
       },
     })
@@ -1187,10 +1268,9 @@ export function BovedaOperacionesPanel({
             form={fondeoForm}
             className="boveda-operaciones-form"
             layout="vertical"
-            initialValues={{ tipoPagoId: 1 }}
+            initialValues={{ tipoPagoOrigenId: 1 }}
             onFinish={pedirFondeo}
           >
-            <div className="boveda-operaciones-form__row">
             <Form.Item
               name="bovedaDestinoId"
               label={esCentral ? 'Sucursal destino' : 'Central (destino)'}
@@ -1248,28 +1328,51 @@ export function BovedaOperacionesPanel({
                 }}
               />
             </Form.Item>
-            <Form.Item
-              name="tipoPagoId"
-              label={esCentral ? 'Medio que sale de Central' : 'Medio destino en Central'}
-              extra={
-                esCentral
-                  ? 'La sucursal acredita el genérico de familia si elige billetera Gerente/René.'
-                  : 'El origen en esta sede se calcula automáticamente (familia o 1:1).'
-              }
-              rules={[{ required: true, message: 'Seleccione el medio' }]}
-            >
-              <Select
-                loading={mediosRedLoading}
-                placeholder="Yape Gerente, Yape René, BCP…"
-                options={tipoPagoOptionsRed}
-                {...tipoPagoSelectProps}
-              />
-            </Form.Item>
+            <div className="boveda-operaciones-form__row">
+              <Form.Item
+                name="tipoPagoOrigenId"
+                label={esCentral ? 'Medio origen (Central)' : 'Medio origen (esta sede)'}
+                extra="Medios activos de esta oficina."
+                rules={[{ required: true, message: 'Seleccione el medio de origen' }]}
+              >
+                <Select
+                  loading={mediosOrigenRedLoading}
+                  placeholder="Efectivo, Yape, BCP…"
+                  options={tipoPagoOptionsOrigenRed}
+                  {...tipoPagoSelectProps}
+                />
+              </Form.Item>
+              <Form.Item
+                name="tipoPagoDestinoId"
+                label={
+                  esCentral
+                    ? 'Medio destino (sucursal)'
+                    : 'Medio destino (Central)'
+                }
+                extra={
+                  destinoOficinaId > 0
+                    ? 'Medios activos de la oficina destino. Mismo medio o familia Yape/Interbank.'
+                    : 'Elija primero la bóveda destino.'
+                }
+                rules={[{ required: true, message: 'Seleccione el medio de destino' }]}
+              >
+                <Select
+                  loading={mediosDestinoRedLoading}
+                  disabled={destinoOficinaId < 1}
+                  placeholder={
+                    destinoOficinaId < 1
+                      ? 'Elija destino primero'
+                      : 'Medio en destino…'
+                  }
+                  options={tipoPagoOptionsDestinoRed}
+                  {...tipoPagoSelectProps}
+                />
+              </Form.Item>
             </div>
             <BovedaRedTransferRuta
               modo={esCentral ? 'fondeo' : 'remesa'}
-              tipoPagoDebitoId={tipoPagoDebitoId}
-              tipoPagoCreditoId={tipoPagoCreditoId}
+              tipoPagoDebitoId={tipoPagoDebitoId > 0 ? tipoPagoDebitoId : 1}
+              tipoPagoCreditoId={tipoPagoCreditoId > 0 ? tipoPagoCreditoId : 1}
               disponibleBoveda={saldoOrigenDisponible}
               pendienteCaja={saldoOrigenPendienteCaja}
               disponibleFamiliaBoveda={saldoOrigenFamilia}

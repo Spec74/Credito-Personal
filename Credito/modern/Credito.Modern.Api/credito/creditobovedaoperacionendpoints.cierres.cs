@@ -258,13 +258,16 @@ internal static partial class CreditoBovedaOperacionEndpoints
                     if (sesionTipoErr is not null)
                         return sesionTipoErr;
 
-                    // Fondeo y remesa tipan con el catálogo Central (billeteras + bancos).
-                    // Sucursal: el Id elegido es la billetera destino en Central; el USP debita el genérico.
-                    var tipoPagoFondeo = body.TipoPagoId < 1 ? (short)1 : body.TipoPagoId;
-                    var tipoPagoError = ProblemResults.IfInvalid(
-                        TipoPagoRules.RequireCobroPermitido(tipoPagoFondeo, esCentral: true));
-                    if (tipoPagoError is not null)
-                        return tipoPagoError;
+                    var dualMedio = body.TipoPagoOrigenId > 0 && body.TipoPagoDestinoId > 0;
+                    // Legado: un solo TipoPagoId tipado como catálogo Central (mapeo familia en USP).
+                    if (!dualMedio)
+                    {
+                        var tipoPagoFondeo = body.TipoPagoId < 1 ? (short)1 : body.TipoPagoId;
+                        var tipoPagoError = ProblemResults.IfInvalid(
+                            TipoPagoRules.RequireCobroPermitido(tipoPagoFondeo, esCentral: true));
+                        if (tipoPagoError is not null)
+                            return tipoPagoError;
+                    }
 
                     var usuarioError = CajaCreditoWriteGuards.ValidateJwtUsuario(httpContext, out var usuarioId);
                     if (usuarioError is not null)
@@ -372,18 +375,35 @@ internal static partial class CreditoBovedaOperacionEndpoints
                                     detail: "Desde sucursal solo puede enviar saldo a la bóveda Central.");
                             }
 
-                            // Dual-oficina: medio tipado activo en origen y destino (mapeo familia).
+                            // Dual-oficina: origen/destino elegibles (catálogo de cada sede) o legado familia.
                             short tipoEnOrigen;
                             short tipoEnDestino;
-                            if (sesionTipo.EsCentral)
+                            if (dualMedio)
                             {
-                                tipoEnOrigen = tipoPagoFondeo;
-                                tipoEnDestino = TipoPagoRules.MapFondeoDestino(tipoPagoFondeo);
+                                tipoEnOrigen = body.TipoPagoOrigenId;
+                                tipoEnDestino = body.TipoPagoDestinoId;
+                                var parErr = ProblemResults.IfInvalid(
+                                    TipoPagoRules.RequireParInteroficina(
+                                        tipoEnOrigen,
+                                        tipoEnDestino,
+                                        origenEsCentral: sesionTipo.EsCentral,
+                                        destinoEsCentral: destinoEsCentral));
+                                if (parErr is not null)
+                                    return parErr;
                             }
                             else
                             {
-                                tipoEnOrigen = TipoPagoRules.MapRemesaOrigen(tipoPagoFondeo);
-                                tipoEnDestino = tipoPagoFondeo;
+                                var tipoPagoFondeo = body.TipoPagoId < 1 ? (short)1 : body.TipoPagoId;
+                                if (sesionTipo.EsCentral)
+                                {
+                                    tipoEnOrigen = tipoPagoFondeo;
+                                    tipoEnDestino = TipoPagoRules.MapFondeoDestino(tipoPagoFondeo);
+                                }
+                                else
+                                {
+                                    tipoEnOrigen = TipoPagoRules.MapRemesaOrigen(tipoPagoFondeo);
+                                    tipoEnDestino = tipoPagoFondeo;
+                                }
                             }
 
                             var medioOrigenErr = ProblemResults.IfInvalid(
@@ -417,6 +437,8 @@ internal static partial class CreditoBovedaOperacionEndpoints
                                 body.FlagAceptar,
                                 body.BovedaMovTempId,
                                 body.TipoPagoId < 1 ? (short)1 : body.TipoPagoId,
+                                dualMedio ? body.TipoPagoOrigenId : (short)0,
+                                dualMedio ? body.TipoPagoDestinoId : (short)0,
                                 ct)
                             .ConfigureAwait(false);
                         return TypedResults.Ok(response);
@@ -451,7 +473,7 @@ internal static partial class CreditoBovedaOperacionEndpoints
                 })
             .WithName("CreditoTransferirBoveda")
             .WithSummary(
-                "Escritura: CREDITO.usp_TransferirBoveda. Fondeo inmediato (flag 0) con TipoPagoId, o anulación de BovedaMovTemp (flag 2). El USP no implementa aceptación.")
+                "Escritura: CREDITO.usp_TransferirBoveda. Fondeo/remesa inmediato (flag 0) con tipoPagoOrigenId+tipoPagoDestinoId (o TipoPagoId legado), o anulación BovedaMovTemp (flag 2).")
             .WithTags("credito")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
             .Produces<CajaDiarioOperacionResponse>(StatusCodes.Status200OK, "application/json")

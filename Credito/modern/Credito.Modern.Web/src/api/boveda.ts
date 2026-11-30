@@ -398,11 +398,29 @@ export function transferirBoveda(body: {
   bovedaDestinoId: number
   glosa: string
   monto: number
+  /** Legado: un solo id (mapeo familia en servidor). Preferir origen+destino. */
   tipoPagoId?: number
+  tipoPagoOrigenId?: number
+  tipoPagoDestinoId?: number
 }): Promise<CajaDiarioOperacionResponse> {
+  const dual =
+    body.tipoPagoOrigenId != null &&
+    body.tipoPagoOrigenId > 0 &&
+    body.tipoPagoDestinoId != null &&
+    body.tipoPagoDestinoId > 0
   return postJson('/credito/transferir-boveda', {
-    ...body,
-    tipoPagoId: body.tipoPagoId && body.tipoPagoId > 0 ? body.tipoPagoId : 1,
+    oficinaId: body.oficinaId,
+    bovedaInicioId: body.bovedaInicioId,
+    bovedaDestinoId: body.bovedaDestinoId,
+    glosa: body.glosa,
+    monto: body.monto,
+    tipoPagoId: dual
+      ? body.tipoPagoOrigenId
+      : body.tipoPagoId && body.tipoPagoId > 0
+        ? body.tipoPagoId
+        : 1,
+    tipoPagoOrigenId: dual ? body.tipoPagoOrigenId : 0,
+    tipoPagoDestinoId: dual ? body.tipoPagoDestinoId : 0,
     flagAceptar: 0,
     bovedaMovTempId: 0,
   })

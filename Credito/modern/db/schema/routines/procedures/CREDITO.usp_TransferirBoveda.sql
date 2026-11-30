@@ -1,6 +1,6 @@
--- Transferencia interoficina con billeteras Central (10–13):
---   Fondeo Central→sucursal: sale 10–13, llega familia genérica (2/3).
---   Remesa sucursal→Central: elige billetera destino (10–13); sale familia (2/3).
+-- Transferencia interoficina:
+--   Dual: @TipoPagoOrigenId + @TipoPagoDestinoId > 0 → tipado explícito por sede.
+--   Legado: un solo @TipoPagoId con mapeo billetera Central (10–13) ↔ familia (2/3).
 -- Evita saldos huérfanos 10–13 fuera de IndPrincipal.
 -- Idempotente (CREATE OR ALTER).
 
@@ -17,28 +17,37 @@ CREATE OR ALTER PROCEDURE [CREDITO].[usp_TransferirBoveda](
     @UsuarioRegId INT,
     @flagAceptar INT,
     @BovedaMovTempId INT = 0,
-    @TipoPagoId SMALLINT = 1)
+    @TipoPagoId SMALLINT = 1,
+    @TipoPagoOrigenId SMALLINT = 0,
+    @TipoPagoDestinoId SMALLINT = 0)
 AS
 BEGIN
     SET NOCOUNT ON;
 
     DECLARE @Estado BIT = 1;
     DECLARE @FechaReg DATETIME = dbo.ufnFecha();
-    DECLARE @TipoPagoOrigenId SMALLINT;
-    DECLARE @TipoPagoDestinoId SMALLINT;
     DECLARE @OrigenEsCentral BIT;
     DECLARE @DestinoEsCentral BIT;
     DECLARE @EsBilleteraCentral BIT;
+    DECLARE @DualMedio BIT = CASE
+        WHEN ISNULL(@TipoPagoOrigenId, 0) > 0 AND ISNULL(@TipoPagoDestinoId, 0) > 0
+        THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END;
 
-    -- Fail-fast: no embudo silencioso a efectivo (pérdida de medio en multisucursal).
-    IF ISNULL(@TipoPagoId, 0) < 1
+    IF @DualMedio = CAST(0 AS bit) AND ISNULL(@TipoPagoId, 0) < 1
     BEGIN
         RAISERROR(N'TipoPagoId es obligatorio; no se asume efectivo.', 16, 1);
         RETURN;
     END
 
-    SET @TipoPagoOrigenId = @TipoPagoId;
-    SET @TipoPagoDestinoId = @TipoPagoId;
+    IF @DualMedio = CAST(1 AS bit)
+    BEGIN
+        SET @TipoPagoId = @TipoPagoOrigenId;
+    END
+    ELSE
+    BEGIN
+        SET @TipoPagoOrigenId = @TipoPagoId;
+        SET @TipoPagoDestinoId = @TipoPagoId;
+    END
 
     IF @flagAceptar = 0
     BEGIN
@@ -65,13 +74,27 @@ BEGIN
             SELECT 1
             FROM MAESTRO.ValorTabla AS vt
             WHERE vt.TablaId = 13
-              AND vt.ItemId = @TipoPagoId
+              AND vt.ItemId = @TipoPagoOrigenId
               AND vt.ItemId > 0
               AND vt.ItemId NOT BETWEEN 6 AND 8
               AND ISNULL(vt.DesCorta, N'') <> N'OBSOLETO'
         )
         BEGIN
-            RAISERROR(N'El medio no es una marca activa.', 16, 1);
+            RAISERROR(N'El medio de origen no es una marca activa.', 16, 1);
+            RETURN;
+        END
+
+        IF NOT EXISTS (
+            SELECT 1
+            FROM MAESTRO.ValorTabla AS vt
+            WHERE vt.TablaId = 13
+              AND vt.ItemId = @TipoPagoDestinoId
+              AND vt.ItemId > 0
+              AND vt.ItemId NOT BETWEEN 6 AND 8
+              AND ISNULL(vt.DesCorta, N'') <> N'OBSOLETO'
+        )
+        BEGIN
+            RAISERROR(N'El medio de destino no es una marca activa.', 16, 1);
             RETURN;
         END
 
@@ -91,47 +114,76 @@ BEGIN
             RETURN;
         END
 
-        SET @EsBilleteraCentral = CASE
-            WHEN EXISTS (
-                SELECT 1 FROM MAESTRO.ValorTabla
-                WHERE TablaId = 13 AND ItemId = @TipoPagoId AND DesCorta = N'CENTRAL')
-            THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END;
-
-        IF @EsBilleteraCentral = CAST(1 AS bit)
+        IF @DualMedio = CAST(0 AS bit)
         BEGIN
-            -- Fondeo: Central tipa billetera → sucursal recibe genérico.
-            IF @OrigenEsCentral = CAST(1 AS bit) AND @DestinoEsCentral = CAST(0 AS bit)
+            SET @EsBilleteraCentral = CASE
+                WHEN EXISTS (
+                    SELECT 1 FROM MAESTRO.ValorTabla
+                    WHERE TablaId = 13 AND ItemId = @TipoPagoId AND DesCorta = N'CENTRAL')
+                THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END;
+
+            IF @EsBilleteraCentral = CAST(1 AS bit)
             BEGIN
-                SET @TipoPagoDestinoId = CASE
-                    WHEN @TipoPagoId IN (10, 11) THEN CAST(2 AS smallint)
-                    WHEN @TipoPagoId IN (12, 13) THEN CAST(3 AS smallint)
-                    ELSE @TipoPagoId
-                END;
+                IF @OrigenEsCentral = CAST(1 AS bit) AND @DestinoEsCentral = CAST(0 AS bit)
+                BEGIN
+                    SET @TipoPagoDestinoId = CASE
+                        WHEN @TipoPagoId IN (10, 11) THEN CAST(2 AS smallint)
+                        WHEN @TipoPagoId IN (12, 13) THEN CAST(3 AS smallint)
+                        ELSE @TipoPagoId
+                    END;
+                END
+                ELSE IF @OrigenEsCentral = CAST(0 AS bit) AND @DestinoEsCentral = CAST(1 AS bit)
+                BEGIN
+                    SET @TipoPagoOrigenId = CASE
+                        WHEN @TipoPagoId IN (10, 11) THEN CAST(2 AS smallint)
+                        WHEN @TipoPagoId IN (12, 13) THEN CAST(3 AS smallint)
+                        ELSE @TipoPagoId
+                    END;
+                END
+                ELSE
+                BEGIN
+                    RAISERROR(
+                        N'Yape/Interbank Gerente y René solo aplican en fondeo Central→sucursal o remesa sucursal→Central.',
+                        16, 1);
+                    RETURN;
+                END
             END
-            -- Remesa: sucursal elige billetera destino → sale genérico de familia.
-            ELSE IF @OrigenEsCentral = CAST(0 AS bit) AND @DestinoEsCentral = CAST(1 AS bit)
-            BEGIN
-                SET @TipoPagoOrigenId = CASE
-                    WHEN @TipoPagoId IN (10, 11) THEN CAST(2 AS smallint)
-                    WHEN @TipoPagoId IN (12, 13) THEN CAST(3 AS smallint)
-                    ELSE @TipoPagoId
-                END;
-            END
-            ELSE
+            ELSE IF @TipoPagoId IN (2, 3)
+                 AND @OrigenEsCentral = CAST(1 AS bit)
             BEGIN
                 RAISERROR(
-                    N'Yape/Interbank Gerente y René solo aplican en fondeo Central→sucursal o remesa sucursal→Central.',
+                    N'En Central use Yape/Interbank Gerente o René (el genérico es el total de red).',
                     16, 1);
                 RETURN;
             END
         END
-        ELSE IF @TipoPagoId IN (2, 3)
-             AND @OrigenEsCentral = CAST(1 AS bit)
+        ELSE
         BEGIN
-            RAISERROR(
-                N'En Central use Yape/Interbank Gerente o René (el genérico es el total de red).',
-                16, 1);
-            RETURN;
+            -- Dual: billeteras solo en el lado Central; genéricos 2/3 no debitan desde Central.
+            IF @TipoPagoOrigenId IN (10, 11, 12, 13) AND @OrigenEsCentral = CAST(0 AS bit)
+            BEGIN
+                RAISERROR(N'Yape/Interbank Gerente y René solo debitan desde Central.', 16, 1);
+                RETURN;
+            END
+            IF @TipoPagoDestinoId IN (10, 11, 12, 13) AND @DestinoEsCentral = CAST(0 AS bit)
+            BEGIN
+                RAISERROR(N'Yape/Interbank Gerente y René solo acreditan en Central.', 16, 1);
+                RETURN;
+            END
+            IF @TipoPagoOrigenId IN (2, 3) AND @OrigenEsCentral = CAST(1 AS bit)
+            BEGIN
+                RAISERROR(
+                    N'En Central use Yape/Interbank Gerente o René (el genérico es el total de red).',
+                    16, 1);
+                RETURN;
+            END
+            IF @TipoPagoDestinoId IN (2, 3) AND @DestinoEsCentral = CAST(1 AS bit)
+            BEGIN
+                RAISERROR(
+                    N'En Central acredite Yape/Interbank Gerente o René (no el genérico).',
+                    16, 1);
+                RETURN;
+            END
         END
 
         IF NOT EXISTS (SELECT 1 FROM CREDITO.Boveda WHERE BovedaId = @BovedaInicioId AND IndCierre = 0)
@@ -198,7 +250,6 @@ BEGIN
 
         SET @BovedaInicioId = (
             SELECT BovedaInicioId FROM CREDITO.BovedaMovTemp WHERE BovedaMovTempId = @BovedaMovTempId);
-
         EXEC CREDITO.usp_ActualizarSaldosBoveda @BovedaId = @BovedaInicioId;
 
         DELETE CREDITO.BovedaMovTemp WHERE BovedaMovTempId = @BovedaMovTempId;

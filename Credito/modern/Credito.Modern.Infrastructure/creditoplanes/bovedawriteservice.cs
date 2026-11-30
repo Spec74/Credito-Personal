@@ -61,14 +61,22 @@ public sealed class BovedaWriteService(IOptions<SqlDatabaseOptions> options) : I
         int flagAceptar,
         int bovedaMovTempId,
         short tipoPagoId = 1,
+        short tipoPagoOrigenId = 0,
+        short tipoPagoDestinoId = 0,
         CancellationToken cancellationToken = default)
     {
-        if (tipoPagoId < 1)
+        var dual = tipoPagoOrigenId > 0 && tipoPagoDestinoId > 0;
+        if (!dual && tipoPagoId < 1)
         {
             throw new ArgumentOutOfRangeException(
                 nameof(tipoPagoId),
                 "TipoPagoId es obligatorio; no se asume efectivo.");
         }
+
+        // Legado: un solo id. Dual: el USP usa origen/destino; TipoPagoId = origen por trazabilidad.
+        var tipoLegado = dual
+            ? tipoPagoOrigenId
+            : tipoPagoId;
 
         return ExecuteIntProcAsync(
             "CREDITO.usp_TransferirBoveda",
@@ -81,7 +89,9 @@ public sealed class BovedaWriteService(IOptions<SqlDatabaseOptions> options) : I
                 UsuarioRegId = usuarioRegId,
                 flagAceptar = flagAceptar,
                 BovedaMovTempId = bovedaMovTempId,
-                TipoPagoId = tipoPagoId,
+                TipoPagoId = tipoLegado,
+                TipoPagoOrigenId = dual ? tipoPagoOrigenId : (short)0,
+                TipoPagoDestinoId = dual ? tipoPagoDestinoId : (short)0,
             },
             cancellationToken);
     }

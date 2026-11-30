@@ -147,6 +147,67 @@ export function mapRemesaOrigen(tipoPagoDestinoCentral: number): number {
   return mapFamiliaGenerica(tipoPagoDestinoCentral)
 }
 
+/**
+ * Par interoficina con tipado explícito: mismo id o misma familia Yape/Interbank.
+ * Paridad TipoPagoRules.RequireParInteroficina (sin mensajes).
+ */
+export function esParInteroficinaCompatible(
+  tipoPagoOrigenId: number,
+  tipoPagoDestinoId: number,
+): boolean {
+  const o = Number(tipoPagoOrigenId)
+  const d = Number(tipoPagoDestinoId)
+  if (!Number.isFinite(o) || !Number.isFinite(d) || o < 1 || d < 1) return false
+  if (o === d) return true
+  if (esTipoPagoYapeFamilia(o) && esTipoPagoYapeFamilia(d)) return true
+  if (esTipoPagoInterbankFamilia(o) && esTipoPagoInterbankFamilia(d)) return true
+  return false
+}
+
+/**
+ * Sugerencia de destino al cambiar origen (editable). Prefiere par familia / 1:1
+ * presente en el catálogo destino.
+ */
+export function sugerirMedioDestinoInteroficina(
+  tipoPagoOrigenId: number,
+  destinoEsCentral: boolean,
+  opcionesDestino: readonly number[],
+): number | undefined {
+  const origen = Number(tipoPagoOrigenId)
+  if (!Number.isFinite(origen) || origen < 1 || opcionesDestino.length === 0) {
+    return undefined
+  }
+  const allowed = new Set(opcionesDestino)
+
+  if (destinoEsCentral) {
+    // Remesa: origen sucursal → preferir billetera de familia en Central, o 1:1.
+    if (origen === TIPO_PAGO_YAPE) {
+      for (const id of [
+        TIPO_PAGO_YAPE_GERENTE,
+        TIPO_PAGO_YAPE_RENE,
+      ] as const) {
+        if (allowed.has(id)) return id
+      }
+    }
+    if (origen === TIPO_PAGO_INTERBANK) {
+      for (const id of [
+        TIPO_PAGO_INTERBANK_GERENTE,
+        TIPO_PAGO_INTERBANK_RENE,
+      ] as const) {
+        if (allowed.has(id)) return id
+      }
+    }
+    if (allowed.has(origen)) return origen
+    return opcionesDestino.find((id) => esParInteroficinaCompatible(origen, id))
+  }
+
+  // Fondeo: origen Central → genérico de familia o 1:1 en sucursal.
+  const sugerido = mapFondeoDestino(origen)
+  if (allowed.has(sugerido)) return sugerido
+  if (allowed.has(origen)) return origen
+  return opcionesDestino.find((id) => esParInteroficinaCompatible(origen, id))
+}
+
 /** Regla de tipado (cobro / ingreso / transferencia) según sede. */
 export function esTipoPagoCobroPermitido(
   tipoPagoId: number,

@@ -15,6 +15,7 @@ import { useMediosPagoOperativos } from '../../hooks/useMediosPagoOperativos'
 import { CredixPage, CredixDataTable, confirmMoney } from '../../components/credix'
 import { formatMoney } from '../../utils/formatMoney'
 import { resolverBovedaDestinoPorSede } from '../../utils/sucursalRed'
+import { mapFondeoDestino } from '../../utils/tipoPago'
 import {
   tipoPagoOptionRender,
   tipoPagoPopupRender,
@@ -58,13 +59,15 @@ export function FondearSucursalesPage() {
       if (!origen.data?.bovedaId) throw new Error('No hay bóveda abierta en esta oficina')
       const destino = resolverBovedaDestinoPorSede(filas, row.oficinaId)
       if (!destino) throw new Error('No hay bóveda abierta en la sede destino')
+      const origenMedio = tipoPagoId > 0 ? tipoPagoId : 1
       return transferirBoveda({
         oficinaId,
         bovedaInicioId: origen.data.bovedaId,
         bovedaDestinoId: destino.bovedaId,
         monto,
         glosa: `Fondeo ${row.oficina}`,
-        tipoPagoId: tipoPagoId > 0 ? tipoPagoId : 1,
+        tipoPagoOrigenId: origenMedio,
+        tipoPagoDestinoId: mapFondeoDestino(origenMedio),
       })
     },
     onSuccess: (_, row) => {
