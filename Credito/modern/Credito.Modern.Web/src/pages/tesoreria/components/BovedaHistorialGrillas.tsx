@@ -134,9 +134,13 @@ export function BovedaHistorialGrillas({
     enabled: oficinaId > 0 && secondaryReady,
   })
 
-  const bovedaId = selectedId ?? historial.data?.rows[0]?.bovedaId
+  /** Solo sesión elegida explícitamente (no fallback a rows[0]: evita export/KPI de otra sesión). */
+  const bovedaId = selectedId
   const sesionSeleccionada = useMemo(
-    () => (historial.data?.rows ?? []).find((r) => r.bovedaId === bovedaId),
+    () =>
+      bovedaId == null
+        ? undefined
+        : (historial.data?.rows ?? []).find((r) => r.bovedaId === bovedaId),
     [historial.data?.rows, bovedaId],
   )
 
@@ -511,43 +515,54 @@ export function BovedaHistorialGrillas({
           )}
         </div>
 
-        {sesionSeleccionada ? (
-          <ul className="boveda-historial-kpis" aria-label="Resumen de la sesión">
-            <li>
-              <span>Saldo ini.</span>
-              <strong translate="no">{formatMoney(sesionSeleccionada.saldoInicial)}</strong>
-            </li>
-            <li>
-              <span>Entradas</span>
-              <strong className="boveda-historial-monto--in" translate="no">
-                {formatMoney(sesionSeleccionada.entradas)}
-              </strong>
-            </li>
-            <li>
-              <span>Salidas</span>
-              <strong className="boveda-historial-monto--out" translate="no">
-                {formatMoney(sesionSeleccionada.salidas)}
-              </strong>
-            </li>
-            <li>
-              <span>Neto</span>
-              <strong
-                className={
-                  netoSesion(sesionSeleccionada) < 0
-                    ? 'boveda-historial-monto--out'
-                    : 'boveda-historial-monto--in'
-                }
-                translate="no"
-              >
-                {formatMoney(netoSesion(sesionSeleccionada))}
-              </strong>
-            </li>
-            <li>
-              <span>Saldo final</span>
-              <strong translate="no">{formatMoney(sesionSeleccionada.saldoFinal)}</strong>
-            </li>
-          </ul>
-        ) : null}
+          {sesionSeleccionada ? (
+            <ul className="boveda-historial-kpis" aria-label="Resumen de la sesión">
+              <li>
+                <span>Saldo ini.</span>
+                <strong translate="no">{formatMoney(sesionSeleccionada.saldoInicial)}</strong>
+              </li>
+              <li>
+                <span>Entradas</span>
+                <strong className="boveda-historial-monto--in" translate="no">
+                  {formatMoney(sesionSeleccionada.entradas)}
+                </strong>
+              </li>
+              <li>
+                <span>Salidas</span>
+                <strong className="boveda-historial-monto--out" translate="no">
+                  {formatMoney(sesionSeleccionada.salidas)}
+                </strong>
+              </li>
+              <li>
+                <span>Neto</span>
+                <strong
+                  className={
+                    netoSesion(sesionSeleccionada) < 0
+                      ? 'boveda-historial-monto--out'
+                      : 'boveda-historial-monto--in'
+                  }
+                  translate="no"
+                >
+                  {formatMoney(netoSesion(sesionSeleccionada))}
+                </strong>
+              </li>
+              <li>
+                <span>Saldo final</span>
+                <strong translate="no">{formatMoney(sesionSeleccionada.saldoFinal)}</strong>
+              </li>
+            </ul>
+          ) : bovedaId ? (
+            <ul className="boveda-historial-kpis boveda-historial-kpis--compact" aria-label="Totales de la sesión">
+              <li>
+                <span>Sesión</span>
+                <strong>#{bovedaId}</strong>
+              </li>
+              <li>
+                <span>Movs.</span>
+                <strong>{movimientos.data?.length ?? '…'}</strong>
+              </li>
+            </ul>
+          ) : null}
       </div>
 
       <div className="boveda-historial-toolbar">

@@ -86,7 +86,8 @@ export function BovedaPage() {
     boveda.error instanceof ApiError &&
     boveda.error.status === 404
 
-  const esCentral = resumen.data?.esCentral === true
+  /** Vista Medios: bandera del API de red (puede diferir del IndPrincipal JWT). */
+  const esVistaRedMedios = resumen.data?.esCentral === true
 
   const stats = useMemo((): CredixStatItem[] => {
     if (boveda.isLoading) {
@@ -170,7 +171,7 @@ export function BovedaPage() {
     </CredixPanel>
   )
 
-  const mediosLead = esCentral
+  const mediosLead = esVistaRedMedios
     ? 'Red consolidada por medio. Yape e Interbank agrupan Gerente/René; el ledger sigue separado. «En caja» es pendiente de TRE.'
     : 'Posición por medio (bóveda + temporal + pendiente en caja). Los cobros digitales siguen visibles hasta el retorno a bóveda.'
 

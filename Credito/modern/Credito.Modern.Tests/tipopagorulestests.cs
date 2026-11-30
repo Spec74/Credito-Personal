@@ -99,6 +99,12 @@ public sealed class TipoPagoRulesTests
                 TipoPagoRules.YapeGerente,
                 origenEsCentral: true,
                 destinoEsCentral: false));
+        Assert.Null(
+            TipoPagoRules.RequireParInteroficina(
+                TipoPagoRules.Plin,
+                TipoPagoRules.Plin,
+                origenEsCentral: true,
+                destinoEsCentral: false));
     }
 
     [Theory]

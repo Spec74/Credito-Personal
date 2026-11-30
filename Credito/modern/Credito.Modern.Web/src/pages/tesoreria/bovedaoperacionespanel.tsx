@@ -366,6 +366,12 @@ export function BovedaOperacionesPanel({
     montoRedNum != null &&
     montoRedNum > 0 &&
     moneyGreater(montoRedNum, saldoOrigenDisponible)
+  const saldoOrigenBloqueaSubmit =
+    tipoPagoDebitoId > 0 &&
+    (saldoMedioOrigenQuery.isLoading ||
+      saldoMedioOrigenQuery.isFetching ||
+      saldoMedioOrigenQuery.isError ||
+      saldoOrigenInsuficiente)
 
   // Sucursal: preselecciona Central cuando hay un solo destino de red.
   useEffect(() => {
@@ -596,6 +602,16 @@ export function BovedaOperacionesPanel({
       )
       return
     }
+    if (saldoMedioOrigenQuery.isLoading || saldoMedioOrigenQuery.isFetching) {
+      message.warning('Espere: aún se consulta el saldo disponible del medio de origen.')
+      return
+    }
+    if (saldoMedioOrigenQuery.isError || saldoOrigenDisponible == null) {
+      message.error(
+        'No se pudo verificar el saldo del medio de origen. Actualice e intente de nuevo.',
+      )
+      return
+    }
     const haciaCentral = !esCentral
     const nombreDebito =
       medioNombrePorItemId(debitoId) ??
@@ -605,10 +621,7 @@ export function BovedaOperacionesPanel({
       medioNombrePorItemId(creditoId) ??
       tipoPagoOptionsDestinoRed.find((o) => o.value === creditoId)?.label ??
       `Medio #${creditoId}`
-    if (
-      saldoOrigenDisponible != null &&
-      moneyGreater(v.monto, saldoOrigenDisponible)
-    ) {
+    if (moneyGreater(v.monto, saldoOrigenDisponible)) {
       const cajaHint =
         saldoOrigenPendienteCaja != null && moneyGreater(saldoOrigenPendienteCaja, 0)
           ? ` Hay S/ ${formatMoney(saldoOrigenPendienteCaja)} en caja pendiente de TRE (visible en Medios, no remesable aún).`
@@ -1388,7 +1401,7 @@ export function BovedaOperacionesPanel({
             {formActions(
               esCentral ? 'Fondear ahora' : 'Enviar a Central',
               transferir.isPending,
-              saldoOrigenInsuficiente,
+              saldoOrigenBloqueaSubmit,
             )}
           </Form>
         </>

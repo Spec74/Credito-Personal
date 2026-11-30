@@ -105,7 +105,14 @@ export function MovimientoBovedaPage() {
       width: 200,
       render: (v: string) => <TipoPagoCell tipoPago={v} />,
     },
-    { title: 'Agente', dataIndex: 'agente', width: 120, ellipsis: true },
+    {
+      title: 'Registró',
+      key: 'usuarioReg',
+      width: 140,
+      ellipsis: true,
+      render: (_: unknown, row: RptMovimientoBovedaRow) =>
+        row.usuarioReg?.trim() || row.agente?.trim() || '—',
+    },
     {
       title: '',
       key: 'ticket',
@@ -135,7 +142,7 @@ export function MovimientoBovedaPage() {
         { title: 'Movimientos' },
       ]}
       stats={stats}
-      searchPlaceholder="Glosa, operación, medio o agente…"
+      searchPlaceholder="Glosa, operación, medio o quien registró…"
       tableResultCount={consulta.data?.length}
       resultCountLabel="movimiento"
       filters={

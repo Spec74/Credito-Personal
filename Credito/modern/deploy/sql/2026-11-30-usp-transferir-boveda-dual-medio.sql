@@ -184,6 +184,26 @@ BEGIN
                     16, 1);
                 RETURN;
             END
+
+            -- Par dual: mismo id, o misma familia Yape (2/10/11) / Interbank (3/12/13).
+            IF @TipoPagoOrigenId <> @TipoPagoDestinoId
+            BEGIN
+                DECLARE @FamOrigen INT = CASE
+                    WHEN @TipoPagoOrigenId IN (2, 10, 11) THEN 2
+                    WHEN @TipoPagoOrigenId IN (3, 12, 13) THEN 3
+                    ELSE @TipoPagoOrigenId END;
+                DECLARE @FamDestino INT = CASE
+                    WHEN @TipoPagoDestinoId IN (2, 10, 11) THEN 2
+                    WHEN @TipoPagoDestinoId IN (3, 12, 13) THEN 3
+                    ELSE @TipoPagoDestinoId END;
+                IF @FamOrigen <> @FamDestino
+                BEGIN
+                    RAISERROR(
+                        N'Origen y destino deben ser el mismo medio o de la misma familia (Yape/Interbank).',
+                        16, 1);
+                    RETURN;
+                END
+            END
         END
 
         IF NOT EXISTS (SELECT 1 FROM CREDITO.Boveda WHERE BovedaId = @BovedaInicioId AND IndCierre = 0)

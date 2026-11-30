@@ -33,7 +33,25 @@ public sealed class RptMovimientoBovedaReadService(IOptions<SqlDatabaseOptions> 
             new { BovedaId = bovedaId },
             commandType: CommandType.StoredProcedure,
             cancellationToken: cancellationToken);
-        var rows = await connection.QueryAsync<RptMovimientoBovedaRowDto>(command).ConfigureAwait(false);
-        return rows.ToList();
+        var rows = (await connection.QueryAsync<RptMovimientoBovedaRowDto>(command).ConfigureAwait(false))
+            .ToList();
+
+        // USP antiguo solo devolvía Agente (cajero): rellenar UsuarioReg para UI/PDF modernos.
+        foreach (var row in rows)
+        {
+            if (string.IsNullOrWhiteSpace(row.UsuarioReg) && !string.IsNullOrWhiteSpace(row.Agente))
+            {
+                row.UsuarioReg = row.Agente;
+            }
+
+            if (string.IsNullOrWhiteSpace(row.Agente))
+            {
+                row.Agente = string.IsNullOrWhiteSpace(row.UsuarioReg)
+                    ? row.AgenteCaja
+                    : row.UsuarioReg;
+            }
+        }
+
+        return rows;
     }
 }
