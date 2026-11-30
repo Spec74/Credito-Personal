@@ -33,20 +33,16 @@ import {
   etiquetaTipoBoveda,
   matchMovimientoBusqueda,
   nombreResponsableMov,
-  netoSesion,
   responsablesUnicos,
   resumenMovimientos,
 } from './bovedaHistorialModel'
 
 type Props = {
   oficinaId: number
-  /** Oficina del JWT (para no pasar bovedaAbiertaId al consultar otra sede). */
   oficinaSesionId: number
   bovedaAbiertaId?: number
-  /** Central + Administrador: selector de sede. */
   puedeElegirSede?: boolean
   onOficinaChange?: (oficinaId: number) => void
-  sedeNombre?: string
 }
 
 type HistorialSection = 'cierres' | 'movimientos' | 'cajas'
@@ -97,10 +93,8 @@ export function BovedaHistorialGrillas({
   bovedaAbiertaId,
   puedeElegirSede = false,
   onOficinaChange,
-  sedeNombre,
 }: Props) {
   const vistaRed = puedeElegirSede
-  /** Encargado/sede: arrancar en movimientos del día si hay bóveda abierta. */
   const [section, setSection] = useState<HistorialSection>(() =>
     !vistaRed && bovedaAbiertaId ? 'movimientos' : 'cierres',
   )
@@ -134,7 +128,6 @@ export function BovedaHistorialGrillas({
     enabled: oficinaId > 0 && secondaryReady,
   })
 
-  /** Solo sesión elegida explícitamente (no fallback a rows[0]: evita export/KPI de otra sesión). */
   const bovedaId = selectedId
   const sesionSeleccionada = useMemo(
     () =>
@@ -459,25 +452,18 @@ export function BovedaHistorialGrillas({
 
   const placeholder =
     section === 'movimientos'
-      ? vistaRed
-        ? 'Buscar en la sede: glosa, medio, quien registró…'
-        : 'Buscar en su bóveda: glosa, medio, quien registró…'
+      ? 'Glosa, medio, quien registró…'
       : section === 'cierres'
-        ? 'Nº de sesión, principal/temporal…'
+        ? 'Nº sesión, principal/temporal…'
         : 'Caja o responsable…'
-
-  const lead = vistaRed
-    ? 'Consulta de red (solo lectura). Elija sede y sesión para ver el ledger; no modifica operaciones de otras oficinas.'
-    : 'Historial de su oficina. Revise qué entró y salió hoy, quién registró cada movimiento y si las cajas ya devolvieron saldo a bóveda.'
 
   return (
     <div className="boveda-historial">
-      <p className="boveda-historial-lead">{lead}</p>
-      <div className="boveda-historial-contexto">
-        <div className="boveda-historial-contexto__main">
+      {(vistaRed || sesionSeleccionada || bovedaId) ? (
+        <div className="boveda-historial-contexto">
           {vistaRed ? (
             <label className="boveda-historial-sede">
-              <span>Sede a consultar</span>
+              <span>Sede</span>
               <OficinaSelect
                 size="middle"
                 value={oficinaId}
@@ -486,84 +472,21 @@ export function BovedaHistorialGrillas({
                 }}
               />
             </label>
-          ) : (
-            <p className="boveda-historial-sede-fija">
-              Su sede: <strong>{sedeNombre ?? 'Oficina actual'}</strong>
-              <span className="boveda-historial-sede-fija__hint">
-                {' '}
-                · solo ve movimientos de esta oficina
-              </span>
-            </p>
-          )}
-
+          ) : null}
           {sesionSeleccionada ? (
             <p className="boveda-historial-sesion">
-              Sesión #{sesionSeleccionada.bovedaId} ·{' '}
-              {etiquetaTipoBoveda(sesionSeleccionada.tipo)} ·{' '}
+              #{sesionSeleccionada.bovedaId} · {etiquetaTipoBoveda(sesionSeleccionada.tipo)} ·{' '}
               {sesionSeleccionada.indCierre ? 'Cerrada' : 'Abierta'} ·{' '}
               {formatFecha(sesionSeleccionada.fechaIniOperacion)}
               {sesionSeleccionada.fechaFinOperacion
                 ? ` → ${formatFecha(sesionSeleccionada.fechaFinOperacion)}`
-                : ' → hoy'}
+                : ''}
             </p>
-          ) : (
-            <p className="boveda-historial-sesion boveda-historial-sesion--hint">
-              {vistaRed
-                ? 'Elija sede y luego una sesión para ver movimientos y cajas.'
-                : 'Elija una sesión (o use la abierta del día) para ver el detalle.'}
-            </p>
-          )}
-        </div>
-
-          {sesionSeleccionada ? (
-            <ul className="boveda-historial-kpis" aria-label="Resumen de la sesión">
-              <li>
-                <span>Saldo ini.</span>
-                <strong translate="no">{formatMoney(sesionSeleccionada.saldoInicial)}</strong>
-              </li>
-              <li>
-                <span>Entradas</span>
-                <strong className="boveda-historial-monto--in" translate="no">
-                  {formatMoney(sesionSeleccionada.entradas)}
-                </strong>
-              </li>
-              <li>
-                <span>Salidas</span>
-                <strong className="boveda-historial-monto--out" translate="no">
-                  {formatMoney(sesionSeleccionada.salidas)}
-                </strong>
-              </li>
-              <li>
-                <span>Neto</span>
-                <strong
-                  className={
-                    netoSesion(sesionSeleccionada) < 0
-                      ? 'boveda-historial-monto--out'
-                      : 'boveda-historial-monto--in'
-                  }
-                  translate="no"
-                >
-                  {formatMoney(netoSesion(sesionSeleccionada))}
-                </strong>
-              </li>
-              <li>
-                <span>Saldo final</span>
-                <strong translate="no">{formatMoney(sesionSeleccionada.saldoFinal)}</strong>
-              </li>
-            </ul>
           ) : bovedaId ? (
-            <ul className="boveda-historial-kpis boveda-historial-kpis--compact" aria-label="Totales de la sesión">
-              <li>
-                <span>Sesión</span>
-                <strong>#{bovedaId}</strong>
-              </li>
-              <li>
-                <span>Movs.</span>
-                <strong>{movimientos.data?.length ?? '…'}</strong>
-              </li>
-            </ul>
+            <p className="boveda-historial-sesion">Sesión #{bovedaId}</p>
           ) : null}
-      </div>
+        </div>
+      ) : null}
 
       <div className="boveda-historial-toolbar">
         <nav className="boveda-historial-tabs" aria-label="Historial de bóveda" translate="no">
@@ -592,11 +515,7 @@ export function BovedaHistorialGrillas({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="boveda-historial-search"
-            aria-label={
-              vistaRed
-                ? 'Buscar en la sede seleccionada'
-                : 'Buscar en el historial de su oficina'
-            }
+            aria-label="Buscar en el historial"
           />
           {query.trim() || filtroResponsable || filtroCod || filtroMedio ? (
             <span className="boveda-historial-count" aria-live="polite">
@@ -635,37 +554,6 @@ export function BovedaHistorialGrillas({
 
       {section === 'movimientos' && bovedaId ? (
         <div className="boveda-historial-mov-tools">
-          <ul className="boveda-historial-kpis boveda-historial-kpis--compact" aria-label="Totales filtrados">
-            <li>
-              <span>Movs.</span>
-              <strong>{kpisMov.cantidad}</strong>
-            </li>
-            <li>
-              <span>Σ entradas</span>
-              <strong className="boveda-historial-monto--in" translate="no">
-                {formatMoney(kpisMov.entradas)}
-              </strong>
-            </li>
-            <li>
-              <span>Σ salidas</span>
-              <strong className="boveda-historial-monto--out" translate="no">
-                {formatMoney(kpisMov.salidas)}
-              </strong>
-            </li>
-            <li>
-              <span>Neto</span>
-              <strong
-                className={
-                  kpisMov.neto < 0
-                    ? 'boveda-historial-monto--out'
-                    : 'boveda-historial-monto--in'
-                }
-                translate="no"
-              >
-                {formatMoney(kpisMov.neto)}
-              </strong>
-            </li>
-          </ul>
           <div className="boveda-historial-filtros">
             <Select
               allowClear
@@ -679,7 +567,7 @@ export function BovedaHistorialGrillas({
             />
             <Select
               allowClear
-              placeholder="Tipo de movimiento"
+              placeholder="Tipo"
               options={codOptions}
               value={filtroCod}
               onChange={(v) => setFiltroCod(v)}
@@ -694,8 +582,8 @@ export function BovedaHistorialGrillas({
               className="boveda-historial-filtro"
             />
           </div>
-          {kpisMov.porCodigo.length > 0 ? (
-            <div className="boveda-historial-chips" aria-label="Desglose por tipo">
+          {kpisMov.porCodigo.length > 1 ? (
+            <div className="boveda-historial-chips" aria-label="Filtrar por tipo">
               {kpisMov.porCodigo.slice(0, 6).map((c) => (
                 <button
                   key={c.codigo}
@@ -719,7 +607,7 @@ export function BovedaHistorialGrillas({
 
       {section === 'cajas' && pendientesTre > 0 ? (
         <p className="boveda-historial-alerta">
-          {pendientesTre} caja(s) aún no retornaron saldo a bóveda (pendiente TRE).
+          {pendientesTre} caja(s) pendiente(s) de TRE.
         </p>
       ) : null}
 
@@ -791,12 +679,6 @@ export function BovedaHistorialGrillas({
             }}
             locale={{ emptyText: 'Sin cajas vinculadas a esta sesión' }}
           />
-          {cajas.data && (cajas.data.totalSaldoInicial != null || cajas.data.totalSaldoFinal != null) ? (
-            <p className="boveda-historial-totales-caja" translate="no">
-              Totales página: ini. {formatMoney(cajas.data.totalSaldoInicial ?? 0)} · final{' '}
-              {formatMoney(cajas.data.totalSaldoFinal ?? 0)}
-            </p>
-          ) : null}
         </>
       ) : null}
     </div>

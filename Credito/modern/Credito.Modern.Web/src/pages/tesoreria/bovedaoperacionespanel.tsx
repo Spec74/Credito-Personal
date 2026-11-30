@@ -114,50 +114,16 @@ function opsGroups(esCentral: boolean): {
   ]
 }
 
-function opsCopy(esCentral: boolean): Record<string, { title: string; blurb: string }> {
+function opsTitles(esCentral: boolean): Record<string, string> {
   return {
-    ingreso: {
-      title: 'Registrar movimiento',
-      blurb:
-        'Ingreso o egreso tipado (efectivo, Yape, Plin, bancos). Digital exige fecha/hora del voucher.',
-    },
-    caja: {
-      title: 'Transferir a caja',
-      blurb:
-        'Fondea una caja diaria abierta. Sale el medio elegido en bóveda y entra el mismo medio en la caja (sin conversión).',
-    },
-    analista: {
-      title: 'Transferir a analista',
-      blurb:
-        'El analista ya tiene caja. Se descuenta Yape/banco en bóveda y se abona efectivo en esa caja (embudo legado).',
-    },
-    bancos: {
-      title: 'Entre medios',
-      blurb: 'Mueve saldo entre efectivo, Yape o bancos de esta misma bóveda.',
-    },
-    temporal: {
-      title: 'Bóveda temporal',
-      blurb: 'Asigna un encargado o transfiere saldo a la temporal ya abierta.',
-    },
-    interoficina: esCentral
-      ? {
-          title: 'Fondear sucursales',
-          blurb:
-            'Elija el medio que sale de Central. Se valida el saldo de ese medio; Yape/Interbank Gerente·René acreditan el genérico en la sucursal.',
-        }
-      : {
-          title: 'Enviar a Central',
-          blurb:
-            'Elija el medio destino en Central. El origen en esta sede (familia o 1:1) se calcula automáticamente y se valida contra el saldo de bóveda.',
-        },
-    aceptar: {
-      title: 'Pendientes',
-      blurb: 'Anula transferencias pendientes antiguas.',
-    },
-    cierre: {
-      title: 'Cerrar bóveda',
-      blurb: 'La principal, cuando las cajas estén cerradas. La temporal, si aplica.',
-    },
+    ingreso: 'Registrar movimiento',
+    caja: 'Transferir a caja',
+    analista: 'Transferir a analista',
+    bancos: 'Entre medios',
+    temporal: 'Bóveda temporal',
+    interoficina: esCentral ? 'Fondear sucursales' : 'Enviar a Central',
+    aceptar: 'Pendientes',
+    cierre: 'Cerrar bóveda',
   }
 }
 
@@ -205,7 +171,7 @@ export function BovedaOperacionesPanel({
 }: Props) {
   const { esCentral } = useEsCentral()
   const navGroups = useMemo(() => opsGroups(esCentral), [esCentral])
-  const stageCopy = useMemo(() => opsCopy(esCentral), [esCentral])
+  const stageTitles = useMemo(() => opsTitles(esCentral), [esCentral])
   const queryClient = useQueryClient()
   const [usuarioTerm, setUsuarioTerm] = useState('')
   /** Último responsable elegido: el select borra la búsqueda al elegir y si no, pierde la etiqueta. */
@@ -895,7 +861,6 @@ export function BovedaOperacionesPanel({
                   message: 'Los medios digitales requieren fecha/hora del voucher.',
                 },
               ]}
-              extra="Misma regla que cobros: trazabilidad del movimiento digital."
             >
               <FechaHoraDigitalField value="" onChange={() => undefined} />
             </Form.Item>
@@ -929,14 +894,7 @@ export function BovedaOperacionesPanel({
               style={{ marginBottom: 14 }}
               message="No hay cajas diarias abiertas en esta oficina."
             />
-          ) : (
-            <Alert
-              type="info"
-              showIcon
-              style={{ marginBottom: 14 }}
-              message="Elija el medio con saldo en bóveda. Entra el mismo medio en la caja (sin convertir a efectivo). Requiere caja diaria ya abierta (Asignar caja puede abrir con SI 0 y dotar digitales)."
-            />
-          )}
+          ) : null}
           <div className="boveda-operaciones-form__row">
           <Form.Item name="cajaId" label="Caja diaria abierta" rules={[{ required: true }]}>
             <Select
@@ -1020,7 +978,7 @@ export function BovedaOperacionesPanel({
             <MedioFijo
               label="Destino"
               denominacion={efectivoLabel}
-              hint="Efectivo en la caja del analista."
+              hint="Efectivo"
             />
             </div>
             <div className="boveda-operaciones-form__row">
@@ -1140,23 +1098,14 @@ export function BovedaOperacionesPanel({
                 type="info"
                 showIcon
                 style={{ marginBottom: 12 }}
-                message="Ya existe una bóveda temporal abierta. Solo se transferirá saldo adicional a esa temporal."
-                description="Con temporal abierta, asignar caja debita la temporal (no depende del rol). Al cerrar, solo se revoca ENCARGADO si se otorgó al crear esta temporal."
+                message="Temporal abierta: solo se transferirá saldo adicional."
               />
             ) : (
               <>
-                <Alert
-                  type="info"
-                  showIcon
-                  style={{ marginBottom: 12 }}
-                  message="Asignar bóveda temporal"
-                  description="Elija al responsable del turno. Si aún no es ENCARGADO, se le otorga (re-login). Mientras la temporal esté abierta, el SI de caja sale de la temporal; sin temporal, de la principal. El gerente permanente no pierde el rol al cerrar."
-                />
                 <Form.Item
                   name="usuarioId"
                   label="Responsable de bóveda temporal"
                   rules={[{ required: true, message: 'Seleccione el responsable' }]}
-                  extra="Se guarda el UsuarioId (no PersonaId). Busque por documento o nombre."
                   getValueFromEvent={(v) => {
                     if (v == null || v === '') return undefined
                     const raw =
@@ -1345,7 +1294,6 @@ export function BovedaOperacionesPanel({
               <Form.Item
                 name="tipoPagoOrigenId"
                 label={esCentral ? 'Medio origen (Central)' : 'Medio origen (esta sede)'}
-                extra="Medios activos de esta oficina."
                 rules={[{ required: true, message: 'Seleccione el medio de origen' }]}
               >
                 <Select
@@ -1361,11 +1309,6 @@ export function BovedaOperacionesPanel({
                   esCentral
                     ? 'Medio destino (sucursal)'
                     : 'Medio destino (Central)'
-                }
-                extra={
-                  destinoOficinaId > 0
-                    ? 'Medios activos de la oficina destino. Mismo medio o familia Yape/Interbank.'
-                    : 'Elija primero la bóveda destino.'
                 }
                 rules={[{ required: true, message: 'Seleccione el medio de destino' }]}
               >
@@ -1415,11 +1358,6 @@ export function BovedaOperacionesPanel({
               type="success"
               showIcon
               message="Nada en espera hacia esta bóveda."
-              description={
-                esCentral
-                  ? 'Para enviar saldo a una sucursal use Fondeo. Queda acreditado de inmediato.'
-                  : 'Para remesar saldo a Central use «A Central». Queda acreditado de inmediato.'
-              }
             />
           ) : (
             <ul className="boveda-pendientes">
@@ -1541,10 +1479,9 @@ export function BovedaOperacionesPanel({
           ))}
         </nav>
         <div className="boveda-ops-stage">
-          {stageCopy[activeTab] ? (
+          {stageTitles[activeTab] ? (
             <header className="boveda-ops-stage__head">
-              <h3>{stageCopy[activeTab].title}</h3>
-              <p>{stageCopy[activeTab].blurb}</p>
+              <h3>{stageTitles[activeTab]}</h3>
             </header>
           ) : null}
           {panes[activeTab]}

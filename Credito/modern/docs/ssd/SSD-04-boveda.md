@@ -1,6 +1,6 @@
 # SSD-04 — Tesorería / bóveda
 
-**Estado:** as-built · código completo 2026-11-13 (temporal/retorno/caja chica/analista embudo/auth saldos) · validación 2026-09-27 ([SSD-12](SSD-12-validacion.md)) · **multisucursal 2026-10-16…24**  
+**Estado:** as-built · código completo 2026-11-13 (temporal/retorno/caja chica/analista embudo/auth saldos) · validación 2026-09-27 ([SSD-12](SSD-12-validacion.md)) · **multisucursal 2026-10-16…24** · **red dual-medio + historial admin 2026-11-30**  
 **Código:** `/tesoreria/boveda`, `/tesoreria/movimiento-boveda` · `/api/v1/credito/*` (bóveda)  
 **Fuente legacy:** `BovedaController`, `Views/Boveda/Index.cshtml`  
 **Doc de ingeniería:** [boveda_migracion.md](../boveda_migracion.md) · [PLAN-MULTISUCURSAL-PRENDARIO.md](../migration/PLAN-MULTISUCURSAL-PRENDARIO.md)
@@ -12,6 +12,7 @@ Fondo de oficina: saldos, movimientos, transferencias (caja, caja chica, bancos,
 | Rol | Uso |
 |-----|-----|
 | Gerente de sede (`ENCARGADO`) / administrador | Opera bóveda principal; asigna **bóveda temporal**; puede abrir cajas desde principal si no hay temporal |
+| Administrador en Central | Además: selector de sede en historial/informe (`BovedaConsultaAccess`); no cambia escrituras (fondeo/cierre siguen JWT) |
 | Responsable de temporal | Si aún no era `ENCARGADO`, lo recibe al asignar (tracking); al cerrar temporal solo se revoca si se otorgó en esa temporal. Gerente permanente se conserva |
 | Gestor (con menú BOVEDA) | Misma pantalla; la API de movimiento es `CreditoUser` |
 | Cajero | No opera bóveda desde caja diario (eso es SSD-03) |
@@ -22,11 +23,11 @@ Fondo de oficina: saldos, movimientos, transferencias (caja, caja chica, bancos,
 
 **Entra**
 
-- Estado de dinero, saldos, resumen de cuenta, historial
+- Estado de dinero (KPIs de página), saldos, resumen de cuenta por medio, historial (sesiones / movimientos / cajas del día) sin dashboard duplicado
 - Ingreso/egreso tipado (efectivo + digitales); digital exige `fechaPagoTransferencia` (misma regla que cobros; queda en glosa `F.VOUCHER`)
-- Transferir caja / caja chica / entre bancos / inter-oficina
+- Transferir caja / caja chica / entre bancos / inter-oficina con **medio origen + medio destino** (familia Yape/Interbank o 1:1)
 - Bóveda temporal (asignar, confirmar, cerrar)
-- Informe y tickets PDF de movimiento ([tickets_comprobantes.md](../tickets_comprobantes.md): oficina real, agente, medio tipado, E/S)
+- Informe y tickets PDF de movimiento ([tickets_comprobantes.md](../tickets_comprobantes.md): oficina real, quien registró (`UsuarioReg`), medio tipado, E/S)
 
 **No entra**
 
@@ -50,8 +51,9 @@ Fondo de oficina: saldos, movimientos, transferencias (caja, caja chica, bancos,
 | `usp_ObtenerMontoPendientePlanPago` | KPI estado de dinero |
 | Ingreso/egreso, transferir caja/chica, cierre, temporal | Mismos `usp_*` que `BovedaController` |
 | `usp_RegistrarTransferenciaBancos` | Entre bancos |
+| `usp_TransferirBoveda` | Interoficina: `@TipoPagoOrigenId` + `@TipoPagoDestinoId` (dual) o `@TipoPagoId` legado |
 | `usp_ActualizarSaldosBoveda` | Tras TRF bancos (el BL MVC no lo llamaba) |
-| `usp_RptMovimientoBoveda` | Informe / PDF |
+| `usp_RptMovimientoBoveda` | Informe / PDF; `UsuarioReg` = quien registró; `AgenteCaja` = cajero vinculado |
 
 ## 5. API y SPA
 
@@ -69,7 +71,8 @@ La puerta de negocio es el menú BOVEDA en la SPA. La API replica al MVC: autent
 
 ## 6. Seguridad
 
-- `oficinaId` del JWT en lecturas de estado e historial.
+- Escrituras y lecturas de estado operativo: `oficinaId` del JWT.
+- Lecturas de historial/informe: `BovedaConsultaAccess` — sucursal y Central no-admin = JWT estricto; **Central + ADMINISTRADOR** puede consultar otra sede activa.
 - Hub `/tesoreria` y menú `/boveda` habilitan `/tesoreria/movimiento-boveda`.
 - Caja diario **no** habilita el informe de movimiento bóveda.
 - Escrituras de importe/glosa: `TesoreriaValidacion` + panel SPA con `formRules` ([SSD-12](SSD-12-validacion.md)).
@@ -86,6 +89,9 @@ La puerta de negocio es el menú BOVEDA en la SPA. La API replica al MVC: autent
 - [ ] Ticket PDF de un movimiento de bóveda usa API JWT y muestra oficina, agente, medio tipado, glosa y entrada/salida (no placeholders legacy).
 - [ ] Cierre de cajas diarios en oficina ≠ 1 genera `TRE` en la bóveda de esa oficina (no solo oficina 1).
 - [ ] Desde central, transferencia interoficina a Pichari acredita saldo en destino de inmediato.
+- [ ] Fondeo/remesa elige medio origen y destino (familia o 1:1) y valida saldo del medio de origen en bóveda.
+- [ ] Historial muestra quien registró (`UsuarioReg`); Admin en Central filtra sede sin duplicar KPIs de página.
+- [ ] Informe/ticket prioriza quien registró el asiento (no solo cajero de caja).
 
 ## 8. Desviaciones
 
@@ -99,6 +105,9 @@ La puerta de negocio es el menú BOVEDA en la SPA. La API replica al MVC: autent
 - **2026-11-08/09 — ticket bóveda:** deja de hardcodear oficina/usuario; imprime `DisplayLabel` del medio y montos E/S ([BITACORA](../migration/BITACORA-DESVIACIONES.md)).
 - **2026-11-13 — módulo al 100% código:** tab caja chica visible; analista embudo→efectivo; a caja mismo medio; retorno cajas→temporal; cierre temporal con validación propia; `saldos-caja-diario-boveda` exige `bovedaId` de la sede JWT.
 - **2026-11-30 — asignar vs medios:** apertura = efectivo (o 0); digitales vía dotación post-apertura / tab A caja (mismo medio). `monto-boveda-asignacion` incluye `medios[]`.
+- **2026-11-30 — dual medio interoficina:** SPA + API envían `tipoPagoOrigenId`/`tipoPagoDestinoId`; USP `2026-11-30-usp-transferir-boveda-dual-medio.sql` (familia Yape/Interbank o 1:1; sin billeteras 10–13 huérfanas fuera de Central). Gate de saldo del medio origen antes de fondear.
+- **2026-11-30 — historial gerencial:** Admin Central elige sede (`BovedaConsultaAccess`); sesión solo por selección explícita (sin fallback silencioso a `rows[0]`); búsqueda/filtro por quien registró. Deploy informe: `2026-11-30-usp-rpt-movimiento-boveda-usuario-reg.sql`.
+- **2026-11-30 — UX:** KPIs solo en cabecera de página; historial sin dashboard duplicado; copy de operaciones reducido a títulos + validaciones.
 
 Producto: destino inter-oficina por ID de bóveda, no combo de oficina.
 

@@ -7,11 +7,9 @@ import { TipoPagoOptionLabel } from './TipoPagoBrand'
 const { Text } = Typography
 
 type Props = {
-  /** Remesa (sucursal→Central) o fondeo (Central→sucursal). */
   modo: 'remesa' | 'fondeo'
   tipoPagoDebitoId: number
   tipoPagoCreditoId: number
-  /** Ledger bóveda (paridad USP) — lo único remesable/fondeable. */
   disponibleBoveda: number | null
   pendienteCaja?: number | null
   disponibleFamiliaBoveda?: number | null
@@ -19,10 +17,6 @@ type Props = {
   monto: number | null
 }
 
-/**
- * Ruta de medios en remesa/fondeo: origen → destino, saldo de bóveda vs caja pendiente.
- * Nunca mezcla caja en el disponible remesable (evita descuadre / falso positivo).
- */
 export function BovedaRedTransferRuta({
   modo,
   tipoPagoDebitoId,
@@ -113,22 +107,17 @@ export function BovedaRedTransferRuta({
       {familiaCruzada ? (
         <Text type="secondary" className="boveda-red-ruta__hint">
           {modo === 'remesa'
-            ? 'La sede debita el genérico de familia; Central acredita la billetera elegida.'
-            : 'Central debita la billetera; la sucursal acredita el genérico de familia.'}
+            ? 'Sede: genérico de familia → Central: billetera elegida.'
+            : 'Central: billetera → sucursal: genérico de familia.'}
         </Text>
-      ) : (
-        <Text type="secondary" className="boveda-red-ruta__hint">
-          Transferencia 1:1 del mismo medio en ambas bóvedas.
-        </Text>
-      )}
+      ) : null}
 
       {hayCajaPendiente && !insuficiente ? (
         <Alert
           type="info"
           showIcon
           className="boveda-red-ruta__alert"
-          message={`S/ ${formatMoney(pendienteCaja!)} de ${nombreDebito} sigue en caja`}
-          description="Medios muestra bóveda + caja pendiente. La remesa solo mueve el ledger de bóveda. Cierre las cajas diarias (TRE) para pasar ese saldo a bóveda y luego remese."
+          message={`S/ ${formatMoney(pendienteCaja!)} de ${nombreDebito} pendiente de TRE en caja`}
         />
       ) : null}
 
@@ -137,8 +126,7 @@ export function BovedaRedTransferRuta({
           type="warning"
           showIcon
           className="boveda-red-ruta__alert"
-          message="El saldo de Medios aún no está en bóveda"
-          description={`Hay S/ ${formatMoney(pendienteCaja!)} en caja pendiente de TRE. Por eso «En bóveda» es S/ ${formatMoney(disponibleBoveda ?? 0)} aunque Medios muestre más.`}
+          message={`En bóveda S/ ${formatMoney(disponibleBoveda ?? 0)}; S/ ${formatMoney(pendienteCaja!)} aún en caja (TRE)`}
         />
       ) : null}
 
@@ -147,7 +135,7 @@ export function BovedaRedTransferRuta({
           type="error"
           showIcon
           className="boveda-red-ruta__alert"
-          message="Saldo insuficiente en bóveda (medio de origen)"
+          message="Saldo insuficiente en bóveda"
           description={descripcionInsuficiente}
         />
       ) : null}

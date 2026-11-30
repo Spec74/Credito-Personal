@@ -23,7 +23,6 @@ import '../../styles/boveda-module.css'
 
 const { Text } = Typography
 
-/** Paneles pesados (forms + grillas): fuera del path crítico de LCP. */
 const BovedaOperacionesPanel = lazy(() =>
   import('./bovedaoperacionespanel').then((m) => ({
     default: m.BovedaOperacionesPanel,
@@ -38,7 +37,7 @@ const BovedaHistorialGrillas = lazy(() =>
 export function BovedaPage() {
   const { session } = useAuth()
   const oficinaId = session?.oficinaId ?? 0
-  const { esCentral, oficinas } = useEsCentral()
+  const { esCentral } = useEsCentral()
   const puedeElegirSedeHistorial =
     esCentral && esCreditoAdministrador(session?.roles ?? [])
   const [oficinaHistorial, setOficinaHistorial] = useState(0)
@@ -47,10 +46,6 @@ export function BovedaPage() {
     const chosen = oficinaHistorial > 0 ? oficinaHistorial : oficinaId
     return chosen > 0 ? chosen : oficinaId
   })()
-  const sedeHistorialNombre =
-    oficinas.find((o) => o.oficinaId === oficinaHistorialEfectiva)?.denominacion ??
-    session?.oficinaDenominacion ??
-    undefined
   const secondaryReady = useSecondaryDataReady(oficinaId > 0)
   const [mostrarCeros, setMostrarCeros] = useState(false)
 
@@ -85,9 +80,6 @@ export function BovedaPage() {
     boveda.isError &&
     boveda.error instanceof ApiError &&
     boveda.error.status === 404
-
-  /** Vista Medios: bandera del API de red (puede diferir del IndPrincipal JWT). */
-  const esVistaRedMedios = resumen.data?.esCentral === true
 
   const stats = useMemo((): CredixStatItem[] => {
     if (boveda.isLoading) {
@@ -154,10 +146,6 @@ export function BovedaPage() {
 
   const liquidezPanel = (
     <CredixPanel title="Liquidez de efectivo" className="boveda-panel-liquidez">
-      <p className="boveda-panel-lead">
-        Dónde está el efectivo. El cuadre usa solo la bóveda principal; temporal y
-        cajas son capas aparte hasta el retorno (TRE).
-      </p>
       <BovedaEstadoDineroPanel
         data={estadoDinero.data}
         capas={resumen.data?.capas}
@@ -171,26 +159,8 @@ export function BovedaPage() {
     </CredixPanel>
   )
 
-  const mediosLead = esVistaRedMedios
-    ? 'Red consolidada por medio. Yape e Interbank agrupan Gerente/René; el ledger sigue separado. «En caja» es pendiente de TRE.'
-    : 'Posición por medio (bóveda + temporal + pendiente en caja). Los cobros digitales siguen visibles hasta el retorno a bóveda.'
-
   const historialPanel = (
-    <CredixPanel
-      title="Historial de bóveda"
-      className="boveda-panel-historial"
-      extra={
-        puedeElegirSedeHistorial ? (
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            Admin de red: consulte sesiones por sede
-          </Text>
-        ) : (
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            Solo su oficina · quien registró cada movimiento
-          </Text>
-        )
-      }
-    >
+    <CredixPanel title="Historial" className="boveda-panel-historial">
       <Suspense
         fallback={
           <div className="boveda-page__loading">
@@ -204,7 +174,6 @@ export function BovedaPage() {
           bovedaAbiertaId={boveda.data?.bovedaId}
           puedeElegirSede={puedeElegirSedeHistorial}
           onOficinaChange={setOficinaHistorial}
-          sedeNombre={sedeHistorialNombre}
         />
       </Suspense>
     </CredixPanel>
@@ -294,7 +263,6 @@ export function BovedaPage() {
           {liquidezPanel}
 
           <CredixPanel title="Medios de pago" className="boveda-panel-medios">
-            <p className="boveda-panel-lead">{mediosLead}</p>
             <BovedaResumenCuenta
               data={resumen.data}
               loading={resumen.isLoading || !secondaryReady}

@@ -35,14 +35,6 @@
   margin-bottom: 0;
 }
 
-.boveda-panel-lead {
-  margin: 0 0 14px;
-  max-width: 52rem;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--credix-text-muted, #6b7280);
-}
-
 .boveda-contexto {
   align-items: center;
   max-width: 100%;
@@ -191,11 +183,6 @@
 
   .boveda-estado-dinero__hint {
     display: none;
-  }
-
-  .boveda-panel-lead {
-    font-size: 12px;
-    margin-bottom: 10px;
   }
 
   .boveda-liquidez__cartera {
@@ -726,14 +713,6 @@
   color: var(--credix-brand, #114885);
 }
 
-.boveda-ops-stage__head p {
-  margin: 6px 0 0;
-  max-width: 42rem;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--credix-text-muted, #6b7280);
-}
-
 .boveda-ops-stage .ant-typography {
   max-width: 42rem;
   margin-bottom: 12px;
@@ -1083,14 +1062,6 @@
   background: var(--credix-brand-light, #e8f2fc) !important;
 }
 
-.boveda-historial-lead {
-  margin: 0 0 10px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--credix-text-muted, #6b7280);
-  max-width: 52rem;
-}
-
 .boveda-historial-contexto {
   display: flex;
   flex-wrap: wrap;
@@ -1102,11 +1073,6 @@
   border: 1px solid var(--credix-border, #e5e7eb);
   border-radius: 10px;
   background: var(--credix-surface-muted, #f8fafc);
-}
-
-.boveda-historial-sede-fija__hint {
-  font-weight: 500;
-  color: var(--credix-text-muted, #6b7280);
 }
 
 .boveda-historial-search-pro {
@@ -1134,54 +1100,10 @@
   color: var(--credix-text-muted, #6b7280);
 }
 
-.boveda-historial-sede-fija {
-  margin: 0 0 4px;
-  font-size: 13px;
-  color: var(--credix-text-muted, #6b7280);
-}
-
 .boveda-historial-sesion {
   margin: 4px 0 0;
   font-size: 13px;
   color: var(--credix-text, #1f2937);
-}
-
-.boveda-historial-sesion--hint {
-  color: var(--credix-text-muted, #6b7280);
-}
-
-.boveda-historial-kpis {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-}
-
-.boveda-historial-kpis li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 5.5rem;
-}
-
-.boveda-historial-kpis span {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--credix-text-muted, #6b7280);
-}
-
-.boveda-historial-kpis strong {
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  color: var(--credix-text, #1f2937);
-}
-
-.boveda-historial-kpis--compact {
-  margin-bottom: 8px;
 }
 
 .boveda-historial-monto--in {
@@ -1268,13 +1190,6 @@
   background: #fff7ed;
   color: #9a3412;
   font-size: 13px;
-}
-
-.boveda-historial-totales-caja {
-  margin: 8px 0 0;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--credix-text-muted, #6b7280);
 }
 
 .boveda-historial-caja-tags {
@@ -1405,10 +1320,6 @@
     font-size: 1.05rem;
   }
 
-  .boveda-ops-stage__head p {
-    font-size: 13px;
-  }
-
   .boveda-operaciones-form .ant-form-item {
     margin-bottom: 14px;
   }
@@ -1473,8 +1384,7 @@
   }
 
   .boveda-ops-stage .ant-typography,
-  .boveda-ops-stage .ant-alert,
-  .boveda-ops-stage__head p {
+  .boveda-ops-stage .ant-alert {
     max-width: 100%;
   }
 
