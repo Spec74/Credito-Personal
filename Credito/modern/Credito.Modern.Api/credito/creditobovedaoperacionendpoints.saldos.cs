@@ -405,6 +405,7 @@ internal static partial class CreditoBovedaOperacionEndpoints
                     int oficinaId,
                     ISaldosCajaDiarioReadService saldos,
                     IBovedaOficinaReadService bovedaOficina,
+                    IOficinaReadService oficinas,
                     ILoggerFactory loggerFactory,
                     IHostEnvironment env,
                     CancellationToken ct,
@@ -420,11 +421,15 @@ internal static partial class CreditoBovedaOperacionEndpoints
                             detail: "bovedaId y oficinaId deben ser >= 1.");
                     }
 
-                    var oficinaError = CajaCreditoWriteGuards.ValidateJwtOficina(httpContext, oficinaId);
+                    var (oficinaConsulta, oficinaError) = await BovedaConsultaAccess
+                        .EnsureOficinaLecturaAsync(httpContext, oficinas, oficinaId, ct)
+                        .ConfigureAwait(false);
                     if (oficinaError is not null)
                     {
                         return oficinaError;
                     }
+
+                    oficinaId = oficinaConsulta;
 
                     var log = loggerFactory.CreateLogger("SaldosCajaDiarioBoveda");
                     try
@@ -445,7 +450,7 @@ internal static partial class CreditoBovedaOperacionEndpoints
                             return TypedResults.Problem(
                                 statusCode: StatusCodes.Status403Forbidden,
                                 title: "Prohibido",
-                                detail: "La bóveda no pertenece a la oficina de la sesión.");
+                                detail: "La bóveda no pertenece a la oficina consultada.");
                         }
 
                         var pagina = await saldos

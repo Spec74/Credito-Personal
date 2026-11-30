@@ -665,6 +665,7 @@ internal static class CreditoReporteCajaBovedaEndpoints
                     HttpContext httpContext,
                     int? bovedaId,
                     IBovedaOficinaReadService bovedaOficina,
+                    IOficinaReadService oficinas,
                     IRptMovimientoBovedaReadService rptMovimientoBoveda,
                     ILoggerFactory loggerFactory,
                     IHostEnvironment env,
@@ -678,7 +679,7 @@ internal static class CreditoReporteCajaBovedaEndpoints
                             detail: "bovedaId es obligatorio y debe ser un entero >= 1.");
                     }
 
-                    if (!MenuIdentity.TryGetOficinaIdFromJwt(httpContext.User, out var jwtOficinaId))
+                    if (!MenuIdentity.TryGetOficinaIdFromJwt(httpContext.User, out _))
                     {
                         return TypedResults.Problem(
                             statusCode: StatusCodes.Status403Forbidden,
@@ -728,12 +729,12 @@ internal static class CreditoReporteCajaBovedaEndpoints
                             detail: "No existe una bóveda con el bovedaId indicado.");
                     }
 
-                    if (oficinaBoveda.Value != jwtOficinaId)
                     {
-                        return TypedResults.Problem(
-                            statusCode: StatusCodes.Status403Forbidden,
-                            title: "Prohibido",
-                            detail: "La bóveda no pertenece a la oficina del token JWT.");
+                        var (_, accesoErr) = await BovedaConsultaAccess
+                            .EnsureOficinaLecturaAsync(httpContext, oficinas, oficinaBoveda.Value, ct)
+                            .ConfigureAwait(false);
+                        if (accesoErr is not null)
+                            return accesoErr;
                     }
 
                     try
@@ -789,6 +790,7 @@ internal static class CreditoReporteCajaBovedaEndpoints
                     HttpContext httpContext,
                     int? bovedaId,
                     IBovedaOficinaReadService bovedaOficina,
+                    IOficinaReadService oficinas,
                     IRptMovimientoBovedaReadService rptMovimientoBoveda,
                     ILoggerFactory loggerFactory,
                     IHostEnvironment env,
@@ -802,7 +804,7 @@ internal static class CreditoReporteCajaBovedaEndpoints
                             detail: "bovedaId es obligatorio y debe ser un entero >= 1.");
                     }
 
-                    if (!MenuIdentity.TryGetOficinaIdFromJwt(httpContext.User, out var jwtOficinaId))
+                    if (!MenuIdentity.TryGetOficinaIdFromJwt(httpContext.User, out _))
                     {
                         return TypedResults.Problem(
                             statusCode: StatusCodes.Status403Forbidden,
@@ -852,12 +854,12 @@ internal static class CreditoReporteCajaBovedaEndpoints
                             detail: "No existe una bóveda con el bovedaId indicado.");
                     }
 
-                    if (oficinaBoveda.Value != jwtOficinaId)
                     {
-                        return TypedResults.Problem(
-                            statusCode: StatusCodes.Status403Forbidden,
-                            title: "Prohibido",
-                            detail: "La bóveda no pertenece a la oficina del token JWT.");
+                        var (_, accesoErr) = await BovedaConsultaAccess
+                            .EnsureOficinaLecturaAsync(httpContext, oficinas, oficinaBoveda.Value, ct)
+                            .ConfigureAwait(false);
+                        if (accesoErr is not null)
+                            return accesoErr;
                     }
 
                     try
@@ -914,6 +916,7 @@ internal static class CreditoReporteCajaBovedaEndpoints
                     HttpContext httpContext,
                     int? bovedaId,
                     IBovedaOficinaReadService bovedaOficina,
+                    IOficinaReadService oficinas,
                     IRptMovimientoBovedaReadService rptMovimientoBoveda,
                     IResumenCuentaBovedaReadService resumenCuentaBoveda,
                     ILoggerFactory loggerFactory,
@@ -928,7 +931,7 @@ internal static class CreditoReporteCajaBovedaEndpoints
                             detail: "bovedaId es obligatorio y debe ser un entero >= 1.");
                     }
 
-                    if (!MenuIdentity.TryGetOficinaIdFromJwt(httpContext.User, out var jwtOficinaId))
+                    if (!MenuIdentity.TryGetOficinaIdFromJwt(httpContext.User, out _))
                     {
                         return TypedResults.Problem(
                             statusCode: StatusCodes.Status403Forbidden,
@@ -978,12 +981,12 @@ internal static class CreditoReporteCajaBovedaEndpoints
                             detail: "No existe una bóveda con el bovedaId indicado.");
                     }
 
-                    if (oficinaBoveda.Value != jwtOficinaId)
                     {
-                        return TypedResults.Problem(
-                            statusCode: StatusCodes.Status403Forbidden,
-                            title: "Prohibido",
-                            detail: "La bóveda no pertenece a la oficina del token JWT.");
+                        var (_, accesoErr) = await BovedaConsultaAccess
+                            .EnsureOficinaLecturaAsync(httpContext, oficinas, oficinaBoveda.Value, ct)
+                            .ConfigureAwait(false);
+                        if (accesoErr is not null)
+                            return accesoErr;
                     }
 
                     try
@@ -997,7 +1000,7 @@ internal static class CreditoReporteCajaBovedaEndpoints
                             .ConfigureAwait(false);
                         var pdfContext = await LegacyReportPdf.ResolveAsync(
                                 httpContext,
-                                jwtOficinaId,
+                                oficinaBoveda.Value,
                                 referencia: $"Bóveda N° {bovedaId.Value}",
                                 cancellationToken: ct)
                             .ConfigureAwait(false);
@@ -1052,6 +1055,7 @@ internal static class CreditoReporteCajaBovedaEndpoints
                     HttpContext httpContext,
                     int? bovedaId,
                     IBovedaOficinaReadService bovedaOficina,
+                    IOficinaReadService oficinas,
                     IResumenCuentaBovedaReadService resumenCuentaBoveda,
                     ILoggerFactory loggerFactory,
                     IHostEnvironment env,
@@ -1065,7 +1069,7 @@ internal static class CreditoReporteCajaBovedaEndpoints
                             detail: "bovedaId es obligatorio y debe ser un entero >= 1.");
                     }
 
-                    if (!MenuIdentity.TryGetOficinaIdFromJwt(httpContext.User, out var jwtOficinaId))
+                    if (!MenuIdentity.TryGetOficinaIdFromJwt(httpContext.User, out _))
                     {
                         return TypedResults.Problem(
                             statusCode: StatusCodes.Status403Forbidden,
@@ -1115,12 +1119,12 @@ internal static class CreditoReporteCajaBovedaEndpoints
                             detail: "No existe una bóveda con el bovedaId indicado.");
                     }
 
-                    if (oficinaBoveda.Value != jwtOficinaId)
                     {
-                        return TypedResults.Problem(
-                            statusCode: StatusCodes.Status403Forbidden,
-                            title: "Prohibido",
-                            detail: "La bóveda no pertenece a la oficina del token JWT.");
+                        var (_, accesoErr) = await BovedaConsultaAccess
+                            .EnsureOficinaLecturaAsync(httpContext, oficinas, oficinaBoveda.Value, ct)
+                            .ConfigureAwait(false);
+                        if (accesoErr is not null)
+                            return accesoErr;
                     }
 
                     try

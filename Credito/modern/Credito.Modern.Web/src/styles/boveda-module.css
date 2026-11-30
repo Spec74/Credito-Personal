@@ -1083,6 +1083,179 @@
   background: var(--credix-brand-light, #e8f2fc) !important;
 }
 
+.boveda-historial-contexto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--credix-border, #e5e7eb);
+  border-radius: 10px;
+  background: var(--credix-surface-muted, #f8fafc);
+}
+
+.boveda-historial-sede {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 200px;
+  max-width: 280px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--credix-text-muted, #6b7280);
+}
+
+.boveda-historial-sede-fija {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--credix-text-muted, #6b7280);
+}
+
+.boveda-historial-sesion {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--credix-text, #1f2937);
+}
+
+.boveda-historial-sesion--hint {
+  color: var(--credix-text-muted, #6b7280);
+}
+
+.boveda-historial-kpis {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.boveda-historial-kpis li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 5.5rem;
+}
+
+.boveda-historial-kpis span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--credix-text-muted, #6b7280);
+}
+
+.boveda-historial-kpis strong {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--credix-text, #1f2937);
+}
+
+.boveda-historial-kpis--compact {
+  margin-bottom: 8px;
+}
+
+.boveda-historial-monto--in {
+  color: #15803d;
+}
+
+.boveda-historial-monto--out {
+  color: #b91c1c;
+}
+
+.boveda-historial-mov-tools {
+  margin-bottom: 10px;
+}
+
+.boveda-historial-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.boveda-historial-filtro {
+  min-width: 180px;
+  max-width: 260px;
+}
+
+.boveda-historial-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.boveda-historial-chip {
+  appearance: none;
+  border: 1px solid var(--credix-border, #e5e7eb);
+  background: var(--credix-surface, #fff);
+  color: var(--credix-text, #1f2937);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.boveda-historial-chip.is-active {
+  border-color: var(--credix-brand-line);
+  color: var(--credix-brand, #114885);
+  background: var(--credix-brand-light, #e8f2fc);
+}
+
+.boveda-historial-op {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.boveda-historial-op__cod {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--credix-brand, #114885);
+}
+
+.boveda-historial-op__label {
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--credix-text, #1f2937);
+}
+
+.boveda-historial-exports {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-left: auto;
+}
+
+.boveda-historial-alerta {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 13px;
+}
+
+.boveda-historial-totales-caja {
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--credix-text-muted, #6b7280);
+}
+
+.boveda-historial-caja-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
 /* —— Destino interoficina (select compacto) —— */
 .boveda-destino-opt {
   display: flex;

@@ -14,7 +14,9 @@ import { useAuth } from '../../auth/useAuth'
 import { BovedaEstadoDineroPanel } from './components/BovedaEstadoDineroPanel'
 import { BovedaResumenCuenta } from './components/BovedaResumenCuenta'
 import { CredixPage, CredixPanel, type CredixStatItem } from '../../components/credix'
+import { useEsCentral } from '../../hooks/useEsCentral'
 import { useSecondaryDataReady } from '../../hooks/useSecondaryDataReady'
+import { esCreditoAdministrador } from '../../utils/creditoOperacionPermisos'
 import { formatFecha } from '../../utils/formatFecha'
 import { formatMoney } from '../../utils/formatMoney'
 import '../../styles/boveda-module.css'
@@ -36,6 +38,19 @@ const BovedaHistorialGrillas = lazy(() =>
 export function BovedaPage() {
   const { session } = useAuth()
   const oficinaId = session?.oficinaId ?? 0
+  const { esCentral, oficinas } = useEsCentral()
+  const puedeElegirSedeHistorial =
+    esCentral && esCreditoAdministrador(session?.roles ?? [])
+  const [oficinaHistorial, setOficinaHistorial] = useState(0)
+  const oficinaHistorialEfectiva = (() => {
+    if (!puedeElegirSedeHistorial) return oficinaId
+    const chosen = oficinaHistorial > 0 ? oficinaHistorial : oficinaId
+    return chosen > 0 ? chosen : oficinaId
+  })()
+  const sedeHistorialNombre =
+    oficinas.find((o) => o.oficinaId === oficinaHistorialEfectiva)?.denominacion ??
+    session?.oficinaDenominacion ??
+    undefined
   const secondaryReady = useSecondaryDataReady(oficinaId > 0)
   const [mostrarCeros, setMostrarCeros] = useState(false)
 
@@ -286,7 +301,17 @@ export function BovedaPage() {
             />
           )}
 
-          <CredixPanel title="Historial" className="boveda-panel-historial">
+          <CredixPanel
+            title="Historial de bóveda"
+            className="boveda-panel-historial"
+            extra={
+              puedeElegirSedeHistorial ? (
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  Admin de red: consulte sesiones por sede
+                </Text>
+              ) : null
+            }
+          >
             <Suspense
               fallback={
                 <div className="boveda-page__loading">
@@ -295,8 +320,12 @@ export function BovedaPage() {
               }
             >
               <BovedaHistorialGrillas
-                oficinaId={oficinaId}
+                oficinaId={oficinaHistorialEfectiva}
+                oficinaSesionId={oficinaId}
                 bovedaAbiertaId={boveda.data.bovedaId}
+                puedeElegirSede={puedeElegirSedeHistorial}
+                onOficinaChange={setOficinaHistorial}
+                sedeNombre={sedeHistorialNombre}
               />
             </Suspense>
           </CredixPanel>
