@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Alert, Button, Space, Typography } from 'antd'
+import { Alert, Button, Grid, Space, Typography } from 'antd'
 import { AccountBookOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -41,6 +41,8 @@ export function CxcInlinePanel({
   clienteLabel?: string
   onChanged: () => void
 }) {
+  const screens = Grid.useBreakpoint()
+  const isMobile = screens.md !== true
   const { esCentral } = useEsCentral()
   const [personaId, setPersonaId] = useState(personaIdInicial)
   const [clienteInput, setClienteInput] = useState(clienteLabelInicial)
@@ -48,6 +50,13 @@ export function CxcInlinePanel({
   const [payRow, setPayRow] = useState<CuentaPorCobrarPendienteRow | null>(null)
   const [tipoPagoId, setTipoPagoId] = useState(1)
   const [fechaTransferencia, setFechaTransferencia] = useState(nowDatetimeLocal())
+  const [fechaTouched, setFechaTouched] = useState(false)
+
+  useEffect(() => {
+    setPersonaId(personaIdInicial)
+    setClienteInput(clienteLabelInicial)
+    setClienteLabel(clienteLabelInicial)
+  }, [personaIdInicial, clienteLabelInicial])
 
   const { options: tipoPagoOptionsRaw, isLoading: mediosLoading } =
     useMediosPagoOperativos(ctx.oficinaId, { esCentral })
@@ -83,6 +92,7 @@ export function CxcInlinePanel({
     onSuccess: () => {
       cajaToastSuccess('CxC cobrada', 'caja-cxc')
       setPayRow(null)
+      setFechaTouched(false)
       onChanged()
       void query.refetch()
     },
@@ -92,22 +102,36 @@ export function CxcInlinePanel({
   const openPay = (row: CuentaPorCobrarPendienteRow) => {
     setTipoPagoId(1)
     setFechaTransferencia(nowDatetimeLocal())
+    setFechaTouched(false)
     setPayRow(row)
   }
 
   const confirmPay = () => {
     if (!payRow) return
-    if (esTipoPagoDigital(tipoPagoId) && !fechaTransferencia.trim()) {
-      cajaToastError('Indique fecha y hora del voucher / transferencia.')
+    if (!(payRow.monto > 0)) {
+      cajaToastError('El monto de la cuenta por cobrar no es válido.')
       return
     }
-    pagar.mutate({
-      row: payRow,
-      tipoPagoId,
-      fechaPagoTransferencia: esTipoPagoDigital(tipoPagoId)
-        ? toLegacyFechaTransferencia(fechaTransferencia) ?? fechaTransferencia
-        : undefined,
-    })
+    if (esTipoPagoDigital(tipoPagoId)) {
+      setFechaTouched(true)
+      if (!fechaTransferencia.trim()) {
+        cajaToastError('Indique fecha y hora del voucher / transferencia.')
+        return
+      }
+      const legacy =
+        toLegacyFechaTransferencia(fechaTransferencia) ?? fechaTransferencia.trim()
+      if (!legacy || legacy.length < 10) {
+        cajaToastError('Fecha/hora del voucher inválida.')
+        return
+      }
+      pagar.mutate({
+        row: payRow,
+        tipoPagoId,
+        fechaPagoTransferencia: legacy.slice(0, 16),
+      })
+      return
+    }
+    pagar.mutate({ row: payRow, tipoPagoId: 1 })
   }
 
   const columns: ColumnsType<CuentaPorCobrarPendienteRow> = [
@@ -152,12 +176,20 @@ export function CxcInlinePanel({
     },
   ]
 
+  const digital = esTipoPagoDigital(tipoPagoId)
   const detallePay =
     payRow == null
       ? ''
       : payRow.operacion === 'GAD' && (payRow.centralRiesgo ?? 0) > 0
         ? `GAD ${formatMoney(payRow.montoGastosAdm)} + central riesgo ${formatMoney(payRow.centralRiesgo)}`
         : payRow.concepto || payRow.operacion
+
+  const modalWidth =
+    typeof window !== 'undefined'
+      ? Math.min(digital ? 560 : 480, Math.floor(window.innerWidth * 0.94))
+      : digital
+        ? 560
+        : 480
 
   return (
     <CajaSection
@@ -201,6 +233,7 @@ export function CxcInlinePanel({
       />
 
       <CajaModal
+        className="caja-cxc-pagar-modal"
         title="Cobrar cuenta por cobrar"
         open={payRow != null}
         onCancel={() => {
@@ -209,11 +242,23 @@ export function CxcInlinePanel({
         onOk={confirmPay}
         okText="Confirmar cobro"
         confirmLoading={pagar.isPending}
-        width={480}
+        width={modalWidth}
         destroyOnHidden
+        centered={!isMobile}
+        styles={{
+          body: {
+            maxHeight: isMobile ? '70dvh' : '72vh',
+            overflowY: 'auto',
+          },
+        }}
       >
         {payRow ? (
-          <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+          <Space
+            direction="vertical"
+            size="middle"
+            style={{ width: '100%' }}
+            className="caja-cxc-pagar-modal__body"
+          >
             <div>
               <Text strong>{payRow.personaNombre}</Text>
               <Paragraph type="secondary" style={{ marginBottom: 0 }}>
@@ -226,24 +271,47 @@ export function CxcInlinePanel({
                 <TipoPagoChips
                   value={tipoPagoId}
                   options={tipoPagoOptions}
-                  onChange={setTipoPagoId}
+                  onChange={(id) => {
+                    setTipoPagoId(id)
+                    if (esTipoPagoDigital(id) && !fechaTransferencia.trim()) {
+                      setFechaTransferencia(nowDatetimeLocal())
+                    }
+                  }}
                   disabled={mediosLoading || pagar.isPending}
                   wrap
                 />
               </div>
             </div>
-            {esTipoPagoDigital(tipoPagoId) ? (
+            {digital ? (
               <>
+                {/* QR / celular / cuenta·CCI con monto embebido (paridad cobro diario). */}
+                <CobroMedioInstrucciones
+                  tipoPagoId={tipoPagoId}
+                  monto={payRow.monto}
+                  montoLabel={formatMoney(payRow.monto)}
+                />
                 <Alert
                   type="info"
                   showIcon
-                  message="Medio digital: tipifique fecha/hora del voucher. Quedará pendiente de verificación del encargado."
+                  message="Tras el pago del cliente, tipifique fecha/hora del voucher. Quedará pendiente de verificación del encargado."
                 />
-                <FechaHoraDigitalField
-                  value={fechaTransferencia}
-                  onChange={setFechaTransferencia}
-                />
-                <CobroMedioInstrucciones tipoPagoId={tipoPagoId} />
+                <div>
+                  <Text type="secondary">Fecha/hora del voucher</Text>
+                  <div style={{ marginTop: 8 }}>
+                    <FechaHoraDigitalField
+                      value={fechaTransferencia}
+                      status={
+                        fechaTouched && !fechaTransferencia.trim()
+                          ? 'error'
+                          : undefined
+                      }
+                      onChange={(v) => {
+                        setFechaTransferencia(v)
+                        setFechaTouched(true)
+                      }}
+                    />
+                  </div>
+                </div>
               </>
             ) : null}
           </Space>

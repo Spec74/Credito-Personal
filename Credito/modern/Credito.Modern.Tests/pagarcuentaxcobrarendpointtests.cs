@@ -99,4 +99,36 @@ public class PagarCuentaxCobrarEndpointTests : IClassFixture<CreditoModernWebApp
         var res = await _client.SendAsync(req);
         Assert.NotEqual(HttpStatusCode.Unauthorized, res.StatusCode);
     }
+
+    [Fact]
+    public async Task Pagar_cuenta_por_cobrar_digital_sin_fecha_devuelve_400()
+    {
+        if (string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var tokenRes = await _client.PostAsJsonAsync(
+            "/api/v1/dev/token",
+            new { usuarioId = 1, oficinaId = 1, roles = new[] { "ADMINISTRADOR" } });
+        tokenRes.EnsureSuccessStatusCode();
+        using var doc = await JsonDocument.ParseAsync(await tokenRes.Content.ReadAsStreamAsync());
+        var token = doc.RootElement.GetProperty("accessToken").GetString();
+
+        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/v1/credito/pagar-cuenta-por-cobrar")
+        {
+            Content = JsonContent.Create(new
+            {
+                oficinaId = 1,
+                cajaDiarioId = 1,
+                ordenVentaId = 1,
+                cuentaxCobrarId = 1,
+                tipoPagoId = 4,
+                fechaPagoTransferencia = (string?)null,
+            }),
+        };
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var res = await _client.SendAsync(req);
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+    }
 }

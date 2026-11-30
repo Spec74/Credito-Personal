@@ -71,8 +71,16 @@ export function EntradaSalidaTab({
   const tiposCaja = (tiposQuery.data ?? []).filter((t) => t.indCajaDiario)
 
   const guardar = useMutation({
-    mutationFn: (values: EsFormValues) =>
-      entradaSalidaCajaDiario({
+    mutationFn: (values: EsFormValues) => {
+      const digitalPay = esTipoPagoDigital(values.tipoPagoId)
+      const fechaLegacy = digitalPay
+        ? (
+            toLegacyFechaTransferencia(values.fechaPagoTransferencia) ??
+            values.fechaPagoTransferencia?.trim() ??
+            ''
+          ).slice(0, 16)
+        : undefined
+      return entradaSalidaCajaDiario({
         oficinaId: ctx.oficinaId,
         cajaDiarioId: ctx.cajaDiarioId,
         personaId: values.personaId,
@@ -80,11 +88,9 @@ export function EntradaSalidaTab({
         importe: values.importe,
         descripcion: values.descripcion ?? null,
         tipoPagoId: values.tipoPagoId,
-        fechaPagoTransferencia: esTipoPagoDigital(values.tipoPagoId)
-          ? toLegacyFechaTransferencia(values.fechaPagoTransferencia) ??
-            values.fechaPagoTransferencia
-          : undefined,
-      }),
+        fechaPagoTransferencia: digitalPay ? fechaLegacy : undefined,
+      })
+    },
     onSuccess: (r) => {
       cajaToastSuccess(`Registrado (código ${r.resultCode})`, 'caja-es')
       form.resetFields()
@@ -101,9 +107,11 @@ export function EntradaSalidaTab({
   const tipoSel = Form.useWatch('tipoOperacionId', form)
   const tipoPagoWatch = Form.useWatch('tipoPagoId', form) ?? 1
   const fechaWatch = Form.useWatch('fechaPagoTransferencia', form) ?? ''
+  const importeWatch = Form.useWatch('importe', form)
   const tipoOp = tiposCaja.find((t) => t.tipoOperacionId === tipoSel)
   const esEgreso = tipoOp != null && !tipoOp.indEntrada
   const digital = esTipoPagoDigital(tipoPagoWatch)
+  const mostrarInstruccionesCobro = digital && !esEgreso
 
   const ejecutarGuardar = (v: EsFormValues) => {
     if (digital && !String(v.fechaPagoTransferencia ?? '').trim()) {
@@ -234,10 +242,26 @@ export function EntradaSalidaTab({
               </Form.Item>
             </>
           ) : null}
-          {digital ? (
+          {mostrarInstruccionesCobro ? (
             <div className="caja-diario-es-grid__full">
-              <CobroMedioInstrucciones tipoPagoId={tipoPagoWatch} />
+              <CobroMedioInstrucciones
+                tipoPagoId={tipoPagoWatch}
+                monto={
+                  typeof importeWatch === 'number' && importeWatch > 0
+                    ? importeWatch
+                    : null
+                }
+              />
             </div>
+          ) : null}
+          {digital && esEgreso ? (
+            <Alert
+              className="caja-diario-es-grid__full"
+              type="warning"
+              showIcon
+              style={{ marginBottom: 12 }}
+              message="Egreso digital: tipifique fecha/hora del voucher. Debita el saldo de caja; no muestra QR de cobro."
+            />
           ) : null}
           <Form.Item
             className="caja-diario-es-grid__full"

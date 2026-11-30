@@ -8,16 +8,17 @@ una respuesta documentada en lugar de una discusión.
 
 **Qué hay:** drawer móvil con `maskClosable` + swipe desde borde izquierdo
 (abrir) / swipe izquierda (cerrar); hamburguesa sigue como respaldo. GAD/CxC
-acepta medios de `OficinaMedioPago` (Central/sucursal) con fecha voucher y
+acepta medios de `OficinaMedioPago` (Central/sucursal) con **QR dinámico +
+celular/cuenta/CCI** (`CobroMedioInstrucciones` + monto), fecha voucher y
 `MovimientoCajaExtension` → Verificar pagos / bloqueo cierre. Egreso/Ingreso
-usa chips de medio + extensión digital; el saldo de caja se actualiza en el
-SP y fluye a bóveda en transfer/cierre masivo.
+usa chips de medio + extensión digital (QR solo en ingresos); el saldo de caja
+se actualiza en el SP y fluye a bóveda en transfer/cierre masivo.
 
 **Qué no hay:** embudo automático digital→efectivo en E/S; clave de egreso
 sigue siendo gate de UI (paridad legacy).
 
-**Por qué:** menú solo con X era poco usable en móvil; GAD forzaba efectivo;
-E/S tipaba medio pero no entraba al circuito de verificación.
+**Por qué:** menú solo con X era poco usable en móvil; GAD forzaba efectivo
+sin datos de cobro; E/S tipaba medio pero no entraba al circuito de verificación.
 
 ### 2026-11-30 — Asignar caja: desglose de medios + dotación digital
 

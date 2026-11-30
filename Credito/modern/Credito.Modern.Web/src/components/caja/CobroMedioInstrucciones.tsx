@@ -58,8 +58,19 @@ export function CobroMedioInstrucciones({
     montoLabel?.trim() ||
     (montoNum != null ? formatMoney(montoNum) : undefined)
 
-  if (tipoPagoId <= 1 || mediosQuery.isLoading) {
+  if (tipoPagoId <= 1) {
     return null
+  }
+
+  if (mediosQuery.isLoading) {
+    return (
+      <Alert
+        className="cobro-medio__empty"
+        type="info"
+        showIcon
+        title="Cargando datos del medio…"
+      />
+    )
   }
 
   if (!medio) {
@@ -69,15 +80,13 @@ export function CobroMedioInstrucciones({
         type="warning"
         showIcon
         title="Medio digital sin ficha en esta oficina"
-        description="Configure Yape/Interbank (celular, CCI o QR) en Mantenimiento → Medios de pago."
+        description="Configure Yape/Plin/BCP (celular, CCI o QR) en Mantenimiento → Medios de pago."
       />
     )
   }
 
-  if (!medio.esDigital) {
-    return null
-  }
-
+  // Tipado > efectivo: mostrar QR/cuenta aunque el maestro marque esDigital=false
+  // (algunos bancos se tipan como transferencia y aun así tienen cuenta/CCI).
   const showQr = medio.usaQr
   const showPhone = medio.usaCelular && !!medio.telefono
   const showAccount = medio.usaCuenta && (!!medio.numeroCuenta || !!medio.cci)

@@ -2233,6 +2233,26 @@
   line-height: 1.45;
 }
 
+/* Modal cobro GAD/CxC: QR + cuenta legibles en móvil y PC */
+.caja-cxc-pagar-modal .cobro-medio {
+  margin-top: 4px;
+}
+
+.caja-cxc-pagar-modal .cobro-medio__body {
+  align-items: stretch;
+}
+
+@media (max-width: 767px) {
+  .caja-cxc-pagar-modal .ant-modal {
+    max-width: 96vw;
+    margin: 8px auto;
+  }
+
+  .caja-cxc-pagar-modal .cobro-medio__title {
+    font-size: 15px;
+  }
+}
+
 .caja-diario-credito-chip-actions {
   display: flex;
   gap: 6px;
