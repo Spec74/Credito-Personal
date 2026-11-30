@@ -837,7 +837,20 @@
     padding: 14px 14px 16px;
   }
 
-  .boveda-operaciones-form__actions .ant-btn {
+  .boveda-operaciones-form__actions .ant-btn,
+  .boveda-operaciones-form__actions .ant-btn-primary {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .boveda-red-ruta,
+  .boveda-medio-ruta,
+  .boveda-operaciones-form,
+  .boveda-operaciones-form--cierre {
+    max-width: 100%;
+  }
+
+  .boveda-ops-select {
     width: 100%;
   }
 

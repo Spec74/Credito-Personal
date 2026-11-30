@@ -281,8 +281,10 @@ export function BovedaOperacionesPanel({
   }, [analistaForm, analistaMedioDefault, tipoPagoOptionsAnalista])
 
   const tipoPagoSelectProps = {
+    className: 'boveda-ops-select',
     showSearch: true,
     optionFilterProp: 'label' as const,
+    popupMatchSelectWidth: true as const,
     optionRender: tipoPagoOptionRender,
     popupRender: tipoPagoPopupRender,
     popupClassName: 'medio-marca-dropdown',
@@ -767,9 +769,11 @@ export function BovedaOperacionesPanel({
             rules={[{ required: true }]}
           >
             <Select
+              className="boveda-ops-select"
               loading={tiposQuery.isLoading}
               showSearch
               optionFilterProp="label"
+              popupMatchSelectWidth
               options={tiposBoveda.map((t: TipoOperacionListItem) => ({
                 value: t.tipoOperacionId,
                 label: `${t.codigo} — ${t.denominacion} (${t.indEntrada ? 'Ingreso' : 'Egreso'})`,
@@ -1193,14 +1197,55 @@ export function BovedaOperacionesPanel({
               rules={[{ required: true, message: 'Seleccione una bóveda destino' }]}
             >
               <Select
+                className="boveda-ops-select"
                 loading={bovedasDestinoQuery.isLoading}
                 showSearch
-                optionFilterProp="label"
+                optionFilterProp="searchText"
+                popupMatchSelectWidth
                 placeholder={esCentral ? 'Seleccione sucursal' : 'Bóveda Central'}
-                options={(bovedasDestinoQuery.data ?? []).map((d) => ({
-                  value: d.bovedaId,
-                  label: `${d.indPrincipal ? 'Central · ' : ''}${d.oficina} · Bóveda #${d.bovedaId} · Saldo S/ ${formatMoney(d.saldoFinal)}`,
-                }))}
+                options={(bovedasDestinoQuery.data ?? []).map((d) => {
+                  const sede = d.indPrincipal ? `Central · ${d.oficina}` : d.oficina
+                  const saldo = `S/ ${formatMoney(d.saldoFinal)}`
+                  return {
+                    value: d.bovedaId,
+                    label: sede,
+                    searchText: `${sede} ${d.bovedaId} ${saldo}`,
+                    saldo,
+                    bovedaId: d.bovedaId,
+                  }
+                })}
+                optionRender={(opt) => {
+                  const data = opt.data as {
+                    label?: string
+                    saldo?: string
+                    bovedaId?: number
+                  }
+                  return (
+                    <div className="boveda-destino-opt">
+                      <span className="boveda-destino-opt__sede">
+                        {data.label ?? opt.label}
+                      </span>
+                      <span className="boveda-destino-opt__meta">
+                        #{data.bovedaId ?? opt.value}
+                        {data.saldo ? ` · ${data.saldo}` : ''}
+                      </span>
+                    </div>
+                  )
+                }}
+                labelRender={(props) => {
+                  const raw = bovedasDestinoQuery.data?.find(
+                    (d) => d.bovedaId === Number(props.value),
+                  )
+                  if (!raw) return props.label
+                  const sede = raw.indPrincipal
+                    ? `Central · ${raw.oficina}`
+                    : raw.oficina
+                  return (
+                    <span className="boveda-destino-selected" title={sede}>
+                      {sede}
+                    </span>
+                  )
+                }}
               />
             </Form.Item>
             <Form.Item

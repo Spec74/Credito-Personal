@@ -7,7 +7,12 @@
   min-height: 0;
 }
 
+.boveda-page {
+  overflow-x: clip;
+}
+
 .boveda-page .credix-page-body {
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1076,4 +1081,239 @@
 
 .boveda-historial .ant-table-tbody > tr.ant-table-row-selected > td {
   background: var(--credix-brand-light, #e8f2fc) !important;
+}
+
+/* —— Destino interoficina (select compacto) —— */
+.boveda-destino-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 0;
+}
+
+.boveda-destino-opt__sede {
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.boveda-destino-opt__meta {
+  font-size: 12px;
+  color: var(--credix-text-muted, #6b7280);
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.boveda-destino-selected {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.boveda-ops-select,
+.boveda-ops-stage .ant-select,
+.boveda-operaciones-form .ant-select {
+  width: 100%;
+  max-width: 100%;
+}
+
+.boveda-ops-select .ant-select-selector,
+.boveda-ops-stage .ant-select-selector,
+.boveda-operaciones-form .ant-select-selector {
+  max-width: 100%;
+}
+
+.boveda-ops-select .ant-select-selection-item,
+.boveda-ops-stage .ant-select-selection-item,
+.boveda-operaciones-form .ant-select-selection-item {
+  overflow: hidden !important;
+  text-overflow: ellipsis;
+}
+
+/* —— Responsive módulo bóveda —— */
+@media (max-width: 991px) {
+  .boveda-ops-stage {
+    padding: 16px 16px 20px;
+  }
+
+  .boveda-operaciones-form {
+    max-width: none;
+  }
+
+  .boveda-red-ruta__flow {
+    gap: 6px 8px;
+  }
+
+  .boveda-red-ruta {
+    max-width: 100%;
+  }
+
+  .boveda-red-ruta__lado {
+    flex: 1 1 calc(50% - 28px);
+    min-width: 0;
+  }
+
+  .boveda-red-ruta .boveda-tipo-pago-opt {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .boveda-historial-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .boveda-historial-search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .boveda-historial-informe {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .boveda-ops-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    gap: 4px;
+    padding: 10px 12px;
+  }
+
+  .boveda-ops-nav__btn {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .boveda-ops-stage {
+    padding: 12px 12px 16px;
+  }
+
+  .boveda-ops-stage__head h3 {
+    font-size: 1.05rem;
+  }
+
+  .boveda-ops-stage__head p {
+    font-size: 13px;
+  }
+
+  .boveda-operaciones-form .ant-form-item {
+    margin-bottom: 14px;
+  }
+
+  .boveda-operaciones-form .ant-form-item-extra,
+  .boveda-operaciones-form .ant-form-item-explain {
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .boveda-operaciones-form__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .boveda-operaciones-form__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .boveda-operaciones-form__actions .ant-btn,
+  .boveda-operaciones-form__actions .ant-btn-primary {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .boveda-red-ruta {
+    padding: 10px 12px;
+  }
+
+  .boveda-red-ruta__flow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .boveda-red-ruta__lado {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .boveda-red-ruta .boveda-tipo-pago-opt {
+    width: 100%;
+  }
+
+  .boveda-red-ruta__arrow {
+    align-self: center;
+    transform: rotate(90deg);
+  }
+
+  .boveda-pendientes__item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .boveda-pendientes__item .ant-btn {
+    width: 100%;
+  }
+
+  .boveda-medio-ruta {
+    max-width: 100%;
+  }
+
+  .boveda-ops-stage .ant-typography,
+  .boveda-ops-stage .ant-alert,
+  .boveda-ops-stage__head p {
+    max-width: 100%;
+  }
+
+  .boveda-tipo-pago-opt {
+    max-width: 100%;
+  }
+
+  .boveda-tipo-pago-opt__text {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .boveda-historial-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+  }
+
+  .boveda-historial-tabs__btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .boveda-historial .ant-table-wrapper,
+  .boveda-panel-ops .ant-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .boveda-work,
+  .boveda-side,
+  .boveda-ops,
+  .boveda-ops-stage,
+  .boveda-operaciones-form,
+  .credix-page--boveda,
+  .credix-page--boveda .credix-box,
+  .credix-page--boveda .credix-box-content {
+    min-width: 0;
+    max-width: 100%;
+  }
 }
