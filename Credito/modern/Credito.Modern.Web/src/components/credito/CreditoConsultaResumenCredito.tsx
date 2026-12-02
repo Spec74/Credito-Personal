@@ -35,14 +35,10 @@ export function CreditoConsultaResumenCredito({ creditoId }: Props) {
 
   return (
     <section className="credito-consulta-resumen" aria-label="Resumen del crédito">
-      <Text strong className="credito-consulta-resumen__title">
-        Datos del crédito
-      </Text>
       <Spin spinning={query.isLoading}>
         {c ? (
           <Descriptions
             className="credito-consulta-resumen__desc"
-            bordered
             size="small"
             column={{ xs: 1, sm: 2, md: 3, lg: 4 }}
           >

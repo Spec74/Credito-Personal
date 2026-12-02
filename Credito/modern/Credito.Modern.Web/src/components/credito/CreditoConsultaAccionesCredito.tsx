@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Button, Dropdown, Space, Typography } from 'antd'
+import { Button, Dropdown, Space } from 'antd'
 import type { MenuProps } from 'antd'
 import {
   CalendarOutlined,
@@ -9,8 +9,6 @@ import {
   ReloadOutlined,
   WalletOutlined,
 } from '@ant-design/icons'
-
-const { Text } = Typography
 
 type Props = {
   creditoId: number
@@ -85,9 +83,6 @@ export function CreditoConsultaAccionesCredito({
 
   return (
     <section className="credito-consulta-acciones" aria-label="Acciones del crédito">
-      <Text type="secondary" className="credito-consulta-acciones__label">
-        Operaciones
-      </Text>
       <Space wrap size={[8, 8]} className="credito-consulta-acciones__btns">
         {puedeCobrar ? (
           <Link to={`/caja/diario?creditoId=${creditoId}`}>

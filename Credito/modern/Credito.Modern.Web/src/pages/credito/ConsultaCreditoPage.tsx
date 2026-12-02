@@ -786,6 +786,7 @@ export function ConsultaCreditoPage() {
                     loading={movQuery.isLoading}
                     pagination={{ pageSize: 12, showSizeChanger: false }}
                     scroll={{ x: 720 }}
+                    locale={{ emptyText: 'Sin movimientos para este crédito' }}
                   />
                 ),
               },

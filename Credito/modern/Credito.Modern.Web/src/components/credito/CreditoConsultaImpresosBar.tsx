@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { Button, Dropdown, Space, Tooltip, Typography } from 'antd'
+import { Button, Dropdown, Space, Tooltip } from 'antd'
 import { message } from '../credix/credixMessage'
 import type { MenuProps } from 'antd'
 import {
@@ -18,8 +18,6 @@ import {
   openRptPlanPagosPdfInTab,
 } from '../../api/creditoPlanes'
 import { ApiError } from '../../api/errors'
-
-const { Text } = Typography
 
 function errMsg(e: unknown): string {
   return e instanceof ApiError ? e.message : 'Error desconocido'
@@ -113,12 +111,10 @@ export function CreditoConsultaImpresosBar({ creditoId, personaId }: Props) {
 
   return (
     <section className="credito-consulta-impresos" aria-label="Impresos del crédito">
-      <Text type="secondary" className="credito-consulta-impresos__label">
-        <PrinterOutlined aria-hidden /> Reportes
-      </Text>
       <Space wrap size={[8, 8]} className="credito-consulta-impresos__actions">
         <Tooltip title="Estado de cuenta en PDF">
           <Button
+            className="credix-report-btn--pdf"
             icon={<FilePdfOutlined />}
             loading={estadoPdf.isPending}
             disabled={busy}
@@ -129,6 +125,7 @@ export function CreditoConsultaImpresosBar({ creditoId, personaId }: Props) {
         </Tooltip>
         <Tooltip title="Plan de cuotas en PDF">
           <Button
+            className="credix-report-btn--pdf"
             icon={<FilePdfOutlined />}
             loading={planPdf.isPending}
             disabled={busy}
@@ -138,8 +135,8 @@ export function CreditoConsultaImpresosBar({ creditoId, personaId }: Props) {
           </Button>
         </Tooltip>
         <Dropdown menu={{ items: masItems }} trigger={['click']} placement="bottomRight">
-          <Button disabled={busy} loading={notifVencPdf.isPending}>
-            Más reportes <DownOutlined />
+          <Button disabled={busy} loading={notifVencPdf.isPending} icon={<PrinterOutlined />}>
+            Más <DownOutlined />
           </Button>
         </Dropdown>
       </Space>

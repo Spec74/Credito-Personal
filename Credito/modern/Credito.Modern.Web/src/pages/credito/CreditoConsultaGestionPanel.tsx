@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Card, Checkbox, Col, Descriptions, Form, Input, InputNumber, Radio, Row, Select, Space, Switch, Typography, Upload } from 'antd'
+import { Alert, Button, Card, Checkbox, Col, Collapse, Descriptions, Form, Input, InputNumber, Radio, Row, Select, Space, Switch, Typography, Upload } from 'antd'
 import { message } from '../../components/credix/credixMessage'
 import type { ColumnsType } from 'antd/es/table'
 import { getAccessToken } from '../../auth/tokenStorage'
@@ -618,75 +618,79 @@ export function CreditoConsultaGestionPanel({
         </Space>
       </Card>
 
-      <Card
-        title="Datos completos del cliente"
-        size="small"
-        className="credito-gestion-cliente-card"
-        loading={fichaCliente.isLoading}
-      >
-        {fichaCliente.data?.ficha ? (
-          <Descriptions
-            size="small"
-            bordered
-            column={{ xs: 1, md: 2, xl: 3 }}
-            className="credito-gestion-cliente-card__desc"
-          >
-            <Descriptions.Item label="Cliente" span={2}>
-              {fichaCliente.data.ficha.cliente}
-            </Descriptions.Item>
-            <Descriptions.Item label="DNI">
-              {fichaCliente.data.ficha.numeroDocumento}
-            </Descriptions.Item>
-            <Descriptions.Item label="Celular">
-              {fichaCliente.data.ficha.celular || '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="F. nacimiento">
-              {fichaCliente.data.ficha.fechaNacimiento || '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Sexo">
-              {fichaCliente.data.ficha.sexo || '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Estado civil">
-              {fichaCliente.data.ficha.estadoCivil || '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Tipo vivienda">
-              {fichaCliente.data.ficha.tipoVivienda || '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Distrito">
-              {fichaCliente.data.ficha.distrito || '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Actividad económica">
-              {fichaCliente.data.ficha.actividadEconomica || '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Dirección" span={2}>
-              {fichaCliente.data.ficha.direccion || '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Referencia">
-              {fichaCliente.data.ficha.direccionRef || '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Dirección negocio" span={2}>
-              {fichaCliente.data.ficha.direccionNegocio || '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Ref. negocio">
-              {fichaCliente.data.ficha.direccionNegocioRef || '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Cónyuge">
-              {fichaCliente.data.ficha.conyugue || '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="DNI cónyuge">
-              {fichaCliente.data.ficha.conyugueDni || '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Celular cónyuge">
-              {fichaCliente.data.ficha.conyugueCelular || '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Nota" span={3}>
-              {fichaCliente.data.ficha.nota || '—'}
-            </Descriptions.Item>
-          </Descriptions>
-        ) : (
-          <Text type="secondary">Seleccione un crédito para ver la ficha del cliente.</Text>
-        )}
-      </Card>
+      <Collapse
+        ghost
+        className="credito-gestion-cliente-collapse"
+        items={[
+          {
+            key: 'ficha',
+            label: 'Ficha completa del cliente',
+            children: fichaCliente.isLoading ? (
+              <Text type="secondary">Cargando ficha…</Text>
+            ) : fichaCliente.data?.ficha ? (
+              <Descriptions
+                size="small"
+                column={{ xs: 1, md: 2, xl: 3 }}
+                className="credito-gestion-cliente-card__desc"
+              >
+                <Descriptions.Item label="Cliente" span={2}>
+                  {fichaCliente.data.ficha.cliente}
+                </Descriptions.Item>
+                <Descriptions.Item label="DNI">
+                  {fichaCliente.data.ficha.numeroDocumento}
+                </Descriptions.Item>
+                <Descriptions.Item label="Celular">
+                  {fichaCliente.data.ficha.celular || '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="F. nacimiento">
+                  {fichaCliente.data.ficha.fechaNacimiento || '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Sexo">
+                  {fichaCliente.data.ficha.sexo || '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Estado civil">
+                  {fichaCliente.data.ficha.estadoCivil || '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Tipo vivienda">
+                  {fichaCliente.data.ficha.tipoVivienda || '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Distrito">
+                  {fichaCliente.data.ficha.distrito || '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Actividad económica">
+                  {fichaCliente.data.ficha.actividadEconomica || '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Dirección" span={2}>
+                  {fichaCliente.data.ficha.direccion || '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Referencia">
+                  {fichaCliente.data.ficha.direccionRef || '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Dirección negocio" span={2}>
+                  {fichaCliente.data.ficha.direccionNegocio || '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Ref. negocio">
+                  {fichaCliente.data.ficha.direccionNegocioRef || '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Cónyuge">
+                  {fichaCliente.data.ficha.conyugue || '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="DNI cónyuge">
+                  {fichaCliente.data.ficha.conyugueDni || '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Celular cónyuge">
+                  {fichaCliente.data.ficha.conyugueCelular || '—'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Nota" span={3}>
+                  {fichaCliente.data.ficha.nota || '—'}
+                </Descriptions.Item>
+              </Descriptions>
+            ) : (
+              <Text type="secondary">Sin ficha para este crédito.</Text>
+            ),
+          },
+        ]}
+      />
 
       <Row gutter={[16, 16]} className="credito-gestion-two-col-grid">
         <Col xs={24} lg={12}>
