@@ -21,6 +21,6 @@ Carpeta en la **raíz del repositorio** (mismo nivel que `tesis-bi-ml-cartera` y
 
 ## Completitud
 
-Contenido técnico **completo**. Pendiente solo: datos personales (`[COMPLETAR]`) e insertar capturas Figuras 5–9 en Word.
+Contenido técnico **completo** y figuras en `figuras/` (1–10). Pendiente solo: datos personales (`[COMPLETAR]`) al pasar a Word.
 
 Evidencia técnica citada: `Credito/modern/docs/` (ARCHITECTURE, SSD, strangler, Azure, Cloudflare, manuales) y `Credito/modern/deploy/sql/`.

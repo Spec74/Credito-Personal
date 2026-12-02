@@ -1,6 +1,6 @@
 # INFORME DE PRÁCTICAS PREPROFESIONALES
 
-> **Formato institucional (Microsoft Word):** papel A4 vertical; margen izquierdo **3,5 cm** y **2,5 cm** en los demás lados; fuente **Arial 12**; interlineado **1,5** en el cuerpo y **sencillo** en tablas y referencias; texto **justificado**; títulos numerados con **sangría francesa**; tablas de hasta **14,5 cm** de ancho; índices generados automáticamente. Completar únicamente los datos personales entre corchetes `[…]` antes de la impresión definitiva. Las Figuras 5–9 se insertan como capturas reales en Word (el texto del pie ya está listo).
+> **Formato institucional (Microsoft Word):** papel A4 vertical; margen izquierdo **3,5 cm** y **2,5 cm** en los demás lados; fuente **Arial 12**; interlineado **1,5** en el cuerpo y **sencillo** en tablas y referencias; texto **justificado**; títulos numerados con **sangría francesa**; tablas de hasta **14,5 cm** de ancho; índices generados automáticamente. Completar únicamente los datos personales entre corchetes `[…]`. Insertar las figuras desde `practicas-preprofesionales/figuras/` (PNG listos; regenerables con `figuras/generar-diagramas.py`).
 
 ---
 
@@ -118,18 +118,18 @@ Lugar y fecha de presentación: Ayacucho, `[mes]` de 2026
 
 | N.º | Título | Pág. |
 |-----|--------|------|
-| Figura 1 | Arquitectura Strangler (proxy, MVC, API y SPA) | … |
-| Figura 2 | Capas Credito.Modern (.NET) | … |
-| Figura 3 | Una base `CREDITO` y muchas oficinas | … |
-| Figura 4 | Pipeline de despliegue CI/CD | … |
-| Figura 5 | Pantalla de inicio de sesión Credix | … |
-| Figura 6 | Consulta de crédito (plan / gestión / movimientos) | … |
-| Figura 7 | Caja diario — cobranzas | … |
-| Figura 8 | Bóveda / operaciones de tesorería | … |
-| Figura 9 | Apariencia y checklist Aprender CrediX | … |
-| Figura 10 | Diagrama de despliegue en la nube | … |
+| Figura 1 | Arquitectura Strangler (proxy, MVC, API, capas y SQL) | … |
+| Figura 2 | Capas Credito.Modern (.NET) y dirección de dependencia | … |
+| Figura 3 | Una base `CREDITO` y muchas oficinas (tenancy lógico) | … |
+| Figura 4 | Pipeline CI/CD del piloto (GitHub Actions → GHCR / SPA) | … |
+| Figura 5 | Pantalla de inicio de sesión Credix (captura piloto) | … |
+| Figura 6 | Consulta de crédito — anatomía `/credito/consulta` | … |
+| Figura 7 | Caja diario — anatomía `/caja/diario` | … |
+| Figura 8 | Bóveda — anatomía `/tesoreria/boveda` | … |
+| Figura 9 | Apariencia + Aprender CrediX (SSD-19 / SSD-20) | … |
+| Figura 10 | Despliegue en la nube (Cloudflare / Vercel + Azure) | … |
 
-*Nota:* las Figuras 5–9 se insertan desde capturas reales del sistema en operación (piloto). Cada figura lleva pie: «Figura *n*. … Fuente: elaboración propia a partir de Credix (2026).»
+*Archivos:* `practicas-preprofesionales/figuras/figura-01-…png` … `figura-10-….png`. La Figura 5 es captura real del piloto Cloudflare; las Figuras 1–4 y 10 son diagramas as-built alineados a `ARCHITECTURE.md` / Azure / Cloudflare; las Figuras 6–9 son esquemas estructurales del código SPA (complementar en Word con captura autenticada si el asesor lo pide).*
 
 ---
 
@@ -165,7 +165,7 @@ El presente informe documenta las prácticas preprofesionales realizadas en **In
 
 La estrategia metodológica central es el patrón ***Strangler Fig*** (Fowler, 2004/2024; Microsoft, 2024): un proxy intercepta las peticiones y las enruta hacia el sistema legado o hacia la plataforma nueva por **rebanadas funcionales**, evitando un reemplazo «big bang» que pondría en riesgo caja, desembolsos y cierres diarios. En paralelo se consolidó el modelo **multisucursal** —una sola base física, aislamiento lógico por `OficinaId` y claims JWT—, se versionaron cerca de **noventa scripts SQL** y se formalizó un catálogo de especificaciones **as-built (SSD 00–20)** como **fuente de verdad** del estado de migración, alineado a principios de ingeniería de requisitos (ISO/IEC/IEEE 29148:2018).
 
-Los resultados incluyen la paridad operativa de autenticación, crédito, clientes, caja, bóveda/tesorería, informes y administración; mejoras de usabilidad (Apariencia, onboarding contextual con quince tips, consulta de crédito modernizada); endurecimiento de plataforma (CI, cabeceras, validación FE/BE); y un piloto reproducible en la nube. Se concluye que la modernización incremental, gobernada por el contrato de datos (`usp_*`), reduce el riesgo operativo y eleva mantenibilidad y control multisucursal. El estado técnico documentado es de **candidato a go-live**, pendiente de smoke con datos reales de producción y de la firma de negocio para el retiro gradual del MVC.
+Los resultados incluyen la paridad operativa de autenticación, crédito, clientes, caja, bóveda/tesorería, informes y administración; mejoras de usabilidad (Apariencia, onboarding contextual con quince tips, consulta de crédito modernizada); endurecimiento de plataforma (CI, cabeceras, validación FE/BE); y un piloto reproducible en la nube (SPA en **Cloudflare Workers** y **Vercel**; API contenedor y Azure SQL en **Microsoft Azure**). Se concluye que la modernización incremental, gobernada por el contrato de datos (`usp_*`), reduce el riesgo operativo y eleva mantenibilidad y control multisucursal. El estado técnico documentado es de **candidato a go-live**, pendiente de smoke con datos reales de producción y de la firma de negocio para el retiro gradual del MVC.
 
 *Palabras clave:* migración de software, Strangler Fig, sistemas legados, multisucursal, Spec-Driven Development, React, .NET, Azure, Cloudflare, crédito personal, ISO/IEC 25010.
 
@@ -324,9 +324,9 @@ ISO/IEC/IEEE 29148:2018 especifica procesos e ítems de información de requisit
 
 ## 3.11. Despliegue en la nube: Azure y Cloudflare
 
-**Microsoft Azure** ofrece App Service (hospedaje de API, inclusive contenedores Linux) y Azure SQL Database (instancia administrada con respaldos y escalado por DTU/vCore). **Cloudflare** ofrece entrega de sitios estáticos y Workers con assets, adecuado para una SPA compilada (HTML/JS/CSS) con baja latencia global.
+**Microsoft Azure** ofrece App Service (hospedaje de API, inclusive contenedores Linux) y Azure SQL Database (instancia administrada con respaldos y escalado por DTU/vCore). **Cloudflare** ofrece Workers con assets (y Pages) para SPA; en el piloto Credix también se usa **Vercel** como origen SPA paralelo. Ambos frontends apuntan a la misma API Azure vía `VITE_API_BASE_URL`.
 
-Separar el frontend (edge/CDN) del backend (región cercana a SQL) es un patrón habitual de aplicaciones web modernas: los assets se sirven desde el borde; las mutaciones de negocio pasan por la API con CORS controlado. El piloto Credix documenta ambas piezas (`AZURE-PILOTO-BASIC.md`; `CLOUDFLARE-PAGES.md`), incluyendo variables de entorno (`Jwt__SigningKey`, cadena SQL, orígenes CORS) fuera del control de versiones.
+Separar el frontend (edge/CDN) del backend (región cercana a SQL) es un patrón habitual de aplicaciones web modernas: los assets se sirven desde el borde; las mutaciones de negocio pasan por la API con CORS controlado. El piloto documenta recursos reales (`AZURE-PILOTO-BASIC.md`; `CLOUDFLARE-PAGES.md`), con secretos solo en App Settings.
 
 ## 3.12. Contenedores Docker y CI/CD con GitHub
 
@@ -363,25 +363,34 @@ El contraste entre el sistema legado y Credix moderno no es solo tecnológico: c
 | Documentación | Dispersa | SSD 00–20 + bitácora + manuales |
 | Estrategia de cambio | Parches en monolito | Strangler Fig por rebanadas |
 
-**Figura 1.** Arquitectura Strangler (proxy, MVC, API y SPA).  
-*Fuente: elaboración propia a partir de ARCHITECTURE.md (2026).*
+**Figura 1.** Arquitectura Strangler (proxy, MVC, API, capas y SQL).  
+*Fuente: elaboración propia a partir de `docs/ARCHITECTURE.md` (as-built 2026-11-18). Archivo: `figuras/figura-01-strangler.png`.*
 
 ```
-Usuario (navegador)
-        │
-        ▼
-┌───────────────────────────────┐
-│ Proxy strangler (nginx / IIS) │
-├───────────┬───────────┬───────┤
-│ /api/v1   │ /app/     │ resto │
-│ → API .NET│ → SPA     │ → MVC │
-└─────┬─────┴─────┬─────┴───┬───┘
-      │           │         │
-      ▼           ▼         ▼
- Credito.Modern.Api    Credito.Modern.Web    MVC legado
-      │
-      ▼
- SQL Server CREDITO (usp_*, una base, muchas oficinas)
+┌─────────────────────────────────────────────────────────────┐
+│  Usuario (navegador)                                        │
+│  Credito.Modern.Web  (React + Vite + Ant Design)            │
+│  base /app/  · JWT en memoria/storage                       │
+└───────────────┬─────────────────────────────▲───────────────┘
+                │ HTTPS /api/v1/*               │ (opcional RDLC)
+                ▼                               │
+┌───────────────────────────────┐   ┌──────────┴──────────────┐
+│  Proxy strangler (nginx/IIS)  │   │  MVC legado Credito/Web │
+│  /api/v1,/health → API        │   │  hasta cutover firmado  │
+│  /app/ → SPA                  │   └─────────────────────────┘
+│  resto → MVC                  │
+└───────────────┬───────────────┘
+                ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Credito.Modern.Api  (.NET Minimal APIs + JWT)              │
+│  Policies: CreditoUser, roles MAESTRO                       │
+└───────────────┬─────────────────────────────────────────────┘
+                │
+    ┌───────────┼───────────┬────────────────┐
+    ▼           ▼           ▼                ▼
+ Application  Infra      Domain         SQL Server CREDITO
+ Validation   Dapper     (contratos)    usp_* / tablas
+ services     SqlClient                 usp_FechaBD
 ```
 
 ## 4.2. Cambio de stack tecnológico
@@ -391,16 +400,29 @@ Usuario (navegador)
 | Capa | Antes (legado) | Después (Credix) |
 |------|----------------|------------------|
 | UI | Razor/CSHTML, postbacks | React 18+, Vite, Ant Design |
-| Estado cliente | ViewState / sesión | React Query + estado local |
-| Backend | ASP.NET MVC + BL | .NET Minimal APIs + Application/Infrastructure |
+| Estado cliente | ViewState / sesión | React Query (TanStack) + estado local |
+| Backend | ASP.NET MVC + BL | .NET Minimal APIs + Application / Infrastructure / Domain |
 | Contratos HTTP | Acciones MVC | REST `/api/v1/*` + JWT |
 | Datos | SQL Server + `usp_*` | **Misma** SQL Server + `usp_*` (+ scripts versionados) |
-| Informes | RDLC | QuestPDF / CSV / JSON |
+| Informes | RDLC | QuestPDF / CSV / JSON (+ RDLC opcional) |
 | Auth | Forms/session | JWT; huella WebAuthn opcional |
-| FE hosting | IIS | Cloudflare Workers/Assets |
-| BE/BD hosting | On-prem / IIS | Azure App Service + Azure SQL |
+| FE hosting | IIS | Cloudflare Workers/Assets y/o Vercel |
+| BE/BD hosting | On-prem / IIS | Azure App Service (contenedor) + Azure SQL |
 
-El cambio no es «moda»: habilita clientes desacoplados, UX contemporánea, despliegue independiente del frontend y una API auditable. Cumple **OE1** y **OE3**.
+**Figura 2.** Capas Credito.Modern (.NET) y dirección de dependencia.  
+*Fuente: elaboración propia a partir de `ARCHITECTURE.md` §2. Archivo: `figuras/figura-02-capas.png`.*
+
+```
+Credito.Modern.Web (SPA)  ──HTTPS+JWT──►  Credito.Modern.Api
+                                              │
+                     Api → Application → Domain
+                              ▲
+                     Infrastructure (Dapper / usp_*)
+                              │
+                       SQL Server CREDITO
+```
+
+Dependencias: **Api → Application → Domain**; Infrastructure **implementa** Application; la Web es cliente HTTP, no una capa del proceso .NET. Cumple **OE1** y **OE3**.
 
 ## 4.3. De lógica unisucursal a modelo multisucursal
 
@@ -410,32 +432,32 @@ La decisión arquitectónica documentada (2026-10-24) es inequívoca: **una sola
 
 | Elemento | Función |
 |----------|---------|
-| `MAESTRO.Oficina` | Catálogo de sedes; `IndPrincipal` identifica Central |
+| `MAESTRO.Oficina` | Catálogo de sedes; `IndPrincipal` = Central (Huamanga) |
 | `UsuarioOficina` | Asignación usuario ↔ sede |
-| `UsuarioRol` / `RolMenu` | Capacidades y menú por oficina |
+| `UsuarioRol` / `RolMenu` | Capacidades y menú por oficina (`usp_MenuLst`) |
 | `OficinaId` en crédito, caja, bóveda | Aislamiento de filas operativas |
-| Claims JWT `vendix:oficina_id` | Verdad de sesión en API |
+| Claims JWT `vendix:oficina_id` (+ `vendix:usuario_id`, `vendix:usuario_oficina_id`) | Verdad de sesión en API |
+| `CajaCreditoWriteGuards` | Escritura: oficina del cuerpo = claim JWT |
 | Fondeo / remesa | Liquidez Central ↔ sucursal (`usp_TransferirBoveda`) |
-| Tablero Red | Solo Central; sucursal recibe 403 en consolidado de red |
+| Tablero Red / consolidado | Solo Central; sucursal recibe **403** |
 
-**Figura 3.** Una base `CREDITO` y muchas oficinas.  
-*Fuente: elaboración propia.*
+**Figura 3.** Una base `CREDITO` y muchas oficinas (tenancy lógico).  
+*Fuente: elaboración propia a partir de `ARCHITECTURE.md` §3.1. Archivo: `figuras/figura-03-multisucursal.png`.*
 
 ```
-                    ┌─────────────────────┐
-                    │  SQL Server CREDITO │
-                    │  (un solo ledger)   │
-                    └──────────┬──────────┘
-           ┌───────────────────┼───────────────────┐
-           ▼                   ▼                   ▼
-     Oficina Central      Oficina Huanta     Oficina Pichari
-     (IndPrincipal)       (caja/bóveda)      (caja/bóveda)
-           │                   │                   │
-     JWT oficina_id      JWT oficina_id      JWT oficina_id
-     + Tablero Red       + menú acotado      + menú acotado
+                    ┌──────────────────────────┐
+                    │ SQL Server · base CREDITO│
+                    │ (un solo ledger físico)  │
+                    └────────────┬─────────────┘
+         ┌───────────┬───────────┼───────────┬───────────┐
+         ▼           ▼           ▼           ▼
+  Central Huamanga  Huanta     Pichari   Andahuaylas
+  (IndPrincipal)   caja/bóveda caja/bóveda caja/bóveda
+  Tablero Red      JWT sede    JWT sede   JWT sede
+  fondea red       menú acot.  menú acot. menú acot.
 ```
 
-Perfiles operativos resultantes (síntesis del manual por rol): gestor/analista, cajero, aprobador, encargado de sede y administrador de red. Cada uno ve menú y datos acotados a su alcance; el dinero siempre se calcula por suma de cuotas (céntimo a céntimo). Cumple **OE2**.
+Perfiles operativos (síntesis del manual por rol): gestor/analista, cajero, aprobador, encargado de sede y administrador de red. Cada uno ve menú y datos acotados a su alcance; el dinero se calcula por suma de cuotas (céntimo a céntimo) en SQL. Cumple **OE2**.
 
 ## 4.4. Evolución de la base de datos y contrato `usp_*`
 
@@ -516,26 +538,7 @@ El índice navegable está en `docs/DOCUMENTACION.md` y el mapa detallado en el 
 | `Credito.Modern.Domain` | Contratos e invariantes de dominio |
 | `Credito.Modern.Tests` | Pruebas de endpoints y contratos |
 
-**Figura 2.** Capas Credito.Modern (.NET).  
-*Fuente: elaboración propia.*
-
-```
- Credito.Modern.Web (SPA)
-            │  HTTPS + JWT
-            ▼
- Credito.Modern.Api
-            │
-            ▼
- Credito.Modern.Application  ← validación, casos de uso
-            │
-            ▼
- Credito.Modern.Infrastructure  ← Dapper / usp_*
-            │
-            ▼
-        SQL Server CREDITO
-```
-
-La dependencia apunta hacia adentro (Domain/Application); Infrastructure y Api son detalles reemplazables (Martin, 2017; Bass et al., 2021).
+La Figura 2 (§4.2) detalla la dirección de dependencia. Infrastructure y Api son detalles reemplazables respecto del dominio (Martin, 2017; Bass et al., 2021); la constitución monetaria permanece en SQL.
 
 ## 4.8. Product backlog y rebanadas migradas
 
@@ -556,32 +559,36 @@ La priorización siguió el valor operativo (caja/crédito/bóveda primero) y el
 
 ## 4.9. Despliegue: SPA en Cloudflare, API y BD en Azure
 
-**Tabla 9.** Recursos de despliegue (piloto documentado)
+**Tabla 9.** Recursos de despliegue (piloto documentado 2026-11)
 
 | Recurso | Plataforma | Identificador / nota |
 |---------|------------|----------------------|
-| SPA | Cloudflare | Workers / Assets (`credito-personal…workers.dev`) |
-| API | Azure App Service (contenedor) | `api-credito-ocr` + imagen GHCR |
-| BD | Azure SQL | Base `CREDITO` (DTU Basic en piloto) |
-| CI | GitHub Actions | Calidad + publish de imagen |
-| Grupo recursos | Azure | `rg-credito-basic` (piloto 2026-11) |
+| SPA (Cloudflare) | Workers + Assets | `https://credito-personal.sulcaparedescristian.workers.dev` |
+| SPA (Vercel) | Vercel | `https://credito-personal.vercel.app` (canónico paralelo) |
+| API | Azure App Service (Linux B1, contenedor) | `api-credito-ocr` · `…westcentralus-01.azurewebsites.net` |
+| Imagen | GHCR | `ghcr.io/spec74/credito-api:basic` (Tesseract OCR) |
+| BD | Azure SQL | `sql-credito-basic.database.windows.net` / DB `CREDITO` (DTU Basic) |
+| CI | GitHub Actions | `credito-modern-quality.yml` · `publish-api-container.yml` |
+| Grupo recursos | Azure | `rg-credito-basic` (West Central US / SQL Central US) |
 
-**Figura 4.** Pipeline de despliegue CI/CD.  
-*Fuente: elaboración propia.*
+**Figura 4.** Pipeline CI/CD del piloto Credix.  
+*Fuente: elaboración propia a partir de `AZURE-PILOTO-BASIC.md` y workflows `.github/workflows/`. Archivo: `figuras/figura-04-cicd.png`.*
 
 ```
- GitHub (rama Eber-migracion)
-        │
-        ├─► GitHub Actions: build / test
-        │         │
-        │         └─► GHCR (imagen API)
-        │                   │
-        │                   └─► Azure App Service
-        │
-        └─► Build Vite SPA ──► Cloudflare (assets)
+GitHub (Eber-migracion)
+   │
+   ├─► Actions quality ──► build/test .NET + Vite/Vitest
+   │
+   ├─► publish-api-container ──► GHCR :basic ──► Azure App Service api-credito-ocr
+   │                                                    │
+   │                                                    └─► Azure SQL CREDITO
+   │
+   └─► Build SPA (VITE_API_BASE_URL=/api/v1)
+            ├─► Cloudflare Workers+Assets
+            └─► Vercel
 ```
 
-Variables críticas: cadena SQL, `Jwt__SigningKey`, CORS hacia orígenes SPA, flags de Production (`AllowDevToken=false`). Cumple **OE6**.
+Variables críticas (App Settings, nunca en Git): `CreditoDatabase__ConnectionString`, `Jwt__SigningKey`, `BrowserCors__AllowedOrigins__*` (ambos orígenes SPA), `Hosting__AllowDevToken=false`, `WEBSITES_PORT=8080`. Cumple **OE6**.
 
 ## 4.10. Pruebas, calidad y endurecimiento
 
@@ -594,55 +601,56 @@ Variables críticas: cadena SQL, `Jwt__SigningKey`, CORS hacia orígenes SPA, fl
 
 Estos controles reducen regresiones por rebanada; el go-live sigue exigiendo smoke con datos reales de producción (SSD-00).
 
-## 4.11. Interfaz de usuario — capturas del sistema
+## 4.11. Interfaz de usuario — figuras del sistema
 
-*(Insertar en Word las capturas reales; los pies de figura ya están redactados.)*
+Insertar en Word los PNG de `practicas-preprofesionales/figuras/`.
 
-**Figura 5.** Pantalla de inicio de sesión Credix (tema claro/oscuro; marco estable ante autofill del navegador).  
-*Fuente: elaboración propia a partir de Credix (2026).*
+**Figura 5.** Pantalla de inicio de sesión Credix (piloto Cloudflare): marca CrediConfiable, usuario/contraseña, selector de oficina, «Recordarme», tema claro/oscuro.  
+*Fuente: captura real de `https://credito-personal.sulcaparedescristian.workers.dev/login` (2026-12-02). Archivo: `figuras/figura-05-login-credix.png`.*
 
-**Figura 6.** Consulta de crédito: buscador dock, toolbar de acciones y pestañas Plan / Gestión / Movimientos.  
-*Fuente: elaboración propia a partir de Credix (2026).*
+**Figura 6.** Consulta de crédito — anatomía de `/credito/consulta`: barra de cliente, panel del crédito, toolbar de acciones/impresos, pestañas **Plan de pago / Gestión / Movimientos** (código `ConsultaCreditoPage.tsx`).  
+*Fuente: esquema estructural as-built a partir del código SPA. Archivo: `figuras/figura-06-consulta-credito.png`.*
 
-**Figura 7.** Caja diario — registro y consulta de cobranzas.  
-*Fuente: elaboración propia a partir de Credix (2026).*
+**Figura 7.** Caja diario — anatomía de `/caja/diario`: sesión de caja, stats de saldos y pestañas **Cobranzas / Desembolsos / Egreso·Ingreso / Arqueo** (`CajaDiarioPage.tsx`).  
+*Fuente: esquema estructural as-built a partir del código SPA. Archivo: `figuras/figura-07-caja-diario.png`.*
 
-**Figura 8.** Bóveda / operaciones de tesorería (medios, transferencias, fondeo/remesa).  
-*Fuente: elaboración propia a partir de Credix (2026).*
+**Figura 8.** Bóveda — anatomía de `/tesoreria/boveda`: stats de liquidez, panel de efectivo/medios, operaciones e historial (`BovedaPage.tsx`).  
+*Fuente: esquema estructural as-built a partir del código SPA. Archivo: `figuras/figura-08-boveda.png`.*
 
-**Figura 9.** Apariencia (densidad, tema) y checklist «Aprender CrediX» (SSD-20, quince tips).  
-*Fuente: elaboración propia a partir de Credix (2026).*
+**Figura 9.** Apariencia + Aprender CrediX: menú, tema, densidad, vista de inicio, ancho y checklist de 15 tips (SSD-19 / SSD-20; `AparienciaPage.tsx`).  
+*Fuente: esquema estructural as-built a partir del código SPA. Archivo: `figuras/figura-09-apariencia-onboarding.png`.*
 
-Cada captura acredita usabilidad y el contraste con el legado MVC, en línea con Nielsen (1994/2024) e ISO/IEC 25010.
+Estas figuras acreditan usabilidad y el contraste con el legado MVC (Nielsen, 1994/2024; ISO/IEC 25010). Si el asesor exige capturas autenticadas de 6–9, sustituir los esquemas por pantallazos de la misma sesión piloto (misma URL y menú vivo).
 
 ## 4.12. Arquitectura de despliegue y trazabilidad
 
-**Figura 10.** Diagrama de despliegue en la nube.  
-*Fuente: elaboración propia.*
+**Figura 10.** Despliegue en la nube (piloto documentado).  
+*Fuente: elaboración propia a partir de `AZURE-PILOTO-BASIC.md` y `CLOUDFLARE-PAGES.md`. Archivo: `figuras/figura-10-despliegue-nube.png`.*
 
 ```
 [Usuarios]
     │
-    ├─► Cloudflare (SPA Credito.Modern.Web)
-    │         │  HTTPS
-    │         └─► Azure App Service (API .NET + OCR)
+    ├─► SPA Cloudflare  …… workers.dev
+    ├─► SPA Vercel     …… vercel.app
+    │         │  HTTPS + VITE_API_BASE_URL
+    │         └─► Azure App Service api-credito-ocr (GHCR + OCR)
     │                    │
-    │                    └─► Azure SQL Database (CREDITO)
+    │                    └─► Azure SQL sql-credito-basic / CREDITO
     │
-    └─► (opcional hasta cutover) Proxy → MVC legado
+    └─► (hasta cutover) Proxy strangler → MVC legado / RDLC
 ```
 
 **Tabla 10.** Problemas → objetivos → resultados
 
 | Problema | Objetivo | Resultado principal |
 |----------|----------|---------------------|
-| P1 Monolito | OE3 | API + SPA en capas |
+| P1 Monolito | OE3 | API + SPA en capas (Fig. 1–2) |
 | P2 Big bang | OE4 | Proxy strangler y rebanadas |
-| P3 Unisucursal | OE2 | JWT + OficinaId + fondeo/remesa |
+| P3 Unisucursal | OE2 | JWT + OficinaId + fondeo/remesa (Fig. 3) |
 | P4 Paridad | OE3 | Constitución `usp_*` (87 scripts) |
-| P5 UX | OE3 | Apariencia + SSD-20 + consulta |
+| P5 UX | OE3 | Apariencia + SSD-20 + consulta (Fig. 5–9) |
 | P6 Specs | OE5 | SSD 00–20 + bitácora |
-| P7 Nube | OE6 | Cloudflare + Azure documentados |
+| P7 Nube | OE6 | Cloudflare/Vercel + Azure (Fig. 4, 10) |
 
 La elaboración del informe cumple **OE7**.
 
@@ -653,9 +661,9 @@ La elaboración del informe cumple **OE7**.
 1. Se ejecutó una migración incremental del núcleo Credix desde ASP.NET MVC hacia una arquitectura **API–SPA**, sin abandonar el contrato transaccional SQL Server.  
 2. El patrón **Strangler Fig** permitió coexistencia controlada con el legado y redujo el riesgo frente a un reemplazo big bang.  
 3. El modelo **multisucursal** quedó explicitado en datos, seguridad JWT y operación Central↔sucursal sobre **una** base `CREDITO`.  
-4. El cambio de **stack** (React/TypeScript/.NET/Cloudflare/Azure) modernizó la entrega de UI y el hospedaje, manteniendo paridad de negocio.  
+4. El cambio de **stack** (React/TypeScript/.NET; SPA en Cloudflare/Vercel; API/SQL en Azure) modernizó la entrega de UI y el hospedaje, manteniendo paridad de negocio.  
 5. El catálogo **SSD 00–20** funciona como fuente de verdad as-built, alineada a la disciplina de especificación (ISO/IEC/IEEE 29148).  
-6. El despliegue piloto **Cloudflare + Azure** es reproducible y documentado.  
+6. El despliegue piloto (**Cloudflare Workers + Vercel** para SPA; **Azure** App Service contenedor + Azure SQL) es reproducible y documentado.  
 7. Persisten pendientes propios de un strangler vivo: **smoke con datos reales de producción** y **firma de negocio** para retirar el MVC por rebanadas (SSD-00).
 
 En conjunto, los objetivos específicos OE1–OE7 se cumplen en el ámbito técnico del repositorio y del piloto; el go-live productivo permanece como decisión formal de la empresa.
@@ -819,7 +827,7 @@ Fuente: `MANUAL-USUARIO-POR-ROL.md` (2026-11-28).
 3. Catálogo `docs/ssd/` (**21** archivos `SSD-*.md`, de SSD-00 a SSD-20).  
 4. Resultado de `dotnet build` / `dotnet test` / `npm run build` / Vitest (adjuntar captura o log al expediente).  
 5. URLs piloto: SPA Cloudflare y API Azure (`api-credito-ocr`).  
-6. Capturas Figuras 5–9 (insertar en Word).  
+6. Carpeta `practicas-preprofesionales/figuras/` (Figuras 1–10 en PNG).  
 7. Constancia de prácticas y evaluación del supervisor (expediente físico).
 
 ## Anexo F. Declaración de originalidad
@@ -840,7 +848,7 @@ Ayacucho, `[mes]` de 2026
 
 - [ ] Completar código, asesor, supervisor, fechas y DNI *(únicos datos personales pendientes)*.  
 - [ ] Pegar en Word con estilos Título 1/2 y regenerar índices.  
-- [ ] Insertar Figuras 5–9 (capturas reales; pies ya redactados).  
+- [ ] Insertar Figuras 1–10 desde `figuras/*.png` (pies ya redactados).  
 - [ ] Verificar que ninguna tabla exceda 14,5 cm de ancho.  
 - [ ] Revisar citas APA frente a la lista de referencias.  
 - [ ] Adjuntar anexos y evidencias al CD / repositorio digital del expediente.  
