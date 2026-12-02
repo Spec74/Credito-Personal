@@ -847,4 +847,4 @@ Ayacucho, `[mes]` de 2026
 
 ---
 
-*Fin del informe. Fuente maestra: Credito.Modern / docs/practicas.*
+*Fin del informe. Fuente maestra: `practicas-preprofesionales/` (raíz del repositorio).*
