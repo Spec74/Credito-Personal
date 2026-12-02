@@ -753,9 +753,6 @@ export function ReporteCreditoIndexPage() {
                   style={{ width: '100%' }}
                 />
               </ReporteField>
-              <p className="credix-reportes-toolbar__meta">
-                Gestor y rango aplican a las tarjetas de este bloque (sede: barra superior).
-              </p>
             </div>
 
             {showAdmin ? (

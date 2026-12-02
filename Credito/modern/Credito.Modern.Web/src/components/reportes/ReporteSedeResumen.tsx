@@ -8,7 +8,6 @@ import {
 } from '../../api/dashboard'
 import { formatMoney } from '../../utils/formatMoney'
 
-/** Resumen gerencial de la sede elegida. Solo ADMIN: la API /dashboard/admin exige ese rol. */
 export function ReporteSedeResumen({ sedeId }: { sedeId: number }) {
   const shell = useQuery({
     queryKey: ['reporte-sede-resumen', sedeId],
@@ -50,12 +49,9 @@ export function ReporteSedeResumen({ sedeId }: { sedeId: number }) {
 
   return (
     <section style={{ marginBottom: 16 }}>
-      <h2 style={{ fontSize: 16, margin: '0 0 8px' }}>
+      <h2 style={{ fontSize: 16, margin: '0 0 12px' }}>
         Resumen de sede — {shell.data.nombreOficina}
       </h2>
-      <p style={{ margin: '0 0 12px', color: 'var(--credix-text-muted, #64748b)' }}>
-        Cifras del dashboard administrativo de esta oficina (misma fuente que el tablero).
-      </p>
       <div
         style={{
           display: 'grid',

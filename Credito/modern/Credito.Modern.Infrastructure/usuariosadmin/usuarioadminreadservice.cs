@@ -161,7 +161,6 @@ public sealed class UsuarioAdminReadService(IOptions<SqlDatabaseOptions> options
         CancellationToken ct = default)
     {
         Ensure();
-        // Central sin sede elegida: toda la red (AlcanceRed). Con sede (o sucursal): solo esa oficina.
         var oficinaId = oficinaFiltro is >= 1 ? oficinaFiltro.Value : scope.OficinaId;
         var filtrarPorSede = oficinaFiltro is >= 1 || !scope.AlcanceRed;
         var sedeFilter = filtrarPorSede

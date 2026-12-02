@@ -57,7 +57,6 @@ export function GestorSelect({
   allowAll?: boolean
   /** Lista completa de usuarios activos (paridad CobranzaPagos.cshtml / UsuarioBL.Listar). */
   legacyList?: boolean
-  /** Acota gestores a la sede consultada (Central: sede elegida; sucursal: JWT). */
   oficinaId?: number
   size?: 'small' | 'middle' | 'large'
   /** Enter en el buscador del combo (confirmar búsqueda). */

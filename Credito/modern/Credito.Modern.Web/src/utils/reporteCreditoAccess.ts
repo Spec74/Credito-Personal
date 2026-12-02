@@ -18,7 +18,6 @@ function roleMatchesReporteCredito(role: string): boolean {
   if (upper.startsWith('APROBADOR')) {
     return true
   }
-  // Informes de sede (gerencial operativo), sin confundir con REPORTEPARCIAL.
   if (upper === 'REPORTE' || upper.startsWith('REPORTE ')) {
     return true
   }
