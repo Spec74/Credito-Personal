@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
+using Credito.Modern.Api.Hosting;
 using Credito.Modern.Application.Auth;
 using Fido2NetLib;
 using Fido2NetLib.Objects;
@@ -40,6 +41,7 @@ internal static class HuellaAuthEndpoints
         IHuellaCredentialStore store,
         ILegacyLoginService login,
         IOptions<WebAuthnOptions> webAuthn,
+        IOptions<BrowserCorsOptions> cors,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
@@ -48,7 +50,7 @@ internal static class HuellaAuthEndpoints
             return SesionInvalida();
         }
 
-        if (!TryOrigin(http, webAuthn.Value, out var origin))
+        if (!TryOrigin(http, webAuthn.Value, cors.Value, out var origin))
         {
             return OrigenInvalido();
         }
@@ -95,6 +97,7 @@ internal static class HuellaAuthEndpoints
         HttpContext http,
         IHuellaCredentialStore store,
         IOptions<WebAuthnOptions> webAuthn,
+        IOptions<BrowserCorsOptions> cors,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
@@ -103,7 +106,7 @@ internal static class HuellaAuthEndpoints
             return SesionInvalida();
         }
 
-        if (!TryOrigin(http, webAuthn.Value, out var origin))
+        if (!TryOrigin(http, webAuthn.Value, cors.Value, out var origin))
         {
             return OrigenInvalido();
         }
@@ -195,10 +198,11 @@ internal static class HuellaAuthEndpoints
         HttpContext http,
         IHuellaCredentialStore store,
         IOptions<WebAuthnOptions> webAuthn,
+        IOptions<BrowserCorsOptions> cors,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
-        if (!TryOrigin(http, webAuthn.Value, out var origin))
+        if (!TryOrigin(http, webAuthn.Value, cors.Value, out var origin))
         {
             return OrigenInvalido();
         }
@@ -249,10 +253,11 @@ internal static class HuellaAuthEndpoints
         JwtTokenIssuer jwt,
         IOptions<JwtOptions> jwtOpts,
         IOptions<WebAuthnOptions> webAuthn,
+        IOptions<BrowserCorsOptions> cors,
         ILoggerFactory loggerFactory,
         CancellationToken ct)
     {
-        if (!TryOrigin(http, webAuthn.Value, out var origin))
+        if (!TryOrigin(http, webAuthn.Value, cors.Value, out var origin))
         {
             return OrigenInvalido();
         }
@@ -391,15 +396,20 @@ internal static class HuellaAuthEndpoints
 
     private static Fido2 CrearFido2(WebAuthnOptions options, string origin)
     {
+        var host = new Uri(origin).Host;
         return new Fido2(new Fido2Configuration
         {
-            RPID = options.ServerDomain.Trim(),
+            RPID = host,
             RPName = string.IsNullOrWhiteSpace(options.ServerName) ? "CrediConfiable" : options.ServerName.Trim(),
             Origins = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { origin },
         });
     }
 
-    private static bool TryOrigin(HttpContext http, WebAuthnOptions options, out string origin)
+    private static bool TryOrigin(
+        HttpContext http,
+        WebAuthnOptions options,
+        BrowserCorsOptions cors,
+        out string origin)
     {
         origin = http.Request.Headers.Origin.ToString().Trim().TrimEnd('/');
         if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri))
@@ -407,20 +417,30 @@ internal static class HuellaAuthEndpoints
             return false;
         }
 
-        if (!uri.Host.Equals(options.ServerDomain.Trim(), StringComparison.OrdinalIgnoreCase))
+        if (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+            || uri.Host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase))
+        {
+            return uri.Scheme is "http" or "https";
+        }
+
+        if (!string.Equals(uri.Scheme, "https", StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
 
-        if (options.Origins is not { Length: > 0 })
+        var actual = origin;
+        if (Listed(options.Origins, actual) || Listed(cors.AllowedOrigins, actual))
         {
             return true;
         }
 
-        var actual = origin;
-        return options.Origins.Any(item =>
-            string.Equals(item.Trim().TrimEnd('/'), actual, StringComparison.OrdinalIgnoreCase));
+        return uri.Host.Equals(options.ServerDomain.Trim(), StringComparison.OrdinalIgnoreCase)
+            && options.Origins is not { Length: > 0 };
     }
+
+    private static bool Listed(string[]? origins, string actual) =>
+        origins is { Length: > 0 }
+        && origins.Any(item => string.Equals(item.Trim().TrimEnd('/'), actual, StringComparison.OrdinalIgnoreCase));
 
     private static bool TrySesion(ClaimsPrincipal user, out int usuarioId, out int oficinaId, out int usuarioOficinaId)
     {

@@ -1,6 +1,6 @@
 /*
  * Login — layout Gemini + tokens de marca CrediX (branding.ts / design-system).
- * Claro/oscuro: navy #114885, accent #2e69ae, mark #3DB5EA (no petrol Gemini).
+ * Claro: botón #0f4c68. Oscuro: botón #1f7a9c. Esferas con el mark de marca.
  */
 
 html:has(.login-page),
@@ -26,9 +26,9 @@ html:has(.login-page) body,
   /* Alias locales = tokens de empresa (mismas hex que --credix-* / branding.colors). */
   --color-sky-light: #2e9fd4; /* mark saturado (no #3db5ea blanquecino en esferas) */
   --color-sky-mid: #2e69ae; /* accent */
-  --color-petrol: #114885; /* brand / colorPrimary */
-  --color-petrol-dark: #0d3a6b; /* brand-active */
-  --color-petrol-hover: #1a5a9e; /* brand-hover */
+  --color-petrol: #0f4c68;
+  --color-petrol-dark: #083344;
+  --color-petrol-hover: #0b3a4f;
   --color-mark-deep: #1a7eb8;
   --color-surface: #ffffff;
   --color-input-bg: #f2f2f2;
@@ -71,9 +71,9 @@ html[data-theme='dark'] .login-page,
   /* Superficie ~#141b22 (no negro puro). Acción = accent AA sobre oscuro (SSD-19). */
   --color-sky-light: #2e9fd4;
   --color-sky-mid: #8cb6e8; /* ink-brand: enlaces/foco legibles en oscuro */
-  --color-petrol: #2e69ae; /* action / colorPrimary dark */
-  --color-petrol-dark: #0d3a6b;
-  --color-petrol-hover: #3d7fc4;
+  --color-petrol: #1f7a9c;
+  --color-petrol-dark: #0b2836;
+  --color-petrol-hover: #2590b8;
   --color-mark-deep: #1a7eb8;
   --color-surface: #141b22;
   --color-input-bg: #1e2833;
