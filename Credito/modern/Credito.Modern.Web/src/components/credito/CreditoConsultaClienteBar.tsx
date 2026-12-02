@@ -247,7 +247,10 @@ export function CreditoConsultaClienteBar({
 
   return (
     <section className="credito-consulta-cliente" aria-label="Buscar cliente">
-      <div className="credix-search-dock is-sticky-mobile credito-consulta-search-dock">
+      <div
+        className="credix-search-dock is-sticky-mobile credito-consulta-search-dock"
+        data-guide="credito-consulta"
+      >
         <div className="credix-search-dock__row">
           <CreditoBuscarCliente
             value={clienteLabel}

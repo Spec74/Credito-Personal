@@ -2,7 +2,7 @@
  * Contextual onboarding (pull revelations) — progreso por lección en este navegador.
  * No es un tour modal al login: cada tip aparece al llegar al módulo relevante.
  *
- * Ref: NN/g pull revelations · Krystal Higgins user-guided tour · CONSTITUTION-UX p. 2–3 · SSD-20.
+ * Ref: NN/g pull revelations · Krystal Higgins user-guided tour · CONSTITUTION-UX · SSD-20.
  */
 
 export const CREDIX_GUIDE_KEY = 'credix-guide-progress'
@@ -10,22 +10,45 @@ export const CREDIX_GUIDE_ENABLED_KEY = 'credix-guide-enabled'
 
 export type CredixGuideLessonId =
   | 'shell-menu'
+  | 'shell-help'
   | 'shell-apariencia'
   | 'inicio-tablero'
-  | 'boveda-ops'
+  | 'credito-hub'
+  | 'credito-consulta'
+  | 'credito-panel'
+  | 'credito-aprobar'
+  | 'credito-nuevo'
   | 'caja-diario'
+  | 'caja-cobrar'
+  | 'boveda-ops'
   | 'clientes-buscar'
+  | 'informes-hub'
   | 'morosos-semaforo'
+
+export type CredixGuideGroup =
+  | 'navegacion'
+  | 'credito'
+  | 'caja'
+  | 'clientes'
+  | 'informes'
 
 export type CredixGuideProgress = Partial<Record<CredixGuideLessonId, true>>
 
 const LESSON_IDS: readonly CredixGuideLessonId[] = [
   'shell-menu',
+  'shell-help',
   'shell-apariencia',
   'inicio-tablero',
-  'boveda-ops',
+  'credito-hub',
+  'credito-consulta',
+  'credito-panel',
+  'credito-aprobar',
+  'credito-nuevo',
   'caja-diario',
+  'caja-cobrar',
+  'boveda-ops',
   'clientes-buscar',
+  'informes-hub',
   'morosos-semaforo',
 ] as const
 
@@ -128,3 +151,5 @@ export function persistGuideEnabled(
     /* private mode */
   }
 }
+
+export { LESSON_IDS as CREDIX_GUIDE_LESSON_IDS }

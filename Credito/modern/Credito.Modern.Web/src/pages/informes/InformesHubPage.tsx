@@ -43,6 +43,7 @@ export function InformesHubPage() {
   return (
     <CredixModuleHubPage
       title="Informes"
+      guideId="informes-hub"
       searchable
       searchPlaceholder="Buscar informe…"
       breadcrumb={[

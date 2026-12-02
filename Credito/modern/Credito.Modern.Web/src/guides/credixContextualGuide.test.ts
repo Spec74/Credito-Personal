@@ -13,6 +13,8 @@ import {
 import {
   CREDIX_GUIDE_LESSONS,
   guideCompletionPercent,
+  guideDoneCount,
+  lessonsByGroup,
   lessonsForPath,
 } from './credixGuideLessons'
 
@@ -74,23 +76,71 @@ describe('credixContextualGuide', () => {
     resetGuideProgress(storage)
     expect(readGuideProgress(storage)).toEqual({})
   })
+
+  it('ignora ids desconocidos en storage', () => {
+    storage.setItem(
+      CREDIX_GUIDE_KEY,
+      JSON.stringify({ 'shell-menu': true, 'legacy-tip': true }),
+    )
+    expect(readGuideProgress(storage)).toEqual({ 'shell-menu': true })
+  })
 })
 
 describe('credixGuideLessons', () => {
-  it('filtra lecciones por ruta', () => {
+  it('filtra lecciones por ruta (inicio)', () => {
     const inicio = lessonsForPath('/inicio')
     expect(inicio.map((l) => l.id)).toEqual([
       'shell-menu',
+      'shell-help',
       'shell-apariencia',
       'inicio-tablero',
     ])
-    expect(lessonsForPath('/caja/diario').map((l) => l.id)).toEqual(['caja-diario'])
-    expect(lessonsForPath('/tesoreria/boveda').map((l) => l.id)).toEqual(['boveda-ops'])
   })
 
-  it('catálogo completo y orden estable', () => {
-    expect(CREDIX_GUIDE_LESSONS.length).toBe(7)
+  it('hubs solo en índice exacto', () => {
+    expect(lessonsForPath('/credito').map((l) => l.id)).toEqual(['credito-hub'])
+    expect(lessonsForPath('/credito/consulta').map((l) => l.id)).toContain(
+      'credito-consulta',
+    )
+    expect(lessonsForPath('/credito/consulta').map((l) => l.id)).not.toContain(
+      'credito-hub',
+    )
+    expect(lessonsForPath('/informes').map((l) => l.id)).toEqual(['informes-hub'])
+    expect(lessonsForPath('/informes/morosos').map((l) => l.id)).toEqual([
+      'morosos-semaforo',
+    ])
+  })
+
+  it('consulta y panel dependen del crédito activo', () => {
+    expect(lessonsForPath('/credito/consulta').map((l) => l.id)).toEqual([
+      'credito-consulta',
+    ])
+    expect(
+      lessonsForPath('/credito/consulta', 'creditoId=42').map((l) => l.id),
+    ).toEqual(['credito-consulta', 'credito-panel'])
+  })
+
+  it('caja: tip de cobro según pestaña', () => {
+    expect(lessonsForPath('/caja/diario').map((l) => l.id)).toEqual([
+      'caja-diario',
+      'caja-cobrar',
+    ])
+    expect(lessonsForPath('/caja/diario', 'tab=arqueo').map((l) => l.id)).toEqual([
+      'caja-diario',
+    ])
+    expect(lessonsForPath('/caja/diario', 'tab=cobranzas').map((l) => l.id)).toEqual([
+      'caja-diario',
+      'caja-cobrar',
+    ])
+  })
+
+  it('catálogo completo, grupos y orden estable', () => {
+    expect(CREDIX_GUIDE_LESSONS.length).toBe(15)
     const orders = CREDIX_GUIDE_LESSONS.map((l) => l.order)
     expect([...orders].sort((a, b) => a - b)).toEqual(orders)
+    expect(lessonsByGroup()).toHaveLength(5)
+    expect(guideDoneCount({}).total).toBe(15)
+    expect(CREDIX_GUIDE_LESSONS.every((l) => l.description.length > 40)).toBe(true)
+    expect(CREDIX_GUIDE_LESSONS.every((l) => Boolean(l.detail))).toBe(true)
   })
 })

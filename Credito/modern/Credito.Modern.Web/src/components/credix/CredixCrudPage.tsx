@@ -16,6 +16,7 @@ export function CredixCrudPage({
   panelTitle = 'Listado',
   extra,
   className,
+  guideId,
 }: {
   title: string
   subtitle?: ReactNode
@@ -28,10 +29,13 @@ export function CredixCrudPage({
   /** Modales u otro contenido debajo del panel */
   extra?: ReactNode
   className?: string
+  /** Ancla para guía contextual (`data-guide`). */
+  guideId?: string
 }) {
   return (
     <CredixPage
       className={className}
+      guideId={guideId}
       title={title}
       subtitle={subtitle}
       breadcrumb={breadcrumb}

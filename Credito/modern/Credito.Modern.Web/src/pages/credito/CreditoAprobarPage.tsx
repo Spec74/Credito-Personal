@@ -354,6 +354,7 @@ export function CreditoAprobarPage() {
       title="Créditos por aprobar"
       subtitle={undefined}
       panelTitle="CREDITOS POR APROBAR"
+      guideId="credito-aprobar"
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
         { title: <Link to="/credito">Crédito</Link> },

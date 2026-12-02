@@ -22,6 +22,7 @@ export function CreditoHubPage() {
   return (
     <CredixModuleHubPage
       title="Crédito"
+      guideId="credito-hub"
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
         { title: 'Crédito' },

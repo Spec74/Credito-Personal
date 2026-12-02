@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Tour } from 'antd'
 import type { TourProps } from 'antd'
@@ -14,26 +14,39 @@ function resolveTarget(selector: string): HTMLElement | null {
 
 function waitForTargets(
   lessons: CredixGuideLesson[],
-  attempts = 12,
+  attempts = 24,
 ): Promise<CredixGuideLesson[]> {
   return new Promise((resolve) => {
     let left = attempts
     const tick = () => {
-      const ready = lessons.filter((l) => resolveTarget(l.target))
+      const ready = lessons.filter((l) => {
+        const el = resolveTarget(l.target)
+        return el != null && el.getClientRects().length > 0
+      })
       if (ready.length > 0 || left <= 0) {
         resolve(ready)
         return
       }
       left -= 1
-      window.setTimeout(tick, 80)
+      window.setTimeout(tick, 100)
     }
     tick()
   })
 }
 
+function scrollTargetIntoView(selector: string) {
+  const el = resolveTarget(selector)
+  if (!el) return
+  try {
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+  } catch {
+    el.scrollIntoView()
+  }
+}
+
 /**
- * Tour contextual en la ruta actual: solo lecciones pendientes (o una forzada).
- * Mask off → el operador puede seguir trabajando (pull revelation).
+ * Tip contextual en la ruta actual: una lección pendiente por visita
+ * (o una forzada desde el checklist). Mask off → el operador sigue trabajando.
  */
 export function CredixGuideHost() {
   const location = useLocation()
@@ -47,11 +60,22 @@ export function CredixGuideHost() {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState<CredixGuideLesson[]>([])
   const [current, setCurrent] = useState(0)
+  const visitKeyRef = useRef('')
+  const dismissedThisVisitRef = useRef(false)
+
+  const visitKey = `${location.pathname}?${location.search.replace(/^\?/, '')}`
 
   const pathLessons = useMemo(
-    () => lessonsForPath(location.pathname),
-    [location.pathname],
+    () => lessonsForPath(location.pathname, location.search),
+    [location.pathname, location.search],
   )
+
+  useEffect(() => {
+    if (visitKeyRef.current !== visitKey) {
+      visitKeyRef.current = visitKey
+      dismissedThisVisitRef.current = false
+    }
+  }, [visitKey])
 
   useEffect(() => {
     let cancelled = false
@@ -66,12 +90,13 @@ export function CredixGuideHost() {
           clearReplay()
           return
         }
-        const onPath = lessonsForPath(location.pathname).some(
+        const onPath = lessonsForPath(location.pathname, location.search).some(
           (l) => l.id === replayLessonId,
         )
         if (!onPath) return
         const ready = await waitForTargets([lesson])
         if (cancelled || ready.length === 0) return
+        scrollTargetIntoView(ready[0]!.target)
         setActive(ready)
         setCurrent(0)
         setOpen(true)
@@ -79,10 +104,13 @@ export function CredixGuideHost() {
       }
 
       if (!enabled) return
-      const pending = pathLessons.filter((l) => !progress[l.id])
+      if (dismissedThisVisitRef.current) return
+
+      const pending = pathLessons.filter((l) => !progress[l.id]).slice(0, 1)
       if (pending.length === 0) return
       const ready = await waitForTargets(pending)
       if (cancelled || ready.length === 0) return
+      scrollTargetIntoView(ready[0]!.target)
       setActive(ready)
       setCurrent(0)
       setOpen(true)
@@ -93,7 +121,9 @@ export function CredixGuideHost() {
       cancelled = true
     }
   }, [
+    visitKey,
     location.pathname,
+    location.search,
     enabled,
     progress,
     pathLessons,
@@ -102,6 +132,7 @@ export function CredixGuideHost() {
   ])
 
   const finish = (seen: CredixGuideLessonId[]) => {
+    dismissedThisVisitRef.current = true
     if (seen.length > 0) markManyDone(seen)
     setOpen(false)
     setActive([])
@@ -110,8 +141,14 @@ export function CredixGuideHost() {
 
   const steps: TourProps['steps'] = active.map((l, i) => ({
     title: l.title,
-    description: l.description,
+    description: (
+      <div className="credix-guide-tour__body">
+        <p className="credix-guide-tour__lead">{l.description}</p>
+        {l.detail ? <p className="credix-guide-tour__detail">{l.detail}</p> : null}
+      </div>
+    ),
     target: () => resolveTarget(l.target) as HTMLElement,
+    placement: l.placement,
     nextButtonProps: {
       children: i === active.length - 1 ? 'Entendido' : 'Siguiente',
     },
@@ -129,18 +166,20 @@ export function CredixGuideHost() {
       mask={false}
       type="primary"
       zIndex={1100}
-      gap={{ offset: 4, radius: 8 }}
+      gap={{ offset: 6, radius: 8 }}
       className="credix-guide-tour"
       onClose={() => {
         const seen = active.slice(0, current + 1).map((l) => l.id)
         finish(seen)
       }}
       onFinish={() => finish(active.map((l) => l.id))}
-      indicatorsRender={(curr, total) => (
-        <span className="credix-guide-tour__count">
-          {curr + 1} / {total}
-        </span>
-      )}
+      indicatorsRender={(curr, total) =>
+        total > 1 ? (
+          <span className="credix-guide-tour__count">
+            {curr + 1} / {total}
+          </span>
+        ) : null
+      }
     />
   )
 }

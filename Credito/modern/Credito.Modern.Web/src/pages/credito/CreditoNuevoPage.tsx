@@ -357,16 +357,18 @@ export function CreditoNuevoPage() {
       ]}
       stats={stats}
     >
-      <Steps
-        size="small"
-        current={personaId ? (camposListos ? 2 : 1) : 0}
-        className="prendario-nuevo-steps"
-        items={[
-          { title: 'Cliente' },
-          { title: 'Condiciones' },
-          { title: 'Solicitar' },
-        ]}
-      />
+      <div data-guide="credito-nuevo">
+        <Steps
+          size="small"
+          current={personaId ? (camposListos ? 2 : 1) : 0}
+          className="prendario-nuevo-steps"
+          items={[
+            { title: 'Cliente' },
+            { title: 'Condiciones' },
+            { title: 'Solicitar' },
+          ]}
+        />
+      </div>
 
       <div className="prendario-nuevo-layout">
         {personaId ? (

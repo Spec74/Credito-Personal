@@ -650,6 +650,7 @@ export function ConsultaCreditoPage() {
         <CredixPanel
           title={`Crédito ${activeId}`}
           className="credito-consulta-panel-credito"
+          guideId="credito-panel"
           extra={
             estadoActivoMeta ? (
               <Tag>{`${estadoActivoMeta.codigo} · ${estadoActivoMeta.label}`}</Tag>

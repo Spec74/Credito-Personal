@@ -39,6 +39,7 @@ export function CredixModuleHubPage({
   statsTone = 'default',
   searchable = false,
   searchPlaceholder = 'Buscar…',
+  guideId,
 }: {
   title: string
   breadcrumb: NonNullable<BreadcrumbProps['items']>
@@ -49,6 +50,8 @@ export function CredixModuleHubPage({
   statsTone?: 'module' | 'default'
   searchable?: boolean
   searchPlaceholder?: string
+  /** Ancla para guía contextual (`data-guide`). */
+  guideId?: string
 }) {
   const [hubSearch, setHubSearch] = useState('')
   const filteredSections = useMemo(
@@ -62,6 +65,7 @@ export function CredixModuleHubPage({
       breadcrumb={breadcrumb}
       stats={extraStats}
       statsVariant={statsTone}
+      guideId={guideId}
     >
       {intro ? <CredixHubIntro>{intro}</CredixHubIntro> : null}
       {searchable ? (

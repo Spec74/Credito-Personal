@@ -12,6 +12,7 @@ export function CredixPage({
   statsVariant = 'default',
   toolbar,
   className,
+  guideId,
   translate = 'no',
   children,
 }: {
@@ -25,6 +26,8 @@ export function CredixPage({
   /** Filtros / búsqueda de la bandeja. Hereda el gap del body. */
   toolbar?: ReactNode
   className?: string
+  /** Ancla para guía contextual (`data-guide`). */
+  guideId?: string
   /** Evita que el traductor del navegador doble letras en UI operativa. */
   translate?: 'yes' | 'no'
   children: ReactNode
@@ -32,6 +35,7 @@ export function CredixPage({
   return (
     <article
       className={['credix-page', className].filter(Boolean).join(' ')}
+      data-guide={guideId}
       translate={translate}
     >
       {breadcrumb && breadcrumb.length > 0 ? (

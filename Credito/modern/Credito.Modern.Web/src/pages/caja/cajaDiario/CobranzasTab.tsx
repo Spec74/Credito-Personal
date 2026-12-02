@@ -784,6 +784,7 @@ export function CobranzasTab({
         }
       />
       <div
+        data-guide="caja-cobrar"
         className={[
           'credix-search-dock',
           'is-sticky-mobile',
