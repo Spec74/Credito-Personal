@@ -4,6 +4,7 @@ import { ProtectedRoute } from '../auth/ProtectedRoute'
 import { CreditoOperacionRoute } from '../components/credito/CreditoOperacionRoute'
 import { LoginPage } from '../pages/LoginPage'
 import { ReportViewerPage } from '../pages/reportes/ReportViewerPage'
+import { StartupRedirect } from './StartupRedirect'
 import * as Pages from './lazyPages'
 
 export function AppRoutes() {
@@ -25,8 +26,9 @@ export function AppRoutes() {
           </ProtectedRoute>
         }
       >
-        <Route path="/" element={<Navigate to="/inicio" replace />} />
+        <Route path="/" element={<StartupRedirect />} />
         <Route path="/inicio" element={<Pages.HomePage />} />
+        <Route path="/configuracion/apariencia" element={<Pages.AparienciaPage />} />
         <Route path="/maestros" element={<Pages.MaestrosHubPage />} />
         <Route path="/maestros/marcas" element={<Pages.MarcasPage />} />
         <Route path="/maestros/medios-pago" element={<Pages.MediosPagoPage />} />

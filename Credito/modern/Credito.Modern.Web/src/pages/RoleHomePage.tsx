@@ -29,7 +29,11 @@ export function RoleHomePage({ roles }: { roles: string[] }) {
       }
     >
       <RoleHomeKpis />
-      <nav className="credix-role-home" aria-label="Acciones de hoy">
+      <nav
+        className="credix-role-home"
+        aria-label="Acciones de hoy"
+        data-guide="inicio-tablero"
+      >
         {actions.map((a) => (
           <Link
             key={a.to}

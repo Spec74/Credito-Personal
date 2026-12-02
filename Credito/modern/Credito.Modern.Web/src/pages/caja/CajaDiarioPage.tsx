@@ -244,7 +244,7 @@ export function CajaDiarioPage() {
         .filter(Boolean)
         .join(' ')}
     >
-      <div className="caja-diario-shell">
+      <div className="caja-diario-shell" data-guide="caja-diario">
         {cantidadImpagosPendientes > 0 ? (
           <Alert
             type="warning"

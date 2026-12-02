@@ -4,6 +4,36 @@ Registro de cada punto donde el sistema moderno se aparta del comportamiento del
 con el motivo. Existe para que cualquier diferencia de resultado frente al sistema viejo tenga
 una respuesta documentada en lugar de una discusión.
 
+### 2026-12-02 — Cierre gerencial: vacío controlado y layout Credix
+
+**Qué hay:** periodo pasado sin cierre CER deja de tumbar la pantalla con
+409 genérico; el API devuelve filas vacías + `aviso`. Excel sin datos
+responde 409 con mensaje claro (antes 404 → toast «Error HTTP 404»).
+Estado «Sin datos» cuando no hay filas. Filtros Productiva/Especial con
+leyenda y base en `MetaGerencialAnalista.TipoCartera`. Layout con gap,
+filtros en columna en móvil y tokens Credix.
+
+**Qué no hay:** no se inventan las 19 carteras si no existen en
+`MetaGerencialAnalista` / cierre CER.
+
+**Por qué:** pocos registros o meses sin cierre no deben verse como fallo
+opaco; la UI no debe pegar filtros ni fingir cierre oficial vacío.
+
+### 2026-12-02 — Morosos: salto a consulta, responsive y menú SQL
+
+**Qué hay:** «Ver crédito» abre `/credito/consulta` cuando hay un solo
+crédito en mora (`CreditoId` en `usp_MorosidadEmpresa`). Varios créditos
+abren el listado de la persona en consulta. Filtros con gap y columna
+completa en móvil. Script de menú para Morosos y Cierre gerencial bajo
+REPORTES (solo admin).
+
+**Qué no hay:** ficha intermedia enriquecida; encargado sin RolMenu ni
+override no ve el módulo.
+
+**Por qué:** tres clics hasta el plan de pago era demasiado; los selects
+pegados fallaban en pantallas chicas; el menú sintético no vivía en
+`MAESTRO`.
+
 ### 2026-12-02 — Huella WebAuthn y login petróleo
 
 **Qué hay:** ingreso con la huella o el rostro del equipo (WebAuthn). El primer acceso sigue siendo usuario y clave; después se puede activar la huella en ese navegador. `MAESTRO.UsuarioHuella` guarda solo la llave pública; `MAESTRO.UsuarioHuellaReto` guarda el reto de un solo uso. Orígenes: Cloudflare `https://credito-personal.sulcaparedescristian.workers.dev` y Vercel `https://credito-personal.vercel.app`, más los de `BrowserCors`. El botón del login vuelve a `#0f4c68` en claro y `#1f7a9c` en oscuro. Las esferas oscuras no usan el stop `#8cb6e8`.

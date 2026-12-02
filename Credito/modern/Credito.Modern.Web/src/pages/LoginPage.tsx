@@ -29,6 +29,8 @@ import {
 import { saveLoginProfile } from '../auth/sessionProfile'
 import { BrandLogo } from '../components/brand/BrandLogo'
 import { CredixColorSchemeToggle } from '../components/layout/CredixColorSchemeToggle'
+import { useCredixAppearance } from '../theme/CredixAppearanceProvider'
+import { resolveStartupPath } from '../theme/credixAppearance'
 import { useCredixColorScheme } from '../theme/CredixColorSchemeProvider'
 import { fetchClientPublicIp } from '../utils/clientIp'
 import {
@@ -338,6 +340,7 @@ export function LoginPage() {
   const [pasoHuella, setPasoHuella] = useState(false)
   const [huellaBusy, setHuellaBusy] = useState(false)
   const { resolved } = useCredixColorScheme()
+  const { prefs: appearancePrefs } = useCredixAppearance()
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -367,10 +370,13 @@ export function LoginPage() {
     retry: 2,
   })
 
-  const from = useMemo(
-    () => resolveLoginReturnTo((location.state as { from?: unknown } | null)?.from),
-    [location.state],
-  )
+  const from = useMemo(() => {
+    const dest = resolveLoginReturnTo((location.state as { from?: unknown } | null)?.from)
+    if (dest === '/inicio' || dest === '/') {
+      return resolveStartupPath(appearancePrefs)
+    }
+    return dest
+  }, [location.state, appearancePrefs])
   const oficinaPrefill = parseLoginOficinaId(location.search)
 
   const officeOptions: OfficeOption[] = useMemo(

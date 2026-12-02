@@ -4,10 +4,14 @@
  * Breakpoints estándar: 991px (tablet) · 640px (móvil) · 480px (móvil estrecho).
  */
 
-/* —— a11y: foco visible + movimiento reducido —— */
+/* —— a11y: foco visible + movimiento reducido (WCAG 2.4.13) —— */
 :focus-visible {
   outline: 2px solid var(--credix-brand, #1e4d7b);
   outline-offset: 2px;
+}
+
+:root[data-theme='dark'] :focus-visible {
+  outline-color: var(--credix-ink-brand, #8cb6e8);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -936,11 +940,12 @@
   }
 
   .ant-drawer-body {
-    padding: 16px !important;
+    padding: max(12px, var(--credix-density-pad, 12px)) !important;
   }
 
   .ant-drawer-header {
-    padding: 12px 16px !important;
+    padding: max(10px, var(--credix-density-pad, 10px))
+      max(12px, calc(var(--credix-density-pad, 10px) + 2px)) !important;
   }
 
   .ant-modal {
@@ -949,7 +954,7 @@
   }
 
   .ant-modal-body {
-    padding: 16px !important;
+    padding: max(12px, var(--credix-density-pad, 12px)) !important;
   }
 
   .ant-modal-footer {

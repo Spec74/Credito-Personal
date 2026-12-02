@@ -279,6 +279,7 @@ export function BovedaPage() {
             <CredixPanel
               title="Operaciones"
               className="boveda-panel-ops"
+              guideId="boveda-ops"
               extra={sesionExtra}
             >
               <Suspense
@@ -301,8 +302,7 @@ export function BovedaPage() {
               type="info"
               showIcon
               className="boveda-alert"
-              message="Bóveda cerrada"
-              description="No hay operaciones sobre una bóveda cerrada."
+              message="Bóveda cerrada — solo consulta e historial."
             />
           )}
 

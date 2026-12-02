@@ -46,8 +46,8 @@ Consultar cartera, cobranza, caja, stock y ventas con la misma data que el MVC, 
 | `Reporte/CobranzaPagos` | `/reportes/cobranza` | Excel `.xlsx` coloreado |
 | `Reporte/Almacen` | `/reportes/almacen` | Stock / anulados / kardex |
 | `Reporte/Venta` | `/reportes/venta` | Lista precios + rentabilidad |
-| `Morosidad` / `MorosidadController` | `/informes/morosos` | ACL rol admin (+ override ids); no menú `MAESTRO` |
-| `CierreGerencial` | `/informes/cierre-gerencial` | ACL rol admin (+ override ids/metas); no menú `MAESTRO` |
+| `Morosidad` / `MorosidadController` | `/informes/morosos` | ACL rol admin (+ override ids); menú `MAESTRO` opcional (`2026-12-02-menu-morosos-cierre-gerencial.sql`) |
+| `CierreGerencial` | `/informes/cierre-gerencial` | ACL rol admin (+ override ids/metas); mismo script de menú |
 | `Dashboard/Admin` | `/inicio` | SSD-01, no Informes |
 | Padre REPORTES | — | No se mapea a `/informes` |
 
@@ -65,7 +65,7 @@ El C# no recalcula cartera ni mora de los `rpt-*`. Cada informe invoca su `usp_R
 | Tres JSON `{ texto }` | Resumen ingreso caja, tipo cuenta, cuenta bóveda (sin CSV/PDF de filas) |
 | `CREDITO.usp_CentralRiesgoGenerar` | `@OficinaId, @Anio, @Mes, @Regenerar`: cache y lectura filtrados por sede (2026-11-12). Script `deploy/sql/2026-11-12-usp-central-riesgo-generar-por-sede.sql` ([README Azure](../../deploy/sql/README-2026-11-08-AZURE.md)) |
 | `CREDITO.usp_MorosidadEmpresa` | Morosos empresa; `@OficinaId` opcional. Sucursal: la API fuerza JWT. Central: null = red o la sede elegida. Script `deploy/sql/2026-10-07-usp-morosidad-empresa.sql` |
-| `CREDITO.usp_ObtenerAvanceMetasGerenciales` | Avance por `@Periodo` + `@OficinaId`. Sucursal: una llamada. Central: una por sede activa (o `sedeId`) y el C# sella `Oficina` |
+| `CREDITO.usp_ObtenerAvanceMetasGerenciales` | Avance por `@Periodo` + `@OficinaId`. Sucursal: una llamada. Central: una por sede activa (o `sedeId`) y el C# sella `Oficina`. Periodo pasado sin CER (THROW 53031) → respuesta vacía con `aviso`, no 409 genérico. Sin filas no se etiqueta «cierre oficial». Excel sin datos → 409 con detalle (no 404) |
 | `CREDITO.usp_ListarMetasGerencialesDefinitivas` | 19 carteras de la empresa. Sucursal / sede: se filtra por `UsuarioOficina` en C# |
 | `CREDITO.usp_GuardarMetaGerencialDefinitiva` | Upsert por analista/periodo. Sucursal no puede guardar `UsuarioId` de otra sede |
 
@@ -92,7 +92,8 @@ Política de export (catálogo): fase `pdf-tabular-completo` (cada `-csv` tiene 
 ## 6. Seguridad
 
 - Hub `/reportes/credito` habilita `/informes/*` (`HUB_CHILDREN`), **excepto** rutas exactas con ACL extra.
-- `/informes/morosos` y `/informes/cierre-gerencial` están en `EXACT_MENU_ROUTES`: el hub de reportes **no** las abre; hace falta `extraAllowedPaths` tras los `GET .../permisos`.
+- `/informes/morosos` y `/informes/cierre-gerencial` están fuera del hub de reportes (`INFORMES_ACL_EXCLUSIONS`). Hace falta ítem de menú con `ruta` o `extraAllowedPaths` tras los `GET .../permisos`.
+- Desde Morosos: un crédito en mora → `/credito/consulta?creditoId=`; varios → `/credito/consulta/persona/{id}` (ya no pasa por `/credito/persona`).
 - Alcance de datos (2026-10-24): `IndPrincipal` = Central. Sucursal ignora `oficinaId`/`sedeId` del query y usa el JWT. Central honra el filtro o ve la red. No se ensancha RoleHome ni las listas ACL.
 - Cobranza / cobro diario / morosidad gestor (004): el rol ADMIN/APROBADOR/REPORTEPARCIAL **en sucursal** ya no abre otra oficina ni “todas”. Solo Central conserva el combo. Spec Kit [004-alcance-red](../speckit/004-alcance-red/spec.md).
 - **Hub `/reportes/credito` — Central sede (2026-11-12 / 2026-12-02):** Central ve **una** toolbar «Sede a consultar» (`oficinaConsulta`; sin elegir usa la oficina del JWT). Gestores vía `GET /usuarios/reporte-gestores?oficinaId=` acotados a esa sede. Sucursal no ve selector y queda en su JWT. Catálogo reformulado: [REFORMULACION-REPORTES-CREDITO.md](../migration/REFORMULACION-REPORTES-CREDITO.md).

@@ -951,3 +951,102 @@
 :root[data-theme='dark'] .cobro-medio__field .anticon {
   color: var(--credix-ink-brand);
 }
+
+/* —— Overlays Ant globales (portal a body): sin flash blanco en oscuro —— */
+:root[data-theme='dark'] .ant-popover .ant-popover-inner,
+:root[data-theme='dark'] .ant-popover .ant-popover-title,
+:root[data-theme='dark'] .ant-popconfirm .ant-popover-inner {
+  background: var(--credix-surface-elevated) !important;
+  color: var(--credix-text) !important;
+  border-color: var(--credix-border);
+}
+
+:root[data-theme='dark'] .ant-popover .ant-popover-arrow::before,
+:root[data-theme='dark'] .ant-popover .ant-popover-arrow::after {
+  background: var(--credix-surface-elevated) !important;
+}
+
+:root[data-theme='dark'] .ant-tooltip .ant-tooltip-inner {
+  background: var(--credix-surface-elevated) !important;
+  color: var(--credix-text) !important;
+}
+
+:root[data-theme='dark'] .ant-tooltip .ant-tooltip-arrow::before {
+  background: var(--credix-surface-elevated) !important;
+}
+
+:root[data-theme='dark'] .ant-message .ant-message-notice-content,
+:root[data-theme='dark'] .ant-notification-notice {
+  background: var(--credix-surface-elevated) !important;
+  color: var(--credix-text) !important;
+  border-color: var(--credix-border) !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme='dark'] .ant-notification-notice-message,
+:root[data-theme='dark'] .ant-notification-notice-description {
+  color: var(--credix-text) !important;
+}
+
+:root[data-theme='dark'] .ant-notification-notice-description {
+  color: var(--credix-text-muted) !important;
+}
+
+/* Autofill en formularios operativos (fuera del login). */
+:root[data-theme='dark'] input:-webkit-autofill,
+:root[data-theme='dark'] input:-webkit-autofill:hover,
+:root[data-theme='dark'] input:-webkit-autofill:focus,
+:root[data-theme='dark'] textarea:-webkit-autofill,
+:root[data-theme='dark'] select:-webkit-autofill,
+:root[data-theme='dark'] .ant-input:-webkit-autofill,
+:root[data-theme='dark'] .ant-input-affix-wrapper input:-webkit-autofill {
+  -webkit-text-fill-color: var(--credix-text) !important;
+  caret-color: var(--credix-text);
+  box-shadow: 0 0 0 1000px var(--credix-surface-muted) inset !important;
+  transition: background-color 99999s ease-out 0s;
+}
+
+/* Deshabilitados: contraste UI ≥ 3:1 (WCAG 1.4.11), sin opacity opaca. */
+:root[data-theme='dark'] .ant-btn:disabled,
+:root[data-theme='dark'] .ant-btn.ant-btn-disabled,
+:root[data-theme='dark'] .ant-input:disabled,
+:root[data-theme='dark'] .ant-input-disabled,
+:root[data-theme='dark'] .ant-input-affix-wrapper-disabled,
+:root[data-theme='dark'] .ant-select-disabled .ant-select-selector,
+:root[data-theme='dark'] .ant-picker-disabled {
+  color: var(--credix-text-muted) !important;
+  background: var(--credix-surface-muted) !important;
+  border-color: var(--credix-border) !important;
+  opacity: 1 !important;
+}
+
+:root[data-theme='dark'] .cierre-gerencial-status--vacio {
+  background: var(--credix-surface-muted);
+  border-color: var(--credix-border);
+}
+
+:root[data-theme='dark'] .cierre-gerencial-status--vacio .cierre-gerencial-status-badge {
+  background: var(--credix-surface-elevated);
+  color: var(--credix-text-muted);
+  border: 1px solid var(--credix-border);
+}
+
+:root[data-theme='dark'] .credito-tareas-row--completada > td {
+  background: var(--credix-success-bg) !important;
+}
+
+:root[data-theme='dark'] .credito-tareas-sub-progress__label {
+  color: var(--credix-text-muted);
+}
+
+:root[data-theme='dark'] .credito-aprobacion-actions__btn--consulta {
+  color: var(--credix-ink-brand) !important;
+  border-color: var(--credix-brand-line) !important;
+  background: var(--credix-chip-info-bg) !important;
+}
+
+:root[data-theme='dark'] .boveda-historial-alerta {
+  background: var(--credix-warning-bg);
+  color: var(--credix-chip-warn-fg);
+  border: 1px solid color-mix(in srgb, var(--credix-warning) 40%, var(--credix-border));
+}

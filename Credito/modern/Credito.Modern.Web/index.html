@@ -30,6 +30,35 @@
           if (scheme) scheme.setAttribute('content', theme)
           var color = document.querySelector('meta[name="theme-color"]')
           if (color) color.setAttribute('content', dark ? '#12151a' : '#114885')
+          var width = 'standard'
+          var densityPref = 'auto'
+          try {
+            var appRaw = localStorage.getItem('credix-appearance')
+            if (appRaw) {
+              var app = JSON.parse(appRaw)
+              if (app.contentWidth === 'wide' || app.contentWidth === 'standard') {
+                width = app.contentWidth
+              }
+              if (
+                app.density === 'compact' ||
+                app.density === 'comfortable' ||
+                app.density === 'auto'
+              ) {
+                densityPref = app.density
+              }
+            }
+          } catch (ignore) {}
+          document.documentElement.setAttribute('data-content-width', width)
+          var density =
+            densityPref === 'auto'
+              ? window.matchMedia('(pointer: coarse)').matches ||
+                window.matchMedia('(max-width: 991px)').matches
+                ? 'comfortable'
+                : 'compact'
+              : densityPref
+          document.addEventListener('DOMContentLoaded', function () {
+            document.body.classList.add('credix-density-' + density)
+          })
         } catch (e) {}
       })()
     </script>

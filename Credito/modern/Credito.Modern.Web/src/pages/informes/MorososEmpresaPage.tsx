@@ -59,6 +59,30 @@ function claseSituacion(codigo: string): string {
   return 'morosos-badge morosos-badge--green'
 }
 
+/** Un crédito en mora → consulta directa; varios → listado de la persona en crédito. */
+function destinoCreditoDesdeMoroso(item: MorosidadEmpresaItem): {
+  to: string
+  label: string
+  title: string
+} {
+  const creditoId = item.creditoId ?? 0
+  if (creditoId > 0 && item.creditosMora === 1) {
+    return {
+      to: `/credito/consulta?creditoId=${creditoId}&personaId=${item.personaId}`,
+      label: 'Ver crédito',
+      title: `Abrir crédito #${creditoId}`,
+    }
+  }
+  const varios = item.creditosMora > 1
+  return {
+    to: `/credito/consulta/persona/${item.personaId}`,
+    label: varios ? 'Ver créditos' : 'Ver crédito',
+    title: varios
+      ? `Elegir entre ${item.creditosMora} créditos en mora`
+      : 'Abrir consulta de crédito del cliente',
+  }
+}
+
 function resumenTipo(filas: MorosidadEmpresaItem[], codigo: string) {
   let cantidad = 0
   let monto = 0
@@ -72,7 +96,7 @@ function resumenTipo(filas: MorosidadEmpresaItem[], codigo: string) {
 
 export function MorososEmpresaPage() {
   const { session } = useAuth()
-  const { esCentral, oficinas, oficinaSesionId } = useEsCentral()
+  const { esCentral, oficinas } = useEsCentral()
   const [fechaCorte, setFechaCorte] = useState<Dayjs>(() => dayjs())
   const [fechaCorteAplicada, setFechaCorteAplicada] = useState(() => dayjs().format('YYYY-MM-DD'))
   const [tipoActivo, setTipoActivo] = useState<MorosidadTipo>('TODOS')
@@ -92,7 +116,6 @@ export function MorososEmpresaPage() {
     staleTime: 5 * 60_000,
   })
 
-  const oficinaSesion = oficinas.find((o) => o.oficinaId === oficinaSesionId)
   const sedeSeleccionada = oficinaFiltro
     ? oficinas.find((o) => o.oficinaId === oficinaFiltro)
     : undefined
@@ -289,17 +312,16 @@ export function MorososEmpresaPage() {
       {
         title: 'Acción',
         key: 'accion',
-        width: 110,
+        width: 120,
         fixed: 'right',
-        render: (_, r) => (
-          <Link
-            className="morosos-profile"
-            to={`/credito/persona/${r.personaId}`}
-            title="Abrir créditos del cliente"
-          >
-            Ver cliente
-          </Link>
-        ),
+        render: (_, r) => {
+          const dest = destinoCreditoDesdeMoroso(r)
+          return (
+            <Link className="morosos-profile" to={dest.to} title={dest.title}>
+              {dest.label}
+            </Link>
+          )
+        },
       },
     ],
     [],
@@ -364,25 +386,17 @@ export function MorososEmpresaPage() {
     <CredixPage
       className="morosos-empresa-page"
       title="Morosidad empresarial"
-      subtitle={
-        esCentral
-          ? sedeSeleccionada?.denominacion
-            ? `Sede ${sedeSeleccionada.denominacion}`
-            : 'Toda la red'
-          : oficinaSesion?.denominacion
-            ? `Sede ${oficinaSesion.denominacion}`
-            : undefined
-      }
+      subtitle={esCentral && !sedeSeleccionada ? 'Toda la red' : undefined}
       breadcrumb={breadcrumb}
       actions={
-        <Space wrap>
+        <Space wrap className="morosos-page-actions">
           <CredixDatePicker
             value={fechaCorte}
             onChange={(d) => d && setFechaCorte(d)}
             allowClear={false}
             format="DD/MM/YYYY"
             aria-label="Fecha de corte"
-            style={{ width: 150, maxWidth: 150 }}
+            className="morosos-corte-picker"
           />
           <Button
             icon={<ReloadOutlined />}
@@ -419,7 +433,11 @@ export function MorososEmpresaPage() {
         />
       ) : null}
 
-      <section className="morosos-overview" aria-label="Resumen de morosidad">
+      <section
+        className="morosos-overview"
+        aria-label="Resumen de morosidad"
+        data-guide="morosos-semaforo"
+      >
         <div className="morosos-total-card">
           <span className="morosos-total-label">Saldo total en mora</span>
           <strong>S/ {formatMoney(kpis.saldo)}</strong>
@@ -483,14 +501,13 @@ export function MorososEmpresaPage() {
         </button>
       </section>
 
-      {decisionHint && !dataQuery.isLoading ? (
+      {decisionHint && !dataQuery.isLoading && tipoActivo === 'TODOS' ? (
         <Alert
           type="info"
           showIcon
           className="morosos-decision-hint"
           style={{ marginBottom: 16 }}
-          message="Acción sugerida"
-          description={decisionHint}
+          message={decisionHint}
         />
       ) : null}
 
@@ -502,16 +519,10 @@ export function MorososEmpresaPage() {
           </Button>
         }
       >
-        <p className="morosos-panel-hint">
-          {filtradas.length.toLocaleString('es-PE')} cliente
-          {filtradas.length === 1 ? '' : 's'} encontrado
-          {filtradas.length === 1 ? '' : 's'}
-          {tipoActivo !== 'TODOS' ? ' · filtro de semáforo activo' : ''}
-        </p>
-
-        <CredixFilterBar>
+        <CredixFilterBar className="morosos-filters">
           <Input
             allowClear
+            className="morosos-filter-search"
             prefix={<SearchOutlined />}
             placeholder="Nombre, DNI o celular"
             value={buscar}
@@ -519,11 +530,12 @@ export function MorososEmpresaPage() {
               setBuscar(e.target.value)
               setPagina(1)
             }}
-            style={{ minWidth: 220, flex: '1 1 14rem' }}
+            aria-label="Buscar cliente moroso"
           />
           {esCentral ? (
             <Select
               allowClear
+              className="morosos-filter-select"
               placeholder="Todas las sedes"
               value={oficinaFiltro}
               options={oficinas.map((o) => ({
@@ -535,12 +547,13 @@ export function MorososEmpresaPage() {
                 setGestorIdFiltro(undefined)
                 setPagina(1)
               }}
-              style={{ minWidth: 180 }}
+              aria-label="Filtrar por sede"
             />
           ) : null}
           <Select
             allowClear
             showSearch
+            className="morosos-filter-select"
             optionFilterProp="label"
             options={gestoresOptions}
             value={gestorIdFiltro}
@@ -549,9 +562,10 @@ export function MorososEmpresaPage() {
               setPagina(1)
             }}
             placeholder="Todos los analistas"
-            style={{ minWidth: 220 }}
+            aria-label="Filtrar por analista"
           />
           <Select
+            className="morosos-filter-select morosos-filter-orden"
             value={orden}
             onChange={(v) => {
               setOrden(v)
@@ -562,7 +576,7 @@ export function MorososEmpresaPage() {
               { value: 'SALDO_DESC', label: 'Mayor saldo' },
               { value: 'NOMBRE_ASC', label: 'Nombre del cliente' },
             ]}
-            style={{ minWidth: 160 }}
+            aria-label="Ordenar listado"
           />
         </CredixFilterBar>
 

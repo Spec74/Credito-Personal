@@ -1,0 +1,131 @@
+/* Guía contextual CrediX (SSD-20) */
+
+.credix-guide-tour .ant-tour-content {
+  max-width: min(320px, 92vw);
+}
+
+.credix-guide-tour__count {
+  font-size: 12px;
+  color: var(--credix-text-muted, #595f6b);
+  font-variant-numeric: tabular-nums;
+}
+
+.credix-guide-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.credix-guide-checklist__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.credix-guide-checklist__hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.credix-guide-checklist__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--credix-text, #202124);
+}
+
+.credix-guide-checklist__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.credix-guide-checklist__list li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--credix-border, #e3e6ea);
+  border-radius: var(--credix-radius, 8px);
+  background: var(--credix-surface, #fff);
+}
+
+.credix-guide-checklist__list li.is-done {
+  background: var(--credix-surface-muted, #f8fafc);
+}
+
+.credix-guide-checklist__item-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.credix-guide-checklist__item-main strong {
+  display: block;
+  font-size: 13px;
+  color: var(--credix-text, #202124);
+}
+
+.credix-guide-checklist__item-main small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--credix-text-muted, #595f6b);
+}
+
+.credix-guide-checklist__ok {
+  color: var(--credix-success, #15803d);
+  font-size: 16px;
+  margin-top: 2px;
+}
+
+.credix-guide-checklist__dot {
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 50%;
+  border: 2px solid var(--credix-brand, #114885);
+  flex-shrink: 0;
+}
+
+.credix-guide-checklist.is-compact .credix-guide-checklist__list li {
+  padding: 8px 10px;
+}
+
+:root[data-theme='dark'] .credix-guide-tour .ant-tour-content {
+  background: var(--credix-surface-elevated);
+  color: var(--credix-text);
+}
+
+:root[data-theme='dark'] .credix-guide-checklist__list li {
+  background: var(--credix-surface);
+  border-color: var(--credix-border);
+}
+
+:root[data-theme='dark'] .credix-guide-checklist__list li.is-done {
+  background: var(--credix-surface-muted);
+}
+
+.credix-guide-help-popover .ant-popover-inner {
+  max-width: min(380px, 94vw);
+}
+
+.credix-guide-help-popover__body {
+  max-height: min(70vh, 520px);
+  overflow: auto;
+  padding-top: 4px;
+}
+
+.credix-header-guide {
+  color: inherit;
+}

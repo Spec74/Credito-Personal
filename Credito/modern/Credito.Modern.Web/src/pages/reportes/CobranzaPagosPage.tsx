@@ -286,7 +286,7 @@ export function CobranzaPagosPage() {
   return (
     <CredixInformePage
       title="Cobranza pagos por gestor"
-      subtitle="Cartera, recuperación y mora — priorice visitas con datos accionables"
+      subtitle="Por gestor y periodo"
       breadcrumb={reportesCobranzaBreadcrumb()}
       enableTableSearch={queried && filasVista.length > 0}
       tableSearchVariant="compact"

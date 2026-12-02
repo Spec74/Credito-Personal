@@ -19,6 +19,8 @@ public sealed class MorosidadOptions
 public sealed class MorosidadEmpresaItemDto
 {
     public int PersonaId { get; set; }
+    /// <summary>Cuando CreditosMora = 1, id del crédito en mora para abrir consulta directo.</summary>
+    public int? CreditoId { get; set; }
     public string NombreCompleto { get; set; } = string.Empty;
     public string NumeroDocumento { get; set; } = string.Empty;
     public string Celular { get; set; } = string.Empty;

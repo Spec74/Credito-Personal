@@ -1,10 +1,10 @@
 # SSD-19 — Esquema de color (claro / oscuro)
 
-**Estado:** as-built · 2026-10-27 · saldos/avisos/cards 2026-11-09 · login petróleo 2026-12-02  
-**Código:** `theme/credixColorScheme.ts`, `theme/credixDarkTheme.ts`, `theme/CredixColorSchemeProvider.tsx`, `styles/credix-color-scheme.css`, tokens en `credix-design-system.css`, login en `styles/credix-login.css`  
+**Estado:** as-built · 2026-10-27 · saldos/avisos/cards 2026-11-09 · login petróleo 2026-12-02 · apariencia configurable 2026-12-02  
+**Código:** `theme/credixColorScheme.ts`, `theme/credixAppearance.ts`, `theme/CredixAppearanceProvider.tsx`, `theme/CredixColorSchemeProvider.tsx`, `pages/configuracion/AparienciaPage.tsx`, `styles/credix-apariencia.css`, ancho en `styles/credix-module-layout.css`, densidad en `styles/credix-oleada-a.css`, tokens en `credix-design-system.css`, login en `styles/credix-login.css`  
 **Complementa:** [SSD-13](SSD-13-experiencia-operativa.md) (anatomía), [SSD-15](SSD-15-movil-shell.md), [SSD-17](SSD-17-estructura-contemporanea.md) (host), [SSD-01](SSD-01-auth-inicio.md) (login), [CONSTITUTION-UX](../speckit/CONSTITUTION-UX.md) p. 4, 6, 14
 
-El operador elige claro u oscuro. El oscuro **no** es invertir la pantalla.
+El operador elige claro u oscuro. El oscuro **no** es invertir la pantalla. En `/configuracion/apariencia` (engranaje del header) también configura menú contraído/expandido, densidad, vista de inicio y ancho de contenido (preferencias en `localStorage`, este navegador).
 
 ## 1. Propósito y actores
 
@@ -20,8 +20,15 @@ Quien opera de noche o con Windows en oscuro debe leer importes, menú e informe
 **Entra**
 
 - Preferencia `light` / `dark` / `system` (`localStorage` `credix-color-scheme`)
+- Apariencia: menú, densidad (`auto`/`compact`/`comfortable`), startup (`inicio`/`last`), ancho (`standard`/`wide`) en `credix-appearance`
+- Ancho `standard` = `.credix-page` acotado a 1280px (PC); bajo 992px = 100%; `wide` = sin tope (CSS global)
+- Densidad alimenta Ant (`ConfigProvider` anidado) + chrome Credix (`--credix-density-*`); auto usa breakpoint 991px alineado al drawer
+- Overlays Ant (popover/tooltip/message/notification), autofill y disabled usan tokens en oscuro
+- Semáforos/chips: tinte + texto cromático (claro y oscuro); sin neón + `#fff`
+- Lienzo oscuro `#12151a` / texto `#e6e8ec` (no `#000` / `#fff` de cuerpo); foco oscuro `--credix-ink-brand`
+- `/configuracion/apariencia` siempre permitida (sin ítem SQL); Restablecer también vuelve el tema a `system`
 - Primera visita: sigue `prefers-color-scheme` del SO
-- Tokens WCAG 2.2 AA (texto 4.5:1, UI 3:1, foco visible, target ≥24 px)
+- Tokens WCAG 2.2 AA (texto 4.5:1, UI 3:1, foco visible, target ≥24 px / ≥40 px táctil)
 - Tema Ant Design `darkAlgorithm` + menú `theme="dark"`
 - Menú inline, flyout colapsado, accesos rápidos, drawer, tarjetas de informe
 
@@ -29,6 +36,8 @@ Quien opera de noche o con Windows en oscuro debe leer importes, menú e informe
 
 - Invertir fotos de prenda, logo o capturas
 - Oscuro obligatorio (el claro sigue siendo válido)
+- Reordenar ítems de `MAESTRO.Menu` (el orden sigue siendo SQL / RolMenu)
+- Preferencias de apariencia en Azure SQL (van en el navegador)
 - Recalcular `usp_*` / cambiar marca navy de cabecera
 - Chrome Translate (sigue `translate="no"`; si el usuario lo fuerza, dobla letras)
 
@@ -75,6 +84,10 @@ Sin cambio de JWT. `color-scheme` solo informa al UA (scrollbars, inputs nativos
 - [x] Cards móviles globales (`.credix-mobile-card*`) usan `--credix-border` / `--credix-brand-light` (sin hex claros fijos).
 - [x] Semáforo (morosos, SBS): en oscuro tinte + texto cromático (`--credix-chip-*`), no relleno neón. Buscador de créditos usa `--credix-surface`.
 - [x] Cierre gerencial: `SIN CONFIGURAR`, PRODUCTIVA/ESPECIAL, barra de cierre oficial y `ant-tag-*` usan chips/tokens (no `#eef2f5` ni navy `#0f4c81` como texto).
+- [x] Overlays Ant globales (popover/tooltip/message/notification) y autofill/disabled en oscuro usan tokens (sin flash blanco).
+- [x] Foco global en oscuro: `--credix-ink-brand` (no navy `#114885` sobre `#12151a`).
+- [x] Chips semáforo (morosos/SBS/cierre) en claro: tinte + fg cromático (≥ 4.5:1), no relleno saturado + `#fff`.
+- [x] Densidad de Apariencia aplica a botones/tablas/forms/modales Ant + chrome Credix; auto alineado a 991px.
 
 ## 8. Desviaciones
 
@@ -84,7 +97,7 @@ Sin cambio de JWT. `color-scheme` solo informa al UA (scrollbars, inputs nativos
 
 ## 9. Pruebas
 
-`vitest` tema + `tsc -b`. Smoke: `/login` (claro/oscuro + móvil), `/tesoreria/boveda`, `/caja/diario`, `/caja/saldos`, `/comunicados` (avisos), campana, `/credito/tareas`, `/credito/aprobar`, `/reportes/credito`, `/informes/cierre-gerencial`. Alternar sol/luna.
+`vitest` tema + apariencia + `tsc -b`. Smoke: `/login` (claro/oscuro + móvil), engranaje → `/configuracion/apariencia` (menú/tema/densidad/inicio/ancho + Restablecer), `/tesoreria/boveda`, `/caja/diario`, `/caja/saldos`, `/comunicados` (avisos), campana, `/credito/tareas`, `/credito/aprobar`, `/reportes/credito`, `/informes/cierre-gerencial`. Alternar sol/luna.
 
 ## 10. Go-live
 

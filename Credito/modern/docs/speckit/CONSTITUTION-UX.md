@@ -10,7 +10,7 @@ Fecha: 2026-10-20 · Spec Kit: `/speckit.constitution` equivalente.
 
 1. **Trabajo primero, no catálogo.** Cada rol entra a *qué debo hacer hoy* (cola + una acción primaria). El menú es respaldo, no el producto.
 2. **Una decisión por superficie.** Un título, un contexto (oficina / caja / cliente), una acción primaria. El resto es progresivo (avanzado, más datos).
-3. **Cero ruido.** Sin párrafos de ayuda permanentes, sin duplicar el mismo aviso, sin badges decorativos, sin “paridad moderno” en la UI. El error aparece **junto al campo** o en un único banner accionable.
+3. **Cero ruido.** Sin párrafos de ayuda permanentes, sin duplicar el mismo aviso, sin badges decorativos, sin “paridad moderno” en la UI. El error aparece **junto al campo** o en un único banner accionable. La explicación al novato es **onboarding contextual** (un tip por tarea, descartable; SSD-20), no subtítulos eternos ni tour modal al login.
 4. **Tokens, no tendencias.** Color, espacio, densidad y estados viven en `--credix-*`. No rediseñar por moda (glass, neón, ilustraciones). La marca `#114885` se mantiene.
 5. **Densidad configurable, no ilegible.** Compacto / estándar / táctil. El texto no baja del cuerpo; el hit-target mínimo es 24 px (WCAG 2.2 AA 2.5.8); táctil apunta a 40–44 px (`--credix-touch-min`).
 6. **El estado no es solo color.** Vencido, CRE, DES, mora: texto + icono + color. Contraste AA.

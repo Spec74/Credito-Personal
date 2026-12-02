@@ -349,7 +349,7 @@ export function CreditoNuevoPage() {
     <CredixPage
       className="prendario-nuevo-page"
       title="Nueva solicitud de crédito"
-      subtitle="Nueva solicitud de crédito personal"
+      subtitle={undefined}
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
         { title: <Link to="/credito">Crédito</Link> },

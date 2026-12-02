@@ -5,6 +5,7 @@ const ALWAYS_ALLOWED = [
   '/inicio',
   '/modulo',
   '/reportes/visor',
+  '/configuracion/apariencia',
   // Accesos rápidos (siempre disponibles con sesión).
   '/admin/comisiones',
   '/credito/simulador',

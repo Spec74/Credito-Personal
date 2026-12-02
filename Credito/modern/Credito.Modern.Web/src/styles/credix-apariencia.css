@@ -1,0 +1,253 @@
+/* Apariencia configurable (estilo portal contemporáneo) */
+.credix-apariencia-page .credix-page-subtitle {
+  max-width: 40rem;
+}
+
+.credix-apariencia-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.credix-apariencia-hint {
+  display: block;
+  margin: 0 0 1rem;
+  line-height: 1.45;
+}
+
+.credix-apariencia-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.85rem;
+}
+
+.credix-apariencia-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  border: 1px solid var(--credix-border);
+  border-radius: 12px;
+  background: var(--credix-surface);
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.credix-apariencia-card:hover {
+  border-color: color-mix(in srgb, var(--credix-brand) 45%, var(--credix-border));
+}
+
+.credix-apariencia-card:focus-visible {
+  outline: 2px solid var(--credix-brand);
+  outline-offset: 2px;
+}
+
+.credix-apariencia-card.is-selected {
+  border-color: var(--credix-brand);
+  background: color-mix(in srgb, var(--credix-brand) 8%, var(--credix-surface));
+  box-shadow: inset 0 0 0 1px var(--credix-brand);
+}
+
+.credix-apariencia-preview {
+  position: relative;
+  display: block;
+  height: 4.75rem;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--credix-border);
+  background: var(--credix-surface-muted);
+}
+
+.credix-apariencia-preview-chrome {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 18%;
+  background: color-mix(in srgb, var(--credix-brand) 55%, #1a2330);
+}
+
+.credix-apariencia-preview-rail {
+  position: absolute;
+  top: 18%;
+  bottom: 0;
+  left: 0;
+  width: 28%;
+  background: color-mix(in srgb, var(--credix-text) 12%, var(--credix-surface));
+}
+
+.credix-apariencia-preview-body {
+  position: absolute;
+  top: 28%;
+  right: 8%;
+  bottom: 14%;
+  left: 36%;
+  border-radius: 4px;
+  background: var(--credix-surface);
+  box-shadow: inset 0 0 0 1px var(--credix-border);
+}
+
+.credix-apariencia-preview--menu-collapsed .credix-apariencia-preview-rail {
+  width: 12%;
+}
+
+.credix-apariencia-preview--menu-collapsed .credix-apariencia-preview-body {
+  left: 20%;
+}
+
+.credix-apariencia-preview--menu-expanded .credix-apariencia-preview-rail {
+  width: 34%;
+}
+
+.credix-apariencia-preview--menu-expanded .credix-apariencia-preview-body {
+  left: 42%;
+}
+
+.credix-apariencia-preview--theme-light {
+  background: #eef2f6;
+}
+
+.credix-apariencia-preview--theme-light .credix-apariencia-preview-chrome {
+  background: #114885;
+}
+
+.credix-apariencia-preview--theme-light .credix-apariencia-preview-rail {
+  background: #dfe7ef;
+}
+
+.credix-apariencia-preview--theme-light .credix-apariencia-preview-body {
+  background: #fff;
+}
+
+.credix-apariencia-preview--theme-dark {
+  background: #0f141a;
+}
+
+.credix-apariencia-preview--theme-dark .credix-apariencia-preview-chrome {
+  background: #1a2430;
+}
+
+.credix-apariencia-preview--theme-dark .credix-apariencia-preview-rail {
+  background: #161d26;
+}
+
+.credix-apariencia-preview--theme-dark .credix-apariencia-preview-body {
+  background: #1c2430;
+  box-shadow: inset 0 0 0 1px #2a3644;
+}
+
+.credix-apariencia-preview--theme-auto {
+  background: linear-gradient(90deg, #eef2f6 50%, #0f141a 50%);
+}
+
+.credix-apariencia-preview--theme-auto .credix-apariencia-preview-chrome {
+  background: linear-gradient(90deg, #114885 50%, #1a2430 50%);
+}
+
+.credix-apariencia-preview--theme-auto .credix-apariencia-preview-rail {
+  background: linear-gradient(90deg, #dfe7ef 50%, #161d26 50%);
+}
+
+.credix-apariencia-preview--theme-auto .credix-apariencia-preview-body {
+  background: linear-gradient(90deg, #fff 50%, #1c2430 50%);
+}
+
+.credix-apariencia-preview--density-compact .credix-apariencia-preview-body {
+  top: 24%;
+  bottom: 10%;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      var(--credix-surface) 0 6px,
+      var(--credix-border) 6px 7px
+    );
+  box-shadow: none;
+}
+
+.credix-apariencia-preview--density-comfy .credix-apariencia-preview-body {
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      var(--credix-surface) 0 12px,
+      var(--credix-border) 12px 13px
+    );
+  box-shadow: none;
+}
+
+.credix-apariencia-preview--density-auto .credix-apariencia-preview-body {
+  background:
+    linear-gradient(90deg, transparent 50%, color-mix(in srgb, var(--credix-brand) 12%, transparent) 50%),
+    repeating-linear-gradient(
+      to bottom,
+      var(--credix-surface) 0 9px,
+      var(--credix-border) 9px 10px
+    );
+  box-shadow: none;
+}
+
+.credix-apariencia-preview--start-home .credix-apariencia-preview-body {
+  background:
+    linear-gradient(var(--credix-border), var(--credix-border)) center/100% 1px no-repeat,
+    linear-gradient(var(--credix-border), var(--credix-border)) center/1px 100% no-repeat,
+    var(--credix-surface);
+}
+
+.credix-apariencia-preview--start-last .credix-apariencia-preview-body::after {
+  content: '';
+  position: absolute;
+  inset: 18% 12% 18% 12%;
+  border-radius: 3px;
+  border: 2px solid var(--credix-brand);
+}
+
+.credix-apariencia-preview--width-standard .credix-apariencia-preview-body {
+  left: 40%;
+  right: 18%;
+}
+
+.credix-apariencia-preview--width-wide .credix-apariencia-preview-body {
+  left: 30%;
+  right: 6%;
+}
+
+.credix-apariencia-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.credix-apariencia-card-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 650;
+  color: var(--credix-text);
+  font-size: 0.92rem;
+}
+
+.credix-apariencia-check {
+  color: var(--credix-brand);
+  font-size: 0.85rem;
+}
+
+.credix-apariencia-card-desc {
+  color: var(--credix-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+@media (max-width: 640px) {
+  .credix-apariencia-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .credix-apariencia-grid {
+    grid-template-columns: 1fr;
+  }
+}

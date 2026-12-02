@@ -140,7 +140,7 @@ export function EntradaSalidaTab({
           type="info"
           showIcon
           style={{ marginBottom: 12 }}
-          message="Ingresos y egresos tipados actualizan MovimientoCaja y el saldo diario. Medios digitales quedan pendientes de verificación del encargado."
+          message="Los movimientos actualizan el saldo de caja. Los digitales quedan por verificar."
         />
       )}
 

@@ -16,6 +16,7 @@ import {
   EyeOutlined,
   ClockCircleOutlined,
   TeamOutlined,
+  SettingOutlined,
 } from '@ant-design/icons'
 import { fetchMenu } from '../../api/menu'
 import { fetchOficinas } from '../../api/oficinas'
@@ -30,8 +31,11 @@ import { CredixPage } from '../credix/CredixPage'
 import { CredixNotifyBell } from './CredixNotifyBell'
 import { CredixColorSchemeToggle } from './CredixColorSchemeToggle'
 import { useCredixColorScheme } from '../../theme/CredixColorSchemeProvider'
+import { useCredixAppearance } from '../../theme/CredixAppearanceProvider'
+import { rememberLastRoute } from '../../theme/credixAppearance'
+import { CredixGuideHost } from '../../guides/CredixGuideHost'
+import { CredixGuideHelpButton } from '../../guides/CredixGuideHelpButton'
 import { CredixSessionControl } from './CredixSessionControl'
-import { useCredixDensity } from '../../hooks/useCredixDensity'
 import { rememberInforme } from '../../utils/informesRecientes'
 import { RouteFallback } from './RouteFallback'
 import { branding } from '../../config/branding'
@@ -93,7 +97,10 @@ export function AppShell() {
   const { session, logout } = useAuth()
   const screens = Grid.useBreakpoint()
   const isMobile = !screens.lg
-  const [desktopCollapsed, setDesktopCollapsed] = useState(false)
+  const { prefs, setMenuBehavior } = useCredixAppearance()
+  const [desktopCollapsed, setDesktopCollapsed] = useState(
+    () => prefs.menuBehavior === 'collapsed',
+  )
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [openKeysUser, setOpenKeysUser] = useState<string[] | null>(null)
   const [menuStamp, setMenuStamp] = useState('')
@@ -109,7 +116,9 @@ export function AppShell() {
     }
   }
 
-  useCredixDensity()
+  useEffect(() => {
+    setDesktopCollapsed(prefs.menuBehavior === 'collapsed')
+  }, [prefs.menuBehavior])
 
   useEffect(() => {
     document.body.classList.add('credix-app-body')
@@ -118,6 +127,7 @@ export function AppShell() {
 
   useEffect(() => {
     rememberInforme(location.pathname)
+    rememberLastRoute(location.pathname, window.localStorage)
   }, [location.pathname])
 
   const oficinasQuery = useQuery({
@@ -233,17 +243,27 @@ export function AppShell() {
     profile.nombreUsuario ||
     (session ? `Usuario ${session.usuarioId}` : '')
 
+  const menuTieneRuta = useCallback(
+    (ruta: string) =>
+      navigationMenuData.some(
+        (item) => !item.retirado && (item.ruta?.trim() === ruta || item.ruta?.startsWith(`${ruta}?`)),
+      ),
+    [navigationMenuData],
+  )
+
   const menuItems = useMemo(() => {
     const base = buildAntMenuItems(navigationMenuData)
     const extras: typeof base = []
-    if (puedeVerCierreGerencial) {
+    // Tras el script de menú SQL, el ítem vive en usp_MenuLst; el sintético queda
+    // solo para override Morosidad/Cierre:UsuarioConsultaIds sin RolMenu.
+    if (puedeVerCierreGerencial && !menuTieneRuta('/informes/cierre-gerencial')) {
       extras.push({
         key: 'cierre-gerencial',
         icon: <FundProjectionScreenOutlined />,
         label: <span className="credix-menu-label">Cierre gerencial</span>,
       })
     }
-    if (puedeVerMorosos) {
+    if (puedeVerMorosos && !menuTieneRuta('/informes/morosos')) {
       extras.push({
         key: 'morosos-empresa',
         icon: <WarningOutlined />,
@@ -251,17 +271,20 @@ export function AppShell() {
       })
     }
     return extras.length > 0 ? [...base, ...extras] : base
-  }, [navigationMenuData, puedeVerCierreGerencial, puedeVerMorosos])
+  }, [navigationMenuData, puedeVerCierreGerencial, puedeVerMorosos, menuTieneRuta])
   const selectedKeys = useMemo(() => {
     const keys = findSelectedMenuKeys(location.pathname, navigationMenuData)
-    if (location.pathname.startsWith('/informes/cierre-gerencial')) {
+    if (
+      location.pathname.startsWith('/informes/cierre-gerencial') &&
+      !menuTieneRuta('/informes/cierre-gerencial')
+    ) {
       return [...keys, 'cierre-gerencial']
     }
-    if (location.pathname.startsWith('/informes/morosos')) {
+    if (location.pathname.startsWith('/informes/morosos') && !menuTieneRuta('/informes/morosos')) {
       return [...keys, 'morosos-empresa']
     }
     return keys
-  }, [location.pathname, navigationMenuData])
+  }, [location.pathname, navigationMenuData, menuTieneRuta])
 
   const closeMobileNav = useCallback(() => {
     if (isMobile) {
@@ -334,9 +357,13 @@ export function AppShell() {
   const toggleNav = () => {
     if (isMobile) {
       setMobileNavOpen((o) => !o)
-    } else {
-      setDesktopCollapsed((c) => !c)
+      return
     }
+    setDesktopCollapsed((c) => {
+      const next = !c
+      setMenuBehavior(next ? 'collapsed' : 'expanded')
+      return next
+    })
   }
 
   const onQuickAction = useCallback(
@@ -399,6 +426,7 @@ export function AppShell() {
             aria-label={isMobile && mobileNavOpen ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={isMobile ? mobileNavOpen : !collapsed}
             aria-controls={isMobile ? 'credix-mobile-nav' : 'credix-sidebar-nav'}
+            data-guide="shell-menu"
           />
           <span className="credix-header-brand">
             <strong>CREDICONFIABLE</strong>
@@ -412,6 +440,23 @@ export function AppShell() {
         <div className="credix-header-end" role="navigation" aria-label="Contexto de sede">
           <CredixContextBar oficinaId={session?.oficinaId ?? 0} />
           <CredixColorSchemeToggle compact />
+          <CredixGuideHelpButton />
+          <Button
+            type="text"
+            icon={<SettingOutlined />}
+            aria-label="Apariencia"
+            title="Apariencia y navegación"
+            aria-current={
+              location.pathname.startsWith('/configuracion/apariencia') ? 'page' : undefined
+            }
+            className={
+              location.pathname.startsWith('/configuracion/apariencia')
+                ? 'credix-header-settings is-active'
+                : 'credix-header-settings'
+            }
+            data-guide="shell-apariencia"
+            onClick={() => navigate('/configuracion/apariencia')}
+          />
           <CredixNotifyBell />
           <Button
             type="text"
@@ -483,6 +528,7 @@ export function AppShell() {
                 </CredixPage>
               )}
             </Suspense>
+            <CredixGuideHost />
           </main>
         </div>
       </div>

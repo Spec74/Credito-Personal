@@ -3,6 +3,27 @@
  * Espaciado corporativo: aire entre bloques, toolbars y acciones (no elementos pegados).
  */
 
+/* Apariencia → ancho de contenido (data-content-width en <html>; global, no solo en /apariencia). */
+html[data-content-width='standard'] .credix-content.app-shell-content .credix-page {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+html[data-content-width='wide'] .credix-content.app-shell-content .credix-page {
+  max-width: none;
+  width: 100%;
+  margin-inline: 0;
+}
+
+/* En tablet/móvil el ancho estándar no debe centrar ni limitar: pantallas ya son angostas. */
+@media (max-width: 991px) {
+  html[data-content-width='standard'] .credix-content.app-shell-content .credix-page {
+    max-width: 100%;
+    margin-inline: 0;
+  }
+}
+
 .credix-page {
   --credix-stack-gap: clamp(16px, 2.2vw, 20px);
   --credix-stack-gap-sm: 12px;
@@ -46,6 +67,10 @@
 }
 
 .credix-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
   min-width: 0;
   overflow: visible;
   padding: clamp(14px, 2.2vw, 18px);

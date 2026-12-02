@@ -115,7 +115,9 @@ public sealed record CierreGerencialAvanceResponse(
     IReadOnlyList<AvanceMetaGerencialDto> Filas,
     bool EsCentral = false,
     int OficinaId = 0,
-    string? Oficina = null);
+    string? Oficina = null,
+    /// <summary>Aviso operativo (p. ej. periodo pasado sin cierre oficial CER).</summary>
+    string? Aviso = null);
 
 public sealed record CierreGerencialMetasResponse(
     string Periodo,

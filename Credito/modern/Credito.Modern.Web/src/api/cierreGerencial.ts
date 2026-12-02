@@ -56,6 +56,8 @@ export interface CierreGerencialAvance {
   esCentral?: boolean
   oficinaId?: number
   oficina?: string | null
+  /** Aviso operativo (p. ej. mes pasado sin cierre CER). */
+  aviso?: string | null
 }
 
 export interface MetaGerencialRow {

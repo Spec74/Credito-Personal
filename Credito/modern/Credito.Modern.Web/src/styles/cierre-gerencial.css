@@ -1,50 +1,103 @@
-/* Cierre y metas gerenciales — layout profesional (informe gerencial) */
+/* Cierre y metas gerenciales — layout Credix contemporáneo */
 .cierre-gerencial-page {
-  --cg-ink: #0f1c24;
-  --cg-muted: #5b6b75;
-  --cg-line: #d7e0e6;
+  --cg-ink: var(--credix-text, #0f1c24);
+  --cg-muted: var(--credix-text-muted, #5b6b75);
+  --cg-line: var(--credix-border, #d7e0e6);
   --cg-surface: var(--credix-surface);
-  --cg-soft: #f4f7f9;
-  --cg-brand: #0f4c81;
-  --cg-brand-soft: #e8f1f8;
-  --cg-ok: #1b7a3d;
-  --cg-ok-soft: #e7f6ec;
-  --cg-warn: #9a6b00;
-  --cg-warn-soft: #fff6dd;
-  --cg-danger: #a32020;
-  --cg-danger-soft: #fdeceb;
-  --cg-productiva: #0f4c81;
+  --cg-soft: var(--credix-surface-muted, #f4f7f9);
+  --cg-brand: var(--credix-brand, #0f4c81);
+  --cg-brand-soft: var(--credix-brand-light, #e8f1f8);
+  --cg-ok: var(--credix-chip-ok-fg, #15803d);
+  --cg-ok-soft: var(--credix-chip-ok-bg, #e7f6ec);
+  --cg-warn: var(--credix-chip-warn-fg, #c47a00);
+  --cg-warn-soft: var(--credix-chip-warn-bg, #fff4e5);
+  --cg-danger: var(--credix-chip-danger-fg, #b91c1c);
+  --cg-danger-soft: var(--credix-chip-danger-bg, #fdeceb);
+  --cg-productiva: var(--credix-brand, #0f4c81);
   --cg-especial: #8a4b12;
-  --cg-estado-default-bg: #eef2f5;
+  --cg-estado-default-bg: var(--credix-surface-muted, #eef2f5);
 }
 
 .cierre-gerencial-page .credix-page-subtitle {
   max-width: 52rem;
 }
 
+.cierre-gerencial-alert {
+  margin-bottom: 1rem;
+}
+
+.cierre-gerencial-page-actions {
+  width: 100%;
+}
+
 .cierre-gerencial-work {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1rem;
   min-width: 0;
+  margin-top: 1rem;
 }
 
-.cierre-gerencial-table-tools {
-  background: var(--cg-surface);
-  border: 1px solid var(--cg-line);
-  border-radius: 12px;
-  padding: 0.75rem 1rem;
+.cierre-gerencial-filters.credix-filter-bar {
+  gap: 0.85rem 1rem;
+  align-items: flex-end;
+}
+
+.cierre-gerencial-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 0 1 11rem;
+  min-width: min(100%, 10rem);
+}
+
+.cierre-gerencial-filter-field--grow {
+  flex: 1 1 14rem;
+  min-width: min(100%, 12rem);
+}
+
+.cierre-gerencial-filter-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cg-muted);
+}
+
+.cierre-gerencial-filter-control,
+.cierre-gerencial-filter-control.ant-select,
+.cierre-gerencial-filter-control.ant-picker,
+.cierre-gerencial-filter-control.ant-input-affix-wrapper {
+  width: 100%;
+  max-width: 100%;
+}
+
+.cierre-gerencial-cartera-legend {
+  margin: 0;
+  padding: 0 0.15rem;
+  color: var(--cg-muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.cierre-gerencial-cartera-legend code {
+  font-size: 0.78rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+  background: var(--cg-soft);
+  color: var(--cg-ink);
 }
 
 .cierre-gerencial-status {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 0.75rem 1.25rem;
-  padding: 0.85rem 1rem;
-  border-radius: 10px;
+  gap: 0.85rem 1.25rem;
+  padding: 1rem 1.1rem;
+  border-radius: 12px;
   border: 1px solid var(--cg-line);
   background: var(--cg-soft);
+  margin-bottom: 1rem;
 }
 
 .cierre-gerencial-status--oficial {
@@ -57,11 +110,16 @@
   border-color: color-mix(in srgb, var(--cg-warn) 32%, var(--cg-line));
 }
 
+.cierre-gerencial-status--vacio {
+  background: var(--cg-soft);
+  border-color: var(--cg-line);
+}
+
 .cierre-gerencial-status-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.2rem 0.65rem;
+  padding: 0.25rem 0.7rem;
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 700;
@@ -71,13 +129,19 @@
 }
 
 .cierre-gerencial-status--oficial .cierre-gerencial-status-badge {
-  background: var(--cg-ok);
-  color: #fff;
+  background: var(--cg-ok-soft);
+  color: var(--cg-ok);
 }
 
 .cierre-gerencial-status--no-oficial .cierre-gerencial-status-badge {
-  background: var(--cg-warn);
-  color: #fff;
+  background: var(--cg-warn-soft);
+  color: var(--cg-warn);
+}
+
+.cierre-gerencial-status--vacio .cierre-gerencial-status-badge {
+  background: var(--cg-soft);
+  color: var(--cg-muted);
+  border: 1px solid var(--cg-line);
 }
 
 .cierre-gerencial-status-copy {
@@ -89,28 +153,27 @@
   display: block;
   color: var(--cg-ink);
   font-size: 0.95rem;
-  margin-bottom: 0.15rem;
+  margin-bottom: 0.2rem;
 }
 
 .cierre-gerencial-status-copy span {
   color: var(--cg-muted);
   font-size: 0.84rem;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .cierre-gerencial-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.85rem;
 }
 
 .cierre-gerencial-kpi {
   background: var(--cg-surface);
   border: 1px solid var(--cg-line);
   border-radius: 12px;
-  padding: 0.9rem 1rem;
+  padding: 1rem 1.1rem;
   min-width: 0;
-  box-shadow: 0 1px 0 rgba(15, 28, 36, 0.03);
 }
 
 .cierre-gerencial-kpi-label {
@@ -126,22 +189,23 @@
   font-size: 1.35rem;
   font-weight: 700;
   line-height: 1.2;
-  margin-top: 0.35rem;
+  margin-top: 0.4rem;
   font-variant-numeric: tabular-nums;
 }
 
 .cierre-gerencial-kpi-note {
   color: var(--cg-muted);
   font-size: 0.78rem;
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
+  line-height: 1.35;
 }
 
 .cierre-gerencial-tabs.ant-tabs {
-  margin-top: 0.25rem;
+  margin-top: 0.15rem;
 }
 
 .cierre-gerencial-tabs > .ant-tabs-nav {
-  margin-bottom: 0.85rem;
+  margin-bottom: 1rem;
 }
 
 .cierre-gerencial-tabs .ant-tabs-tab {
@@ -152,7 +216,8 @@
 .cierre-gerencial-panel-hint {
   color: var(--cg-muted);
   font-size: 0.84rem;
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.85rem;
+  line-height: 1.45;
 }
 
 .cierre-gerencial-page .credix-box {
@@ -193,7 +258,7 @@
 .cierre-gerencial-analista {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.15rem;
   min-width: 0;
 }
 
@@ -335,7 +400,7 @@
 
 .cierre-gerencial-skeleton {
   display: grid;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 @media (max-width: 1100px) {
@@ -344,12 +409,44 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 720px) {
+  .cierre-gerencial-filters.credix-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cierre-gerencial-filter-field,
+  .cierre-gerencial-filter-field--grow {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cierre-gerencial-page-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cierre-gerencial-page-actions > .ant-space-item {
+    width: 100%;
+  }
+
+  .cierre-gerencial-page-actions .ant-btn {
+    width: 100%;
+  }
+
   .cierre-gerencial-kpis {
     grid-template-columns: 1fr;
+    gap: 0.75rem;
   }
 
   .cierre-gerencial-kpi-value {
     font-size: 1.2rem;
+  }
+
+  .cierre-gerencial-status {
+    flex-direction: column;
+    gap: 0.65rem;
   }
 }

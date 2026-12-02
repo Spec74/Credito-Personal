@@ -8,7 +8,9 @@ import 'dayjs/locale/es'
 import { AuthProvider } from './auth/AuthContext'
 import App from './App'
 import { CredixStaticDialogHost } from './components/credix/CredixStaticDialogHost'
+import { CredixAppearanceProvider } from './theme/CredixAppearanceProvider'
 import { CredixColorSchemeProvider } from './theme/CredixColorSchemeProvider'
+import { CredixGuideProvider } from './guides/CredixGuideProvider'
 import './index.css'
 import './styles/credix-design-system.css'
 import './styles/credix-antd-bridge.css'
@@ -63,18 +65,22 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <CredixColorSchemeProvider>
-        <AntApp>
-          <CredixStaticDialogHost />
-          <BrowserRouter
-            basename={
-              import.meta.env.BASE_URL.replace(/\/$/, '') || undefined
-            }
-          >
-            <AuthProvider>
-              <App />
-            </AuthProvider>
-          </BrowserRouter>
-        </AntApp>
+        <CredixAppearanceProvider>
+          <CredixGuideProvider>
+            <AntApp>
+              <CredixStaticDialogHost />
+              <BrowserRouter
+                basename={
+                  import.meta.env.BASE_URL.replace(/\/$/, '') || undefined
+                }
+              >
+                <AuthProvider>
+                  <App />
+                </AuthProvider>
+              </BrowserRouter>
+            </AntApp>
+          </CredixGuideProvider>
+        </CredixAppearanceProvider>
       </CredixColorSchemeProvider>
     </QueryClientProvider>
   </StrictMode>,

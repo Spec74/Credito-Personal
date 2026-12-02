@@ -134,7 +134,7 @@ export function AdminRedDashboard({
     return (
       <CredixPage title="Inicio" subtitle="Consolidando la red…">
         <div className="dash-analista dash-admin dash-admin-red">
-          <header className="dash-head">
+          <header className="dash-head" data-guide="inicio-tablero">
             <div>
               <p className="dash-kicker">Tablero gerencial · red</p>
               <h2 className="dash-hello">Cargando consolidado…</h2>
@@ -191,7 +191,7 @@ export function AdminRedDashboard({
             Actualizando consolidado de red…
           </p>
         ) : null}
-        <header className="dash-head">
+        <header className="dash-head" data-guide="inicio-tablero">
           <div>
             <p className="dash-kicker">Tablero gerencial · red</p>
             <h2 className="dash-hello">Toda la red</h2>

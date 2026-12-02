@@ -31,14 +31,18 @@
 @media (max-width: 992px) {
   .app-shell-content {
     margin: 0;
-    padding: 10px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+    padding: max(10px, var(--credix-density-pad, 10px))
+      max(12px, calc(var(--credix-density-pad, 10px) + 2px))
+      calc(max(16px, var(--credix-density-gap, 16px)) + env(safe-area-inset-bottom, 0px));
   }
 }
 
 @media (max-width: 576px) {
   .app-shell-content {
     margin: 0;
-    padding: 10px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+    padding: max(10px, var(--credix-density-pad, 10px))
+      max(12px, calc(var(--credix-density-pad, 10px) + 2px))
+      calc(max(16px, var(--credix-density-gap, 16px)) + env(safe-area-inset-bottom, 0px));
   }
 
   .app-shell-logout-btn {
@@ -74,6 +78,11 @@
   transform: translateY(0);
   outline: 2px solid #fff;
   outline-offset: 2px;
+}
+
+.credix-header-settings.is-active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
 }
 
 #main-content:focus {

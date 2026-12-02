@@ -73,7 +73,7 @@ function DashboardBootFallback({
   return (
     <CredixPage title="Inicio" subtitle="Cargando indicadores…">
       <div className="dash-analista">
-        <header className="dash-head">
+        <header className="dash-head" data-guide="inicio-tablero">
           <div>
             <p className="dash-kicker">{kicker}</p>
             <h2 className="dash-hello">{title}</h2>

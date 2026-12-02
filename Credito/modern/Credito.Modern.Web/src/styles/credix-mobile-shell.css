@@ -26,7 +26,7 @@
   flex-direction: column;
   justify-content: flex-start;
   align-items: stretch;
-  gap: 12px;
+  gap: var(--credix-stack-gap, var(--credix-density-gap, 12px));
   min-height: 0;
   height: auto;
 }
@@ -74,7 +74,9 @@ ul.credix-stats {
 
   .credix-content.app-shell-content {
     margin: 0;
-    padding: 10px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+    padding: max(10px, var(--credix-density-pad, 10px))
+      max(12px, calc(var(--credix-density-pad, 10px) + 2px))
+      calc(max(16px, var(--credix-density-gap, 16px)) + env(safe-area-inset-bottom, 0px));
     overflow-x: hidden;
   }
 
@@ -127,7 +129,7 @@ ul.credix-stats {
   .credito-prendario-page ul.credix-stats,
   .credito-prendario-gestion-page ul.credix-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: max(8px, calc(var(--credix-density-gap, 12px) * 0.5));
   }
 
   ul.credix-stats:not(.credix-stats--module) li,
@@ -135,7 +137,7 @@ ul.credix-stats {
   .caja-diario-page ul.credix-stats li,
   .caja-chica-page ul.credix-stats li,
   .caja-verificar-pagos-page ul.credix-stats li {
-    padding: 10px 8px;
+    padding: max(8px, var(--credix-density-pad, 8px)) max(8px, calc(var(--credix-density-pad, 8px) - 2px));
   }
 
   ul.credix-stats:not(.credix-stats--module) li strong,

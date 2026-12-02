@@ -249,7 +249,7 @@ body {
 
 .credix-alert-note {
   background: var(--credix-warning-bg);
-  border: 1px solid #fcd34d;
+  border: 1px solid color-mix(in srgb, var(--credix-warning) 55%, var(--credix-border));
   border-left: 4px solid var(--credix-warning);
   color: var(--credix-text);
   border-radius: var(--credix-radius);

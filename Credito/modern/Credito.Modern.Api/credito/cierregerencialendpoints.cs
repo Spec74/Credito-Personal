@@ -68,19 +68,24 @@ internal static class CierreGerencialEndpoints
                     var log = loggerFactory.CreateLogger("CierreGerencialAvance");
                     try
                     {
-                        var filas = await ObtenerAvanceRedAsync(read, periodo, info!, ct).ConfigureAwait(false);
+                        var (filas, aviso) = await ObtenerAvanceRedAsync(read, periodo, info!, ct)
+                            .ConfigureAwait(false);
                         var periodoIso = PrimerDia(periodo).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                        var hayFilas = filas.Count > 0;
+                        // Sin filas no se etiqueta como «cierre oficial» (antes AvanceNoOficial=false engañaba).
+                        var noOficial = !hayFilas || filas[0].AvanceNoOficial;
                         return TypedResults.Ok(new CierreGerencialAvanceResponse(
                             periodoIso,
-                            filas.Count > 0
+                            hayFilas
                                 ? filas[0].FechaCalculo.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)
                                 : null,
-                            filas.Count > 0 && filas[0].AvanceNoOficial,
+                            noOficial,
                             filas.Count,
                             filas,
                             info!.EsCentral,
                             info.OficinaId,
-                            info.Oficina));
+                            info.Oficina,
+                            aviso));
                     }
                     catch (ArgumentOutOfRangeException ex)
                     {
@@ -88,6 +93,13 @@ internal static class CierreGerencialEndpoints
                             statusCode: StatusCodes.Status400BadRequest,
                             title: "Solicitud inválida",
                             detail: ex.Message);
+                    }
+                    catch (SqlException ex) when (EsPeriodoFuturo(ex))
+                    {
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status400BadRequest,
+                            title: "Periodo no disponible",
+                            detail: MensajeSqlNegocio(ex));
                     }
                     catch (SqlException ex)
                     {
@@ -187,7 +199,7 @@ internal static class CierreGerencialEndpoints
 
         app.MapGet(
                 "/api/v1/cierre-gerencial/excel",
-                async Task<Results<FileContentHttpResult, ProblemHttpResult, NotFound<string>>> (
+                async Task<Results<FileContentHttpResult, ProblemHttpResult>> (
                     HttpContext httpContext,
                     DateTime periodo,
                     int? sedeId,
@@ -220,11 +232,15 @@ internal static class CierreGerencialEndpoints
                     try
                     {
                         var periodoNormalizado = PrimerDia(periodo);
-                        var filas = await ObtenerAvanceRedAsync(read, periodoNormalizado, info!, ct)
+                        var (filas, aviso) = await ObtenerAvanceRedAsync(read, periodoNormalizado, info!, ct)
                             .ConfigureAwait(false);
                         if (filas.Count == 0)
                         {
-                            return TypedResults.NotFound("No existen datos gerenciales para el periodo solicitado.");
+                            return TypedResults.Problem(
+                                statusCode: StatusCodes.Status409Conflict,
+                                title: "Sin datos para exportar",
+                                detail: aviso
+                                    ?? "No hay avance gerencial para el periodo o sede seleccionados. Elija un mes con cierre oficial o con carteras configuradas.");
                         }
 
                         var bytes = CierreGerencialXlsxFormatter.ToXlsx(filas);
@@ -262,7 +278,6 @@ internal static class CierreGerencialEndpoints
             .Produces(StatusCodes.Status200OK, contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
-            .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
@@ -386,10 +401,12 @@ internal static class CierreGerencialEndpoints
 
     private static ProblemHttpResult SqlConflict(SqlException ex, IHostEnvironment env)
     {
-        var detail = ex.Number is >= 50100 and <= 50699
-            ? ex.Message
+        // THROW de negocio CREDITO (53xxx) y rango clásico 50100–50699.
+        var esNegocio = EsErrorNegocioSql(ex);
+        var detail = esNegocio
+            ? MensajeSqlNegocio(ex)
             : "La base de datos no pudo procesar la operación gerencial.";
-        if (env.IsDevelopment() && ex.Number is < 50100 or > 50699)
+        if (env.IsDevelopment() && !esNegocio)
         {
             detail += $" Detalle: {ex.Message}";
         }
@@ -398,6 +415,25 @@ internal static class CierreGerencialEndpoints
             statusCode: StatusCodes.Status409Conflict,
             title: "Conflicto de base de datos",
             detail: detail);
+    }
+
+    private static bool EsErrorNegocioSql(SqlException ex) =>
+        ex.Number is (>= 50100 and <= 50699) or (>= 53000 and <= 53999);
+
+    private static bool EsSinCierreOficial(SqlException ex) =>
+        ex.Number == 53031
+        || (ex.Message?.Contains("cierre oficial", StringComparison.OrdinalIgnoreCase) ?? false);
+
+    private static bool EsPeriodoFuturo(SqlException ex) =>
+        ex.Number == 53030
+        || (ex.Message?.Contains("periodo futuro", StringComparison.OrdinalIgnoreCase) ?? false);
+
+    private static string MensajeSqlNegocio(SqlException ex)
+    {
+        var msg = (ex.Message ?? string.Empty).Trim();
+        return string.IsNullOrEmpty(msg)
+            ? "La base de datos rechazó la operación gerencial."
+            : msg;
     }
 
     private static ProblemHttpResult DbUnavailable(DbException ex, IHostEnvironment env)
@@ -417,7 +453,7 @@ internal static class CierreGerencialEndpoints
     private static DateTime PrimerDia(DateTime periodo) =>
         new(periodo.Year, periodo.Month, 1);
 
-    private static async Task<IReadOnlyList<AvanceMetaGerencialDto>> ObtenerAvanceRedAsync(
+    private static async Task<(IReadOnlyList<AvanceMetaGerencialDto> Filas, string? Aviso)> ObtenerAvanceRedAsync(
         ICierreGerencialReadService read,
         DateTime periodo,
         SesionOficinaInfo info,
@@ -426,23 +462,45 @@ internal static class CierreGerencialEndpoints
         var destinos = info.Destinos;
         if (destinos.Count == 0)
         {
-            return [];
+            return ([], "No hay sedes activas para consultar el avance gerencial.");
         }
 
         var all = new List<AvanceMetaGerencialDto>();
+        var sedesSinCierre = 0;
         foreach (var dest in destinos)
         {
-            var filas = await read.ObtenerAvanceAsync(periodo, dest.OficinaId, ct).ConfigureAwait(false);
-            foreach (var fila in filas)
+            try
             {
-                fila.OficinaId = dest.OficinaId;
-                fila.Oficina = dest.Denominacion;
-            }
+                var filas = await read.ObtenerAvanceAsync(periodo, dest.OficinaId, ct).ConfigureAwait(false);
+                foreach (var fila in filas)
+                {
+                    fila.OficinaId = dest.OficinaId;
+                    fila.Oficina = dest.Denominacion;
+                }
 
-            all.AddRange(filas);
+                all.AddRange(filas);
+            }
+            catch (SqlException ex) when (EsSinCierreOficial(ex))
+            {
+                // Periodo pasado sin CER: no tumba la red entera; se informa en aviso.
+                sedesSinCierre += 1;
+            }
         }
 
-        return all;
+        string? aviso = null;
+        if (all.Count == 0 && sedesSinCierre > 0)
+        {
+            aviso =
+                "No existe un cierre oficial (estado CER) para el periodo solicitado. " +
+                "Elija el mes en curso para ver el avance vivo, o un mes ya cerrado.";
+        }
+        else if (sedesSinCierre > 0)
+        {
+            aviso =
+                $"{sedesSinCierre} sede(s) no tienen cierre oficial en este periodo; se muestran solo las que sí.";
+        }
+
+        return (all, aviso);
     }
 
     private static async Task<IReadOnlyList<MetaGerencialDefinitivaDto>> FiltrarMetasPorSedeAsync(

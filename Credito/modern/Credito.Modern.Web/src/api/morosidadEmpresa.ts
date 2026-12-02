@@ -6,6 +6,8 @@ export interface MorosidadPermisos {
 
 export interface MorosidadEmpresaItem {
   personaId: number
+  /** Presente cuando creditosMora === 1: abre consulta de ese crédito. */
+  creditoId: number | null
   nombreCompleto: string
   numeroDocumento: string
   celular: string

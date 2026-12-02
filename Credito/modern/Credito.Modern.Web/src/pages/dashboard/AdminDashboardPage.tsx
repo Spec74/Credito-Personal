@@ -399,7 +399,7 @@ function AdminSedeDashboard({
     return (
       <CredixPage title="Inicio" subtitle="Cargando indicadores del día…">
         <div className="dash-analista dash-admin">
-          <header className="dash-head">
+          <header className="dash-head" data-guide="inicio-tablero">
             <div>
               <p className="dash-kicker">Tablero gerencial</p>
               <h2 className="dash-hello">Cargando…</h2>
@@ -450,7 +450,7 @@ function AdminSedeDashboard({
               : 'Colocación lista · cargando cobranza, cartera, gráficos y analistas…'}
           </p>
         ) : null}
-        <header className="dash-head">
+        <header className="dash-head" data-guide="inicio-tablero">
           <div>
             <p className="dash-kicker">Tablero gerencial · sede</p>
             <h2 className="dash-hello">{shell.nombreOficina}</h2>

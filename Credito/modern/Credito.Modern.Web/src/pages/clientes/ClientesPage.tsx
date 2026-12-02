@@ -2,7 +2,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { PlusOutlined } from '@ant-design/icons'
-import { Alert, Button, Tag, Typography } from 'antd'
+import { Alert, Button } from 'antd'
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table'
 import type { SorterResult } from 'antd/es/table/interface'
 import { listarClientes, type ClienteListadoRow } from '../../api/clientes'
@@ -17,9 +17,7 @@ import {
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { CLIENTE_CRUZADO_AVISO } from '../../utils/clienteCruzado'
 import { ClientesTableEmpty } from './components/ClientesTableEmpty'
-import '../../styles/clientes-module.css';
-
-const { Text } = Typography
+import '../../styles/clientes-module.css'
 
 const PAGE_SIZES = [15, 30, 45] as const
 
@@ -166,6 +164,7 @@ export function ClientesPage() {
         </Link>
       }
       toolbar={
+        <div data-guide="clientes-buscar">
         <CredixListToolbar
           withSearchButton
           value={termino}
@@ -182,30 +181,15 @@ export function ClientesPage() {
           hint={
             buscarAplicado
               ? CLIENTE_CRUZADO_AVISO
-              : 'Sin búsqueda: clientes que usted registró o con crédito suyo. Escriba 2+ caracteres para el catálogo.'
+              : 'Sin búsqueda: sus clientes. Escriba 2+ caracteres para el catálogo.'
           }
-          hintShort={buscarAplicado ? 'Catálogo completo' : 'Mis clientes'}
+          hintShort={buscarAplicado ? 'Catálogo' : 'Mis clientes'}
           loading={listado.isFetching}
           onRefresh={refrescar}
-          extra={
-            buscarAplicado ? (
-              <Tag color="blue">Catálogo</Tag>
-            ) : (
-              <Tag color="green">Mis clientes</Tag>
-            )
-          }
         />
+        </div>
       }
     >
-      {terminoCorto ? (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 16 }}
-          message="Con menos de 2 caracteres se muestran los clientes que usted registró o con crédito suyo."
-        />
-      ) : null}
-
       {listado.isError ? (
         <Alert
           type="error"
@@ -218,10 +202,6 @@ export function ClientesPage() {
           }
         />
       ) : null}
-
-      <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>
-        Doble clic en una fila para editar · Orden por columnas · Paginación 15 / 30 / 45
-      </Text>
 
       <CredixDataTable<ClienteListadoRow>
         mode="operacion"

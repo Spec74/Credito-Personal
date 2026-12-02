@@ -25,17 +25,38 @@ export async function parseApiError(response: Response): Promise<ApiError> {
   let problem: ProblemDetails | undefined
   let message: string | undefined
   try {
-    const raw = (await response.json()) as Record<string, unknown>
-    const detail = readProblemField(raw, 'detail', 'Detail')
-    const title = readProblemField(raw, 'title', 'Title')
-    problem = { detail, title, status: response.status, type: readProblemField(raw, 'type', 'Type') }
-    message = detail || title
+    const text = (await response.text()).trim()
+    if (text) {
+      try {
+        const raw = JSON.parse(text) as Record<string, unknown>
+        const detail = readProblemField(raw, 'detail', 'Detail')
+        const title = readProblemField(raw, 'title', 'Title')
+        problem = {
+          detail,
+          title,
+          status: response.status,
+          type: readProblemField(raw, 'type', 'Type'),
+        }
+        message = detail || title
+      } catch {
+        // p. ej. NotFound("texto plano") u otro cuerpo no JSON
+        if (text.length <= 280 && !text.startsWith('<')) {
+          message = text.replace(/^"|"$/g, '')
+        }
+      }
+    }
   } catch {
-    /* body vacío o no JSON */
+    /* body ilegible */
   }
   if (!message && response.status === 403) {
     message =
       'No tiene permiso para esta acción. El dato no se guardó; pida el rol o vuelva a iniciar sesión.'
+  }
+  if (!message && response.status === 404) {
+    message = 'No se encontró el recurso solicitado.'
+  }
+  if (!message && response.status === 409) {
+    message = 'La operación no se pudo completar con los datos actuales.'
   }
   return new ApiError(
     message || `Error HTTP ${response.status}`,

@@ -14,9 +14,10 @@ describe('credixDensity', () => {
     expect(resolveCredixDensity({ coarse: false, width: 1280 })).toBe('compact')
   })
 
-  it('teléfono o táctil → holgado (40–48 px)', () => {
+  it('teléfono, tablet (<992) o táctil → holgado', () => {
     expect(resolveCredixDensity({ coarse: true, width: 1280 })).toBe('comfortable')
     expect(resolveCredixDensity({ coarse: false, width: 390 })).toBe('comfortable')
+    expect(resolveCredixDensity({ coarse: false, width: 900 })).toBe('comfortable')
   })
 
   it('aplica clase en body sin tocar el tamaño de fuente', () => {

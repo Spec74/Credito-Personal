@@ -26,6 +26,59 @@ body.credix-density-comfortable .credix-page {
   --credix-stack-gap: 20px;
 }
 
+/* Densidad → chrome Credix (filtros, cajas, toolbars, filas). Ant recibe tokens vía ConfigProvider. */
+body.credix-density-compact,
+body.credix-density-comfortable,
+body.credix-density-standard {
+  --credix-touch-min: max(40px, var(--credix-density-row));
+}
+
+.credix-box,
+.credix-filter-bar {
+  margin-bottom: var(--credix-density-gap);
+}
+
+.credix-box-header {
+  padding: var(--credix-density-pad) calc(var(--credix-density-pad) + 4px);
+}
+
+.credix-box-content,
+.credix-filter-bar {
+  padding: calc(var(--credix-density-pad) + 4px);
+}
+
+.credix-filter-bar .credix-export-bar {
+  margin-top: var(--credix-density-pad);
+  padding-top: var(--credix-density-pad);
+}
+
+.credix-informe-page .credix-informe-filter-bar {
+  padding: calc(var(--credix-density-pad) + 4px) calc(var(--credix-density-pad) + 6px);
+}
+
+.credix-page .ant-table-tbody > tr > td,
+.credix-content .ant-table-tbody > tr > td {
+  min-height: var(--credix-density-row);
+}
+
+.credix-comunicado-card,
+.credix-notify-row,
+.credix-inbox-row {
+  padding: var(--credix-density-pad) calc(var(--credix-density-pad) + 2px);
+}
+
+.ant-card .ant-card-body {
+  padding: calc(var(--credix-density-pad) + 4px);
+}
+
+.ant-modal .ant-modal-body {
+  padding: calc(var(--credix-density-pad) + 4px);
+}
+
+.ant-form-item {
+  margin-bottom: var(--credix-density-gap);
+}
+
 .credix-header-caja {
   display: inline-flex;
   align-items: center;

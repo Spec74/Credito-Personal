@@ -34,6 +34,8 @@ public static class MenuSpaPathResolver
         (Rx("/canjearpuntos(/index)?$"), "/ventas/canjear-puntos"),
         (Rx("/ordenventa/ordenesventa"), "/ventas/orden-venta"),
         (Rx("/ordenventa(/index)?$"), "/ventas/orden-venta"),
+        (Rx("morosidadempresa|/informes/morosos|^/?morosos$"), "/informes/morosos"),
+        (Rx("cierregerencial|/informes/cierre-gerencial"), "/informes/cierre-gerencial"),
         (Rx("reporteavanceventa|rentabilidadventa"), "/informes/rentabilidad-venta"),
         (Rx("/listaprecio(/index)?$"), "/ventas/lista-precios"),
         (Rx("reportelistaprecio|listaprecioinforme"), "/ventas/informe-lista-precios"),
@@ -198,6 +200,12 @@ public static class MenuSpaPathResolver
 
         if (label is "dashboard" || label.Contains("dashboard admin", StringComparison.Ordinal) || label.Contains("dashboard gestor", StringComparison.Ordinal))
             return "/inicio";
+
+        if (label is "morosos" || label.Contains("morosidad empresarial", StringComparison.Ordinal))
+            return "/informes/morosos";
+
+        if (label is "cierre gerencial" || label.Contains("cierre gerencial", StringComparison.Ordinal))
+            return "/informes/cierre-gerencial";
 
         if ((label is "credito" || label.Contains("reporte credito", StringComparison.Ordinal) || label.Contains("creditos", StringComparison.Ordinal))
             && (mod.Contains("REPORTE", StringComparison.Ordinal) || mod == "REPORTES"))

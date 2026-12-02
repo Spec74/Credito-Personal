@@ -182,6 +182,8 @@ export function BovedaOperacionesPanel({
   const [fondeoForm] = Form.useForm()
   const [temporalForm] = Form.useForm()
   const [analistaForm] = Form.useForm()
+  const [cajaForm] = Form.useForm()
+  const [bancosForm] = Form.useForm()
   const medioIngresoId = Form.useWatch('tipoPagoId', ingresoForm) as number | undefined
   const ingresoEsDigital = esTipoPagoDigital(medioIngresoId ?? 1)
   const bovedaId = boveda.bovedaId
@@ -482,25 +484,37 @@ export function BovedaOperacionesPanel({
 
   const aCaja = useMutation({
     mutationFn: transferirBovedaCaja,
-    onSuccess: (r) =>
+    onSuccess: (r) => {
+      cajaForm.resetFields()
+      cajaForm.setFieldsValue({ tipoPagoOrigenId: 1 })
       onOk(
         `Transferido a caja (mov. bóveda #${r.movimientoBovedaId}${r.movimientoCajaId ? `, caja #${r.movimientoCajaId}` : ''})`,
-      ),
+      )
+    },
     onError: (e) => message.error(errMsg(e)),
   })
 
   const aAnalista = useMutation({
     mutationFn: transferirBovedaAnalista,
-    onSuccess: (r) =>
+    onSuccess: (r) => {
+      analistaForm.resetFields()
+      analistaForm.setFieldsValue({
+        tipoPagoOrigenId:
+          analistaMedioDefault ?? (esCentral ? TIPO_PAGO_YAPE_GERENTE : TIPO_PAGO_YAPE),
+      })
       onOk(
         `Transferido a analista (embudo efectivo · mov. #${r.movimientoBovedaId}${r.movimientoCajaId ? `, caja #${r.movimientoCajaId}` : ''})`,
-      ),
+      )
+    },
     onError: (e) => message.error(errMsg(e)),
   })
 
   const entreBancos = useMutation({
     mutationFn: transferirBovedaBancos,
-    onSuccess: (r) => onOk(r.mensaje || 'Transferencia realizada con éxito.'),
+    onSuccess: (r) => {
+      bancosForm.resetFields()
+      onOk(r.mensaje || 'Transferencia realizada con éxito.')
+    },
     onError: (e) => message.error(errMsg(e)),
   })
 
@@ -819,8 +833,8 @@ export function BovedaOperacionesPanel({
               type="info"
               showIcon
               style={{ marginBottom: 14 }}
-              message="Solo aparece efectivo en el combo"
-              description="Active Yape, Plin o bancos en Mantenimiento → Medios de pago de esta oficina. El motor ya acepta medios digitales."
+              message="Solo efectivo disponible"
+              description="Active Yape, Plin o bancos en Mantenimiento → Medios de pago (esta oficina)."
             />
           ) : null}
           <Form.Item
@@ -871,6 +885,7 @@ export function BovedaOperacionesPanel({
     ),
     caja: (
         <Form
+          form={cajaForm}
           className="boveda-operaciones-form"
           layout="vertical"
           initialValues={{ tipoPagoOrigenId: 1 }}
@@ -1006,6 +1021,7 @@ export function BovedaOperacionesPanel({
     ),
     bancos: (
         <Form
+            form={bancosForm}
             className="boveda-operaciones-form"
             layout="vertical"
             onFinish={(v) =>

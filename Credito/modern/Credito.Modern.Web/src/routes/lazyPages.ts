@@ -216,6 +216,10 @@ export const CierreGerencialPage = lazyNamed(
   () => import('../pages/informes/CierreGerencialPage'),
   'CierreGerencialPage',
 )
+export const AparienciaPage = lazyNamed(
+  () => import('../pages/configuracion/AparienciaPage'),
+  'AparienciaPage',
+)
 export const MorososEmpresaPage = lazyNamed(
   () => import('../pages/informes/MorososEmpresaPage'),
   'MorososEmpresaPage',

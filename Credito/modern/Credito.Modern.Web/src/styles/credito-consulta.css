@@ -535,11 +535,26 @@
   letter-spacing: 0.03em;
 }
 
-.credito-sbs-riesgo--0 { background: #22c55e; color: #fff; }
-.credito-sbs-riesgo--1 { background: #eab308; color: #1c1917; }
-.credito-sbs-riesgo--2 { background: #f97316; color: #fff; }
-.credito-sbs-riesgo--3 { background: #ef4444; color: #fff; }
-.credito-sbs-riesgo--4 { background: #0f172a; color: #fff; }
+.credito-sbs-riesgo--0 {
+  background: var(--credix-chip-ok-bg);
+  color: var(--credix-chip-ok-fg);
+}
+.credito-sbs-riesgo--1 {
+  background: var(--credix-chip-warn-bg);
+  color: var(--credix-chip-warn-fg);
+}
+.credito-sbs-riesgo--2 {
+  background: var(--credix-chip-warn-bg);
+  color: var(--credix-chip-warn-fg);
+}
+.credito-sbs-riesgo--3 {
+  background: var(--credix-chip-danger-bg);
+  color: var(--credix-chip-danger-fg);
+}
+.credito-sbs-riesgo--4 {
+  background: var(--credix-surface-muted);
+  color: var(--credix-text);
+}
 
 /* —— Avales, impresos, acciones, resumen —— */
 .credito-consulta-avales,

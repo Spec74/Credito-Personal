@@ -1,18 +1,18 @@
 /* Morosidad empresarial — semáforo ejecutivo (paridad lógica legado, UI Credix) */
 .morosos-empresa-page {
-  --me-ink: #0f1c24;
-  --me-muted: #5b6b75;
-  --me-line: #d7e0e6;
+  --me-ink: var(--credix-text, #0f1c24);
+  --me-muted: var(--credix-text-muted, #5b6b75);
+  --me-line: var(--credix-border, #d7e0e6);
   --me-surface: var(--credix-surface);
-  --me-soft: #f4f7f9;
-  --me-brand: #056aa0;
-  --me-brand-deep: #17324d;
-  --me-red: #b4232a;
-  --me-red-soft: #fdeceb;
-  --me-amber: #e57c09;
-  --me-amber-soft: #fff4e5;
-  --me-green: #238a57;
-  --me-green-soft: #e7f6ec;
+  --me-soft: var(--credix-surface-muted, #f4f7f9);
+  --me-brand: var(--credix-brand, #056aa0);
+  --me-brand-deep: var(--credix-brand-active, #17324d);
+  --me-red: var(--credix-chip-danger-fg, #b91c1c);
+  --me-red-soft: var(--credix-chip-danger-bg, #fdeceb);
+  --me-amber: var(--credix-chip-warn-fg, #c47a00);
+  --me-amber-soft: var(--credix-chip-warn-bg, #fff4e5);
+  --me-green: var(--credix-chip-ok-fg, #15803d);
+  --me-green-soft: var(--credix-chip-ok-bg, #e7f6ec);
 }
 
 .morosos-empresa-page .credix-page-subtitle {
@@ -166,6 +166,70 @@
   font-size: 0.9rem;
 }
 
+.morosos-filters.credix-filter-bar {
+  gap: 0.85rem;
+}
+
+.morosos-filter-search {
+  flex: 1 1 14rem;
+  min-width: min(100%, 14rem);
+  max-width: 100%;
+}
+
+.morosos-filter-select.ant-select {
+  flex: 1 1 11rem;
+  min-width: min(100%, 11rem);
+  max-width: 100%;
+  width: auto;
+}
+
+.morosos-filter-orden.ant-select {
+  flex: 0 1 10rem;
+  min-width: min(100%, 10rem);
+}
+
+.morosos-page-actions {
+  width: 100%;
+}
+
+.morosos-corte-picker {
+  width: 9.5rem;
+  max-width: 100%;
+}
+
+@media (max-width: 720px) {
+  .morosos-filters.credix-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .morosos-filter-search,
+  .morosos-filter-select.ant-select,
+  .morosos-filter-orden.ant-select {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .morosos-corte-picker {
+    width: 100% !important;
+  }
+
+  .morosos-page-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .morosos-page-actions > .ant-space-item {
+    width: 100%;
+  }
+
+  .morosos-page-actions .ant-btn {
+    width: 100%;
+  }
+}
+
 .morosos-client,
 .morosos-owner,
 .morosos-balance,
@@ -220,19 +284,20 @@
   text-transform: uppercase;
 }
 
+/* Chip tint (WCAG): fondo suave + texto cromático; no neón + #fff. */
 .morosos-badge--red {
-  background: var(--me-red);
-  color: #fff;
+  background: var(--me-red-soft);
+  color: var(--me-red);
 }
 
 .morosos-badge--amber {
-  background: var(--me-amber);
-  color: #fff;
+  background: var(--me-amber-soft);
+  color: var(--me-amber);
 }
 
 .morosos-badge--green {
-  background: var(--me-green);
-  color: #fff;
+  background: var(--me-green-soft);
+  color: var(--me-green);
 }
 
 .morosos-badge--red,

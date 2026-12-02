@@ -78,7 +78,7 @@ export function AnalystDashboardPage() {
   if (query.isLoading) {
     // Pinta el LCP (dash-sub) sin esperar al API — el subtítulo es copy fijo.
     return (
-      <CredixPage title="Inicio" subtitle="Cargando tus indicadores…">
+      <CredixPage title="Inicio">
         <div className="dash-analista">
           <header className="dash-head">
             <div>
@@ -140,15 +140,12 @@ export function AnalystDashboardPage() {
       }
     >
       <div className="dash-analista">
-        <header className="dash-head">
+        <header className="dash-head" data-guide="inicio-tablero">
           <div>
             <p className="dash-kicker">Tablero del gestor · {nombreOficinaSesion}</p>
             <h2 className="dash-hello">
               {saludo()}, {data.nombreAnalista}
             </h2>
-            <p className="dash-scope" role="status">
-              Alcance: oficina activa en sesión. Para ver otra sede, entre con esa oficina.
-            </p>
           </div>
           <div className="dash-date">{fechaLarga}</div>
         </header>

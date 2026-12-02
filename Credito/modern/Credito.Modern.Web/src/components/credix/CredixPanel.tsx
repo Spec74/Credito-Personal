@@ -6,15 +6,22 @@ export function CredixPanel({
   children,
   className,
   style,
+  guideId,
 }: {
   title?: ReactNode
   extra?: ReactNode
   children: ReactNode
   className?: string
   style?: CSSProperties
+  /** Ancla para guía contextual (`data-guide`). */
+  guideId?: string
 }) {
   return (
-    <div className={['credix-box', className].filter(Boolean).join(' ')} style={style}>
+    <div
+      className={['credix-box', className].filter(Boolean).join(' ')}
+      style={style}
+      data-guide={guideId}
+    >
       {title != null && (
         <div className="credix-box-header credix-box-header--split">
           <h2>{title}</h2>

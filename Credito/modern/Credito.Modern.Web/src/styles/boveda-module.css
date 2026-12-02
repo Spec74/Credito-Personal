@@ -1187,8 +1187,9 @@
   margin: 0 0 10px;
   padding: 8px 12px;
   border-radius: 8px;
-  background: #fff7ed;
-  color: #9a3412;
+  background: var(--credix-warning-bg, #fffbeb);
+  color: var(--credix-chip-warn-fg, #c47a00);
+  border: 1px solid color-mix(in srgb, var(--credix-warning, #c47a00) 40%, var(--credix-border, #e3e6ea));
   font-size: 13px;
 }
 

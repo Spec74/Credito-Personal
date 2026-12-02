@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Empty, Form, Input, InputNumber, Select, Skeleton, Space, Tabs, Tag, Tooltip } from 'antd'
+import { Alert, Button, Empty, Input, InputNumber, Select, Skeleton, Space, Tabs, Tag, Tooltip } from 'antd'
 import { message } from '../../components/credix/credixMessage'
 import {
   CheckCircleOutlined,
@@ -27,6 +27,7 @@ import { ApiError } from '../../api/errors'
 import {
   CredixDataTable,
   CredixDatePicker,
+  CredixFilterBar,
   CredixPage,
   CredixPanel,
   credixConfirm,
@@ -62,8 +63,15 @@ function pctClass(pct?: number | null): string {
   return 'cierre-gerencial-pct cierre-gerencial-pct--bad'
 }
 
+function normalizarTipoCartera(tipo?: string): 'PRODUCTIVA' | 'ESPECIAL' | '' {
+  const t = (tipo ?? '').trim().toUpperCase()
+  if (t === 'ESPECIAL' || t.startsWith('ESP')) return 'ESPECIAL'
+  if (t === 'PRODUCTIVA' || t.startsWith('PROD')) return 'PRODUCTIVA'
+  return ''
+}
+
 function esEspecial(tipo?: string): boolean {
-  return (tipo ?? '').toUpperCase() === 'ESPECIAL'
+  return normalizarTipoCartera(tipo) === 'ESPECIAL'
 }
 
 function coincideFiltro(
@@ -78,7 +86,10 @@ function coincideFiltro(
   tipo: TipoFiltro,
   buscar: string,
 ): boolean {
-  if (tipo && row.tipoCartera?.toUpperCase() !== tipo) return false
+  if (tipo) {
+    const rowTipo = normalizarTipoCartera(row.tipoCartera)
+    if (rowTipo !== tipo) return false
+  }
   const q = buscar.trim().toUpperCase()
   if (!q) return true
   const haystack = [row.nombreCompleto, row.nombreUsuario, row.mercado, row.supervisor, row.oficina]
@@ -145,7 +156,7 @@ function EstadoTag({ estado }: { estado?: string }) {
 
 export function CierreGerencialPage() {
   const queryClient = useQueryClient()
-  const { esCentral, oficinas, oficinaSesionId } = useEsCentral()
+  const { esCentral, oficinas } = useEsCentral()
   const [periodo, setPeriodo] = useState<Dayjs>(() => dayjs().startOf('month'))
   const periodoKey = periodoIso(periodo)
   const [tipoFiltro, setTipoFiltro] = useState<TipoFiltro>('')
@@ -161,7 +172,6 @@ export function CierreGerencialPage() {
   })
 
   const sedeQuery = esCentral ? sedeId : undefined
-  const oficinaSesion = oficinas.find((o) => o.oficinaId === oficinaSesionId)
   const sedeSeleccionada = sedeId
     ? oficinas.find((o) => o.oficinaId === sedeId)
     : undefined
@@ -603,24 +613,34 @@ export function CierreGerencialPage() {
     )
   }
 
-  const oficial = avance.data ? !avance.data.avanceNoOficial : null
+  const hayAvance = (avance.data?.total ?? 0) > 0
+  const oficial = hayAvance && avance.data ? !avance.data.avanceNoOficial : null
+  const avisoAvance = avance.data?.aviso?.trim() || null
+  const metasTotales = metasEdit.length
+  const metasProductivas = metasEdit.filter((m) => !esEspecial(m.tipoCartera)).length
+  const metasEspeciales = metasTotales - metasProductivas
+  const emptyAvanceDesc = avisoAvance
+    ? avisoAvance
+    : filtroActivo && (avance.data?.total ?? 0) > 0
+      ? `No hay carteras${
+          tipoFiltro === 'PRODUCTIVA'
+            ? ' productivas'
+            : tipoFiltro === 'ESPECIAL'
+              ? ' especiales'
+              : ''
+        } con el filtro actual.`
+      : metasTotales === 0
+        ? 'No hay carteras para este periodo (se esperan 16 productivas y 3 especiales). Configure metas o elija otro mes.'
+        : 'No hay avance para el periodo o sede. El mes en curso es avance vivo; un mes pasado requiere cierre oficial.'
 
   return (
     <CredixPage
       className="cierre-gerencial-page"
       title="Cierre y metas gerenciales"
-      subtitle={
-        esCentral
-          ? sedeSeleccionada?.denominacion
-            ? `Sede ${sedeSeleccionada.denominacion}`
-            : 'Toda la red'
-          : oficinaSesion?.denominacion
-            ? `Sede ${oficinaSesion.denominacion}`
-            : undefined
-      }
+      subtitle={esCentral && !sedeSeleccionada ? 'Toda la red' : undefined}
       breadcrumb={breadcrumb}
       actions={
-        <Space wrap>
+        <Space wrap className="cierre-gerencial-page-actions">
           <Button
             icon={<ReloadOutlined />}
             onClick={() => {
@@ -634,6 +654,7 @@ export function CierreGerencialPage() {
             type="primary"
             icon={<DownloadOutlined />}
             loading={excel.isPending}
+            disabled={!hayAvance}
             onClick={() => void excel.mutateAsync()}
           >
             Exportar Excel
@@ -678,25 +699,42 @@ export function CierreGerencialPage() {
         </Space>
       }
     >
-      {decisionHint && avance.data ? (
+      {avisoAvance ? (
+        <Alert
+          type="warning"
+          showIcon
+          className="cierre-gerencial-alert"
+          message="Periodo sin cierre completo"
+          description={avisoAvance}
+        />
+      ) : null}
+
+      {decisionHint && hayAvance ? (
         <Alert
           type={kpis.metasOk < kpis.total ? 'warning' : 'info'}
           showIcon
-          style={{ marginBottom: 16 }}
-          message="Acción sugerida"
-          description={decisionHint}
+          className="cierre-gerencial-alert"
+          message={decisionHint}
         />
       ) : null}
 
       {avance.data ? (
         <div
           className={`cierre-gerencial-status ${
-            oficial ? 'cierre-gerencial-status--oficial' : 'cierre-gerencial-status--no-oficial'
+            !hayAvance
+              ? 'cierre-gerencial-status--vacio'
+              : oficial
+                ? 'cierre-gerencial-status--oficial'
+                : 'cierre-gerencial-status--no-oficial'
           }`}
           role="status"
         >
           <span className="cierre-gerencial-status-badge">
-            {oficial ? (
+            {!hayAvance ? (
+              <>
+                <WarningOutlined aria-hidden /> Sin datos
+              </>
+            ) : oficial ? (
               <>
                 <CheckCircleOutlined aria-hidden /> Cierre oficial
               </>
@@ -712,10 +750,12 @@ export function CierreGerencialPage() {
               {avance.data.fechaCalculo ? ` · calculado ${avance.data.fechaCalculo}` : ''}
             </strong>
             <span>
-              {oficial
-                ? 'Las cifras corresponden al cierre mensual consolidado.'
-                : 'Las cifras pueden variar hasta que se genere el cierre mensual (post-cierre de bóveda).'}
-              {filtroActivo ? ' · Filtro activo sobre los indicadores y tablas.' : ''}
+              {!hayAvance
+                ? emptyAvanceDesc
+                : oficial
+                  ? 'Las cifras corresponden al cierre mensual consolidado.'
+                  : 'Las cifras pueden variar hasta que se genere el cierre mensual (post-cierre de bóveda).'}
+              {filtroActivo && hayAvance ? ' · Filtro activo sobre los indicadores y tablas.' : ''}
             </span>
           </div>
         </div>
@@ -747,65 +787,82 @@ export function CierreGerencialPage() {
             {kpis.total > 0 ? ` / ${kpis.total}` : ''}
           </div>
           <div className="cierre-gerencial-kpi-note">
-            {kpis.total > 0 ? `${kpis.metasPct}% del universo filtrado` : 'Sin carteras en el periodo'}
+            {kpis.total > 0
+              ? `${kpis.metasPct}% del universo filtrado`
+              : metasTotales > 0
+                ? `Base: ${metasProductivas} prod. · ${metasEspeciales} esp.`
+                : 'Sin carteras en el periodo'}
           </div>
         </div>
       </div>
 
       <div className="cierre-gerencial-work">
-        <div className="cierre-gerencial-table-tools credix-informe-filter-row">
-          <Form layout="inline">
-            <Form.Item label="Periodo">
-              <CredixDatePicker
-                picker="month"
-                value={periodo}
-                format="MMMM YYYY"
-                allowClear={false}
-                onChange={(v) => {
-                  if (v) setPeriodo(v.startOf('month'))
-                }}
-              />
-            </Form.Item>
-            {esCentral ? (
-              <Form.Item label="Sede">
-                <Select
-                  allowClear
-                  placeholder="Todas las sedes"
-                  style={{ width: 200 }}
-                  value={sedeId}
-                  onChange={(v) => setSedeId(v)}
-                  options={oficinas.map((o) => ({
-                    value: o.oficinaId,
-                    label: o.denominacion || `Sede ${o.oficinaId}`,
-                  }))}
-                />
-              </Form.Item>
-            ) : null}
-            <Form.Item label="Cartera">
+        <CredixFilterBar className="cierre-gerencial-filters">
+          <div className="cierre-gerencial-filter-field">
+            <span className="cierre-gerencial-filter-label">Periodo</span>
+            <CredixDatePicker
+              picker="month"
+              value={periodo}
+              format="MMMM YYYY"
+              allowClear={false}
+              className="cierre-gerencial-filter-control"
+              onChange={(v) => {
+                if (v) setPeriodo(v.startOf('month'))
+              }}
+            />
+          </div>
+          {esCentral ? (
+            <div className="cierre-gerencial-filter-field">
+              <span className="cierre-gerencial-filter-label">Sede</span>
               <Select
-                style={{ width: 150 }}
-                value={tipoFiltro}
-                onChange={(v) => setTipoFiltro(v as TipoFiltro)}
-                options={[
-                  { value: '', label: 'Todas' },
-                  { value: 'PRODUCTIVA', label: 'Productiva' },
-                  { value: 'ESPECIAL', label: 'Especial' },
-                ]}
-              />
-            </Form.Item>
-            <Form.Item label="Buscar">
-              <Input
                 allowClear
-                prefix={<SearchOutlined />}
-                placeholder="Analista, mercado, supervisor…"
-                style={{ width: 260 }}
-                value={buscar}
-                onChange={(e) => setBuscar(e.target.value)}
-                aria-label="Filtrar analistas"
+                className="cierre-gerencial-filter-control"
+                placeholder="Todas las sedes"
+                value={sedeId}
+                onChange={(v) => setSedeId(v)}
+                options={oficinas.map((o) => ({
+                  value: o.oficinaId,
+                  label: o.denominacion || `Sede ${o.oficinaId}`,
+                }))}
+                aria-label="Filtrar por sede"
               />
-            </Form.Item>
-          </Form>
-        </div>
+            </div>
+          ) : null}
+          <div className="cierre-gerencial-filter-field">
+            <span className="cierre-gerencial-filter-label">Cartera</span>
+            <Select
+              className="cierre-gerencial-filter-control"
+              value={tipoFiltro}
+              onChange={(v) => setTipoFiltro(v as TipoFiltro)}
+              options={[
+                { value: '', label: 'Todas' },
+                { value: 'PRODUCTIVA', label: 'Productiva' },
+                { value: 'ESPECIAL', label: 'Especial' },
+              ]}
+              aria-label="Filtrar por tipo de cartera"
+            />
+          </div>
+          <div className="cierre-gerencial-filter-field cierre-gerencial-filter-field--grow">
+            <span className="cierre-gerencial-filter-label">Buscar</span>
+            <Input
+              allowClear
+              className="cierre-gerencial-filter-control"
+              prefix={<SearchOutlined />}
+              placeholder="Analista, mercado, supervisor…"
+              value={buscar}
+              onChange={(e) => setBuscar(e.target.value)}
+              aria-label="Filtrar analistas"
+            />
+          </div>
+        </CredixFilterBar>
+        <p className="cierre-gerencial-cartera-legend">
+          <strong>Productiva</strong>: meta de capital y clientes. <strong>Especial</strong>: mora
+          (vencidos y recuperación; capital/clientes no aplican)
+          {metasTotales > 0
+            ? ` · ${metasProductivas} prod. / ${metasEspeciales} esp.`
+            : null}
+          .
+        </p>
 
       <Tabs
         className="cierre-gerencial-tabs"
@@ -820,12 +877,15 @@ export function CierreGerencialPage() {
             children: (
               <CredixPanel title="Cumplimiento por analista">
                 <p className="cierre-gerencial-panel-hint">
-                  Vista operativa del avance. El Excel exporta el detalle completo (42 columnas) con la
-                  misma lógica de negocio.
+                  El Excel trae el detalle completo.
                 </p>
                 {avance.isError ? (
                   <Alert
-                    type="error"
+                    type={
+                      avance.error instanceof ApiError && avance.error.status === 400
+                        ? 'warning'
+                        : 'error'
+                    }
                     showIcon
                     message="No se pudo cargar el avance"
                     description={
@@ -850,10 +910,7 @@ export function CierreGerencialPage() {
                     scroll={{ x: verSedeColumna ? 2260 : 2140 }}
                     locale={{
                       emptyText: (
-                        <Empty
-                          className="cierre-gerencial-empty"
-                          description="No hay avance para el periodo o filtro seleccionado"
-                        />
+                        <Empty className="cierre-gerencial-empty" description={emptyAvanceDesc} />
                       ),
                     }}
                     rowClassName={(r) =>

@@ -14,8 +14,9 @@ export function resolveCredixDensity(input?: {
   const coarse =
     input?.coarse ??
     (typeof window !== 'undefined' ? window.matchMedia('(pointer: coarse)').matches : false)
+  /* Alineado al shell Ant `lg` (992): drawer / tablet comparten densidad holgada. */
   const width = input?.width ?? (typeof window !== 'undefined' ? window.innerWidth : 1280)
-  if (coarse || width < 768) return 'comfortable'
+  if (coarse || width < 992) return 'comfortable'
   return 'compact'
 }
 

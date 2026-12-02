@@ -171,7 +171,11 @@ BEGIN
             MIN(CASE WHEN TieneMora = 1 AND Saldo > 0 THEN GestorId END)
                 AS GestorIdMin,
             MAX(CASE WHEN TieneMora = 1 AND Saldo > 0 THEN GestorId END)
-                AS GestorIdMax
+                AS GestorIdMax,
+            MIN(CASE WHEN TieneMora = 1 AND Saldo > 0 THEN CreditoId END)
+                AS CreditoIdMin,
+            MAX(CASE WHEN TieneMora = 1 AND Saldo > 0 THEN CreditoId END)
+                AS CreditoIdMax
         FROM CarteraCredito
         GROUP BY PersonaId
     ),
@@ -210,13 +214,20 @@ BEGIN
             CASE
                 WHEN CP.GestorIdMin = CP.GestorIdMax THEN CP.GestorIdMin
                 ELSE NULL
-            END AS GestorId
+            END AS GestorId,
+            CASE
+                WHEN CP.CreditosMora = 1
+                 AND CP.CreditoIdMin = CP.CreditoIdMax
+                THEN CP.CreditoIdMin
+                ELSE NULL
+            END AS CreditoId
         FROM CarteraPersona CP
         WHERE CP.CreditosMora > 0
           AND CP.SaldoMora > 0
     )
     SELECT
         CAST(C.PersonaId AS INT) AS PersonaId,
+        CAST(C.CreditoId AS INT) AS CreditoId,
         CAST(P.NombreCompleto AS VARCHAR(250)) AS NombreCompleto,
         CAST(P.NumeroDocumento AS VARCHAR(12)) AS NumeroDocumento,
         CAST(P.Celular1 AS VARCHAR(10)) AS Celular,

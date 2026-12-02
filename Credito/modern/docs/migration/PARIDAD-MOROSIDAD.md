@@ -5,7 +5,11 @@ Fuente legacy: `MorosidadController` / módulo independiente bajo Cierre gerenci
 
 ## Identificación
 
-No usa el menú `MAESTRO.Menu`. La ACL es de aplicación (multisucursal):
+La ACL de API sigue siendo de aplicación (multisucursal). El ítem de menú
+puede vivir en `MAESTRO.Menu` (`deploy/sql/2026-12-02-menu-morosos-cierre-gerencial.sql`,
+solo `ADMINISTRADOR` / `ADMIN`). Si el menú SQL aún no está, `AppShell` pinta
+el ítem sintético tras `GET /morosidad/permisos`. Override
+`Morosidad:UsuarioConsultaIds` sigue usando el sintético + `extraAllowedPaths`.
 
 | Clave | Valor típico | Efecto |
 |-------|--------------|--------|
@@ -26,6 +30,7 @@ En la SPA: `AppShell` consulta `GET /api/v1/morosidad/permisos` y, si `puedeCons
 | `@FechaCorte` | Opcional; default `dbo.ufnFecha()` |
 
 Una fila por `PersonaId` con mora y saldo > 0. Si hay varias oficinas/gestores → `VARIAS OFICINAS` / `VARIOS`.
+Si `CreditosMora = 1`, el SP también devuelve `CreditoId` (script `deploy/sql/2026-12-02-usp-morosidad-empresa-credito-id.sql`) para abrir `/credito/consulta` directo. Con varios créditos, la SPA abre `/credito/consulta/persona/{id}`.
 
 Reglas (mismas que el comentario del SP / dashboard gestor mora):
 

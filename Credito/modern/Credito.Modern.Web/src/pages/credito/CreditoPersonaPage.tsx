@@ -88,7 +88,7 @@ export function CreditoPersonaPage() {
   return (
     <CredixPage
       title="Créditos por persona"
-      subtitle={`Listado de créditos de la persona #${personaId}.`}
+      subtitle={undefined}
       stats={stats}
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },

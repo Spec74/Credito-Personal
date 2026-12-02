@@ -163,6 +163,7 @@ describe('menuRouteAccess', () => {
     expect(hasMenuRouteAccess('/informes/morosidad-gestor', [])).toBe(true)
     expect(hasMenuRouteAccess('/informes/creditos-observados', [])).toBe(true)
     expect(hasMenuRouteAccess('/informes/clientes-inactivos', [])).toBe(true)
+    expect(hasMenuRouteAccess('/configuracion/apariencia', [])).toBe(true)
   })
 
   it('menu Creditos (consulta) habilita ficha por persona', () => {

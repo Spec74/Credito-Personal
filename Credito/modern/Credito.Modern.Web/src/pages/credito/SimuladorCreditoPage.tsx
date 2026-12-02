@@ -963,7 +963,7 @@ export function SimuladorCreditoPage() {
     <CredixPage
       className="simulador-page"
       title="Simulador"
-      subtitle="Cotice un plan de pagos"
+      subtitle={undefined}
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
         { title: <Link to="/credito">Crédito</Link> },
