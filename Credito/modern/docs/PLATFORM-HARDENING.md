@@ -1,6 +1,6 @@
 # Endurecimiento de plataforma (Credito.Modern)
 
-**Estado:** as-built · 2026-10-08 · login FE 2026-11-28 · rama `Eber-migracion`  
+**Estado:** as-built · 2026-10-08 · login FE 2026-11-28 · huella 2026-12-02 · rama `Eber-migracion`  
 Índice: [DOCUMENTACION.md](DOCUMENTACION.md)
 
 Cierra el gap de “calidad de plataforma” (~4/5 → checklist de release).
@@ -38,6 +38,13 @@ Cierra el gap de “calidad de plataforma” (~4/5 → checklist de release).
 - FE: cooldown escalonado tras fallos; 30 s forzados ante HTTP 429.
 - FE: `getAuthLoginErrorMessage` — 401 genérico (no enumera usuarios).
 - Tests: `loginFormValidation.test.ts`, `authLoginError.test.ts`. Spec: [SSD-01](ssd/SSD-01-auth-inicio.md).
+
+## 4c. Huella (WebAuthn)
+
+- La llave privada no sale del dispositivo. SQL guarda la pública y un reto de un solo uso (`deploy/sql/2026-12-02-usuario-huella.sql`).
+- Registro solo con sesión JWT. El acceso anónimo exige `userVerification` y el origen de la página (`WebAuthn:Origins` o `BrowserCors:AllowedOrigins`).
+- Producción: `https://credito-personal.sulcaparedescristian.workers.dev` y `https://credito-personal.vercel.app`.
+- Tope de 8 credenciales activas por usuario y oficina. Contador de firmas en retroceso desactiva la credencial.
 
 ## 5. ACL shell
 

@@ -78,6 +78,8 @@ BrowserCors__AllowedOrigins__2=https://app.tudominio.com
 
 Sin esto, login/oficinas fallan por CORS aunque el build esté bien.
 
+La huella acepta esos mismos orígenes (y `WebAuthn:Origins` de `appsettings.production.json`: Cloudflare y `https://credito-personal.vercel.app`, sin `/` final). Si el `Origin` no está en la lista, el login con clave sigue y **Activar huella** responde «Abra CrediX desde el dominio configurado».
+
 ---
 
 ## 4. Google Maps

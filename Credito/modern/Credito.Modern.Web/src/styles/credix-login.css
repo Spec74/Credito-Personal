@@ -183,15 +183,46 @@ html[data-theme='dark'] .login-theme-toggle .credix-theme-toggle {
   z-index: 1;
 }
 
+html[data-theme='dark'] .circle-main,
+.login-page[data-scheme='dark'] .circle-main {
+  background: radial-gradient(
+    circle at 24% 22%,
+    #1a6f96 0%,
+    #145a78 36%,
+    #0e3e56 68%,
+    #0a2238 100%
+  );
+}
+
 html[data-theme='dark'] .circle-bottom-left,
 .login-page[data-scheme='dark'] .circle-bottom-left {
   background: radial-gradient(
-    circle at 30% 28%,
-    var(--color-sky-light) 0%,
-    var(--color-mark-deep) 40%,
-    #0a2238 100%
+    circle at 32% 30%,
+    #187094 0%,
+    #135878 40%,
+    #0c334c 100%
   );
-  opacity: 0.95;
+  opacity: 1;
+}
+
+html[data-theme='dark'] .circle-bottom-center,
+.login-page[data-scheme='dark'] .circle-bottom-center {
+  background: radial-gradient(
+    circle at 30% 28%,
+    #1a7498 0%,
+    #145672 46%,
+    #0a2e44 100%
+  );
+}
+
+html[data-theme='dark'] .circle-bottom-right,
+.login-page[data-scheme='dark'] .circle-bottom-right {
+  background: radial-gradient(
+    circle at 30% 28%,
+    #166888 0%,
+    #124c68 48%,
+    #0a2436 100%
+  );
 }
 
 html[data-theme='light'] .circle-main,

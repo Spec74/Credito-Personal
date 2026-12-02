@@ -49,6 +49,8 @@ Script local: `deploy/scripts/publish-api-container.ps1`.
 | `Jwt__Issuer` / `Jwt__Audience` / `Jwt__RefreshAudience` | `Credito.Modern` / … / `Credito.Modern.Refresh` |
 | `BrowserCors__AllowedOrigins__0` | `https://credito-personal.vercel.app` |
 | `BrowserCors__AllowedOrigins__1` | `https://credito-personal.sulcaparedescristian.workers.dev` (**sin** `/` final) |
+| `WebAuthn__Origins__0` | `https://credito-personal.sulcaparedescristian.workers.dev` |
+| `WebAuthn__Origins__1` | `https://credito-personal.vercel.app` |
 | `Auth__RequerirClienteAcceso` | `false` en piloto |
 | `Hosting__AllowDevToken` | `false` |
 | `Hosting__ForwardedHeaders__Enabled` | `true` |

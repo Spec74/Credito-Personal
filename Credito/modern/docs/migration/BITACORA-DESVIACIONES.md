@@ -4,6 +4,14 @@ Registro de cada punto donde el sistema moderno se aparta del comportamiento del
 con el motivo. Existe para que cualquier diferencia de resultado frente al sistema viejo tenga
 una respuesta documentada en lugar de una discusión.
 
+### 2026-12-02 — Huella WebAuthn y login petróleo
+
+**Qué hay:** ingreso con la huella o el rostro del equipo (WebAuthn). El primer acceso sigue siendo usuario y clave; después se puede activar la huella en ese navegador. `MAESTRO.UsuarioHuella` guarda solo la llave pública; `MAESTRO.UsuarioHuellaReto` guarda el reto de un solo uso. Orígenes: Cloudflare `https://credito-personal.sulcaparedescristian.workers.dev` y Vercel `https://credito-personal.vercel.app`, más los de `BrowserCors`. El botón del login vuelve a `#0f4c68` en claro y `#1f7a9c` en oscuro. Las esferas oscuras no usan el stop `#8cb6e8`.
+
+**Qué no hay:** no se almacena la huella ni la llave privada. No hay un selector de todos los usuarios del equipo.
+
+**Por qué:** el ingreso con clave es lento en el celular, y el celeste lavado del modo oscuro no se leía como marca.
+
 ### 2026-11-30 — Menú móvil, GAD tipado y Egreso/Ingreso digital
 
 **Qué hay:** drawer móvil con `maskClosable` + swipe desde borde izquierdo

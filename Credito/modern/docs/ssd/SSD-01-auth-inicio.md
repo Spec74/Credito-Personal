@@ -1,6 +1,6 @@
 # SSD-01 — Autenticación, menú e inicio
 
-**Estado:** as-built · 2026-11-28 · ver validación transversal [SSD-12](SSD-12-validacion.md)  
+**Estado:** as-built · 2026-12-02 (huella) · ver validación transversal [SSD-12](SSD-12-validacion.md)  
 **Código:** `/login`, `/inicio` · `/api/v1/auth/*`, `/api/v1/menu`, `/api/v1/dashboard/*`  
 **Fuente legacy:** `HomeController.Autenticar`, `_Layout.cshtml` (menú + Dashboard), `Dashboard/Admin`, `Dashboard/Gestor`  
 **Doc de ingeniería:** [dashboard_migracion.md](../dashboard_migracion.md), [PASSWORD-STORAGE-ROADMAP.md](../migration/PASSWORD-STORAGE-ROADMAP.md), [MODERN-E2E-LOGIN-MENU.md](../migration/MODERN-E2E-LOGIN-MENU.md), [PLATFORM-HARDENING.md](../PLATFORM-HARDENING.md)  
@@ -23,6 +23,7 @@ Entrar al sistema, obtener menú por oficina/usuario y aterrizar en el tablero o
 **Entra**
 
 - Login SPA (layout Gemini + logo CrediX encima del formulario), refresh JWT, `/auth/me`, hora SQL
+- Huella del equipo (WebAuthn): primer ingreso con clave ofrece activarla; el siguiente es un toque. No guarda la huella: solo la llave pública
 - Validación FE de acceso (`loginFormValidation`: open-redirect, límites, oficina del catálogo) + cooldown local ante fallos / HTTP 429
 - Esquema de color (toggle en login y cabecera, SSD-19; tokens propios en `credix-login.css`)
 - Resolución de menú → `MenuItemDto.ruta` en API (`MenuSpaPathResolver`); FE navega y ACL solo por `ruta` (sin mapa MVC en cliente)
@@ -55,6 +56,7 @@ Padres (CREDITO, REPORTES, SEGURIDAD, MANTENIMIENTO) no se mapean a hubs: el SP 
 | Procedimiento / tabla | Uso |
 |-----------------------|-----|
 | `MAESTRO.Usuario`, `UsuarioOficina`, opcional `MAESTRO.Acceso` | Login (paridad MVC) |
+| `MAESTRO.UsuarioHuella`, `MAESTRO.UsuarioHuellaReto` | Credencial WebAuthn (llave pública) y reto de un solo uso. Script `deploy/sql/2026-12-02-usuario-huella.sql` |
 | `ClaveUsuario` nvarchar(256) | Claro o hash `$pbk2$` (PBKDF2) |
 | `MAESTRO.usp_MenuLst` | Menú por oficina y usuario |
 | `CREDITO.usp_FechaBD` | Reloj de negocio |
@@ -70,6 +72,8 @@ La verificación de clave es en C# (`UsuarioPasswordHasher` / `UsuarioPasswordHa
 | Método y ruta | Política | Pantalla |
 |---------------|----------|----------|
 | `POST /api/v1/auth/login` | Anónimo + rate limit `auth-login` | `/login` |
+| `POST /api/v1/auth/huella/registro/opciones` y `…/verificar` | JWT + `auth-login` | Activar huella tras el login con clave |
+| `POST /api/v1/auth/huella/acceso/opciones` y `…/verificar` | Anónimo + `auth-login` | Ingresar con huella; emite el mismo JWT |
 | `POST /api/v1/auth/refresh` | Anónimo + rate limit `auth-refresh` (cuerpo = refresh JWT) | Sesión |
 | `GET /api/v1/auth/me` | `CreditoUser` | Shell (roles + `nombreUsuario` vivos desde MAESTRO; ids del JWT) |
 | `GET /api/v1/menu` | Sin política JWT; Bearer o query si `Menu:PermiteParametrosQuery` | Shell |
@@ -93,6 +97,7 @@ La verificación de clave es en C# (`UsuarioPasswordHasher` / `UsuarioPasswordHa
 - Token WhatsApp / ApiPerú / JWT signing key fuera de Git.
 - `Hosting:AllowDevToken` solo Development.
 - **Login SPA (2026-11-28):** `location.state.from` solo vía `resolveLoginReturnTo` → `parseInternalPath` (rechaza `//…`, URLs absolutas y loop `/login`). Mensajes 401 genéricos (`authLoginError`). Rate limit API `auth-login` + cooldown FE escalonado / 30 s ante 429. Sin filtrar existencia de usuario.
+- **Huella (2026-12-02):** la llave privada no sale del equipo. El servidor guarda `PublicKey` y un reto en SQL (válido entre instancias de Azure). El origen tiene que ser `https://credito-personal.sulcaparedescristian.workers.dev`, `https://credito-personal.vercel.app` (sin `/` final) o un origen ya permitido en `BrowserCors`. `localhost` vale en cualquier puerto. Hasta 8 credenciales activas por usuario y oficina. Si el contador de firmas retrocede, la credencial se desactiva.
 
 ## 7. Criterios de aceptación
 
@@ -110,6 +115,7 @@ La verificación de clave es en C# (`UsuarioPasswordHasher` / `UsuarioPasswordHa
 
 ## 8. Desviaciones
 
+- **2026-12-02 — Huella WebAuthn y color del login:** ingreso con la huella del equipo; botón claro `#0f4c68`, oscuro `#1f7a9c`; esferas oscuras sin celeste lavado ([BITACORA](../migration/BITACORA-DESVIACIONES.md)).
 - **2026-11-28 — Login Gemini + endurecimiento + logo:** UI dos columnas: «BIENVENIDO A» → logo → frase corta (móvil igual encima del form); validación/cooldown FE; PNG `credix.png` 440×174 ([BITACORA](../migration/BITACORA-DESVIACIONES.md)).
 - **2026-11-18 — Tablero Red + ranking/meta:** consolidado Central, `usp_DashboardRanking` / TopAnterior y meta mes ([BITACORA](../migration/BITACORA-DESVIACIONES.md), [dashboard_migracion.md](../dashboard_migracion.md)).
 - 2026-10-17 — `/auth/me` roles JWT obsoletos + nombre tipado vs `NombreUsuario` ([BITACORA](../migration/BITACORA-DESVIACIONES.md))

@@ -20,6 +20,7 @@ Términos usados en SSD, arquitectura y runbooks. Índice: [DOCUMENTACION.md](DO
 | **`usp_*`** | Procedimiento almacenado SQL; contrato de negocio (el C# no inventa cuotas/mora) |
 | **JWT / Bearer** | Access token; claims `vendix:usuario_id`, `vendix:oficina_id`, `vendix:usuario_oficina_id` |
 | **`$pbk2$`** | Prefijo de clave hasheada PBKDF2; el legado podía guardar clave en claro |
+| **Huella / WebAuthn** | Ingreso con la huella o el rostro del equipo. La llave privada no sale del dispositivo; `MAESTRO.UsuarioHuella` guarda la pública |
 | **MigracionClavePerezosa** | Al login exitoso en claro, reescribe hash `$pbk2$` (Staging/piloto) |
 | **Credix / CrediConfiable** | Marca UI y PDFs tabulares modernos (no ReportViewer) |
 | **`data-theme`** | `light` / `dark` en `html`. Tokens `--credix-*`. No es `filter: invert` (SSD-19) |
