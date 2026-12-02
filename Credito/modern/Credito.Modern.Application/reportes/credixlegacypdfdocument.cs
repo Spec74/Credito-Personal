@@ -648,13 +648,4 @@ public static class CredixLegacyPdfDocument
 
     public static IContainer BodyCellNumeric(IContainer container) =>
         BodyCell(container).AlignRight();
-
-    /// <summary>Subfila de contacto bajo cada registro (cliente / celular / dirección).</summary>
-    public static IContainer BodyCellContactBand(IContainer container) =>
-        container
-            .Background(CredixReportTokens.SoftBg)
-            .Border(BodyBorderPt)
-            .BorderColor(BorderColor)
-            .PaddingVertical(3)
-            .PaddingHorizontal(4);
 }

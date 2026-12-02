@@ -9,7 +9,7 @@ namespace Credito.Modern.Api.Credito;
 internal static class CobroDiarioReportAccess
 {
     private static readonly string[] ElevatedRoles =
-        ["ADMIN", "APROBADOR", "PARCIAL", "REPORTE", "REPORTEPARCIAL", "ADMINISTRADOR"];
+        ["ADMIN", "APROBADOR", "PARCIAL", "REPORTE", "REPORTEPARCIAL", "ADMINISTRADOR", "ENCARGADO"];
 
     /// <summary>
     /// Roles que en MVC pueden elegir gestor/oficina en reportes de crédito

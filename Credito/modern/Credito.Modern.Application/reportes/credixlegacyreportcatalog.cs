@@ -168,13 +168,13 @@ public static class CredixLegacyReportCatalog
         new()
         {
             [CredixLegacyReportKey.CobroDiario] = Def(
-                "COBRO DIARIO",
+                "RUTA DE COBRO",
                 CobroDiarioCols(),
-                totals: ["MontoCredito", "CuotaPlan", "Saldo", "CuotaTotal", "Mora", "MontoTotal", "TopeCredito"]),
+                totals: ["CuotaTotal", "Saldo", "Mora"]),
             [CredixLegacyReportKey.MorosidadGestor] = Def(
-                "REPORTE DE MOROSIDAD",
+                "CARTERA EN ATRASO DEL GESTOR",
                 CobroDiarioCols(),
-                totals: ["MontoCredito", "CuotaPlan", "Saldo", "CuotaTotal", "Mora", "MontoTotal", "TopeCredito"]),
+                totals: ["CuotaTotal", "Saldo", "Mora"]),
             [CredixLegacyReportKey.ClientesInactivos] = Def(
                 "CLIENTES INACTIVOS",
                 Cols(
@@ -182,13 +182,11 @@ public static class CredixLegacyReportCatalog
                     C("Dni", "Dni"),
                     L("Cliente", "Cliente"),
                     L("Direccion", "Direccion"),
-                    L("DireccionRef", "Direccion ref"),
                     C("Celular", "Celular"),
                     C("Calificacion", "Cal"),
                     C("ClasificacionRiesgoSBS", "SBS"),
                     C("Depurado", "Depurado"),
                     L("DireccionNegocio", "Direccion negocio"),
-                    L("DireccionNegocioRef", "Direccion Negocio ref"),
                     N("MontoCredito", "Monto Credito"),
                     C("TotalCreditos", "Cantidad creditos"),
                     C("FechaCancelacion", "Fecha cancelacion"),
@@ -201,7 +199,6 @@ public static class CredixLegacyReportCatalog
                     C("NumeroDocumento", "N° documento"),
                     L("Cliente", "Cliente"),
                     L("Direccion", "Dirección"),
-                    L("DireccionRef", "Dir. ref."),
                     C("Celular", "Celular"),
                     C("Calificacion", "Calificación"),
                     L("Nota", "Nota"))),
@@ -212,7 +209,6 @@ public static class CredixLegacyReportCatalog
                     C("NumeroDocumento", "N° documento"),
                     L("Cliente", "Cliente"),
                     L("Direccion", "Dirección"),
-                    L("DireccionRef", "Dir. ref."),
                     C("Celular", "Celular"),
                     C("Calificacion", "Calificación"),
                     N("TopeCredito", "Tope crédito"),
@@ -226,7 +222,6 @@ public static class CredixLegacyReportCatalog
             [CredixLegacyReportKey.CreditoCondonado] = Def(
                 "CRÉDITOS CONDONADOS",
                 Cols(
-                    L("Oficina", "Oficina"),
                     C("CreditoId", "N° créd."),
                     L("Cliente", "Cliente"),
                     C("FechaPrimerPago", "F. primer pago"),
@@ -241,17 +236,12 @@ public static class CredixLegacyReportCatalog
                 "INTERESES Y MORA COBRADOS",
                 Cols(
                     C("CreditoId", "N° créd."),
-                    L("Oficina", "Oficina"),
                     L("Cliente", "Cliente"),
                     C("FechaDesembolso", "F. desembolso"),
                     C("FechaPago", "F. último pago"),
-                    C("NumeroCuotas", "N° cuotas"),
-                    C("FormaPago", "Forma pago"),
                     C("Estado", "Estado"),
                     N("MontoCredito", "Monto crédito"),
                     N("Interes", "Interés %"),
-                    N("SumCuota", "Σ cuota"),
-                    C("CuotasPagadas", "Cuotas pag."),
                     N("MontoGastosAdm", "Gastos adm."),
                     N("SumInteres", "Σ interés"),
                     N("SumMora", "Σ mora"),
@@ -261,7 +251,6 @@ public static class CredixLegacyReportCatalog
                 "CRÉDITOS APROBADOS",
                 Cols(
                     C("CreditoId", "N° créd."),
-                    L("Oficina", "Oficina"),
                     L("Cliente", "Cliente"),
                     C("FechaAprobacion", "F. aprobación"),
                     N("MontoCredito", "Monto crédito"),
@@ -274,7 +263,7 @@ public static class CredixLegacyReportCatalog
             [CredixLegacyReportKey.CreditosActivos] = Def(
                 "CRÉDITOS ACTIVOS",
                 CreditosActivosCols(),
-                totals: ["MontoCredito", "Saldo", "SaldoCapital", "Mora"]),
+                totals: ["MontoCredito", "Saldo", "Mora"]),
             [CredixLegacyReportKey.CreditosCierres] = Def(
                 "CRÉDITOS CON PRIMER PAGO EN PERIODO",
                 Cols(
@@ -287,13 +276,11 @@ public static class CredixLegacyReportCatalog
                     C("NumeroCuotas", "N° cuotas"),
                     N("Interes", "Interés"),
                     N("MontoGastosAdm", "Gastos adm."),
-                    C("CentralRiesgo", "Cargo c. riesgo"),
                     C("FechaPrimerPago", "F. primer pago"),
                     C("FechaVencimiento", "F. vencimiento"),
                     N("SumAmortizacion", "Σ capital"),
                     N("SumInteres", "Σ interés"),
-                    N("SumCuota", "Σ cuota"),
-                    C("SumNroCuota", "Σ n° cuota")),
+                    N("SumCuota", "Σ cuota")),
                 totals: ["MontoCredito", "SumAmortizacion", "SumInteres", "SumCuota"]),
             [CredixLegacyReportKey.CreditosMorososPagados] = Def(
                 "PAGADOS TRAS VENCIMIENTO DEL CONTRATO",
@@ -301,12 +288,6 @@ public static class CredixLegacyReportCatalog
                     C("CreditoId", "N° créd."),
                     L("Cliente", "Cliente"),
                     N("MontoCredito", "Monto crédito"),
-                    N("Interes", "Interés"),
-                    C("FormaPago", "Forma pago"),
-                    C("NumeroCuotas", "N° cuotas"),
-                    N("MontoGastosAdm", "Gastos adm."),
-                    C("CentralRiesgo", "Cargo c. riesgo"),
-                    C("FechaPrimerPago", "F. primer pago"),
                     C("FechaVencimiento", "F. vencimiento"),
                     C("FechaPagado", "F. pagado"),
                     L("Agente", "Agente")),
@@ -323,10 +304,8 @@ public static class CredixLegacyReportCatalog
                     C("NumeroCuotas", "N° cuotas"),
                     N("Interes", "Interés"),
                     C("Estado", "Estado"),
-                    N("MontoProducto", "Monto producto"),
                     N("MontoInicial", "Monto inicial"),
                     N("MontoCredito", "Monto crédito"),
-                    L("TipoGastoAdm", "Tipo gasto adm."),
                     N("MontoGastosAdm", "Gastos adm."),
                     N("MontoDesembolso", "Desembolso"),
                     L("Observacion", "Observación"))),
@@ -334,7 +313,6 @@ public static class CredixLegacyReportCatalog
                 "REPORTE CAJA DIARIO",
                 Cols(
                     C("CajaDiarioId", "N°"),
-                    L("Oficina", "Oficina"),
                     L("Caja", "Caja"),
                     L("Agente", "Agente"),
                     N("SaldoInicial", "Saldo inicial"),
@@ -418,7 +396,6 @@ public static class CredixLegacyReportCatalog
                 "SALDO CARTERA",
                 Cols(
                     L("AgenteNombre", "Agente"),
-                    L("OficinaNombre", "Oficina"),
                     C("NroDesembolsos", "N° desembolsos"),
                     N("MontoDesembolsos", "Monto desembolsos"),
                     N("SaldoCartera", "Saldo cartera"),
@@ -463,26 +440,21 @@ public static class CredixLegacyReportCatalog
                     L("Agente", "Agente")),
                 totals: ["Entrada", "Salida"]),
             [CredixLegacyReportKey.CreditoMorosidad] = Def(
-                "MOROSIDAD DE CRÉDITOS",
+                "MOROSIDAD POR DÍAS DE ATRASO",
                 Cols(
                     C("CreditoId", "N° créd."),
                     L("Cliente", "Cliente"),
-                    L("Direccion", "Dirección"),
                     C("Celular", "Celular"),
-                    C("FechaDesembolso", "F. desembolso"),
-                    C("FechaVcto", "F. vcto"),
+                    L("Direccion", "Dirección"),
                     L("Articulo", "Artículo"),
-                    N("MontoCredito", "Monto crédito"),
                     N("SaldoCredito", "Saldo"),
-                    C("FechaUltPago", "Últ. pago"),
                     N("CapitalAtrazo", "Cap. atraso"),
-                    N("GA", "GA"),
                     N("InteresAtrazo", "Int. atraso"),
                     N("Mora", "Mora"),
-                    N("ImporteLibre", "Imp. libre"),
+                    N("DeudaAtrazo", "Deuda"),
                     C("DiasAtrazo", "Días"),
-                    C("CuotasAtrazo", "Cuotas"),
-                    N("DeudaAtrazo", "Deuda atraso"))),
+                    C("CuotasAtrazo", "Cuotas")),
+                totals: ["SaldoCredito", "CapitalAtrazo", "InteresAtrazo", "Mora", "DeudaAtrazo"]),
             [CredixLegacyReportKey.CentralRiesgoGenerar] = Def(
                 "CENTRAL DE RIESGO",
                 Cols(
@@ -585,29 +557,18 @@ public static class CredixLegacyReportCatalog
 
     private static CredixLegacyColumnSpec[] CobroDiarioCols() =>
         Cols(
-            // Orden RDLC rptCobroDiario: sin Ord./CreditoId; columnas en blanco para cobro en campo.
             C("Nro", "N°"),
             L("Cliente", "Cliente"),
-            C("MontoRecibido", "Monto recibido"),
-            C("Firma", "Firma"),
             L("Direccion", "Dirección"),
             L("Negocio", "Negocio"),
             C("Celular", "Celular"),
-            N("TopeCredito", "Tope"),
-            C("ClasificacionRiesgoSBS", "SBS"),
-            C("FechaPrimerPago", "Fecha inicio"),
-            C("NroCuotasPen", "Cuota pen"),
-            N("MontoCredito", "Monto crédito"),
-            C("Interes", "%"),
-            C("FormaPago", "F"),
-            N("CuotaPlan", "Cuota plan"),
-            N("MontoTotal", "Monto total"),
-            C("FechaPago", "Último pago"),
+            N("CuotaTotal", "A cobrar"),
             N("Saldo", "Saldo"),
-            C("DiasAtrazo", "Días atraso"),
-            C("FechaVencimiento", "Fecha vencimiento"),
             N("Mora", "Mora"),
-            N("CuotaTotal", "Cuota total"));
+            C("DiasAtrazo", "Días"),
+            C("NroCuotasPen", "Cuotas pend."),
+            C("FechaPago", "Último pago"),
+            C("FechaVencimiento", "Vencimiento"));
 
     private static CredixLegacyColumnSpec[] ObservadoCols() =>
         Cols(
@@ -618,17 +579,15 @@ public static class CredixLegacyReportCatalog
             C("FechaVencimiento", "F. vcto"),
             N("MontoCredito", "Monto crédito"),
             N("Interes", "Interés"),
-            L("Agente", "Agente"),
-            L("Observacion", "Observación"),
-            N("TramiteAdm", "Trámite adm."),
-            C("CentralRiesgo", "Cent. riesgo"));
+                    L("Agente", "Agente"),
+                    L("Observacion", "Observación"),
+                    N("TramiteAdm", "Trámite adm."));
 
     private static CredixLegacyColumnSpec[] ClientesNuevosCols() =>
         ObservadoCols();
 
     private static CredixLegacyColumnSpec[] CreditosActivosCols() =>
         Cols(
-            C("Nro", "Nro"),
             C("Estado", "Estado"),
             L("Agente", "Agente"),
             C("CreditoId", "N° créd."),
@@ -636,50 +595,25 @@ public static class CredixLegacyReportCatalog
             N("MontoCredito", "Monto crédito"),
             C("FormaPago", "Forma pago"),
             C("NumeroCuotas", "N° cuotas"),
-            N("Interes", "Interés"),
-            N("MontoInteres", "Monto int."),
-            N("MontoCreditoTotal", "Total crédito"),
-            N("MontoGastosAdm", "Gastos adm."),
-            C("CentralRiesgo", "Cargo c. riesgo"),
-            C("FechaPrimerPago", "F. 1er pago"),
             C("FechaVencimiento", "F. vcto"),
-            C("NroCuotasPagado", "Cuotas pag."),
-            N("Pagado", "Pagado"),
-            N("InteresPagado", "Int. pagado"),
             C("NroCuotasPen", "Cuotas pend."),
-            N("SaldoCapital", "Saldo cap."),
-            N("SaldoInteres", "Saldo int."),
             N("Saldo", "Saldo"),
             C("DiasAtrazo", "Días atraso"),
             N("Mora", "Mora"));
 
     private static CredixLegacyColumnSpec[] SaldoCarteraCols() =>
         Cols(
-            L("Oficina", "Oficina"),
             L("Caja", "Caja"),
             L("Agente", "Agente"),
-            C("FechaCierreIni", "Cierre\nini."),
-            N("SalidasIni", "Desemb.\nini."),
-            N("MontoCobradoIni", "Cobrado\nini."),
-            N("PocentajeCobroIni", "% cobro\nini."),
-            N("SaldoCarteraSinMoraIni", "Cart. s/mora\nini."),
-            N("NroClientesCarteraSinMoraIni", "Cli. s/mora\nini."),
-            N("SaldoMoraCarteraIni", "Mora\nini."),
-            N("NroClientesSaldoMoraCarteraIni", "Cli. mora\nini."),
-            N("NroClientesNuevosIni", "Nuevos\nini."),
-            N("SaldoVencidoIni", "Vencido\nini."),
-            N("SaldoMorosidadIni", "Morosid.\nini."),
-            C("FechaCierreFin", "Cierre\nfin"),
-            N("SalidasFin", "Desemb.\nfin"),
-            N("MontoCobradoFin", "Cobrado\nfin"),
-            N("PocentajeCobroFin", "% cobro\nfin"),
-            N("SaldoCarteraSinMoraFin", "Cart. s/mora\nfin"),
-            N("NroClientesCarteraSinMoraFin", "Cli. s/mora\nfin"),
-            N("SaldoMoraCarteraFin", "Mora\nfin"),
-            N("NroClientesSaldoMoraCarteraFin", "Cli. mora\nfin"),
-            N("NroClientesNuevosFin", "Nuevos\nfin"),
-            N("SaldoVencidoFin", "Vencido\nfin"),
-            N("SaldoMorosidadFin", "Morosid.\nfin"));
+            C("FechaCierreFin", "Cierre"),
+            N("SalidasFin", "Desembolsos"),
+            N("MontoCobradoFin", "Cobrado"),
+            N("PocentajeCobroFin", "% cobro"),
+            N("SaldoCarteraSinMoraFin", "Cartera"),
+            N("SaldoMoraCarteraFin", "Mora"),
+            N("SaldoVencidoFin", "Vencido"),
+            N("SaldoMorosidadFin", "Morosidad"),
+            N("NroClientesSaldoMoraCarteraFin", "Cli. mora"));
 
     private static CredixLegacyReportDefinition Def(
         string title,

@@ -197,6 +197,7 @@ export function CreditoRentabilidadPage() {
       }
       exportBar={
         <InformeExportBar
+          hideCsv
           csvLoading={csv.isPending}
           pdfLoading={pdf.isPending}
           onCsv={async () => csv.mutate(await form.validateFields())}

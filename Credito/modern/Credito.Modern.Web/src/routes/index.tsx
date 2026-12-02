@@ -63,6 +63,8 @@ export function AppRoutes() {
         <Route path="/clientes/nuevo" element={<Pages.ClienteFormPage />} />
         <Route path="/clientes/editar/:personaId" element={<Pages.ClienteFormPage />} />
         <Route path="/informes/saldo-cartera" element={<Pages.SaldoCarteraPage />} />
+        <Route path="/informes/comparativo-sedes" element={<Pages.ComparativoSedesPage />} />
+        <Route path="/informes/concentracion-clientes" element={<Pages.ConcentracionClientesPage />} />
         <Route path="/informes/cobro-diario" element={<Pages.CobroDiarioPage />} />
         <Route
           path="/informes/clientes-inactivos"

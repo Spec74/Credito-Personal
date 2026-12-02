@@ -181,6 +181,7 @@ export function CreditoMorosidadPage() {
       }
       exportBar={
         <InformeExportBar
+          hideCsv
           csvLoading={csv.isPending}
           pdfLoading={pdf.isPending}
           csvDisabled={exportDisabled}

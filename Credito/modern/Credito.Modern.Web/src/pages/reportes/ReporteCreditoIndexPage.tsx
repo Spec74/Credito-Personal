@@ -30,6 +30,7 @@ import {
   ReporteField,
 } from '../../components/reportes/ReporteFiltrosMaestros'
 import { ReporteSedeResumen } from '../../components/reportes/ReporteSedeResumen'
+import { downloadDashboardAdminRedPdf } from '../../api/dashboard'
 import {
   downloadCajaDiarioInformePdf,
   downloadCentralRiesgoGenerarTxt,
@@ -37,31 +38,21 @@ import {
   downloadClientesInactivosPdf,
   downloadClientesNuevosMesPdf,
   downloadClientesTopeCreditoPdf,
-  downloadCobroDiarioCsv,
   downloadCobroDiarioPdf,
-  downloadCreditoAprobacionCsv,
   downloadCreditoAprobacionPdf,
-  downloadCreditoCondonadoCsv,
   downloadCreditoCondonadoPdf,
-  downloadCreditoMorosidadCsv,
   downloadCreditoMorosidadPdf,
-  downloadCreditoObservadoCsv,
   downloadCreditoObservadoPdf,
-  downloadCreditoRentabilidadCsv,
   downloadCreditoRentabilidadPdf,
-  downloadCreditosActivosCsv,
   downloadCreditosActivosPdf,
-  downloadCreditosCierresCsv,
   downloadCreditosCierresPdf,
-  downloadCreditosMorososPagadosCsv,
   downloadCreditosMorososPagadosPdf,
-  downloadMorosidadGestorCsv,
   downloadMorosidadGestorPdf,
   downloadMovimientoCajaAnuladoPdf,
-  downloadReporteCreditoCsv,
   downloadReporteCreditoPdf,
   downloadSaldoCarteraCajaDiarioPdf,
 } from '../../api/creditoPlanes'
+import { downloadSaldoCarteraPdf } from '../../api/credito'
 import {
   toGestorInformeParams,
   toCobroDiarioQuery,
@@ -239,7 +230,7 @@ export function ReporteCreditoIndexPage() {
           type="warning"
           showIcon
           message="Sin permiso"
-          description="Esta pantalla está disponible para roles ADMIN, APROBADOR, REPORTE o REPORTEPARCIAL (PARCIAL)."
+            description="Esta pantalla está disponible para administración, encargado, reporte y aprobadores."
         />
       </CredixPage>
     )
@@ -296,20 +287,7 @@ export function ReporteCreditoIndexPage() {
                         diasAtrazoFin: moraFin,
                       }),
                     ),
-                },
-                {
-                  label: 'XLS',
-                  format: 'xls',
-                  onClick: () =>
-                    runOpenReport('Morosidad Excel', () =>
-                      downloadCreditoMorosidadCsv({
-                        oficinaId: oficinaConsulta,
-                        hastaFecha: isoDate(moraHasta),
-                        diasAtrazoIni: moraIni,
-                        diasAtrazoFin: moraFin,
-                      }),
-                    ),
-                },
+                }
               ]}
             />
           }
@@ -358,19 +336,7 @@ export function ReporteCreditoIndexPage() {
                         fechaAprobacion: isoDate(aprobFecha),
                       }),
                     ),
-                },
-                {
-                  label: 'XLS',
-                  format: 'xls',
-                  onClick: () =>
-                    runOpenReport('Aprobados Excel', () =>
-                      downloadCreditoAprobacionCsv({
-                        oficinaId: oficinaConsulta,
-                        usuarioId: aprobGestor,
-                        fechaAprobacion: isoDate(aprobFecha),
-                      }),
-                    ),
-                },
+                }
               ]}
             />
           }
@@ -428,22 +394,6 @@ export function ReporteCreditoIndexPage() {
                     )
                   },
                 },
-                {
-                  label: 'XLS',
-                  format: 'xls',
-                  disabled: !gestorUsuario,
-                  onClick: () => {
-                    if (!gestorUsuario) {
-                      message.warning('Seleccione un gestor')
-                      return
-                    }
-                    runOpenReport('Cartera gestor XLS', () =>
-                      downloadCobroDiarioCsv(
-                        toCobroDiarioQuery(gestorParams.oficinaId, gestorUsuario),
-                      ),
-                    )
-                  },
-                },
               ]}
             />
           }
@@ -475,21 +425,7 @@ export function ReporteCreditoIndexPage() {
                         ),
                       ),
                     ),
-                },
-                {
-                  label: 'XLS',
-                  format: 'xls',
-                  onClick: () =>
-                    runOpenReport('Cobro diario solo mora XLS', () =>
-                      downloadMorosidadGestorCsv(
-                        toCobroDiarioQuery(
-                          gestorParams.oficinaId,
-                          gestorParams.usuarioId,
-                          true,
-                        ),
-                      ),
-                    ),
-                },
+                }
               ]}
             />
           }
@@ -515,15 +451,7 @@ export function ReporteCreditoIndexPage() {
                     runOpenReport('Observados PDF', () =>
                       downloadCreditoObservadoPdf(gestorApiParams),
                     ),
-                },
-                {
-                  label: 'XLS',
-                  format: 'xls',
-                  onClick: () =>
-                    runOpenReport('Observados XLS', () =>
-                      downloadCreditoObservadoCsv(gestorApiParams),
-                    ),
-                },
+                }
               ]}
             />
           }
@@ -615,21 +543,7 @@ export function ReporteCreditoIndexPage() {
                         fechaFin: isoDate(rptRango[1]),
                       }),
                     ),
-                },
-                {
-                  label: 'XLS',
-                  format: 'xls',
-                  onClick: () =>
-                    runOpenReport('Reporte créditos Excel', () =>
-                      downloadReporteCreditoCsv({
-                        oficinaId: oficinaConsulta,
-                        gestorId: rptGestor,
-                        estadoCredito: rptEstado,
-                        fechaIni: isoDate(rptRango[0]),
-                        fechaFin: isoDate(rptRango[1]),
-                      }),
-                    ),
-                },
+                }
               ]}
             />
           }
@@ -686,20 +600,7 @@ export function ReporteCreditoIndexPage() {
                         estadoCredito: rentEstado,
                       }),
                     ),
-                },
-                {
-                  label: 'XLS',
-                  format: 'xls',
-                  onClick: () =>
-                    runOpenReport('Intereses/mora XLS', () =>
-                      downloadCreditoRentabilidadCsv({
-                        oficinaId: oficinaConsulta,
-                        fechaIni: rentabilidadTodos ? '2018-01-01' : isoDate(rentRango[0]),
-                        fechaFin: rentabilidadTodos ? isoDate(dayjs()) : isoDate(rentRango[1]),
-                        estadoCredito: rentEstado,
-                      }),
-                    ),
-                },
+                }
               ]}
             />
           }
@@ -772,15 +673,7 @@ export function ReporteCreditoIndexPage() {
                             runOpenReport('Condonación PDF', () =>
                               downloadCreditoCondonadoPdf(variosApi),
                             ),
-                        },
-                        {
-                          label: 'XLS',
-                          format: 'xls',
-                          onClick: () =>
-                            runOpenReport('Condonación XLS', () =>
-                              downloadCreditoCondonadoCsv(variosApi),
-                            ),
-                        },
+                        }
                       ]}
                     />
                   }
@@ -805,15 +698,7 @@ export function ReporteCreditoIndexPage() {
                             runOpenReport('Activos PDF', () =>
                               downloadCreditosActivosPdf(variosApi),
                             ),
-                        },
-                        {
-                          label: 'XLS',
-                          format: 'xls',
-                          onClick: () =>
-                            runOpenReport('Activos XLS', () =>
-                              downloadCreditosActivosCsv(variosApi),
-                            ),
-                        },
+                        }
                       ]}
                     />
                   }
@@ -839,15 +724,7 @@ export function ReporteCreditoIndexPage() {
                             runOpenReport('Primer pago PDF', () =>
                               downloadCreditosCierresPdf(variosApi),
                             ),
-                        },
-                        {
-                          label: 'XLS',
-                          format: 'xls',
-                          onClick: () =>
-                            runOpenReport('Primer pago XLS', () =>
-                              downloadCreditosCierresCsv(variosApi),
-                            ),
-                        },
+                        }
                       ]}
                     />
                   }
@@ -873,15 +750,7 @@ export function ReporteCreditoIndexPage() {
                             runOpenReport('Pagados tras vcto PDF', () =>
                               downloadCreditosMorososPagadosPdf(variosApi),
                             ),
-                        },
-                        {
-                          label: 'XLS',
-                          format: 'xls',
-                          onClick: () =>
-                            runOpenReport('Pagados tras vcto XLS', () =>
-                              downloadCreditosMorososPagadosCsv(variosApi),
-                            ),
-                        },
+                        }
                       ]}
                     />
                   }
@@ -986,11 +855,82 @@ export function ReporteCreditoIndexPage() {
         ) : null}
         </ReportesSection>
 
-        {showAdmin ? (
-          <ReportesSection
-            title="Caja y administración"
-            description="Anulaciones de caja, saldo de cartera por agente y archivo regulatorio de riesgos."
-          >
+        <ReportesSection title="Control de sede">
+            <CredixReportBox
+              title="Rendimiento por asesor"
+              icon={<TeamOutlined />}
+              actions={
+                <ReportExportActions
+                  screenTo="/informes/saldo-cartera"
+                  screenSearchParams={{
+                    oficinaId: oficinaConsulta,
+                    anio: saldoAnioFin,
+                    mes: saldoMesFin,
+                  }}
+                  exports={[
+                    {
+                      label: 'PDF',
+                      format: 'pdf',
+                      onClick: () =>
+                        runOpenReport('Rendimiento por asesor', () =>
+                          downloadSaldoCarteraPdf({
+                            anio: saldoAnioFin,
+                            mes: saldoMesFin,
+                            oficinaId: oficinaConsulta,
+                            usuarioId: session?.usuarioId ?? 0,
+                          }),
+                        ),
+                    },
+                  ]}
+                />
+              }
+            >
+              <p className="credix-report-card-hint">
+                Desembolsos, saldo y mora del mes de cierre, por asesor de esta sede.
+              </p>
+            </CredixReportBox>
+            <CredixReportBox
+              title="Concentración de clientes"
+              icon={<TeamOutlined />}
+              actions={
+                <ReportExportActions
+                  screenTo="/informes/concentracion-clientes"
+                  screenSearchParams={{
+                    oficinaId: oficinaConsulta,
+                    fechaIni: '2018-01-01',
+                    fechaFin: dayjs().format('YYYY-MM-DD'),
+                  }}
+                  exports={[]}
+                />
+              }
+            >
+              <p className="credix-report-card-hint">
+                Participación del saldo vivo: los 15 clientes que más concentran la sede.
+              </p>
+            </CredixReportBox>
+            {showAdmin && esCentral ? (
+            <CredixReportBox
+              title="Comparativo de sedes"
+              icon={<BankOutlined />}
+              actions={
+                <ReportExportActions
+                  screenTo="/informes/comparativo-sedes"
+                  exports={[
+                    {
+                      label: 'PDF',
+                      format: 'pdf',
+                      onClick: () => runOpenReport('Comparativo de sedes', downloadDashboardAdminRedPdf),
+                    },
+                  ]}
+                />
+              }
+            >
+              <p className="credix-report-card-hint">
+                Cobrado del día y mora de cada oficina de la red.
+              </p>
+            </CredixReportBox>
+            ) : null}
+            {showAdmin ? (
             <CredixReportBox
               title="Movimientos anulados"
               icon={<StopOutlined />}
@@ -1032,6 +972,7 @@ export function ReporteCreditoIndexPage() {
                 Movimientos de caja anulados en el periodo (auditoría, no cobro operativo).
               </p>
             </CredixReportBox>
+            ) : null}
 
             <CredixReportBox
               title="Saldo cartera"
@@ -1099,6 +1040,7 @@ export function ReporteCreditoIndexPage() {
               </p>
             </CredixReportBox>
 
+            {showAdmin ? (
             <CredixReportBox
               title="Central de riesgos"
               icon={<FileProtectOutlined />}
@@ -1148,8 +1090,8 @@ export function ReporteCreditoIndexPage() {
                 interna.
               </p>
             </CredixReportBox>
+            ) : null}
           </ReportesSection>
-        ) : null}
       </div>
     </CredixPage>
   )

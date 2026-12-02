@@ -348,6 +348,7 @@ export function CobroDiarioPage() {
       }
       exportBar={
         <InformeExportBar
+          hideCsv
           csvLoading={false}
           pdfLoading={false}
           csvDisabled={exportDisabled}

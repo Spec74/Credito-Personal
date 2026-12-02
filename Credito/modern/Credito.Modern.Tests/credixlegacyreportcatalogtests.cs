@@ -127,7 +127,7 @@ public sealed class CredixLegacyReportCatalogTests
         Assert.Contains(cols, c => c.CsvName == "CreditoId");
         Assert.Contains(cols, c => c.CsvName == "Cliente");
         Assert.Contains(cols, c => c.CsvName == "TramiteAdm");
-        Assert.Contains(cols, c => c.CsvName == "CentralRiesgo");
+        Assert.DoesNotContain(cols, c => c.CsvName == "CentralRiesgo");
     }
 
     [Fact]
@@ -138,9 +138,9 @@ public sealed class CredixLegacyReportCatalogTests
         Assert.DoesNotContain(cols, c => c.CsvName == "Codigo");
         Assert.Contains(cols, c => c.CsvName == "Dni" && c.Align == CredixColumnAlign.Center);
         Assert.Contains(cols, c => c.CsvName == "Direccion");
-        Assert.Contains(cols, c => c.CsvName == "DireccionRef");
+        Assert.DoesNotContain(cols, c => c.CsvName == "DireccionRef");
         Assert.Contains(cols, c => c.CsvName == "DireccionNegocio");
-        Assert.Contains(cols, c => c.CsvName == "DireccionNegocioRef");
+        Assert.DoesNotContain(cols, c => c.CsvName == "DireccionNegocioRef");
         Assert.Contains(cols, c => c.CsvName == "TopeCredito");
         Assert.Contains(cols, c => c.CsvName == "ClasificacionRiesgoSBS");
         Assert.Contains(cols, c => c.CsvName == "Depurado");

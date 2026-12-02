@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { Alert, Button, Form, InputNumber } from 'antd'
 import { message } from '../../components/credix/credixMessage'
@@ -13,6 +13,7 @@ import {
   type SaldoCarteraParams,
 } from '../../api/credito'
 import { useAuth } from '../../auth/useAuth'
+import { useEsCentral } from '../../hooks/useEsCentral'
 import { ApiError } from '../../api/errors'
 import { CredixDataTable, CredixInformePage } from '../../components/credix'
 import { useInformeStats } from '../../hooks/useInformeStats'
@@ -32,33 +33,22 @@ function formatMoney(value: number | null | undefined): string {
 
 export function SaldoCarteraPage() {
   const { session } = useAuth()
+  const { esCentral, loading: sedeLoading } = useEsCentral()
+  const [searchParams] = useSearchParams()
   const [rows, setRows] = useState<ListarSaldoCarteraRow[]>([])
   const [form] = Form.useForm<SaldoCarteraParams>()
+  const started = useRef(false)
+
+  const qAnio = Number(searchParams.get('anio'))
+  const qMes = Number(searchParams.get('mes'))
+  const qOficina = Number(searchParams.get('oficinaId'))
 
   const defaultParams: SaldoCarteraParams = {
-    anio: now.getFullYear(),
-    mes: now.getMonth() + 1,
+    anio: qAnio >= 1900 && qAnio <= 2100 ? qAnio : now.getFullYear(),
+    mes: qMes >= 1 && qMes <= 12 ? qMes : now.getMonth() + 1,
     oficinaId: session?.oficinaId ?? 1,
     usuarioId: session?.usuarioId ?? 1,
   }
-
-  useEffect(() => {
-    if (session) {
-      form.setFieldsValue({
-        oficinaId: session.oficinaId,
-        usuarioId: session.usuarioId,
-      })
-    }
-  }, [session, form])
-
-  useEffect(() => {
-    if (session) {
-      form.setFieldsValue({
-        oficinaId: session.oficinaId,
-        usuarioId: session.usuarioId,
-      })
-    }
-  }, [session, form])
 
   const consulta = useMutation({
     mutationFn: fetchSaldoCartera,
@@ -71,6 +61,19 @@ export function SaldoCarteraPage() {
       message.error(msg)
     },
   })
+
+  useEffect(() => {
+    if (!session || sedeLoading || started.current) return
+    started.current = true
+    const values: SaldoCarteraParams = {
+      anio: defaultParams.anio,
+      mes: defaultParams.mes,
+      oficinaId: esCentral && qOficina >= 1 ? qOficina : session.oficinaId,
+      usuarioId: session.usuarioId,
+    }
+    form.setFieldsValue(values)
+    consulta.mutate(values)
+  }, [session, esCentral, sedeLoading, consulta, defaultParams.anio, defaultParams.mes, form, qOficina])
 
   const descargarCsv = useMutation({
     mutationFn: downloadSaldoCarteraCsv,
@@ -174,7 +177,7 @@ export function SaldoCarteraPage() {
   return (
     <CredixInformePage
       title="Saldo de cartera"
-      subtitle="Desembolsos, saldo vigente y mora del mes por gestor y oficina"
+      subtitle="Desembolsos, saldo y mora del mes, por asesor"
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
         { title: <Link to="/credito">Crédito</Link> },
@@ -243,6 +246,7 @@ export function SaldoCarteraPage() {
         ) : null
       }
     >
+      <RankingMora rows={rows} />
       <CredixDataTable<ListarSaldoCarteraRow>
         rowKey={(r) => `${r.agenteId}-${r.oficinaId}-${r.fechaCierre ?? ''}`}
         columns={columns}
@@ -253,5 +257,37 @@ export function SaldoCarteraPage() {
         scroll={{ x: 1200 }}
       />
     </CredixInformePage>
+  )
+}
+
+function RankingMora({ rows }: { rows: ListarSaldoCarteraRow[] }) {
+  const top = [...rows].sort((a, b) => b.saldoMoraCartera - a.saldoMoraCartera).slice(0, 8)
+  const max = top.reduce((m, r) => Math.max(m, r.saldoMoraCartera), 0)
+  if (top.length === 0 || max <= 0) return null
+  return (
+    <div style={{ marginBottom: 16 }}>
+      {top.map((r) => {
+        const name = r.agenteNombre?.trim() || `Usuario #${r.agenteId}`
+        const width = Math.max(3, (r.saldoMoraCartera / max) * 100)
+        return (
+          <div
+            key={`${r.agenteId}-${r.oficinaId}`}
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '180px 1fr 96px',
+              gap: 8,
+              alignItems: 'center',
+              marginBottom: 4,
+            }}
+          >
+            <span>{name}</span>
+            <div style={{ background: '#EAF4FB', height: 8 }}>
+              <div style={{ width: `${width}%`, background: '#9B2C2C', height: 8 }} />
+            </div>
+            <span style={{ textAlign: 'right' }}>{formatMoney(r.saldoMoraCartera)}</span>
+          </div>
+        )
+      })}
+    </div>
   )
 }

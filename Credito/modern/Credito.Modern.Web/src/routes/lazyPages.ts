@@ -265,6 +265,14 @@ export const AgendaPage = lazyNamed(
   'AgendaPage',
 )
 
+export const ComparativoSedesPage = lazyNamed(
+  () => import('../pages/informes/ComparativoSedesPage'),
+  'ComparativoSedesPage',
+)
+export const ConcentracionClientesPage = lazyNamed(
+  () => import('../pages/informes/ConcentracionClientesPage'),
+  'ConcentracionClientesPage',
+)
 export const SaldoCarteraPage = lazyNamed(
   () => import('../pages/reports/SaldoCarteraPage'),
   'SaldoCarteraPage',

@@ -146,6 +146,7 @@ export function ClientesTopeCreditoPage() {
       }
       exportBar={
         <InformeExportBar
+          hideCsv
           csvLoading={csv.isPending}
           pdfLoading={pdf.isPending}
           csvDisabled={exportDisabled}

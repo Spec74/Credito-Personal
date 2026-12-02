@@ -6,15 +6,9 @@ using QuestPDF.Infrastructure;
 
 namespace Credito.Modern.Application.CreditoPlanes;
 
-/// <summary>
-/// PDF de saldo cartera / caja diario: hoja extra-ancha, cabecera agrupada
-/// (periodo inicial vs final) para que no se apile letra por letra como el tabular A4.
-/// </summary>
 public static class RptSaldoCarteraCajaDiarioPdfDocument
 {
     private static readonly Color HeaderBg = CredixReportTokens.TableHeaderStrong;
-    private static readonly Color GroupIniBg = CredixReportTokens.SoftBg;
-    private static readonly Color GroupFinBg = CredixReportTokens.TotalsBg;
     private static readonly Color BorderColor = CredixReportTokens.BorderSoft;
     private static readonly Color Zebra = CredixReportTokens.Zebra;
 
@@ -29,35 +23,91 @@ public static class RptSaldoCarteraCajaDiarioPdfDocument
     {
         var logo = CredixReportAssets.LoadLogo();
         var printedAt = CredixReportTokens.NowPrinted();
-        var title = "SALDO CARTERA Y CAJA DIARIO";
 
         return Document.Create(document =>
         {
             document.Page(page =>
             {
-                page.Size(new PageSize(1480, 842));
+                page.Size(PageSizes.A4.Landscape());
                 page.Margin(CredixReportTokens.PageMarginLandscapePt);
-                page.DefaultTextStyle(s => s.FontSize(6.4f));
+                page.DefaultTextStyle(s => s.FontSize(CredixReportTokens.FontSizeBody));
 
                 page.Header().Column(col =>
                 {
                     col.Item().Element(c =>
-                        CredixLegacyPdfDocument.ComposeTitleBand(c, logo, title, printedAt));
+                        CredixLegacyPdfDocument.ComposeTitleBand(c, logo, "SALDO DE CARTERA", printedAt));
                     col.Item().PaddingTop(4).Element(c =>
                         CredixLegacyPdfDocument.ComposeMetadataBlock(
                             c,
                             [
                                 new CredixLegacyPdfDocument.MetadataLine("Oficina: ", header.Oficina),
-                                new CredixLegacyPdfDocument.MetadataLine("Periodo inicial: ", header.PeriodoIni),
-                                new CredixLegacyPdfDocument.MetadataLine("Periodo final: ", header.PeriodoFin),
+                                new CredixLegacyPdfDocument.MetadataLine(
+                                    "Periodo: ",
+                                    $"{header.PeriodoIni} → {header.PeriodoFin}"),
                             ]));
                 });
 
-                page.Content().PaddingTop(6).Element(c => ComposeTable(c, rows, CredixReportTokens.Pe));
+                page.Content().PaddingTop(6).Column(col =>
+                {
+                    col.Item().Element(c => ComposeMora(c, rows));
+                    col.Item().PaddingTop(8).Element(c => ComposeTable(c, rows, CredixReportTokens.Pe));
+                });
 
                 page.Footer().Element(c => CredixReportTokens.ComposeStandardFooter(c, rows.Count));
             });
         }).GeneratePdf();
+    }
+
+    private static void ComposeMora(IContainer container, IReadOnlyList<RptSaldoCarteraCajaDiarioRowDto> rows)
+    {
+        var top = rows
+            .OrderByDescending(r => r.SaldoMoraCarteraFin)
+            .Take(8)
+            .ToList();
+        var max = top.Count == 0 ? 0m : top.Max(r => r.SaldoMoraCarteraFin);
+        container.Column(col =>
+        {
+            var cobrado = rows.Sum(r => r.MontoCobradoFin);
+            var mora = rows.Sum(r => r.SaldoMoraCarteraFin);
+            var cartera = rows.Sum(r => r.SaldoCarteraSinMoraFin);
+            col.Item().PaddingBottom(4).Text(text =>
+            {
+                text.Span("Cartera al cierre: ").FontColor(CredixReportTokens.MutedText);
+                text.Span($"S/ {CredixReportTokens.FormatMoney(cartera)}").SemiBold();
+                text.Span("    Mora: ").FontColor(CredixReportTokens.MutedText);
+                text.Span($"S/ {CredixReportTokens.FormatMoney(mora)}").SemiBold();
+                text.Span("    Cobrado: ").FontColor(CredixReportTokens.MutedText);
+                text.Span($"S/ {CredixReportTokens.FormatMoney(cobrado)}").SemiBold();
+            });
+            foreach (var r in top)
+            {
+                col.Item().PaddingBottom(2).Row(row =>
+                {
+                    row.ConstantItem(140).AlignMiddle()
+                        .Text(string.IsNullOrWhiteSpace(r.Agente) ? "—" : r.Agente).FontSize(8);
+                    row.ConstantItem(64).AlignMiddle().AlignRight()
+                        .Text(CredixReportTokens.FormatMoney(r.SaldoMoraCarteraFin)).FontSize(8);
+                    row.RelativeItem().PaddingLeft(8).Height(8).AlignMiddle().Row(bar =>
+                    {
+                        var share = max <= 0 || r.SaldoMoraCarteraFin <= 0
+                            ? 0f
+                            : (float)(r.SaldoMoraCarteraFin / max);
+                        if (share > 0 && share < 0.03f)
+                            share = 0.03f;
+                        if (share >= 0.999f)
+                        {
+                            bar.RelativeItem().Height(8).Background(Color.FromHex("#9B2C2C"));
+                            return;
+                        }
+
+                        if (share > 0)
+                            bar.RelativeItem(share).Height(8).Background(Color.FromHex("#9B2C2C"));
+                        bar.RelativeItem(Math.Max(0.001f, 1f - share)).Height(8)
+                            .Background(CredixReportTokens.SoftBg);
+                    });
+                });
+            }
+        });
     }
 
     private static void ComposeTable(
@@ -69,106 +119,70 @@ public static class RptSaldoCarteraCajaDiarioPdfDocument
         {
             table.ColumnsDefinition(columns =>
             {
-                columns.RelativeColumn(1.35f);
-                columns.RelativeColumn(1.2f);
-                columns.RelativeColumn(1.45f);
-                for (var i = 0; i < 22; i++)
-                    columns.RelativeColumn(0.82f);
+                columns.RelativeColumn(1.3f);
+                columns.RelativeColumn(1.5f);
+                columns.ConstantColumn(58);
+                columns.RelativeColumn(1);
+                columns.RelativeColumn(1);
+                columns.RelativeColumn(0.9f);
+                columns.RelativeColumn(1);
+                columns.RelativeColumn(0.9f);
+                columns.RelativeColumn(1);
+                columns.RelativeColumn(0.9f);
+                columns.RelativeColumn(1);
+                columns.RelativeColumn(1);
             });
 
             table.Header(h =>
             {
-                h.Cell().ColumnSpan(3).Element(c => GroupCell(c, HeaderBg))
-                    .Text("Identificación").Bold().FontSize(6.6f).FontColor(Colors.White);
-                h.Cell().ColumnSpan(11).Element(c => GroupCell(c, GroupIniBg))
-                    .Text("PERIODO INICIAL").Bold().FontSize(6.8f);
-                h.Cell().ColumnSpan(11).Element(c => GroupCell(c, GroupFinBg))
-                    .Text("PERIODO FINAL").Bold().FontSize(6.8f);
-
-                foreach (var label in SubHeaders)
-                    h.Cell().Element(SubHeaderCell).Text(label).Bold().FontSize(5.8f).FontColor(Colors.White);
+                foreach (var label in Headers)
+                {
+                    h.Cell().Background(HeaderBg)
+                        .Border(CredixLegacyPdfDocument.HeaderBorderPt)
+                        .BorderColor(HeaderBg)
+                        .PaddingVertical(3)
+                        .PaddingHorizontal(2)
+                        .AlignMiddle()
+                        .AlignCenter()
+                        .Text(label).Bold().FontSize(7.5f).FontColor(Colors.White);
+                }
             });
 
             for (var i = 0; i < rows.Count; i++)
             {
                 var r = rows[i];
                 var bg = i % 2 == 0 ? Colors.White : Zebra;
-                Text(table, r.Oficina, bg);
                 Text(table, r.Caja, bg);
                 Text(table, r.Agente, bg);
-                Text(table, Date(r.FechaCierreIni, culture), bg, center: true);
-                Money(table, r.SalidasIni, bg, culture);
-                Money(table, r.MontoCobradoIni, bg, culture);
-                Pct(table, r.PocentajeCobroIni, bg, culture);
-                Money(table, r.SaldoCarteraSinMoraIni, bg, culture);
-                Int(table, r.NroClientesCarteraSinMoraIni, bg);
-                Money(table, r.SaldoMoraCarteraIni, bg, culture);
-                Int(table, r.NroClientesSaldoMoraCarteraIni, bg);
-                Int(table, r.NroClientesNuevosIni, bg);
-                Money(table, r.SaldoVencidoIni, bg, culture);
-                Money(table, r.SaldoMorosidadIni, bg, culture);
                 Text(table, Date(r.FechaCierreFin, culture), bg, center: true);
                 Money(table, r.SalidasFin, bg, culture);
                 Money(table, r.MontoCobradoFin, bg, culture);
-                Pct(table, r.PocentajeCobroFin, bg, culture);
+                Money(table, r.MontoCobradoFin - (r.MontoCobradoIni ?? 0m), bg, culture);
                 Money(table, r.SaldoCarteraSinMoraFin, bg, culture);
-                Int(table, r.NroClientesCarteraSinMoraFin, bg);
+                Money(table, r.SaldoCarteraSinMoraFin - r.SaldoCarteraSinMoraIni, bg, culture);
                 Money(table, r.SaldoMoraCarteraFin, bg, culture);
-                Int(table, r.NroClientesSaldoMoraCarteraFin, bg);
-                Int(table, r.NroClientesNuevosFin, bg);
+                Money(table, r.SaldoMoraCarteraFin - r.SaldoMoraCarteraIni, bg, culture);
                 Money(table, r.SaldoVencidoFin, bg, culture);
                 Money(table, r.SaldoMorosidadFin, bg, culture);
             }
         });
     }
 
-    private static readonly string[] SubHeaders =
+    private static readonly string[] Headers =
     [
-        "Oficina",
         "Caja",
-        "Agente",
+        "Asesor",
         "Cierre",
-        "Desembolsos",
+        "Desemb.",
         "Cobrado",
-        "% cobro",
-        "Cart. s/mora",
-        "Cli. s/mora",
-        "Mora cart.",
-        "Cli. mora",
-        "Cli. nuevos",
-        "Vencido",
-        "Morosidad",
-        "Cierre",
-        "Desembolsos",
-        "Cobrado",
-        "% cobro",
-        "Cart. s/mora",
-        "Cli. s/mora",
-        "Mora cart.",
-        "Cli. mora",
-        "Cli. nuevos",
+        "Δ cobrado",
+        "Cartera",
+        "Δ cartera",
+        "Mora",
+        "Δ mora",
         "Vencido",
         "Morosidad",
     ];
-
-    private static IContainer GroupCell(IContainer container, Color bg) =>
-        container
-            .Background(bg)
-            .Border(CredixLegacyPdfDocument.HeaderBorderPt)
-            .BorderColor(bg)
-            .PaddingVertical(3)
-            .AlignCenter()
-            .AlignMiddle();
-
-    private static IContainer SubHeaderCell(IContainer container) =>
-        container
-            .Background(HeaderBg)
-            .Border(CredixLegacyPdfDocument.HeaderBorderPt)
-            .BorderColor(HeaderBg)
-            .PaddingVertical(4)
-            .PaddingHorizontal(2)
-            .AlignCenter()
-            .AlignMiddle();
 
     private static void Text(TableDescriptor table, string? value, Color bg, bool center = false)
     {
@@ -181,46 +195,21 @@ public static class RptSaldoCarteraCajaDiarioPdfDocument
             .AlignMiddle();
         if (center)
             cell = cell.AlignCenter();
-        cell.Text(value ?? string.Empty);
+        cell.Text(value ?? string.Empty).FontSize(7.5f);
     }
 
-    private static void Money(TableDescriptor table, decimal? value, Color bg, CultureInfo culture)
+    private static void Money(TableDescriptor table, decimal value, Color bg, CultureInfo culture)
     {
-        var cell = table.Cell()
+        table.Cell()
             .Background(bg)
             .Border(CredixLegacyPdfDocument.BodyBorderPt)
             .BorderColor(BorderColor)
             .PaddingVertical(2)
             .PaddingHorizontal(2)
             .AlignMiddle()
-            .AlignRight();
-        cell.Text(value is null ? string.Empty : value.Value.ToString("N2", culture));
-    }
-
-    private static void Pct(TableDescriptor table, decimal? value, Color bg, CultureInfo culture)
-    {
-        var cell = table.Cell()
-            .Background(bg)
-            .Border(CredixLegacyPdfDocument.BodyBorderPt)
-            .BorderColor(BorderColor)
-            .PaddingVertical(2)
-            .PaddingHorizontal(2)
-            .AlignMiddle()
-            .AlignRight();
-        cell.Text(value is null ? string.Empty : value.Value.ToString("N1", culture) + "%");
-    }
-
-    private static void Int(TableDescriptor table, int value, Color bg)
-    {
-        var cell = table.Cell()
-            .Background(bg)
-            .Border(CredixLegacyPdfDocument.BodyBorderPt)
-            .BorderColor(BorderColor)
-            .PaddingVertical(2)
-            .PaddingHorizontal(2)
-            .AlignMiddle()
-            .AlignCenter();
-        cell.Text(value.ToString(CultureInfo.InvariantCulture));
+            .AlignRight()
+            .Text(value.ToString("N2", culture))
+            .FontSize(7.5f);
     }
 
     private static string Date(DateTime? value, CultureInfo culture) =>

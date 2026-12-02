@@ -56,7 +56,10 @@ public static class RptCobroDiarioPdfDocument
                     }
                 });
 
-                page.Content().PaddingTop(6).Table(table =>
+                page.Content().PaddingTop(6).Column(content =>
+                {
+                    content.Item().PaddingBottom(6).Element(c => ComposeResumen(c, ordered, corte));
+                    content.Item().Table(table =>
                 {
                     var weights = CredixLegacyPdfDocument.ComputeContentWeights(
                         def.Columns.Select(c => c.DisplayLabel).ToList(),
@@ -104,10 +107,62 @@ public static class RptCobroDiarioPdfDocument
                         }
                     }
                 });
+                });
 
                 page.Footer().Element(c => CredixReportTokens.ComposeStandardFooter(c, ordered.Count));
             });
         }).GeneratePdf();
+    }
+
+    private static void ComposeResumen(
+        IContainer container,
+        IReadOnlyList<RptCobroDiarioRowDto> rows,
+        DateTime corte)
+    {
+        var vencidos = rows.Count(r => IsVencido(r, corte));
+        var vigentes = rows.Count - vencidos;
+        var max = Math.Max(1, Math.Max(vencidos, vigentes));
+        var aCobrar = rows.Sum(r => r.CuotaTotal ?? 0m);
+        var mora = rows.Sum(r => r.Mora ?? 0m);
+
+        container.Column(col =>
+        {
+            col.Item().PaddingBottom(4).Text(text =>
+            {
+                text.Span("Créditos: ").FontColor(CredixReportTokens.MutedText);
+                text.Span(rows.Count.ToString(CredixReportTokens.Inv)).SemiBold();
+                text.Span("    A cobrar: ").FontColor(CredixReportTokens.MutedText);
+                text.Span($"S/ {CredixReportTokens.FormatMoney(aCobrar)}").SemiBold();
+                text.Span("    Mora: ").FontColor(CredixReportTokens.MutedText);
+                text.Span($"S/ {CredixReportTokens.FormatMoney(mora)}").SemiBold();
+            });
+            Bar(col, "Vencidos", vencidos, max, Color.FromHex("#9B2C2C"));
+            Bar(col, "Vigentes", vigentes, max, Color.FromHex("#2F6FAD"));
+        });
+
+        static void Bar(ColumnDescriptor col, string label, int count, int max, Color color)
+        {
+            col.Item().PaddingBottom(2).Row(row =>
+            {
+                row.ConstantItem(64).AlignMiddle().Text(label).FontSize(8);
+                row.ConstantItem(28).AlignMiddle().AlignRight()
+                    .Text(count.ToString(CredixReportTokens.Inv)).FontSize(8);
+                row.RelativeItem().PaddingLeft(8).Height(8).AlignMiddle().Row(bar =>
+                {
+                    var share = count <= 0 ? 0f : Math.Max(0.03f, count / (float)max);
+                    if (share >= 0.999f)
+                    {
+                        bar.RelativeItem().Height(8).Background(color);
+                        return;
+                    }
+
+                    if (share > 0)
+                        bar.RelativeItem(share).Height(8).Background(color);
+                    bar.RelativeItem(Math.Max(0.001f, 1f - share)).Height(8)
+                        .Background(CredixReportTokens.SoftBg);
+                });
+            });
+        }
     }
 
     /// <summary>Paridad RDLC: vencidos primero, luego vigentes; dentro, por fecha de vencimiento.</summary>
@@ -161,7 +216,7 @@ public static class RptCobroDiarioPdfDocument
             .BorderColor(CredixReportTokens.Border)
             .PaddingVertical(3)
             .PaddingHorizontal(6)
-            .Text($"{label}  « « « «")
+            .Text(label)
             .FontColor(Colors.White)
             .Bold()
             .FontSize(fontSize);

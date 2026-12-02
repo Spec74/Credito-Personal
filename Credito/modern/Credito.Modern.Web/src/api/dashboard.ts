@@ -1,4 +1,4 @@
-import { apiFetch } from './client'
+import { apiDownload, apiFetch } from './client'
 
 export interface DashboardAnalistaKpis {
   totalClientes: number
@@ -308,4 +308,8 @@ export interface DashboardAdminRed {
 
 export function fetchDashboardAdminRed(): Promise<DashboardAdminRed> {
   return apiFetch<DashboardAdminRed>('/dashboard/admin/red')
+}
+
+export function downloadDashboardAdminRedPdf(): Promise<void> {
+  return apiDownload('/dashboard/admin/red/pdf', 'comparativo-sedes.pdf')
 }
