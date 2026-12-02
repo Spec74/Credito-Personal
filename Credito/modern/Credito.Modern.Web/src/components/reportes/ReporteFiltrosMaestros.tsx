@@ -47,6 +47,7 @@ export function GestorSelect({
   onChange,
   allowAll,
   legacyList,
+  oficinaId,
   size = 'small',
   onEnter,
   onGestorResolved,
@@ -56,20 +57,33 @@ export function GestorSelect({
   allowAll?: boolean
   /** Lista completa de usuarios activos (paridad CobranzaPagos.cshtml / UsuarioBL.Listar). */
   legacyList?: boolean
+  /** Acota gestores a la sede consultada (Central: sede elegida; sucursal: JWT). */
+  oficinaId?: number
   size?: 'small' | 'middle' | 'large'
   /** Enter en el buscador del combo (confirmar búsqueda). */
   onEnter?: () => void
   /** Tras elegir un gestor concreto (id > 0). */
   onGestorResolved?: (usuarioId: number) => void
 }) {
+  const sedeKey = oficinaId != null && oficinaId >= 1 ? oficinaId : 'sesion'
   const usuariosGestion = useQuery({
-    queryKey: ['usuarios-gestores-reporte', 'gestion'],
-    queryFn: () => fetchUsuariosGestion({ page: 1, pageSize: 500, incluirInactivos: false }),
+    queryKey: ['usuarios-gestores-reporte', 'gestion', sedeKey],
+    queryFn: () =>
+      fetchUsuariosGestion({
+        page: 1,
+        pageSize: 500,
+        incluirInactivos: false,
+        sedeId: oficinaId != null && oficinaId >= 1 ? oficinaId : undefined,
+        verRed: false,
+      }),
     enabled: !legacyList,
   })
   const usuariosLegacy = useQuery({
-    queryKey: ['usuarios-gestores-reporte', 'legacy'],
-    queryFn: fetchUsuariosReporteGestores,
+    queryKey: ['usuarios-gestores-reporte', 'legacy', sedeKey],
+    queryFn: () =>
+      fetchUsuariosReporteGestores(
+        oficinaId != null && oficinaId >= 1 ? oficinaId : undefined,
+      ),
     enabled: legacyList === true,
   })
   const usuarios = legacyList ? usuariosLegacy : usuariosGestion

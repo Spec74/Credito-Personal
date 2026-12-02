@@ -67,9 +67,19 @@ export function CobranzaPagosPage() {
   const [segmento, setSegmento] = useState<CobranzaSegmento>('todos')
   const autoLoaded = useRef(false)
 
+  const oficinaWatch = Form.useWatch('oficinaId', form)
+  /** Central + «Todas»: sin filtro de sede en gestores; sucursal siempre JWT. */
+  const oficinaCombo = puedeElegirSede
+    ? oficinaWatch != null && oficinaWatch > 0
+      ? oficinaWatch
+      : undefined
+    : session?.oficinaId != null && session.oficinaId > 0
+      ? session.oficinaId
+      : undefined
+
   const gestores = useQuery({
-    queryKey: ['usuarios-gestores-reporte', 'legacy'],
-    queryFn: fetchUsuariosReporteGestores,
+    queryKey: ['usuarios-gestores-reporte', 'legacy', oficinaCombo ?? 'sesion'],
+    queryFn: () => fetchUsuariosReporteGestores(oficinaCombo),
   })
 
   const oficinas = useQuery({
@@ -311,7 +321,11 @@ export function CobranzaPagosPage() {
             }}
             onFinish={() => void runConsulta()}
             onValuesChange={(changed) => {
-              if (!('oficinaId' in changed) && !('usuarioId' in changed)) return
+              if ('oficinaId' in changed) {
+                form.setFieldValue('usuarioId', undefined)
+                return
+              }
+              if (!('usuarioId' in changed)) return
               const gestorId = form.getFieldValue('usuarioId')
               if (gestorId != null && gestorId > 0 && !consulta.isPending) {
                 void runConsulta()
@@ -334,6 +348,7 @@ export function CobranzaPagosPage() {
                     allowAll
                     legacyList
                     size="middle"
+                    oficinaId={oficinaCombo}
                     onEnter={() => void runConsulta()}
                     onGestorResolved={() => void runConsulta()}
                   />

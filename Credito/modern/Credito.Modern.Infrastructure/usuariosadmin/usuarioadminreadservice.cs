@@ -157,19 +157,23 @@ public sealed class UsuarioAdminReadService(IOptions<SqlDatabaseOptions> options
 
     public async Task<IReadOnlyList<UsuarioReporteGestorDto>> ListReporteGestoresAsync(
         UsuarioAdminScope scope,
+        int? oficinaFiltro = null,
         CancellationToken ct = default)
     {
         Ensure();
-        var sedeFilter = scope.AlcanceRed
-            ? ""
-            : """
+        // Central sin sede elegida: toda la red (AlcanceRed). Con sede (o sucursal): solo esa oficina.
+        var oficinaId = oficinaFiltro is >= 1 ? oficinaFiltro.Value : scope.OficinaId;
+        var filtrarPorSede = oficinaFiltro is >= 1 || !scope.AlcanceRed;
+        var sedeFilter = filtrarPorSede
+            ? """
               AND EXISTS (
                   SELECT 1
                   FROM MAESTRO.UsuarioOficina AS uo
                   WHERE uo.UsuarioId = u.UsuarioId
                     AND uo.OficinaId = @OficinaId
                     AND uo.Estado = CAST(1 AS bit))
-              """;
+              """
+            : "";
         var sql = $"""
             SELECT u.UsuarioId,
                    u.NombreUsuario,
@@ -184,7 +188,7 @@ public sealed class UsuarioAdminReadService(IOptions<SqlDatabaseOptions> options
         await using var c = new SqlConnection(_cs);
         await c.OpenAsync(ct).ConfigureAwait(false);
         var rows = await c.QueryAsync<UsuarioReporteGestorDto>(
-            new CommandDefinition(sql, new { scope.OficinaId }, cancellationToken: ct))
+            new CommandDefinition(sql, new { OficinaId = oficinaId }, cancellationToken: ct))
             .ConfigureAwait(false);
         return rows.ToList();
     }

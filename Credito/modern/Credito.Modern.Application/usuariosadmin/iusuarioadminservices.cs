@@ -16,9 +16,14 @@ public interface IUsuarioAdminReadService
         int? sedeId,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Paridad <c>UsuarioBL.Listar(x =&gt; x.Estado)</c> en combos de reportes (CobranzaPagos, etc.).</summary>
+    /// <summary>
+    /// Usuarios activos para combos de reportes.
+    /// Si <paramref name="oficinaFiltro"/> ≥ 1, solo usuarios asignados a esa sede
+    /// (Central acota al elegir «Sede a consultar»; sucursal usa JWT).
+    /// </summary>
     Task<IReadOnlyList<UsuarioReporteGestorDto>> ListReporteGestoresAsync(
         UsuarioAdminScope scope,
+        int? oficinaFiltro = null,
         CancellationToken cancellationToken = default);
 
     Task<UsuarioPersonaDetalleDto?> GetDetalleAsync(

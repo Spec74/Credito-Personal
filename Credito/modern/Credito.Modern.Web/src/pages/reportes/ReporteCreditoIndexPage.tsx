@@ -29,6 +29,7 @@ import {
   OficinaSelect,
   ReporteField,
 } from '../../components/reportes/ReporteFiltrosMaestros'
+import { ReporteSedeResumen } from '../../components/reportes/ReporteSedeResumen'
 import {
   downloadCajaDiarioInformePdf,
   downloadCentralRiesgoGenerarTxt,
@@ -138,6 +139,7 @@ export function ReporteCreditoIndexPage() {
   const [rentEstado, setRentEstado] = useState('PAG')
   const [rentabilidadTodos, setRentabilidadTodos] = useState(false)
   const [rptRango, setRptRango] = useState<[Dayjs, Dayjs]>(monthRangeDefaults)
+  const [rentRango, setRentRango] = useState<[Dayjs, Dayjs]>(monthRangeDefaults)
 
   const [variosGestor, setVariosGestor] = useState<number | undefined>()
   const [variosRango, setVariosRango] = useState<[Dayjs, Dayjs]>(monthRangeDefaults)
@@ -221,6 +223,10 @@ export function ReporteCreditoIndexPage() {
 
   const onSedeChange = (v: number | undefined) => {
     setSedeOficinaId(v != null && v > 0 ? v : undefined)
+    setAprobGestor(undefined)
+    setGestorUsuario(undefined)
+    setRptGestor(undefined)
+    setVariosGestor(undefined)
   }
 
   if (!canViewReporteCredito(roles)) {
@@ -233,7 +239,7 @@ export function ReporteCreditoIndexPage() {
           type="warning"
           showIcon
           message="Sin permiso"
-          description="Esta pantalla está disponible para roles ADMIN, APROBADOR o REPORTEPARCIAL (PARCIAL)."
+          description="Esta pantalla está disponible para roles ADMIN, APROBADOR, REPORTE o REPORTEPARCIAL (PARCIAL)."
         />
       </CredixPage>
     )
@@ -258,6 +264,10 @@ export function ReporteCreditoIndexPage() {
               />
             </ReporteField>
           </div>
+        ) : null}
+
+        {showAdmin && oficinaConsulta > 0 ? (
+          <ReporteSedeResumen sedeId={oficinaConsulta} />
         ) : null}
 
         <ReportesSection title="Cobranza y morosidad">
@@ -304,13 +314,6 @@ export function ReporteCreditoIndexPage() {
             />
           }
         >
-          <ReporteField label={esCentral ? 'Sede' : 'Oficina'}>
-            <OficinaSelect
-              disabled={!esCentral}
-              value={oficinaConsulta > 0 ? oficinaConsulta : undefined}
-              onChange={onSedeChange}
-            />
-          </ReporteField>
           <ReporteField label="Desembolsados hasta">
             <CredixDatePicker
               size="small"
@@ -372,15 +375,8 @@ export function ReporteCreditoIndexPage() {
             />
           }
         >
-          <ReporteField label={esCentral ? 'Sede' : 'Oficina'}>
-            <OficinaSelect
-              disabled={!esCentral}
-              value={oficinaConsulta > 0 ? oficinaConsulta : undefined}
-              onChange={onSedeChange}
-            />
-          </ReporteField>
           <ReporteField label="Gestor">
-            <GestorSelect allowAll legacyList value={aprobGestor} onChange={setAprobGestor} />
+            <GestorSelect allowAll legacyList oficinaId={oficinaConsulta} value={aprobGestor} onChange={setAprobGestor} />
           </ReporteField>
           <ReporteField label="Fecha aprobación">
             <CredixDatePicker
@@ -398,15 +394,8 @@ export function ReporteCreditoIndexPage() {
 
         <h3 className="credix-reportes-block-title">Informes por gestor</h3>
         <div className="credix-reportes-toolbar">
-          <ReporteField label={esCentral ? 'Sede' : 'Oficina'}>
-            <OficinaSelect
-              disabled={!esCentral}
-              value={oficinaConsulta > 0 ? oficinaConsulta : undefined}
-              onChange={onSedeChange}
-            />
-          </ReporteField>
           <ReporteField label="Gestor">
-            <GestorSelect allowAll legacyList value={gestorUsuario} onChange={setGestorUsuario} />
+            <GestorSelect allowAll legacyList oficinaId={oficinaConsulta} value={gestorUsuario} onChange={setGestorUsuario} />
           </ReporteField>
           <p className="credix-reportes-toolbar__meta">
             El gestor seleccionado aplica a todas las tarjetas de este bloque. Cobro diario exige un
@@ -645,15 +634,8 @@ export function ReporteCreditoIndexPage() {
             />
           }
         >
-          <ReporteField label={esCentral ? 'Sede' : 'Oficina'}>
-            <OficinaSelect
-              disabled={!esCentral}
-              value={oficinaConsulta > 0 ? oficinaConsulta : undefined}
-              onChange={onSedeChange}
-            />
-          </ReporteField>
           <ReporteField label="Gestor">
-            <GestorSelect allowAll legacyList value={rptGestor} onChange={setRptGestor} />
+            <GestorSelect allowAll legacyList oficinaId={oficinaConsulta} value={rptGestor} onChange={setRptGestor} />
           </ReporteField>
           <ReporteField label="Estado">
             <Select
@@ -688,8 +670,8 @@ export function ReporteCreditoIndexPage() {
               screenSearchParams={{
                 oficinaId: oficinaConsulta,
                 estadoCredito: rentEstado,
-                fechaIni: rentabilidadTodos ? '2018-01-01' : isoDate(rptRango[0]),
-                fechaFin: rentabilidadTodos ? isoDate(dayjs()) : isoDate(rptRango[1]),
+                fechaIni: rentabilidadTodos ? '2018-01-01' : isoDate(rentRango[0]),
+                fechaFin: rentabilidadTodos ? isoDate(dayjs()) : isoDate(rentRango[1]),
               }}
               exports={[
                 {
@@ -699,8 +681,8 @@ export function ReporteCreditoIndexPage() {
                     runOpenReport('Intereses/mora PDF', () =>
                       downloadCreditoRentabilidadPdf({
                         oficinaId: oficinaConsulta,
-                        fechaIni: rentabilidadTodos ? '2018-01-01' : isoDate(rptRango[0]),
-                        fechaFin: rentabilidadTodos ? isoDate(dayjs()) : isoDate(rptRango[1]),
+                        fechaIni: rentabilidadTodos ? '2018-01-01' : isoDate(rentRango[0]),
+                        fechaFin: rentabilidadTodos ? isoDate(dayjs()) : isoDate(rentRango[1]),
                         estadoCredito: rentEstado,
                       }),
                     ),
@@ -712,8 +694,8 @@ export function ReporteCreditoIndexPage() {
                     runOpenReport('Intereses/mora XLS', () =>
                       downloadCreditoRentabilidadCsv({
                         oficinaId: oficinaConsulta,
-                        fechaIni: rentabilidadTodos ? '2018-01-01' : isoDate(rptRango[0]),
-                        fechaFin: rentabilidadTodos ? isoDate(dayjs()) : isoDate(rptRango[1]),
+                        fechaIni: rentabilidadTodos ? '2018-01-01' : isoDate(rentRango[0]),
+                        fechaFin: rentabilidadTodos ? isoDate(dayjs()) : isoDate(rentRango[1]),
                         estadoCredito: rentEstado,
                       }),
                     ),
@@ -722,13 +704,6 @@ export function ReporteCreditoIndexPage() {
             />
           }
         >
-          <ReporteField label={esCentral ? 'Sede' : 'Oficina'}>
-            <OficinaSelect
-              disabled={!esCentral}
-              value={oficinaConsulta > 0 ? oficinaConsulta : undefined}
-              onChange={onSedeChange}
-            />
-          </ReporteField>
           <ReporteField label="Estado crédito">
             <Select
               size="small"
@@ -741,8 +716,8 @@ export function ReporteCreditoIndexPage() {
           <ReporteField label="Rango (último pago)">
             <CredixRangePicker
               size="small"
-              value={rptRango}
-              onChange={(v) => v && setRptRango(v as [Dayjs, Dayjs])}
+              value={rentRango}
+              onChange={(v) => v && setRentRango(v as [Dayjs, Dayjs])}
               format="DD/MM/YYYY"
               style={{ width: '100%' }}
               disabled={rentabilidadTodos}
@@ -766,15 +741,8 @@ export function ReporteCreditoIndexPage() {
           <>
             <h3 className="credix-reportes-block-title">Consultas por periodo</h3>
             <div className="credix-reportes-toolbar">
-              <ReporteField label={esCentral ? 'Sede' : 'Oficina'}>
-                <OficinaSelect
-                  disabled={!esCentral}
-                  value={oficinaConsulta > 0 ? oficinaConsulta : undefined}
-                  onChange={onSedeChange}
-                />
-              </ReporteField>
               <ReporteField label="Gestor">
-                <GestorSelect allowAll legacyList value={variosGestor} onChange={setVariosGestor} />
+                <GestorSelect allowAll legacyList oficinaId={oficinaConsulta} value={variosGestor} onChange={setVariosGestor} />
               </ReporteField>
               <ReporteField label="Rango fechas">
                 <CredixRangePicker
@@ -786,7 +754,7 @@ export function ReporteCreditoIndexPage() {
                 />
               </ReporteField>
               <p className="credix-reportes-toolbar__meta">
-                Oficina, gestor y rango aplican a las tarjetas de este bloque.
+                Gestor y rango aplican a las tarjetas de este bloque (sede: barra superior).
               </p>
             </div>
 
@@ -1054,13 +1022,6 @@ export function ReporteCreditoIndexPage() {
                 />
               }
             >
-              <ReporteField label={esCentral ? 'Sede' : 'Oficina'}>
-                <OficinaSelect
-                  disabled={!esCentral}
-                  value={oficinaConsulta > 0 ? oficinaConsulta : undefined}
-                  onChange={onSedeChange}
-                />
-              </ReporteField>
               <ReporteField label="Rango fechas">
                 <CredixRangePicker
                   size="small"
@@ -1107,13 +1068,6 @@ export function ReporteCreditoIndexPage() {
                 />
               }
             >
-              <ReporteField label={esCentral ? 'Sede' : 'Oficina'}>
-                <OficinaSelect
-                  disabled={!esCentral}
-                  value={oficinaConsulta > 0 ? oficinaConsulta : undefined}
-                  onChange={onSedeChange}
-                />
-              </ReporteField>
               <ReporteField label="Periodo">
                 <div className="credix-report-period-row">
                   <Select
@@ -1176,13 +1130,6 @@ export function ReporteCreditoIndexPage() {
                 />
               }
             >
-              <ReporteField label={esCentral ? 'Sede' : 'Oficina'}>
-                <OficinaSelect
-                  disabled={!esCentral}
-                  value={oficinaConsulta > 0 ? oficinaConsulta : undefined}
-                  onChange={onSedeChange}
-                />
-              </ReporteField>
               <ReporteField label="Periodo">
                 <div className="credix-report-period-row">
                   <Select

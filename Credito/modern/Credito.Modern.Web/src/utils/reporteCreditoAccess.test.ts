@@ -17,6 +17,12 @@ describe('reporteCreditoAccess', () => {
     expect(canViewReporteCredito(['ANALISTA'])).toBe(false)
   })
 
+  it('REPORTE de sede entra al índice; no es administrador de red', () => {
+    expect(canViewReporteCredito(['REPORTE'])).toBe(true)
+    expect(canViewReporteCreditoAdmin(['REPORTE'])).toBe(false)
+    expect(canViewReporteCreditoAprobador(['REPORTE'])).toBe(false)
+  })
+
   it('ADMIN / ADMINISTRADOR / APROBADOR* tienen acceso', () => {
     expect(canViewReporteCredito(['ADMIN'])).toBe(true)
     expect(canViewReporteCredito(['ADMINISTRADOR'])).toBe(true)

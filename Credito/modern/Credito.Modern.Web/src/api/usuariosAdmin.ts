@@ -76,8 +76,11 @@ export interface UsuarioReporteGestor {
   nombreCompleto: string
 }
 
-export function fetchUsuariosReporteGestores(): Promise<UsuarioReporteGestor[]> {
-  return apiFetch('/usuarios/reporte-gestores')
+export function fetchUsuariosReporteGestores(oficinaId?: number): Promise<UsuarioReporteGestor[]> {
+  const q = new URLSearchParams()
+  if (oficinaId != null && oficinaId >= 1) q.set('oficinaId', String(oficinaId))
+  const qs = q.toString()
+  return apiFetch(`/usuarios/reporte-gestores${qs ? `?${qs}` : ''}`)
 }
 
 export function fetchUsuariosGestion(params: {

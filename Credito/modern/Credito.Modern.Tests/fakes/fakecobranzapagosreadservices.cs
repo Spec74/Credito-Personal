@@ -59,6 +59,7 @@ internal sealed class FakeUsuarioAdminReadService : IUsuarioAdminReadService
 
     public Task<IReadOnlyList<UsuarioReporteGestorDto>> ListReporteGestoresAsync(
         UsuarioAdminScope scope,
+        int? oficinaFiltro = null,
         CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();
 

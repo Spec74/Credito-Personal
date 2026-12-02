@@ -1,7 +1,9 @@
 using System.Data.Common;
 using Credito.Modern.Api.Auth;
+using Credito.Modern.Api.Credito;
 using Credito.Modern.Api.Validation;
 using Credito.Modern.Application.Maestros;
+using Credito.Modern.Application.Oficinas;
 using Credito.Modern.Application.UsuariosAdmin;
 using Credito.Modern.Application.Validation;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -63,7 +65,9 @@ internal static class UsuarioAdminEndpoints
                 "/api/v1/usuarios/reporte-gestores",
                 async Task<Results<Ok<IReadOnlyList<UsuarioReporteGestorDto>>, ProblemHttpResult>> (
                     HttpContext http,
+                    int? oficinaId,
                     IUsuarioAdminReadService usuarios,
+                    IOficinaReadService oficinas,
                     ILoggerFactory loggerFactory,
                     IHostEnvironment env,
                     CancellationToken ct) =>
@@ -75,9 +79,25 @@ internal static class UsuarioAdminEndpoints
                         return scopeError;
                     }
 
+                    int? oficinaFiltro = null;
+                    if (oficinaId is not null)
+                    {
+                        var (oid, oficinaError) = await GestorInformeReportAccess
+                            .EnsureOficinaConsultaAsync(http, oficinas, oficinaId, ct)
+                            .ConfigureAwait(false);
+                        if (oficinaError is not null)
+                        {
+                            return oficinaError;
+                        }
+
+                        oficinaFiltro = oid;
+                    }
+
                     try
                     {
-                        var rows = await usuarios.ListReporteGestoresAsync(scope!, ct).ConfigureAwait(false);
+                        var rows = await usuarios
+                            .ListReporteGestoresAsync(scope!, oficinaFiltro, ct)
+                            .ConfigureAwait(false);
                         return TypedResults.Ok(rows);
                     }
                     catch (Exception ex) when (ex is InvalidOperationException or DbException)

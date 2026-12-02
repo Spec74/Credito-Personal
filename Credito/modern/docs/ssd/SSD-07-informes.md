@@ -12,8 +12,8 @@ Consultar cartera, cobranza, caja, stock y ventas con la misma data que el MVC, 
 | Rol | Uso |
 |-----|-----|
 | Gestor | Cobro diario, morosidad, vencidos de su cartera (oficina JWT; en Central, la sede elegida en el hub) |
-| Aprobador / admin / `REPORTEPARCIAL` | Índice Reportes → Crédito (`canViewReporteCredito`) |
-| Encargado de sede | Informes de su oficina vía `RolMenu`; no cierre/morosos *empresa* salvo override de id |
+| Aprobador / admin / `REPORTE` / `REPORTEPARCIAL` | Índice Reportes → Crédito (`canViewReporteCredito`) |
+| Encargado / `REPORTE` de sede | Informes de su oficina vía `RolMenu`; pack gerencial sede (ver [REFORMULACION-REPORTES-CREDITO.md](../migration/REFORMULACION-REPORTES-CREDITO.md)); no cierre/morosos *empresa* salvo override de id |
 | Analista | Informes de crédito si el menú lo concede |
 | `ADMINISTRADOR` (`PermitirAdministradores`) | `/informes/morosos` y `/informes/cierre-gerencial` — Central ve red o sede; sucursal ve su sede |
 | Override `UsuarioConsultaIds` / `UsuarioMetasIds` | Transición legacy: usuarios concretos sin rol admin |
@@ -95,7 +95,7 @@ Política de export (catálogo): fase `pdf-tabular-completo` (cada `-csv` tiene 
 - `/informes/morosos` y `/informes/cierre-gerencial` están en `EXACT_MENU_ROUTES`: el hub de reportes **no** las abre; hace falta `extraAllowedPaths` tras los `GET .../permisos`.
 - Alcance de datos (2026-10-24): `IndPrincipal` = Central. Sucursal ignora `oficinaId`/`sedeId` del query y usa el JWT. Central honra el filtro o ve la red. No se ensancha RoleHome ni las listas ACL.
 - Cobranza / cobro diario / morosidad gestor (004): el rol ADMIN/APROBADOR/REPORTEPARCIAL **en sucursal** ya no abre otra oficina ni “todas”. Solo Central conserva el combo. Spec Kit [004-alcance-red](../speckit/004-alcance-red/spec.md).
-- **Hub `/reportes/credito` — Central sede (2026-11-12):** Central ve la toolbar «Sede a consultar» (`oficinaConsulta`; sin elegir usa la oficina del JWT) y todas las tarjetas usan esa sede. Sucursal no ve selector y queda en su JWT.
+- **Hub `/reportes/credito` — Central sede (2026-11-12 / 2026-12-02):** Central ve **una** toolbar «Sede a consultar» (`oficinaConsulta`; sin elegir usa la oficina del JWT). Gestores vía `GET /usuarios/reporte-gestores?oficinaId=` acotados a esa sede. Sucursal no ve selector y queda en su JWT. Catálogo reformulado: [REFORMULACION-REPORTES-CREDITO.md](../migration/REFORMULACION-REPORTES-CREDITO.md).
 - **Pantallas hijas:** «Ver pantalla» envía `oficinaId` + filtros de la tarjeta (`screenSearchParams`); cada `/informes/*` toma la sede con `resolveInformeOficinaId` (`utils/informeUrlParams.ts`: query `oficinaId`/`pOficinaId`, si no JWT). La API revalida: sucursal con otra `oficinaId` → 403; Central puede cruzar sede.
 - **Central de riesgo:** snapshot, CSV/PDF/TXT y `regenerar` acotados a la sede/periodo. El deploy exige `2026-11-12-usp-central-riesgo-generar-por-sede.sql` (`deploy/scripts/smoke-db-gate.ps1` lo verifica).
 - **Morosos / Cierre gerencial:** usan `useEsCentral` y muestran una «Acción sugerida» (decision hint) según sede/red. Siguen detrás de ACL; el hub no los abre.

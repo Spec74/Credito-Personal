@@ -297,6 +297,11 @@ export function CobroDiarioPage() {
             layout="inline"
             initialValues={defaultValues}
             onFinish={(v) => consulta.mutate({ ...v, soloMora })}
+            onValuesChange={(changed) => {
+              if ('oficinaId' in changed) {
+                form.setFieldValue('usuarioId', undefined)
+              }
+            }}
           >
             <Form.Item name="oficinaId" label="Oficina">
               <OficinaSelect disabled={!esCentral} size="middle" />
@@ -307,7 +312,11 @@ export function CobroDiarioPage() {
                 label="Gestor"
                 rules={[{ required: true, message: 'Seleccione un gestor' }]}
               >
-                <GestorSelect legacyList size="middle" />
+                <GestorSelect
+                  legacyList
+                  size="middle"
+                  oficinaId={oficinaEfectiva > 0 ? oficinaEfectiva : undefined}
+                />
               </Form.Item>
             ) : (
               <Form.Item name="usuarioId" hidden>

@@ -3,6 +3,7 @@ const REPORTE_CREDITO_ROLES = [
   'ADMIN',
   'APROBADOR',
   'PARCIAL',
+  'REPORTE',
   'REPORTEPARCIAL',
   'ADMINISTRADOR',
 ]
@@ -15,6 +16,10 @@ function roleMatchesReporteCredito(role: string): boolean {
     return true
   }
   if (upper.startsWith('APROBADOR')) {
+    return true
+  }
+  // Informes de sede (gerencial operativo), sin confundir con REPORTEPARCIAL.
+  if (upper === 'REPORTE' || upper.startsWith('REPORTE ')) {
     return true
   }
   // MAESTRO.Rol.Denominacion = REPORTEPARCIAL → ViewBag.rol = PARCIAL en MVC.

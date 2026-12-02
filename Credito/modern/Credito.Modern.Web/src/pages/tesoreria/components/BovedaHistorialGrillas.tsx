@@ -32,6 +32,7 @@ import {
   etiquetaCodOperacion,
   etiquetaTipoBoveda,
   matchMovimientoBusqueda,
+  netoSesion,
   nombreResponsableMov,
   responsablesUnicos,
   resumenMovimientos,
