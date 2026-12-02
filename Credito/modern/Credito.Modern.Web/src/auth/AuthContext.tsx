@@ -7,7 +7,7 @@ import {
 } from 'react'
 import { fetchMe, login as apiLogin } from '../api/auth'
 import { refreshSessionTokens } from '../api/client'
-import type { AuthMeResponse, LoginRequest, SessionInfo } from '../types/api'
+import type { AuthMeResponse, LoginRequest, LoginTokenResponse, SessionInfo } from '../types/api'
 import {
   clearTokens,
   getAccessExpiresAt,
@@ -115,13 +115,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer)
   }, [session, refreshSession])
 
-  const login = useCallback(async (request: LoginRequest) => {
-    const tokens = await apiLogin(request)
+  const applyTokens = useCallback(async (tokens: LoginTokenResponse, recordarSesion: boolean) => {
     saveTokens(
       tokens.accessToken,
       tokens.refreshToken,
       tokens.expiresInSeconds,
-      request.recordarSesion === true,
+      recordarSesion,
     )
     const forceChange = tokens.requiereCambioClave === true
     writeRequiereCambioClave(forceChange)
@@ -135,6 +134,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const me = await fetchMe()
     setSession(sessionFromMe(me, tokens.usuarioOficinaId))
   }, [])
+
+  const login = useCallback(async (request: LoginRequest) => {
+    const tokens = await apiLogin(request)
+    await applyTokens(tokens, request.recordarSesion === true)
+  }, [applyTokens])
+
+  const loginWithTokens = useCallback(async (tokens: LoginTokenResponse, recordarSesion: boolean) => {
+    await applyTokens(tokens, recordarSesion)
+  }, [applyTokens])
 
   const clearRequiereCambioClave = useCallback(() => {
     writeRequiereCambioClave(false)
@@ -157,6 +165,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       requiereCambioClave,
       clearRequiereCambioClave,
       login,
+      loginWithTokens,
       logout,
       refreshSession,
     }),
@@ -166,6 +175,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       requiereCambioClave,
       clearRequiereCambioClave,
       login,
+      loginWithTokens,
       logout,
       refreshSession,
     ],

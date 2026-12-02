@@ -107,6 +107,7 @@ public static class DependencyInjection
         services.AddScoped<IOficinaReadService, OficinaReadService>();
         services.AddScoped<ITipoDocumentoReadService, TipoDocumentoReadService>();
         services.AddScoped<ILegacyLoginService, LegacyLoginService>();
+        services.AddScoped<IHuellaCredentialStore, HuellaCredentialStore>();
         services.AddScoped<IAccesoIpWriteService, AccesoIpWriteService>();
         services.AddScoped<IProductoReadService, ProductoReadService>();
         services.AddScoped<ITipoArticuloReadService, TipoArticuloReadService>();

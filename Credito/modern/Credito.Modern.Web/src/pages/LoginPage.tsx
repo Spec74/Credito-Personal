@@ -17,6 +17,15 @@ import { fetchOficinas } from '../api/oficinas'
 import { ApiError } from '../api/errors'
 import { getAuthLoginErrorMessage } from '../auth/authLoginError'
 import { useAuth } from '../auth/useAuth'
+import {
+  borrarHuellaLocal,
+  ingresarConHuella,
+  leerHuellaLocal,
+  mensajeHuella,
+  plataformaConHuella,
+  registrarHuella,
+  type HuellaLocal,
+} from '../auth/huella'
 import { saveLoginProfile } from '../auth/sessionProfile'
 import { BrandLogo } from '../components/brand/BrandLogo'
 import { CredixColorSchemeToggle } from '../components/layout/CredixColorSchemeToggle'
@@ -322,7 +331,12 @@ const OfficeSelect = memo(
 export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { isAuthenticated, isLoading, login } = useAuth()
+  const { isAuthenticated, isLoading, login, loginWithTokens } = useAuth()
+  const holdHuellaRef = useRef(false)
+  const [huellaLista, setHuellaLista] = useState(false)
+  const [huellaLocal, setHuellaLocal] = useState<HuellaLocal | null>(null)
+  const [pasoHuella, setPasoHuella] = useState(false)
+  const [huellaBusy, setHuellaBusy] = useState(false)
   const { resolved } = useCredixColorScheme()
 
   const [username, setUsername] = useState('')
@@ -394,7 +408,18 @@ export function LoginPage() {
   }, [])
 
   useEffect(() => {
-    if (!isLoading && isAuthenticated) {
+    let cancelled = false
+    setHuellaLocal(leerHuellaLocal())
+    void plataformaConHuella().then((ok) => {
+      if (!cancelled) setHuellaLista(ok)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated && !holdHuellaRef.current) {
       navigate(from, { replace: true })
     }
   }, [isLoading, isAuthenticated, from, navigate])
@@ -470,6 +495,18 @@ export function LoginPage() {
           setClientIp(ip)
           setIpResolved(true)
         }
+        const huellaGuardada = leerHuellaLocal()
+        const ofrecerHuella =
+          huellaLista
+          && (
+            !huellaGuardada
+            || huellaGuardada.usuario.toUpperCase() !== validated.username
+            || huellaGuardada.oficinaId !== oficinaId
+          )
+        if (ofrecerHuella) {
+          holdHuellaRef.current = true
+          setPasoHuella(true)
+        }
         await login({
           nombreUsuario: validated.username,
           clave: password,
@@ -483,8 +520,12 @@ export function LoginPage() {
         setPassword('')
         setFailureCount(0)
         setCooldownUntil(0)
-        navigate(from, { replace: true })
+        if (!ofrecerHuella) {
+          navigate(from, { replace: true })
+        }
       } catch (err) {
+        holdHuellaRef.current = false
+        setPasoHuella(false)
         const nextFailures = failureCount + 1
         setFailureCount(nextFailures)
         setError(getAuthLoginErrorMessage(err))
@@ -514,10 +555,67 @@ export function LoginPage() {
       officeOptions,
       navigate,
       from,
+      huellaLista,
       failureCount,
       applyCooldown,
     ],
   )
+
+  const continuarSinHuella = useCallback(() => {
+    holdHuellaRef.current = false
+    setPasoHuella(false)
+    navigate(from, { replace: true })
+  }, [navigate, from])
+
+  const activarHuella = useCallback(async () => {
+    if (huellaBusy || oficinaId == null) return
+    setHuellaBusy(true)
+    setError(null)
+    try {
+      await registrarHuella(username.trim(), oficinaId)
+      setHuellaLocal(leerHuellaLocal())
+      continuarSinHuella()
+    } catch (err) {
+      setError(mensajeHuella(err))
+    } finally {
+      setHuellaBusy(false)
+    }
+  }, [huellaBusy, oficinaId, username, continuarSinHuella])
+
+  const entrarConHuella = useCallback(async () => {
+    if (!huellaLocal || huellaBusy || submitting || isCoolingDown) return
+    setHuellaBusy(true)
+    setError(null)
+    try {
+      const tokens = await ingresarConHuella(huellaLocal)
+      const oficinaLabel =
+        officeOptions.find((o) => o.oficinaId === huellaLocal.oficinaId)?.label
+        ?? `Oficina ${huellaLocal.oficinaId}`
+      await loginWithTokens(tokens, rememberMe)
+      saveLoginProfile(huellaLocal.usuario, oficinaLabel)
+      setFailureCount(0)
+      setCooldownUntil(0)
+      navigate(from, { replace: true })
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        borrarHuellaLocal()
+        setHuellaLocal(null)
+      }
+      setError(mensajeHuella(err))
+    } finally {
+      setHuellaBusy(false)
+    }
+  }, [
+    huellaLocal,
+    huellaBusy,
+    submitting,
+    isCoolingDown,
+    officeOptions,
+    loginWithTokens,
+    rememberMe,
+    navigate,
+    from,
+  ])
 
   if (isLoading) {
     return (
@@ -527,7 +625,7 @@ export function LoginPage() {
     )
   }
 
-  if (isAuthenticated) {
+  if (isAuthenticated && !pasoHuella) {
     return <Navigate to={from} replace />
   }
 
@@ -552,7 +650,7 @@ export function LoginPage() {
               <WelcomeBrandStack phrase={phrase} className="welcome-brand-stack--mobile" />
             </header>
 
-            <h2 className="signin-title">Iniciar sesión</h2>
+            <h2 className="signin-title">{pasoHuella ? 'Activar huella' : 'Iniciar sesión'}</h2>
 
             {oficinasError ? (
               <div className="login-alert login-alert--warn" role="alert">
@@ -573,7 +671,32 @@ export function LoginPage() {
               </div>
             ) : null}
 
+            {pasoHuella ? (
+              <div className="huella-offer">
+                <p>
+                  La huella o el rostro de este equipo confirman que es usted. El próximo ingreso es un toque, sin escribir la clave.
+                </p>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  disabled={huellaBusy}
+                  onClick={() => void activarHuella()}
+                >
+                  {huellaBusy ? 'Esperando huella…' : 'Activar huella'}
+                </button>
+                <button
+                  type="button"
+                  className="btn-huella"
+                  disabled={huellaBusy}
+                  onClick={continuarSinHuella}
+                >
+                  Ahora no
+                </button>
+              </div>
+            ) : null}
+
             <form
+              hidden={pasoHuella}
               onSubmit={(e) => void handleSubmit(e)}
               className="signin-form"
               noValidate
@@ -705,6 +828,17 @@ export function LoginPage() {
                     ? `Espere ${cooldownSeconds}s`
                     : 'Iniciar sesión'}
               </button>
+              {huellaLista && huellaLocal ? (
+                <button
+                  type="button"
+                  className="btn-huella"
+                  disabled={formLocked || huellaBusy}
+                  onClick={() => void entrarConHuella()}
+                >
+                  {huellaBusy ? 'Esperando huella…' : 'Ingresar con huella'}
+                  <span className="btn-huella-user">{huellaLocal.usuario}</span>
+                </button>
+              ) : null}
             </form>
           </div>
         </section>

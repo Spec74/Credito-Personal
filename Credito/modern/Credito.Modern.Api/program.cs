@@ -238,6 +238,9 @@ static IEnumerable<string> GetRoleClaims(ClaimsPrincipal user) =>
 
 builder.Services.AddModernInfrastructure(builder.Configuration);
 builder.Services.AddMemoryCache();
+builder.Services
+    .AddOptions<WebAuthnOptions>()
+    .Bind(builder.Configuration.GetSection(WebAuthnOptions.SectionName));
 builder.AddCreditoHostSecurity();
 builder.AddCreditoObservability();
 
@@ -299,6 +302,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 });
 
 app.MapAuthEndpoints();
+app.MapHuellaAuthEndpoints();
 app.MapReportesCatalogoEndpoints();
 
 app.MapClienteOperacionEndpoints();

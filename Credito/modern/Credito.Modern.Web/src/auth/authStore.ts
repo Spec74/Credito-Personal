@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import type { LoginRequest, SessionInfo } from '../types/api'
+import type { LoginRequest, LoginTokenResponse, SessionInfo } from '../types/api'
 
 export interface AuthContextValue {
   session: SessionInfo | null
@@ -9,6 +9,7 @@ export interface AuthContextValue {
   requiereCambioClave: boolean
   clearRequiereCambioClave: () => void
   login: (request: LoginRequest) => Promise<void>
+  loginWithTokens: (tokens: LoginTokenResponse, recordarSesion: boolean) => Promise<void>
   logout: () => void
   refreshSession: () => Promise<void>
 }

@@ -663,6 +663,54 @@ html[data-theme='light'] .circle-main,
   cursor: not-allowed;
 }
 
+.btn-huella {
+  width: 100%;
+  margin-top: 10px;
+  min-height: clamp(46px, 6.8vh, var(--control-height));
+  background: transparent;
+  color: var(--color-text-primary);
+  border: 1.5px solid var(--color-text-muted);
+  border-radius: var(--radius-control);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  touch-action: manipulation;
+}
+
+.btn-huella:hover:not(:disabled) {
+  border-color: var(--color-petrol);
+}
+
+.btn-huella:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-huella-user {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.huella-offer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.huella-offer p {
+  margin: 0 0 4px;
+  line-height: 1.45;
+  color: var(--color-text-primary);
+}
+
+.login-page form[hidden] {
+  display: none !important;
+}
+
 .login-mobile-brand {
   display: none;
 }
