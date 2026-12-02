@@ -246,12 +246,9 @@ export function CreditoConsultaClienteBar({
   const usarChips = items.length > 0 && items.length <= 4 && creditosPage === 1
 
   return (
-    <section className="credito-consulta-cliente" aria-labelledby="credito-consulta-cliente-label">
-      <div className="credito-consulta-search-dock">
-        <div className="credito-consulta-search-dock__search">
-          <span className="credito-consulta-search-dock__label" id="credito-consulta-cliente-label">
-            Buscar cliente
-          </span>
+    <section className="credito-consulta-cliente" aria-label="Buscar cliente">
+      <div className="credix-search-dock is-sticky-mobile credito-consulta-search-dock">
+        <div className="credix-search-dock__row">
           <CreditoBuscarCliente
             value={clienteLabel}
             onChange={(label) => {
@@ -261,19 +258,15 @@ export function CreditoConsultaClienteBar({
               }
             }}
             onSelectPersona={cargarPersona}
-            ariaLabelledBy="credito-consulta-cliente-label"
             autoFocus
             autoSelectSingle
             onMiss={cargarPorCreditoId}
             searchButtonLabel="Cargar"
+            placeholder="Buscar DNI, nombre, código o crédito"
           />
           {personaId != null || creditoActivoId != null ? (
-            <Button
-              type="link"
-              className="credito-consulta-search-dock__reset"
-              onClick={limpiar}
-            >
-              Nueva consulta
+            <Button type="default" className="credix-search-dock__reset" onClick={limpiar}>
+              Nueva
             </Button>
           ) : null}
         </div>

@@ -36,110 +36,7 @@
   background: transparent;
 }
 
-/* —— Buscador cliente (variant crédito) —— */
-.credito-buscar-cliente-wrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
-  gap: 10px;
-  width: 100%;
-  min-width: 0;
-}
-
-.credito-buscar-cliente-wrap--full {
-  width: 100%;
-}
-
-.credito-buscar-cliente-input {
-  min-width: 0;
-  width: 100%;
-}
-
-.credito-buscar-cliente-input .ant-input-affix-wrapper {
-  border-radius: 10px;
-  border-color: var(--credix-brand-line);
-  background: var(--credix-surface);
-  box-shadow: var(--credix-shadow-sm);
-  min-height: 44px;
-  padding-inline: 12px;
-}
-
-.credito-buscar-cliente-input .ant-input-affix-wrapper:focus,
-.credito-buscar-cliente-input .ant-input-affix-wrapper-focused {
-  border-color: var(--credix-brand, #114885);
-  box-shadow: 0 0 0 3px rgb(17 72 133 / 12%);
-}
-
-.credito-buscar-cliente__icon {
-  color: var(--credix-ink-brand, var(--credix-brand, #114885));
-  font-size: 16px;
-}
-
-.credito-buscar-cliente__hits {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 11px;
-  background: var(--credix-brand, #114885);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.credito-buscar-cliente__submit.ant-btn-primary {
-  flex-shrink: 0;
-  align-self: stretch;
-  min-height: 44px;
-  padding-inline: 20px;
-  border-radius: 8px;
-  font-weight: 650;
-  background: var(--credito-brand);
-  border-color: var(--credito-brand);
-  box-shadow: none;
-}
-
-.credito-buscar-cliente__submit.ant-btn-primary:not(:disabled):hover {
-  background: var(--credito-brand-strong);
-  border-color: var(--credito-brand-strong);
-  box-shadow: none;
-}
-
-.credito-buscar-cliente__submit.ant-btn-primary:disabled {
-  opacity: 0.55;
-}
-
-.credito-buscar-cliente-dropdown .ant-select-item {
-  padding: 10px 12px !important;
-}
-
-.credito-buscar-cliente-option {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 12px;
-  min-width: 0;
-}
-
-.credito-buscar-cliente-option__name {
-  font-weight: 600;
-  color: var(--credix-text);
-  word-break: break-word;
-}
-
-.credito-buscar-cliente-option__code {
-  flex-shrink: 0;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--credix-chip-info-fg, var(--credix-ink-brand));
-  background: var(--credix-chip-info-bg, var(--credix-info-bg));
-  padding: 2px 8px;
-  border-radius: 4px;
-}
+/* Buscador: estilos canónicos en credix-cliente-search.css */
 
 /* —— Barra cliente + grilla —— */
 .credito-consulta-cliente {
@@ -151,56 +48,7 @@
   margin-bottom: 2px;
 }
 
-.credito-consulta-search-dock {
-  position: sticky;
-  top: 0;
-  z-index: 35;
-  width: 100%;
-  min-width: 0;
-  padding: 12px 14px;
-  background: var(--credix-surface);
-  border: 1px solid var(--credito-card-border);
-  border-radius: 10px;
-  box-shadow: var(--credito-card-shadow);
-}
-
-.credito-consulta-search-dock__search {
-  width: 100%;
-  min-width: 0;
-}
-
-.credito-consulta-search-dock__label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--credix-ink-brand, var(--credito-brand));
-}
-
-.credito-consulta-search-dock__reset {
-  margin-top: 4px;
-  padding-inline: 0;
-  height: auto;
-  font-weight: 650;
-}
-
-.credito-consulta-search-dock .credito-buscar-cliente-wrap {
-  width: 100%;
-}
-
-.credito-consulta-search-dock .ant-input-affix-wrapper-lg,
-.credito-consulta-search-dock .credito-buscar-cliente-input .ant-input-affix-wrapper {
-  min-height: 48px;
-  border-radius: 12px;
-}
-
-.credito-consulta-search-dock .credito-buscar-cliente__submit.ant-btn-primary {
-  min-height: 48px;
-  border-radius: 12px;
-  font-weight: 750;
-}
+/* Dock de búsqueda: ver .credix-search-dock (credix-cliente-search.css) */
 
 .credito-consulta-inicio {
   display: flex;
@@ -1528,7 +1376,7 @@
 }
 
 /* —— Simulador de crédito —— */
-.simulador-page .credito-buscar-cliente-wrap {
+.simulador-page .credix-cliente-search {
   width: min(520px, 100%);
   max-width: 100%;
 }
@@ -1586,7 +1434,7 @@
     gap: 14px;
   }
 
-  .simulador-page .credito-buscar-cliente-wrap {
+  .simulador-page .credix-cliente-search {
     width: 100%;
     grid-template-columns: minmax(0, 1fr) auto;
   }
@@ -1639,12 +1487,6 @@
     gap: 12px;
   }
 
-  .credito-consulta-search-dock {
-    top: 0;
-    border-radius: 10px;
-    padding: 10px 12px;
-  }
-
   .credito-persona-cabecera__profile-grid {
     grid-template-columns: 1fr;
   }
@@ -1666,18 +1508,9 @@
     width: 100%;
   }
 
-  .credito-buscar-cliente-wrap {
-    grid-template-columns: 1fr;
-  }
-
   .credito-consulta-credito-chip {
     flex: 1 1 calc(50% - 8px);
     min-width: 0;
-  }
-
-  .credito-buscar-cliente__submit.ant-btn-primary {
-    width: 100%;
-    justify-content: center;
   }
 
   .credito-consulta-cliente {
@@ -1764,10 +1597,6 @@
 }
 
 @media (max-width: 480px) {
-  .credito-buscar-cliente__submit-text {
-    display: inline;
-  }
-
   .credito-persona-cabecera__info-strip {
     grid-template-columns: 1fr;
   }

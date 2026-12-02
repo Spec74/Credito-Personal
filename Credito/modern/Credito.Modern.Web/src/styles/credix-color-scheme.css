@@ -567,14 +567,13 @@
   border-color: var(--credix-border);
 }
 
-:root[data-theme='dark'] .caja-diario-cobranzas-top .ant-input-affix-wrapper,
-:root[data-theme='dark'] .caja-diario-cobranzas-top .ant-input-affix-wrapper-lg,
+:root[data-theme='dark'] .caja-diario-cobranzas-top .credix-cliente-search__field .ant-input-affix-wrapper,
 :root[data-theme='dark'] .caja-diario-search-row .ant-input-affix-wrapper {
   background: var(--credix-surface-muted) !important;
   border-color: color-mix(in srgb, var(--credix-border) 50%, var(--credix-ink-brand)) !important;
 }
 
-:root[data-theme='dark'] .caja-diario-cobranzas-top .ant-input-affix-wrapper-focused,
+:root[data-theme='dark'] .caja-diario-cobranzas-top .credix-cliente-search__field .ant-input-affix-wrapper-focused,
 :root[data-theme='dark'] .caja-diario-search-row .ant-input-affix-wrapper-focused {
   border-color: var(--credix-brand-hover) !important;
   box-shadow: var(--credix-focus-ring);

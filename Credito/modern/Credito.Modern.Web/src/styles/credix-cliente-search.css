@@ -1,0 +1,166 @@
+/**
+ * Buscador de cliente Credix — comando compacto (crédito, caja, cobro).
+ * Reemplaza el “dock” legacy alto/sticky en PC.
+ */
+
+.credix-cliente-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.credix-cliente-search--full {
+  width: 100%;
+}
+
+.credix-cliente-search__field {
+  min-width: 0;
+  width: 100%;
+}
+
+.credix-cliente-search__field .ant-input-affix-wrapper {
+  min-height: 36px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  border-color: var(--credix-border);
+  background: var(--credix-surface);
+  box-shadow: none;
+}
+
+.credix-cliente-search__field .ant-input-affix-wrapper-lg {
+  min-height: 40px;
+}
+
+.credix-cliente-search__field .ant-input-affix-wrapper-focused,
+.credix-cliente-search__field .ant-input-affix-wrapper:focus {
+  border-color: var(--credix-brand, #114885);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--credix-brand, #114885) 18%, transparent);
+}
+
+.credix-cliente-search__icon {
+  color: var(--credix-ink-brand, var(--credix-brand, #114885));
+  font-size: 15px;
+}
+
+.credix-cliente-search__icon-muted {
+  color: var(--credix-text-muted);
+}
+
+.credix-cliente-search__submit.ant-btn-primary {
+  flex-shrink: 0;
+  align-self: stretch;
+  min-height: 36px;
+  padding-inline: 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  background: var(--credix-brand, #114885);
+  border-color: var(--credix-brand, #114885);
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+.credix-cliente-search__submit.ant-btn-primary:not(:disabled):hover {
+  background: var(--credix-brand-active, #0d3a6f);
+  border-color: var(--credix-brand-active, #0d3a6f);
+}
+
+.credix-cliente-search__submit.ant-btn-primary:disabled {
+  opacity: 0.55;
+}
+
+.credix-cliente-search-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.credix-cliente-search-option__name {
+  font-weight: 600;
+  color: var(--credix-text);
+  word-break: break-word;
+}
+
+.credix-cliente-search-option__code {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--credix-chip-info-fg, var(--credix-ink-brand));
+  background: var(--credix-chip-info-bg, var(--credix-info-bg));
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.credix-cliente-search-dropdown .ant-select-item {
+  padding: 8px 12px !important;
+}
+
+/* Dock / barra contenedora (crédito + caja) */
+.credix-search-dock {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  background: var(--credix-surface);
+  border: 1px solid var(--credix-border);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.credix-search-dock__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.credix-search-dock__row .credix-cliente-search {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.credix-search-dock__reset {
+  flex: 0 0 auto;
+  align-self: stretch;
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+@media (max-width: 991px) {
+  .credix-search-dock.is-sticky-mobile {
+    position: sticky;
+    top: 0;
+    z-index: 35;
+    box-shadow: 0 1px 0 var(--credix-border);
+  }
+
+  .credix-search-dock .credix-cliente-search__field .ant-input-affix-wrapper,
+  .credix-search-dock .credix-cliente-search__submit.ant-btn-primary,
+  .credix-search-dock__reset {
+    min-height: var(--credix-touch-min, 40px);
+  }
+}
+
+@media (max-width: 480px) {
+  .credix-cliente-search__submit-text {
+    /* Mantener texto corto; el botón sigue al lado del input. */
+  }
+}
+
+:root[data-theme='dark'] .credix-cliente-search__field .ant-input-affix-wrapper {
+  background: var(--credix-surface-muted);
+  border-color: var(--credix-border);
+}
+
+:root[data-theme='dark'] .credix-search-dock {
+  background: var(--credix-surface);
+  border-color: var(--credix-border);
+}

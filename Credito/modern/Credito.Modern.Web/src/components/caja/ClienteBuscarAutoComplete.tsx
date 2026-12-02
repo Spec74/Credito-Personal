@@ -11,6 +11,7 @@ import {
   pickBestClienteMatch,
   type ClienteHit,
 } from './clienteBuscarResolve'
+import '../../styles/credix-cliente-search.css'
 
 export type ClienteBuscarOption = {
   personaId: number
@@ -36,6 +37,8 @@ type Props = {
   showSearchButton?: boolean
   searchButtonLabel?: string
   ariaLabelledBy?: string
+  /** Tamaño Ant del input/botón. Por defecto `middle` (menos ruido en PC). */
+  controlSize?: 'middle' | 'large'
   /** `credito`: buscador destacado en consulta de crédito (botón siempre visible). */
   variant?: ClienteBuscarVariant
   /**
@@ -59,10 +62,10 @@ function optionLabel(h: ClienteHit, variant: ClienteBuscarVariant): ReactNode {
   const code = codigoEnLabel(h.label)
   const name = h.label.replace(/\s*\[[^\]]+\]\s*$/, '').trim()
   return (
-    <div className="credito-buscar-cliente-option">
-      <span className="credito-buscar-cliente-option__name">{name}</span>
+    <div className="credix-cliente-search-option">
+      <span className="credix-cliente-search-option__name">{name}</span>
       {code ? (
-        <span className="credito-buscar-cliente-option__code">{code}</span>
+        <span className="credix-cliente-search-option__code">{code}</span>
       ) : null}
     </div>
   )
@@ -97,6 +100,7 @@ export function ClienteBuscarAutoComplete({
   showSearchButton = false,
   searchButtonLabel = 'Buscar',
   ariaLabelledBy,
+  controlSize = 'middle',
   variant = 'default',
   autoSelectSingle = false,
   onMiss,
@@ -323,15 +327,15 @@ export function ClienteBuscarAutoComplete({
   const input = (
     <Input
       ref={inputRef}
-      size="large"
+      size={controlSize}
       allowClear
       autoFocus={autoFocus}
-      prefix={<SearchOutlined className="caja-cliente-buscar__icon" />}
+      prefix={<SearchOutlined className="credix-cliente-search__icon" />}
       suffix={
         busy ? (
-          <LoadingOutlined className="caja-cliente-buscar__icon-muted" spin />
+          <LoadingOutlined className="credix-cliente-search__icon-muted" spin />
         ) : value.trim().length > 0 ? (
-          <UserOutlined className="caja-cliente-buscar__icon-muted" />
+          <UserOutlined className="credix-cliente-search__icon-muted" />
         ) : null
       }
       placeholder={placeholder}
@@ -352,14 +356,11 @@ export function ClienteBuscarAutoComplete({
     />
   )
 
-  const autoClass =
-    variant === 'credito' ? 'credito-buscar-cliente-input' : 'caja-cliente-buscar'
-
   const autoComplete = (
     <AutoComplete
-      className={autoClass}
+      className="credix-cliente-search__field"
       popupClassName={
-        variant === 'credito' ? 'credito-buscar-cliente-dropdown' : undefined
+        variant === 'credito' ? 'credix-cliente-search-dropdown' : undefined
       }
       style={{ minWidth: showSearchButton ? undefined : minWidth, width: '100%' }}
       options={options}
@@ -410,10 +411,8 @@ export function ClienteBuscarAutoComplete({
   }
 
   const wrapClass = [
-    variant === 'credito'
-      ? 'credito-buscar-cliente-wrap'
-      : 'caja-cliente-buscar-wrap',
-    fullWidth ? 'caja-cliente-buscar-wrap--full credito-buscar-cliente-wrap--full' : '',
+    'credix-cliente-search',
+    fullWidth ? 'credix-cliente-search--full' : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -426,26 +425,14 @@ export function ClienteBuscarAutoComplete({
       {autoComplete}
       <Button
         type="primary"
-        size="large"
-        className={
-          variant === 'credito'
-            ? 'credito-buscar-cliente__submit'
-            : 'caja-cliente-buscar__submit'
-        }
+        size={controlSize}
+        className="credix-cliente-search__submit"
         icon={<SearchOutlined />}
         loading={resolving}
         disabled={value.trim().length < minChars}
         onClick={() => void resolveCliente()}
       >
-        <span
-          className={
-            variant === 'credito'
-              ? 'credito-buscar-cliente__submit-text'
-              : 'caja-cliente-buscar__submit-text'
-          }
-        >
-          {searchButtonLabel}
-        </span>
+        <span className="credix-cliente-search__submit-text">{searchButtonLabel}</span>
       </Button>
     </div>
   )

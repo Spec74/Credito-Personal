@@ -133,9 +133,8 @@ export function DesembolsosTab({
 
   return (
     <div className="caja-diario-desembolsos">
-      <div className="caja-diario-cobranzas-top">
-        <div className="caja-diario-cobranzas-top__search">
-          <span className="caja-diario-cobranzas-top__label">Buscar cliente</span>
+      <div className="credix-search-dock is-sticky-mobile caja-diario-cobranzas-top">
+        <div className="credix-search-dock__row">
           <ClienteBuscarAutoComplete
             value={clienteLabel}
             onChange={setClienteLabel}
@@ -146,7 +145,7 @@ export function DesembolsosTab({
             fullWidth
             showSearchButton
             searchButtonLabel="Cargar"
-            placeholder="Buscar cliente por DNI y nombres"
+            placeholder="Buscar DNI, nombre o código"
           />
         </div>
         <div className="caja-diario-actions-row">

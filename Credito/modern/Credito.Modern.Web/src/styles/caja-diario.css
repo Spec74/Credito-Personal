@@ -206,21 +206,11 @@
   }
 }
 
+/* Toolbar cobranzas: base en .credix-search-dock; aquí solo el stack de acciones. */
 .caja-diario-cobranzas-top {
-  /* Solo sticky en móvil; en PC el sticky + dock fijo tapaba la grilla. */
-  position: relative;
-  top: 0;
-  z-index: 35;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  min-width: 0;
-  padding: 12px 14px;
-  background: var(--credix-surface);
-  border: 1px solid var(--credix-border, #e5e7eb);
-  border-radius: var(--credix-radius, 12px);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  gap: 8px;
 }
 
 .caja-diario-cobranzas-top__search,
@@ -230,34 +220,7 @@
 }
 
 .caja-diario-cobranzas-top__label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 12px;
-  font-weight: 650;
-  color: var(--credix-text-muted, #64748b);
-}
-
-.caja-diario-cobranzas-top__reset {
-  padding-inline: 0;
-  height: auto;
-  font-weight: 650;
-}
-
-.caja-diario-cobranzas-top .credito-buscar-cliente-wrap,
-.caja-diario-cobranzas-top .caja-cliente-buscar-wrap {
-  width: 100%;
-}
-
-.caja-diario-cobranzas-top .ant-input-affix-wrapper-lg {
-  min-height: 48px;
-  border-radius: 12px;
-}
-
-.caja-diario-cobranzas-top .caja-cliente-buscar__submit.ant-btn-primary,
-.caja-diario-cobranzas-top .credito-buscar-cliente__submit.ant-btn-primary {
-  min-height: 48px;
-  border-radius: 12px;
-  font-weight: 750;
+  display: none;
 }
 
 .caja-diario-actions-row {
@@ -622,95 +585,7 @@
   max-width: 100%;
 }
 
-/* —— Toolbar cobranzas (alias; reglas en bloque superior) —— */
-
-.caja-cliente-buscar-wrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
-  gap: 8px;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.caja-cliente-buscar-wrap--full {
-  width: 100%;
-}
-
-.caja-cliente-buscar-wrap .caja-cliente-buscar {
-  min-width: 0;
-  width: 100%;
-}
-
-.caja-cliente-buscar__submit.ant-btn-primary {
-  flex-shrink: 0;
-  height: auto;
-  align-self: stretch;
-  background: var(--caja-brand);
-  border-color: var(--caja-brand);
-  font-weight: 600;
-  padding-inline: 16px;
-  white-space: nowrap;
-}
-
-@media (max-width: 480px) {
-  .caja-cliente-buscar__submit-text {
-    display: none;
-  }
-
-  .caja-cliente-buscar__submit.ant-btn-primary {
-    padding-inline: 12px;
-  }
-}
-
-.caja-cliente-buscar-wrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
-  gap: 8px;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.caja-cliente-buscar-wrap--full {
-  width: 100%;
-}
-
-.caja-cliente-buscar-wrap .caja-cliente-buscar {
-  min-width: 0;
-  width: 100%;
-}
-
-.caja-cliente-buscar__submit.ant-btn-primary {
-  flex-shrink: 0;
-  height: auto;
-  align-self: stretch;
-  background: var(--caja-brand);
-  border-color: var(--caja-brand);
-  font-weight: 600;
-  padding-inline: 16px;
-  white-space: nowrap;
-}
-
-@media (max-width: 480px) {
-  .caja-cliente-buscar__submit-text {
-    display: none;
-  }
-
-  .caja-cliente-buscar__submit.ant-btn-primary {
-    padding-inline: 12px;
-  }
-}
-
-.caja-cliente-buscar__icon {
-  color: var(--caja-brand);
-}
-
-.caja-cliente-buscar__icon-muted {
-  color: var(--credix-text-muted);
-}
+/* Buscador de cliente: credix-cliente-search.css */
 
 /* —— Chips crédito —— */
 .caja-diario-creditos-chips {
@@ -1986,22 +1861,10 @@
 }
 
 @media (max-width: 640px) {
-  .caja-diario-cobranzas-top {
-    position: sticky;
-    top: 0;
-    z-index: 35;
-    background: var(--credix-bg);
-    padding-bottom: 6px;
-  }
-
-  /* Con cliente cargado: búsqueda compacta (sigue visible, sin segundo sheet). */
+  /* Sticky lo aporta .credix-search-dock.is-sticky-mobile */
   .caja-diario-cobranzas-top--compact {
     gap: 6px;
-    padding: 6px 0 4px;
-  }
-
-  .caja-diario-cobranzas-top--compact .caja-diario-cobranzas-top__label {
-    display: none;
+    padding: 6px 8px;
   }
 
   .caja-diario-cobranzas-top--compact .caja-diario-actions-row {

@@ -785,6 +785,8 @@ export function CobranzasTab({
       />
       <div
         className={[
+          'credix-search-dock',
+          'is-sticky-mobile',
           'caja-diario-cobranzas-top',
           isMobile && (personaId > 0 || creditoId)
             ? 'caja-diario-cobranzas-top--compact'
@@ -793,10 +795,7 @@ export function CobranzasTab({
           .filter(Boolean)
           .join(' ')}
       >
-        <div className="caja-diario-cobranzas-top__search">
-          <span className="caja-diario-cobranzas-top__label" id="caja-buscar-cliente-label">
-            Buscar cliente
-          </span>
+        <div className="credix-search-dock__row">
           <ClienteBuscarAutoComplete
             value={clienteLabel}
             onChange={setClienteLabel}
@@ -807,8 +806,7 @@ export function CobranzasTab({
             fullWidth
             showSearchButton
             searchButtonLabel={isMobile ? 'Ir' : 'Cargar'}
-            ariaLabelledBy="caja-buscar-cliente-label"
-            placeholder="DNI, nombre, código o nro. de crédito"
+            placeholder="Buscar DNI, nombre, código o crédito"
             minChars={2}
             debounceMs={220}
             autoSelectSingle
@@ -816,8 +814,8 @@ export function CobranzasTab({
           />
           {personaId > 0 || creditoId ? (
             <Button
-              type="link"
-              className="caja-diario-cobranzas-top__reset"
+              type="default"
+              className="credix-search-dock__reset"
               onClick={() => {
                 setClienteLabel('')
                 setPersonaId(0)
@@ -832,7 +830,7 @@ export function CobranzasTab({
                 setPagoDockExpanded(true)
               }}
             >
-              Nuevo cobro
+              Nuevo
             </Button>
           ) : null}
         </div>

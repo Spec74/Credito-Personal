@@ -101,7 +101,7 @@
   white-space: nowrap;
 }
 
-.prendario-nuevo-page .credito-buscar-cliente-input {
+.prendario-nuevo-page .credix-cliente-search__field {
   width: 100%;
   max-width: 420px;
 }
@@ -188,13 +188,13 @@
 }
 
 @media (min-width: 880px) {
-  .prendario-nuevo-page .credito-buscar-cliente-input {
+  .prendario-nuevo-page .credix-cliente-search__field {
     max-width: 480px;
   }
 }
 
 @media (max-width: 640px) {
-  .prendario-nuevo-page .credito-buscar-cliente-input {
+  .prendario-nuevo-page .credix-cliente-search__field {
     max-width: 100%;
   }
 
