@@ -43,7 +43,7 @@ html:has(.login-page) body,
   --color-btn-fg: #ffffff;
   --radius-control: 10px;
   --radius-menu: 12px;
-  --control-height: 58px;
+  --control-height: 56px;
   --transition-fast: 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 
   position: relative;
@@ -370,28 +370,31 @@ html[data-theme='light'] .circle-main,
 
 /* --- CONTROLES --- */
 /*
- * Padding en icono/input/botón (no en el grupo): el autofill pinta solo el
- * <input>; si el grupo tiene padding derecho queda una “partición” vacía.
+ * Marco/fondo en el contenedor (borde fuera del input). El <input> va
+ * transparente; el autofill se fuerza al mismo color para no “borrar”
+ * el formato hasta el primer clic.
  */
 .input-group {
-  display: flex;
-  align-items: center;
-  background-color: var(--color-input-bg);
-  border-radius: var(--radius-control);
-  height: clamp(46px, 6.8vh, var(--control-height));
-  padding: 0;
+  position: relative;
+  display: block;
+  height: clamp(52px, 7.2vh, var(--control-height));
   margin-bottom: clamp(0.85rem, 1.9vh, 1.4rem);
-  transition: box-shadow 0.2s ease;
+  border-radius: var(--radius-control);
+  background-color: var(--color-input-bg);
+  border: 1px solid color-mix(in srgb, var(--color-text-muted) 28%, transparent);
+  box-shadow: none;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
   overflow: hidden;
-  isolation: isolate;
 }
 
 .input-group:focus-within {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-petrol) 32%, transparent);
+  border-color: color-mix(in srgb, var(--color-petrol) 55%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-petrol) 28%, transparent);
 }
 
 .input-group.has-error {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-error) 55%, transparent);
+  border-color: color-mix(in srgb, var(--color-error) 65%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-error) 40%, transparent);
 }
 
 .field-error {
@@ -406,52 +409,96 @@ html[data-theme='light'] .circle-main,
   color: var(--color-text-muted);
   display: flex;
   align-items: center;
-  margin-left: 1.15rem;
-  margin-right: 0.85rem;
+  justify-content: center;
   flex-shrink: 0;
 }
 
+.input-group .input-icon {
+  position: absolute;
+  top: 50%;
+  left: 1.15rem;
+  z-index: 2;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
 .input-group input {
-  flex: 1;
-  min-width: 0;
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
   height: 100%;
+  box-sizing: border-box;
+  margin: 0;
   border: none;
-  background: transparent;
   outline: none;
+  background: transparent !important;
   box-shadow: none;
   font-size: 1rem;
+  line-height: 1.45;
   color: var(--color-text-primary);
   font-family: inherit;
-  /* Evita que el paint de autofill corte el radio del contenedor. */
-  border-radius: 0;
-  /* Usuario sin sufijo: el input llega al borde derecho del grupo. */
-  padding: 0 1.15rem 0 0;
+  border-radius: inherit;
+  /* Icono 1.15+1.35 + gap 0.9 ≈ 3.4rem; derecha con aire al marco. */
+  padding: 0 1.25rem 0 3.45rem;
 }
 
 .input-group:has(.show-btn) input {
-  padding-right: 0.25rem;
+  padding-right: 3.35rem;
 }
 
 .input-group input::placeholder {
   color: var(--color-text-muted);
   font-size: 0.92rem;
+  opacity: 1;
+}
+
+/* Dispara paint al aplicar autofill (Chrome lo aplica async al cargar). */
+@keyframes credix-login-autofill {
+  from {
+    opacity: 0.99;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /*
- * Autofill de Chrome/Edge pinta solo el <input> (azul/amarillo) y deja
- * franjas del contenedor → “particiones” verticales. Forzar mismo fondo.
+ * Autofill: texto del tema + fondo transparente para que se vea la placa.
+ * Incluye :autofill (estándar) y estados hover/focus/active.
  */
 .login-page .input-group input:-webkit-autofill,
 .login-page .input-group input:-webkit-autofill:hover,
 .login-page .input-group input:-webkit-autofill:focus,
-.login-page .input-group input:-webkit-autofill:active {
+.login-page .input-group input:-webkit-autofill:active,
+.login-page .input-group input:autofill,
+.login-page .input-group input:autofill:hover,
+.login-page .input-group input:autofill:focus,
+.login-page .input-group input:autofill:active,
+.login-page .input-group input.is-autofilled {
   -webkit-text-fill-color: var(--color-text-primary) !important;
-  caret-color: var(--color-text-primary);
+  color: var(--color-text-primary) !important;
+  caret-color: var(--color-text-primary) !important;
   border: none !important;
-  border-radius: 0 !important;
-  transition: background-color 99999s ease-out;
+  border-radius: inherit !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  /* Misma placa: evita amarillo/negro de Chrome sobre el control. */
+  -webkit-box-shadow: 0 0 0 1000px var(--color-input-bg) inset !important;
   box-shadow: 0 0 0 1000px var(--color-input-bg) inset !important;
-  background-color: var(--color-input-bg) !important;
+  transition: background-color 99999s ease-out, box-shadow 99999s ease-out;
+  animation: credix-login-autofill 0.001s forwards;
+  /* Padding fijo: Chrome a veces “olvida” el padding hasta el focus. */
+  padding: 0 1.25rem 0 3.45rem !important;
+}
+
+.login-page .input-group:has(.show-btn) input:-webkit-autofill,
+.login-page .input-group:has(.show-btn) input:autofill,
+.login-page .input-group:has(.show-btn) input.is-autofilled {
+  padding-right: 3.35rem !important;
 }
 
 /* Un solo ojito: ocultar reveal/clear nativos — queda el .show-btn. */
@@ -482,20 +529,30 @@ html[data-theme='light'] .circle-main,
 }
 
 .custom-select-trigger {
+  --login-control-pad-x: 1.2rem;
+  --login-control-icon: 1.35rem;
+  --login-control-gap: 0.85rem;
+
   width: 100%;
-  height: clamp(46px, 6.8vh, var(--control-height));
+  height: clamp(52px, 7.2vh, var(--control-height));
   display: flex;
   align-items: center;
+  gap: var(--login-control-gap);
   background-color: var(--color-input-bg);
-  border: 1.5px solid transparent;
+  border: 1px solid color-mix(in srgb, var(--color-text-muted) 22%, transparent);
   border-radius: var(--radius-control);
-  padding: 0 1.15rem 0 1.25rem;
+  padding: 0 var(--login-control-pad-x);
   cursor: pointer;
   text-align: left;
   transition: all 0.2s ease;
   touch-action: manipulation;
   font-family: inherit;
   color: inherit;
+}
+
+.custom-select-trigger .input-icon {
+  margin-left: 0;
+  pointer-events: none;
 }
 
 .custom-select-trigger:disabled {
@@ -614,6 +671,11 @@ html[data-theme='light'] .circle-main,
 }
 
 .show-btn {
+  position: absolute;
+  top: 50%;
+  right: 0.45rem;
+  z-index: 2;
+  transform: translateY(-50%);
   background: transparent;
   border: none;
   color: var(--color-petrol);
@@ -625,7 +687,7 @@ html[data-theme='light'] .circle-main,
   height: 44px;
   cursor: pointer;
   padding: 0;
-  margin: 0 0.35rem 0 0;
+  margin: 0;
   border-radius: 8px;
   touch-action: manipulation;
   transition: opacity 0.2s ease, background-color 0.2s ease;
@@ -911,7 +973,7 @@ html[data-theme='light'] .circle-main,
   .input-group,
   .custom-select-trigger,
   .btn-primary {
-    height: 42px;
+    height: 48px;
   }
   .input-group,
   .custom-select-wrapper {

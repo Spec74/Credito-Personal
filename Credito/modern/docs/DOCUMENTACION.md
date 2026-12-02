@@ -1,7 +1,7 @@
 # Documentación de Credito.Modern
 
-**Estado del paquete documental as-built:** **100% escrito y navegable** (2026-11-26) · rama `Eber-migracion`.  
-Índice + mapa + arquitectura + guía de código + SSD 00–19 + migraciones de dominio + API overview + inventario de rutas + piloto Azure básico.
+**Estado del paquete documental as-built:** **100% escrito y navegable** (2026-12-02) · rama `Eber-migracion`.  
+Índice + mapa + arquitectura + guía de código + SSD 00–20 + migraciones de dominio + API overview + inventario de rutas + piloto Azure básico.
 
 **Gobierno multi-sucursal:** capacidad × alcance × menú — `ENCARGADO` = encargado de sede; `ADMINISTRADOR` + Central = administrador de red (R/W red, cierre/morosos por rol); `CAJA` = cajero; `APROBADOR` unificado. Sin `ADMIN_RED`/`ADMIN_SEDE`. Menú = `RolMenu` (Admin → Roles + plantillas). SQL: `2026-11-26-roles-aprobador-gerente-sede.sql`, `2026-11-28-rolmenu-encargado-gerente-sede.sql`. Ver [MANUAL-USUARIO-POR-ROL.md](MANUAL-USUARIO-POR-ROL.md), [SSD-08](ssd/SSD-08-admin.md).
 
@@ -32,7 +32,7 @@ Este es el **índice único** para informática, negocio y auditoría.
 | Inventario largo de endpoints | [API-ENDPOINTS-INVENTARIO.md](API-ENDPOINTS-INVENTARIO.md) |
 | Presentación gerencia (slides) | [PRESENTACION_ARQUITECTURA.html](PRESENTACION_ARQUITECTURA.html) |
 | Plan multisucursal + prendario (sede + analista) | [migration/PLAN-MULTISUCURSAL-PRENDARIO.md](migration/PLAN-MULTISUCURSAL-PRENDARIO.md) |
-| Siguiente nivel UI / ventaja competitiva (Spec Kit) | [ssd/SSD-13-experiencia-operativa.md](ssd/SSD-13-experiencia-operativa.md) · [speckit/001](speckit/001-experiencia-operativa/spec.md) · [contrato C](speckit/001-experiencia-operativa/contrato-datos-c.md) · [PLA/UIF](speckit/001-experiencia-operativa/contrato-pla-uif.md) · [avisos/agenda](speckit/002-comunicados-agenda/spec.md) · [móvil](speckit/003-movil-shell/spec.md) · [SSD-15](ssd/SSD-15-movil-shell.md) · [alcance red](speckit/004-alcance-red/spec.md) · [Facturador Smart](speckit/005-facturador-smart/spec.md) · [SSD-16](ssd/SSD-16-facturador-smart.md) · [estructura](speckit/006-estructura-contemporanea/spec.md) · [SSD-17](ssd/SSD-17-estructura-contemporanea.md) · [color](ssd/SSD-19-color-scheme.md) |
+| Siguiente nivel UI / ventaja competitiva (Spec Kit) | [ssd/SSD-13-experiencia-operativa.md](ssd/SSD-13-experiencia-operativa.md) · [speckit/001](speckit/001-experiencia-operativa/spec.md) · [contrato C](speckit/001-experiencia-operativa/contrato-datos-c.md) · [PLA/UIF](speckit/001-experiencia-operativa/contrato-pla-uif.md) · [avisos/agenda](speckit/002-comunicados-agenda/spec.md) · [móvil](speckit/003-movil-shell/spec.md) · [SSD-15](ssd/SSD-15-movil-shell.md) · [alcance red](speckit/004-alcance-red/spec.md) · [Facturador Smart](speckit/005-facturador-smart/spec.md) · [SSD-16](ssd/SSD-16-facturador-smart.md) · [estructura](speckit/006-estructura-contemporanea/spec.md) · [SSD-17](ssd/SSD-17-estructura-contemporanea.md) · [color](ssd/SSD-19-color-scheme.md) · [onboarding](ssd/SSD-20-contextual-onboarding.md) |
 | Tesis BI — preguntas al gerente | [tesis/preguntas-gerente-bi-2026.md](tesis/preguntas-gerente-bi-2026.md) |
 | Glosario | [GLOSARIO.md](GLOSARIO.md) |
 | Ambientes | [AMBIENTES.md](AMBIENTES.md) |
@@ -52,7 +52,7 @@ Este es el **índice único** para informática, negocio y auditoría.
 
 ---
 
-## 2. Paquete SSD (as-built 00–12 + cambios 13–18)
+## 2. Paquete SSD (as-built 00–12 + cambios 13–20)
 
 | Id | Módulo | Spec |
 |----|--------|------|
@@ -75,7 +75,8 @@ Este es el **índice único** para informática, negocio y auditoría.
 | SSD-16 | Lecciones Facturador Smart (sin clonar ERP) | [SSD-16-facturador-smart.md](ssd/SSD-16-facturador-smart.md) · [005](speckit/005-facturador-smart/spec.md) · [auditoría](speckit/005-facturador-smart/audit-modulos.md) |
 | SSD-17 | Estructura contemporánea (documento + chrome) | [SSD-17-estructura-contemporanea.md](ssd/SSD-17-estructura-contemporanea.md) · [006](speckit/006-estructura-contemporanea/spec.md) |
 | SSD-18 | Flujos de cada módulo + alcance red | [SSD-18-flujos-modulos.md](ssd/SSD-18-flujos-modulos.md) |
-| SSD-19 | Esquema de color (claro / oscuro, WCAG 2.2 AA) | [SSD-19-color-scheme.md](ssd/SSD-19-color-scheme.md) |
+| SSD-19 | Esquema de color (claro / oscuro, WCAG 2.2 AA) + Apariencia | [SSD-19-color-scheme.md](ssd/SSD-19-color-scheme.md) |
+| SSD-20 | Copy claro + onboarding contextual (15 tips) | [SSD-20-contextual-onboarding.md](ssd/SSD-20-contextual-onboarding.md) |
 
 Plantilla: [ssd/SPEC-TEMPLATE.md](ssd/SPEC-TEMPLATE.md).
 
@@ -95,7 +96,8 @@ Plantilla: [ssd/SPEC-TEMPLATE.md](ssd/SPEC-TEMPLATE.md).
 | **Tickets / comprobantes térmicos** | [tickets_comprobantes.md](tickets_comprobantes.md) (caja · bóveda · caja chica) |
 | UI Credix / módulos | [ui_modernizacion_modulos.md](ui_modernizacion_modulos.md) |
 | Responsive | [responsive-audit.md](responsive-audit.md) · [SSD-15](ssd/SSD-15-movil-shell.md) |
-| Color claro / oscuro | [SSD-19-color-scheme.md](ssd/SSD-19-color-scheme.md) |
+| Color claro / oscuro + Apariencia | [SSD-19-color-scheme.md](ssd/SSD-19-color-scheme.md) |
+| Onboarding contextual / Aprender CrediX | [SSD-20-contextual-onboarding.md](ssd/SSD-20-contextual-onboarding.md) |
 | Admin / maestros / ventas / almacén | SSD-08…11 (canónicos) + `ui_modernizacion_modulos.md` |
 
 ---

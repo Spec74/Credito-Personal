@@ -20,7 +20,7 @@ Auditoría de la SPA **Credito.Modern.Web** (mayo 2026): paridad funcional con M
 | Módulo | Rutas hub | Pantallas | Doc migración |
 |--------|-----------|-----------|---------------|
 | **Inicio** | `/inicio` | Tablero analista / gerencial (oficina JWT); mapa `?vista=modulos` | — |
-| **Crédito** | `/credito` | Consulta, simulador, aprobar, tareas, parámetros | `credito_migracion.md` |
+| **Crédito** | `/credito` | Consulta (dock + Plan/Gestión/Movimientos), nueva solicitud, simulador, aprobar, tareas, parámetros | `credito_migracion.md` · [SSD-02](ssd/SSD-02-credito.md) · [SSD-20](ssd/SSD-20-contextual-onboarding.md) |
 | **Clientes** | `/clientes` | Listado + mantener (geocode, validaciones) | `clientes_migracion.md` |
 | **Caja** | `/caja` | Diario, chica, saldos, asignar, verificar, maestro | `caja_*_migracion.md` |
 | **Tesorería** | `/tesoreria` | Bóveda, movimiento bóveda | `boveda_migracion.md` |
@@ -40,11 +40,15 @@ Auditoría de la SPA **Credito.Modern.Web** (mayo 2026): paridad funcional con M
 5. **Caja chica** — rendiciones inline vs modales legacy (funcionalmente completo).
 6. **Menú sin URL SPA** — **Hecho.** El menú vivo de CREDITO (oficina 1) resuelve a pantalla dedicada, incluido `Dashboard/Admin` → `/inicio`. Los padres (`CREDITO`, `SEGURIDAD`, …) no se mapean a hubs: `usp_MenuLst` los une y eso ampliaría permisos. El placeholder queda para ítems realmente desconocidos y ahora reintenta con `legacyUrl`.
 
-## Mejoras aplicadas (mayo 2026)
+## Mejoras aplicadas (mayo 2026 + oleada 2026-12)
 
 - `main.tsx`: eliminación de imports CSS duplicados; carga de `credix-responsive-global.css` y `cliente-form.css`.
 - `branding.ts`: colores alineados a `#114885` / Ant Design.
 - Consulta crédito: métricas de vencimiento diferidas tras cargar plan (`planQuery.isSuccess`).
+- **2026-12-02 — consulta:** toolbar/resumen/pestañas sin legacy; plan con acento lateral; gestión con ficha colapsada ([SSD-02](ssd/SSD-02-credito.md)).
+- **2026-12-02 — onboarding:** 15 tips contextuales, checklist `?` / Apariencia ([SSD-20](ssd/SSD-20-contextual-onboarding.md)).
+- **2026-12-02 — login:** autofill sin flash sin marco; padding de campos ([SSD-01](ssd/SSD-01-auth-inicio.md), [SSD-19](ssd/SSD-19-color-scheme.md)).
+- **2026-12-02 — Apariencia:** tema, densidad, ancho, startup + panel Aprender CrediX ([SSD-19](ssd/SSD-19-color-scheme.md)).
 - Placeholder de menú: tarjetas Credix con sugerencias por módulo (`moduleHubSuggestions.ts`).
 - Reportes de venta: ruta `/reportes/venta` para cubrir `Reporte/Venta` sin caer al hub genérico.
 - Comisiones: pantalla de paridad (el MVC no tenía cálculo).

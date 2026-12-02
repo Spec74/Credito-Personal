@@ -26,6 +26,7 @@ Entrar al sistema, obtener menú por oficina/usuario y aterrizar en el tablero o
 - Huella del equipo (WebAuthn): primer ingreso con clave ofrece activarla; el siguiente es un toque. No guarda la huella: solo la llave pública
 - Validación FE de acceso (`loginFormValidation`: open-redirect, límites, oficina del catálogo) + cooldown local ante fallos / HTTP 429
 - Esquema de color (toggle en login y cabecera, SSD-19; tokens propios en `credix-login.css`)
+- Campos de login con marco estable ante autofill Chrome (sin “sin formato” hasta el primer clic; SSD-19)
 - Resolución de menú → `MenuItemDto.ruta` en API (`MenuSpaPathResolver`); FE navega y ACL solo por `ruta` (sin mapa MVC en cliente)
 - Tableros analista y admin (oficina JWT; Central: Tablero Red + `?sedeId=` en `/dashboard/admin/*`)
 - Ranking/podio analista (`usp_DashboardRanking` / `usp_DashboardTopAnterior`) y meta mes (cierre gerencial)
@@ -115,6 +116,7 @@ La verificación de clave es en C# (`UsuarioPasswordHasher` / `UsuarioPasswordHa
 
 ## 8. Desviaciones
 
+- **2026-12-02 — Login autofill / padding:** marco y fondo en el contenedor; input transparente; `:-webkit-autofill` / `:autofill` + animación `credix-login-autofill` y clase `is-autofilled`; padding fijo para que el texto no choque con icono ni borde ([BITACORA](../migration/BITACORA-DESVIACIONES.md), [SSD-19](SSD-19-color-scheme.md)).
 - **2026-12-02 — Huella WebAuthn y color del login:** ingreso con la huella del equipo; botón claro `#0f4c68`, oscuro `#1f7a9c`; esferas oscuras sin celeste lavado ([BITACORA](../migration/BITACORA-DESVIACIONES.md)).
 - **2026-11-28 — Login Gemini + endurecimiento + logo:** UI dos columnas: «BIENVENIDO A» → logo → frase corta (móvil igual encima del form); validación/cooldown FE; PNG `credix.png` 440×174 ([BITACORA](../migration/BITACORA-DESVIACIONES.md)).
 - **2026-11-18 — Tablero Red + ranking/meta:** consolidado Central, `usp_DashboardRanking` / TopAnterior y meta mes ([BITACORA](../migration/BITACORA-DESVIACIONES.md), [dashboard_migracion.md](../dashboard_migracion.md)).

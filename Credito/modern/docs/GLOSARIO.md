@@ -24,6 +24,9 @@ Términos usados en SSD, arquitectura y runbooks. Índice: [DOCUMENTACION.md](DO
 | **MigracionClavePerezosa** | Al login exitoso en claro, reescribe hash `$pbk2$` (Staging/piloto) |
 | **Credix / CrediConfiable** | Marca UI y PDFs tabulares modernos (no ReportViewer) |
 | **`data-theme`** | `light` / `dark` en `html`. Tokens `--credix-*`. No es `filter: invert` (SSD-19) |
+| **Apariencia** | Preferencias FE: tema, menú, densidad, startup, ancho de contenido (`credix-appearance` + `/configuracion/apariencia`) |
+| **Onboarding contextual / pull revelation** | Tip al llegar al módulo (SSD-20); no tour modal al login. Progreso en `credix-guide-progress` |
+| **`data-guide`** | Ancla DOM para el Tour de Aprender CrediX |
 | **WCAG 2.2 AA** | Contraste texto 4.5:1, UI 3:1, foco visible, target ≥24 px |
 | **RDLC** | Informes ReportViewer del MVC; puente opcional vía `VITE_LEGACY_ORIGIN` |
 | **ProblemDetails** | Respuesta de error RFC 7807 (`title`, `detail`, status) |

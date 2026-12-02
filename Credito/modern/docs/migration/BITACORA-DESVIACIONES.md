@@ -4,6 +4,14 @@ Registro de cada punto donde el sistema moderno se aparta del comportamiento del
 con el motivo. Existe para que cualquier diferencia de resultado frente al sistema viejo tenga
 una respuesta documentada en lugar de una discusión.
 
+### 2026-12-02 — Onboarding contextual, consulta crédito y login autofill
+
+**Qué hay:** guía SSD-20 con **15 tips** en 5 grupos (navegación, crédito, caja, clientes, informes); un tip por visita; checklist en `?` y Apariencia. Consulta `/credito/consulta` sin capas legacy (toolbar plana, resumen liviano, plan con acento lateral, ficha cliente colapsada). Buscador dock Credix (sticky solo móvil). Login: marco estable con autofill Chrome (sin “sin formato” hasta el clic; padding icono↔texto).
+
+**Qué no hay:** tour modal al login; tips por rol filtrados en servidor (el catálogo es FE; anclas ausentes = no se muestra).
+
+**Por qué:** el cimiento de 7 tips era superficial; la consulta seguía ruidosa; Chrome pisaba el estilo de usuario/clave al recargar.
+
 ### 2026-12-02 — Cierre gerencial: vacío controlado y layout Credix
 
 **Qué hay:** periodo pasado sin cierre CER deja de tumbar la pantalla con

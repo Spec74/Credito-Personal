@@ -59,7 +59,7 @@ Sin API. El FOUC se evita con script en `index.html` que pone `data-theme` antes
 | Tokens oscuros | `:root[data-theme='dark']` |
 | Ant | `credixDarkTheme` (`colorPrimary` `#2e69ae`, enlaces `#8cb6e8`) |
 | Toggle | `CredixColorSchemeToggle` (cabecera + login) |
-| Login | `LoginPage` + `credix-login.css`: botón claro `#0f4c68`, botón oscuro `#1f7a9c`, superficie oscura `#141b22`. Esferas oscuras en petróleo saturado (`#1a6f96` → `#0a2238`), sin stop `#8cb6e8` |
+| Login | `LoginPage` + `credix-login.css`: botón claro `#0f4c68`, botón oscuro `#1f7a9c`, superficie oscura `#141b22`. Esferas oscuras en petróleo saturado (`#1a6f96` → `#0a2238`), sin stop `#8cb6e8`. Campos: fondo/borde en `.input-group`; autofill forzado al token `--color-input-bg` (sin “sin formato” al recargar) |
 
 ## 6. Seguridad
 
@@ -68,7 +68,7 @@ Sin cambio de JWT. `color-scheme` solo informa al UA (scrollbars, inputs nativos
 ## 7. Criterios de aceptación (WCAG 2.2 AA)
 
 - [x] Lienzo ≠ `#000` (halo). Texto de cuerpo ≠ `#fff` puro.
-- [x] Login: botón claro `#0f4c68` y oscuro `#1f7a9c`; esferas oscuras sin celeste blanquecino; autofill sin “particiones”; un solo ojito (sin `::-ms-reveal`); superficie oscura `#141b22`.
+- [x] Login: botón claro `#0f4c68` y oscuro `#1f7a9c`; esferas oscuras sin celeste blanquecino; autofill sin “particiones” ni flash sin marco al recargar; padding cómodo icono↔texto; un solo ojito (sin `::-ms-reveal`); superficie oscura `#141b22`.
 - [x] Texto secundario ≥ 4.5:1 sobre canvas y cards (`--credix-text-muted`).
 - [x] Enlaces y selección en oscuro usan `--credix-ink-brand` (`#8cb6e8`), no navy `#114885` (falla contraste sobre fondo oscuro).
 - [x] Cabecera y botón primario conservan navy + blanco (≥ 8:1). Acción en canvas oscuro: `--credix-action` `#2e69ae`.
@@ -91,13 +91,14 @@ Sin cambio de JWT. `color-scheme` solo informa al UA (scrollbars, inputs nativos
 
 ## 8. Desviaciones
 
+- **2026-12-02 — login autofill estable:** placa del control + reglas `:autofill` / animación al cargar ([BITACORA](../migration/BITACORA-DESVIACIONES.md), [SSD-01](SSD-01-auth-inicio.md)).
 - **2026-12-02 — login petróleo y esferas oscuras:** botón claro `#0f4c68`, oscuro `#1f7a9c`; el degradado oscuro no usa `#8cb6e8` ([BITACORA](../migration/BITACORA-DESVIACIONES.md)).
 - **2026-11-28 — login Gemini oscuro AA:** [BITACORA](../migration/BITACORA-DESVIACIONES.md), [SSD-01](SSD-01-auth-inicio.md).
 - **2026-10-27 — esquema de color moderno:** [BITACORA](../migration/BITACORA-DESVIACIONES.md).
 
 ## 9. Pruebas
 
-`vitest` tema + apariencia + `tsc -b`. Smoke: `/login` (claro/oscuro + móvil), engranaje → `/configuracion/apariencia` (menú/tema/densidad/inicio/ancho + Restablecer), `/tesoreria/boveda`, `/caja/diario`, `/caja/saldos`, `/comunicados` (avisos), campana, `/credito/tareas`, `/credito/aprobar`, `/reportes/credito`, `/informes/cierre-gerencial`. Alternar sol/luna.
+`vitest` tema + apariencia + guía (`credixContextualGuide.test.ts`) + `tsc -b`. Smoke: `/login` (claro/oscuro + móvil; recargar con autofill y comprobar marco), engranaje → `/configuracion/apariencia` (menú/tema/densidad/inicio/ancho + Aprender CrediX + Restablecer), `/tesoreria/boveda`, `/caja/diario`, `/caja/saldos`, `/comunicados` (avisos), campana, `/credito/consulta`, `/credito/aprobar`, `/reportes/credito`, `/informes/cierre-gerencial`. Alternar sol/luna.
 
 ## 10. Go-live
 

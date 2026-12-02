@@ -1,9 +1,9 @@
 # SSD-03 — Caja (diario, chica, saldos, verificar)
 
-**Estado:** as-built · 2026-09-11 · Cobro campo 2026-10-12 · tickets 2026-11-09 · conteo billetes 2026-11-11 · cobro digital sin OCR constancia 2026-11-29 ([SSD-12](SSD-12-validacion.md))  
+**Estado:** as-built · 2026-09-11 · Cobro campo 2026-10-12 · tickets 2026-11-09 · conteo billetes 2026-11-11 · cobro digital 2026-11-29 · buscador dock 2026-12-02 ([SSD-12](SSD-12-validacion.md))  
 **Código:** `/caja/*` · `/api/v1/credito/*` (caja) + venta rápida de mostrador  
 **Fuente legacy:** `CajaDiarioController`, `CajaChicaController`, `SaldosController`, `VerificarPagosController`, `CajaController` (maestro), vista `Credito/CajaDiario.cshtml`  
-**Doc de ingeniería:** [caja_diario_migracion.md](../caja_diario_migracion.md), [caja_saldos_migracion.md](../caja_saldos_migracion.md), [caja_chica_verificar_migracion.md](../caja_chica_verificar_migracion.md), [tickets_comprobantes.md](../tickets_comprobantes.md)
+**Doc de ingeniería:** [caja_diario_migracion.md](../caja_diario_migracion.md), [caja_saldos_migracion.md](../caja_saldos_migracion.md), [caja_chica_verificar_migracion.md](../caja_chica_verificar_migracion.md), [tickets_comprobantes.md](../tickets_comprobantes.md) · guía [SSD-20](SSD-20-contextual-onboarding.md)
 
 ## 1. Propósito y actores
 
@@ -24,6 +24,7 @@ Operación de efectivo del día: cobrar, desembolsar, arqueo, cierre, caja chica
 - `/caja/cobro` — Cobro campo del gestor (cola Cartera / Por enviar / Enviados, offline, GPS). Alias legacy `/caja/cobro-bloque` → redirect
 - Mora postergada al cobrar; solicitar condonación desde diario (bandeja en SSD-02)
 - Tickets PDF de movimiento cuando el SP devuelve `MovimientoCajaId` (Arqueo, Movimientos, Cobro Enviados, Consulta crédito). Campos: oficina, usuario, **medio tipado**, cliente, glosa, desglose CUO / E·S — ver [tickets_comprobantes.md](../tickets_comprobantes.md)
+- UX 2026-12-02: buscador cobranzas/desembolsos en dock Credix (`credix-search-dock`, sticky solo móvil); tips `caja-diario` / `caja-cobrar` (SSD-20)
 
 **No entra**
 

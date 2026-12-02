@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type AnimationEvent,
   type FormEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
@@ -329,6 +330,12 @@ const OfficeSelect = memo(
     )
   },
 )
+
+/** Chrome dispara la animación CSS al aplicar autofill; marcamos la clase al instante. */
+function markLoginAutofill(e: AnimationEvent<HTMLInputElement>) {
+  if (e.animationName !== 'credix-login-autofill') return
+  e.currentTarget.classList.add('is-autofilled')
+}
 
 export function LoginPage() {
   const navigate = useNavigate()
@@ -728,8 +735,10 @@ export function LoginPage() {
                   maxLength={LOGIN_USERNAME_MAX}
                   aria-invalid={fieldErrors.username ? true : undefined}
                   aria-describedby={fieldErrors.username ? 'login-username-error' : undefined}
+                  onAnimationStart={markLoginAutofill}
                   onChange={(e) => {
                     setUsername(e.target.value)
+                    e.currentTarget.classList.remove('is-autofilled')
                     if (fieldErrors.username) {
                       setFieldErrors((prev) => ({ ...prev, username: undefined }))
                     }
@@ -766,8 +775,10 @@ export function LoginPage() {
                         ? 'login-form-error'
                         : undefined
                   }
+                  onAnimationStart={markLoginAutofill}
                   onChange={(e) => {
                     setPassword(e.target.value)
+                    e.currentTarget.classList.remove('is-autofilled')
                     if (fieldErrors.password) {
                       setFieldErrors((prev) => ({ ...prev, password: undefined }))
                     }

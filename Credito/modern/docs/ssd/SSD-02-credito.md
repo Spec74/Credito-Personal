@@ -1,9 +1,9 @@
 # SSD-02 — Crédito (operaciones)
 
-**Estado:** as-built · 2026-09-11 · validación cargos/observar/pagos actualizada 2026-09-27 ([SSD-12](SSD-12-validacion.md))  
+**Estado:** as-built · 2026-09-11 · validación 2026-09-27 ([SSD-12](SSD-12-validacion.md)) · UX consulta 2026-12-02  
 **Código:** `/credito/*` · `/api/v1/credito/*`  
 **Fuente legacy:** `CreditoController`, `CreditoAprobarController`, `TareasController`, `Condonacion`, vistas `Creditos.cshtml` / `CreditoAprobar/Index` / `Tareas/Index`  
-**Doc de ingeniería:** [credito_migracion.md](../credito_migracion.md)
+**Doc de ingeniería:** [credito_migracion.md](../credito_migracion.md) · guía contextual [SSD-20](SSD-20-contextual-onboarding.md)
 
 ## 1. Propósito y actores
 
@@ -107,22 +107,40 @@ Archivos: `creditoOperacionPermisos.ts`, `creditoHubFilter.ts`, `CreditoAuthoriz
 - [ ] LECTURA no crea solicitud ni gestiona.
 - [ ] Sin menú CREDITOS, `hasMenuRouteAccess('/credito/consulta')` es falso si solo existe el padre CREDITO.
 
-## 8. Desviaciones
+## 8. UX consulta (2026-12-02)
+
+Pantalla `/credito/consulta` (no es paridad visual MVC):
+
+| Pieza | Comportamiento |
+|-------|----------------|
+| Buscador | Dock Credix (`credix-search-dock`); sticky solo ≤991 px |
+| Toolbar | Acciones + reportes planos (sin labels «Operaciones/Reportes») |
+| Resumen | Descriptions sin card bordada ni título redundante |
+| Pestañas | Plan de pago · Gestión · Movimientos |
+| Plan | Acento lateral por estado (no relleno de fila completo) |
+| Gestión | Ficha cliente en `Collapse` (cerrada por defecto); cards sin sombra azul |
+| Movimientos | `emptyText` explícito |
+| Guía | Anclas `credito-consulta` / `credito-panel` (SSD-20) |
+
+CSS: `styles/credito-consulta.css`. Componentes: `CreditoConsultaClienteBar`, `CreditoConsultaAccionesCredito`, `CreditoConsultaImpresosBar`, `CreditoConsultaResumenCredito`, `CreditoConsultaGestionPanel`.
+
+## 9. Desviaciones
 
 Relato en [BITACORA-DESVIACIONES.md](../migration/BITACORA-DESVIACIONES.md):
 
+- 2026-12-02 — consulta sin capas legacy + buscador dock; onboarding crédito (SSD-20)
 - 2026-09-09 — `usp_Credito_Ins` e índice filtrado prendario
 - 2026-09-09 — mora postergada / `SCOPE_IDENTITY` en liquidación
 - 2026-09-10 — solicitud de condonación (oficina JWT; el MVC listaba toda la compañía)
 
 Aceptadas de producto (no bitácora financiera): doble clic en bandeja por crédito (no por persona); aprobar/rechazar en la grilla; PDF Credix ≠ píxel RDLC.
 
-## 9. Pruebas y evidencia
+## 10. Pruebas y evidencia
 
 - API: `simuladorcreditoendpointtests`, `creditogestionendpointtests`, `creditocicloendpointtests`, `creditosporaprobarendpointtests`, `creditocondonacionendpointtests`, `creditorolauthorizationendpointtests`, `rptestadocreditoendpointtests`, `rptmovimientocreditoendpointtests`
-- SPA: `creditoOperacionPermisos.test.ts`, `menuRouteAccess.test.ts`, `resolvespapathfrommenuitem.test.ts` (CREDITOS, SIMULADOR, TAREAS, CONDONACION, APROBACION)
-- Smoke: login gestor → consulta → simulador; login aprobador 1 → solo bandeja; PDF desde impresos
+- SPA: `creditoOperacionPermisos.test.ts`, `menuRouteAccess.test.ts`, `resolvespapathfrommenuitem.test.ts` (CREDITOS, SIMULADOR, TAREAS, CONDONACION, APROBACION), `credixContextualGuide.test.ts` (tips crédito)
+- Smoke: login gestor → consulta (toolbar/plan/gestión) → simulador; login aprobador → solo bandeja; PDF desde impresos; tip SSD-20 en consulta
 
-## 10. Go-live
+## 11. Go-live
 
 Listo en Development. Cutover preprod: smoke por rol (gestor, aprobador 1, admin, lectura) según `DEPLOY-AL-SUBIR.md`.

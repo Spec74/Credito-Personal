@@ -73,7 +73,7 @@ El menú vivo de **oficina 1 (CREDITO)** cubre SSD-01 … SSD-09 y SSD-00. Venta
 | SSD-17 | Estructura contemporánea (HTML + chrome) | Change | Spec Kit `006-estructura-contemporanea` | [SSD-17-estructura-contemporanea.md](SSD-17-estructura-contemporanea.md) |
 | SSD-18 | Flujos de cada módulo + alcance red | As-built | Diagramas mermaid | [SSD-18-flujos-modulos.md](SSD-18-flujos-modulos.md) |
 | SSD-19 | Esquema de color (claro / oscuro) | As-built | Tokens `--credix-*` + Ant dark | [SSD-19-color-scheme.md](SSD-19-color-scheme.md) |
-| SSD-20 | Copy claro + onboarding contextual | As-built (cimiento) | Guía progresiva / pull revelations | [SSD-20-contextual-onboarding.md](SSD-20-contextual-onboarding.md) |
+| SSD-20 | Copy claro + onboarding contextual (15 tips, 5 grupos) | As-built 2026-12-02 | Guía progresiva / pull revelations | [SSD-20-contextual-onboarding.md](SSD-20-contextual-onboarding.md) |
 | SSD-00 | Cutover y strangler | Parcial (corte no ejecutado) | `STRANGLER-MIGRATION`, `DEPLOY-AL-SUBIR`, `MIGRATION-CLOSURE` | [SSD-00-cutover.md](SSD-00-cutover.md) |
 
 ## Qué no hacer

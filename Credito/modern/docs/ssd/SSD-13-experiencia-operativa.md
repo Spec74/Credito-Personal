@@ -2,7 +2,7 @@
 
 **Estado:** spec de **cambio** · 2026-10-20 · **ámbito: SSD-01 … SSD-12**  
 **Spec Kit:** [spec.md](../speckit/001-experiencia-operativa/spec.md) · [modulos.md](../speckit/001-experiencia-operativa/modulos.md)  
-**Constitución UX:** [CONSTITUTION-UX.md](../speckit/CONSTITUTION-UX.md) · Copy + guía primer uso: [SSD-20](SSD-20-contextual-onboarding.md)
+**Constitución UX:** [CONSTITUTION-UX.md](../speckit/CONSTITUTION-UX.md) · Copy + guía primer uso (15 tips as-built): [SSD-20](SSD-20-contextual-onboarding.md)
 
 No es un spec de prendario. Es el cambio de **producto** que gerencia pidió para **todo** el moderno: interfaz al límite, años, sin ruido, flujos simples, sistema completo, multisucursal.
 

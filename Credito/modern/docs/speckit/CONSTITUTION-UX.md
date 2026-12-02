@@ -4,13 +4,13 @@
 **No sustituye** la constitución de negocio del [SSD README](../ssd/README.md) (`usp_*`, strangler, secretos, PDFs Credix).  
 **Origen:** gerencia — siguiente nivel de **la interfaz del sistema**, usable años, sin ruido, ventaja competitiva, multisucursal. No es un facelift de un módulo.
 
-Fecha: 2026-10-20 · Spec Kit: `/speckit.constitution` equivalente.
+Fecha: 2026-10-20 · actualizado 2026-12-02 (SSD-20 as-built) · Spec Kit: `/speckit.constitution` equivalente.
 
 ## Principios (no se negocian por pantalla)
 
 1. **Trabajo primero, no catálogo.** Cada rol entra a *qué debo hacer hoy* (cola + una acción primaria). El menú es respaldo, no el producto.
 2. **Una decisión por superficie.** Un título, un contexto (oficina / caja / cliente), una acción primaria. El resto es progresivo (avanzado, más datos).
-3. **Cero ruido.** Sin párrafos de ayuda permanentes, sin duplicar el mismo aviso, sin badges decorativos, sin “paridad moderno” en la UI. El error aparece **junto al campo** o en un único banner accionable. La explicación al novato es **onboarding contextual** (un tip por tarea, descartable; SSD-20), no subtítulos eternos ni tour modal al login.
+3. **Cero ruido.** Sin párrafos de ayuda permanentes, sin duplicar el mismo aviso, sin badges decorativos, sin “paridad moderno” en la UI. El error aparece **junto al campo** o en un único banner accionable. La explicación al novato es **onboarding contextual** (un tip por visita de ruta, descartable y recuperable desde `?` / Apariencia; [SSD-20](../ssd/SSD-20-contextual-onboarding.md)), no subtítulos eternos ni tour modal al login.
 4. **Tokens, no tendencias.** Color, espacio, densidad y estados viven en `--credix-*`. No rediseñar por moda (glass, neón, ilustraciones). La marca `#114885` se mantiene.
 5. **Densidad configurable, no ilegible.** Compacto / estándar / táctil. El texto no baja del cuerpo; el hit-target mínimo es 24 px (WCAG 2.2 AA 2.5.8); táctil apunta a 40–44 px (`--credix-touch-min`).
 6. **El estado no es solo color.** Vencido, CRE, DES, mora: texto + icono + color. Contraste AA.
