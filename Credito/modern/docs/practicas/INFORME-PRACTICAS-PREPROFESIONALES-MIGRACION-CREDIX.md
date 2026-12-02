@@ -1,6 +1,6 @@
 # INFORME DE PRÁCTICAS PREPROFESIONALES
 
-> **Formato institucional (Microsoft Word):** papel A4 vertical; margen izquierdo **3,5 cm** y **2,5 cm** en los demás lados; fuente **Arial 12**; interlineado **1,5** en el cuerpo y **sencillo** en tablas y referencias; texto **justificado**; títulos numerados con **sangría francesa**; tablas de hasta **14,5 cm** de ancho; índices generados automáticamente. Los corchetes `[…]` deben completarse antes de la impresión definitiva.
+> **Formato institucional (Microsoft Word):** papel A4 vertical; margen izquierdo **3,5 cm** y **2,5 cm** en los demás lados; fuente **Arial 12**; interlineado **1,5** en el cuerpo y **sencillo** en tablas y referencias; texto **justificado**; títulos numerados con **sangría francesa**; tablas de hasta **14,5 cm** de ancho; índices generados automáticamente. Completar únicamente los datos personales entre corchetes `[…]` antes de la impresión definitiva. Las Figuras 5–9 se insertan como capturas reales en Word (el texto del pie ya está listo).
 
 ---
 
@@ -48,48 +48,49 @@ Lugar y fecha de presentación: Ayacucho, `[mes]` de 2026
 | 1.1. Contexto de las prácticas | 3 |
 | 1.2. Problema identificado | 5 |
 | 1.3. Alcance | 8 |
-| **CAPÍTULO II: OBJETIVOS** | 10 |
-| 2.1. Objetivo general | 10 |
-| 2.2. Objetivos específicos | 10 |
-| **CAPÍTULO III: MARCO TEÓRICO** | 11 |
-| 3.1. Sistemas legados y modernización del software | 11 |
-| 3.2. Patrón Strangler Fig | 12 |
-| 3.3. Spec-Driven Development y especificaciones as-built (SSD) | 14 |
-| 3.4. Arquitectura en capas y Clean Architecture | 15 |
-| 3.5. ASP.NET MVC como plataforma legada | 16 |
-| 3.6. .NET Minimal APIs, JWT y SQL Server | 17 |
-| 3.7. React, TypeScript y Ant Design | 18 |
-| 3.8. Multitenancy lógico y sistemas multisucursal | 19 |
-| 3.9. Calidad del producto (ISO/IEC 25010) y usabilidad | 20 |
-| 3.10. Ingeniería de requisitos (ISO/IEC/IEEE 29148) | 21 |
-| 3.11. Despliegue en la nube: Azure y Cloudflare | 22 |
-| 3.12. Contenedores Docker y CI/CD con GitHub | 23 |
-| 3.13. Pruebas unitarias e integración | 24 |
-| **CAPÍTULO IV: RESULTADOS DE LA PRÁCTICA** | 25 |
-| 4.1. Análisis del sistema legado versus Credix moderno | 25 |
-| 4.2. De lógica unisucursal a modelo multisucursal | 28 |
-| 4.3. Cambio de stack tecnológico | 31 |
-| 4.4. Evolución de la base de datos y contrato `usp_*` | 33 |
-| 4.5. Estrategia Strangler Fig aplicada | 36 |
-| 4.6. Catálogo SSD como fuente de verdad | 38 |
-| 4.7. Arquitectura resultante Credito.Modern | 41 |
-| 4.8. Product backlog y rebanadas migradas | 43 |
-| 4.9. Despliegue: SPA en Cloudflare, API y BD en Azure | 45 |
-| 4.10. Pruebas, calidad y endurecimiento | 47 |
-| 4.11. Interfaz de usuario — capturas del sistema | 49 |
-| 4.12. Arquitectura de despliegue | 51 |
-| **CAPÍTULO V: CONCLUSIONES** | 53 |
-| **CAPÍTULO VI: RECOMENDACIONES** | 55 |
-| 6.1. Recomendaciones | 55 |
-| 6.2. Trabajos futuros | 56 |
-| Referencias | 57 |
-| Anexos | 61 |
-| Anexo A. Comparativo legado / moderno por módulo | 61 |
-| Anexo B. Mapa completo del catálogo SSD | 64 |
-| Anexo C. Manual técnico (extracto) | 66 |
-| Anexo D. Manual de usuario por rol (extracto) | 68 |
-| Anexo E. Evidencias de repositorio, SQL y build | 70 |
-| Anexo F. Declaración de originalidad | 72 |
+| 1.4. Metodología de la práctica | 9 |
+| **CAPÍTULO II: OBJETIVOS** | 11 |
+| 2.1. Objetivo general | 11 |
+| 2.2. Objetivos específicos | 11 |
+| **CAPÍTULO III: MARCO TEÓRICO** | 12 |
+| 3.1. Sistemas legados y modernización del software | 12 |
+| 3.2. Patrón Strangler Fig | 13 |
+| 3.3. Spec-Driven Development y especificaciones as-built (SSD) | 15 |
+| 3.4. Arquitectura en capas y Clean Architecture | 16 |
+| 3.5. ASP.NET MVC como plataforma legada | 17 |
+| 3.6. .NET Minimal APIs, JWT y SQL Server | 18 |
+| 3.7. React, TypeScript y Ant Design | 19 |
+| 3.8. Multitenancy lógico y sistemas multisucursal | 20 |
+| 3.9. Calidad del producto (ISO/IEC 25010) y usabilidad | 21 |
+| 3.10. Ingeniería de requisitos (ISO/IEC/IEEE 29148) | 22 |
+| 3.11. Despliegue en la nube: Azure y Cloudflare | 23 |
+| 3.12. Contenedores Docker y CI/CD con GitHub | 24 |
+| 3.13. Pruebas unitarias e integración | 25 |
+| **CAPÍTULO IV: RESULTADOS DE LA PRÁCTICA** | 26 |
+| 4.1. Análisis del sistema legado versus Credix moderno | 26 |
+| 4.2. Cambio de stack tecnológico | 29 |
+| 4.3. De lógica unisucursal a modelo multisucursal | 31 |
+| 4.4. Evolución de la base de datos y contrato `usp_*` | 34 |
+| 4.5. Estrategia Strangler Fig aplicada | 37 |
+| 4.6. Catálogo SSD como fuente de verdad | 39 |
+| 4.7. Arquitectura resultante Credito.Modern | 42 |
+| 4.8. Product backlog y rebanadas migradas | 45 |
+| 4.9. Despliegue: SPA en Cloudflare, API y BD en Azure | 47 |
+| 4.10. Pruebas, calidad y endurecimiento | 49 |
+| 4.11. Interfaz de usuario — capturas del sistema | 51 |
+| 4.12. Arquitectura de despliegue y trazabilidad | 53 |
+| **CAPÍTULO V: CONCLUSIONES** | 55 |
+| **CAPÍTULO VI: RECOMENDACIONES** | 57 |
+| 6.1. Recomendaciones | 57 |
+| 6.2. Trabajos futuros | 58 |
+| Referencias | 59 |
+| Anexos | 63 |
+| Anexo A. Comparativo legado / moderno por módulo | 63 |
+| Anexo B. Mapa completo del catálogo SSD | 65 |
+| Anexo C. Manual técnico (extracto) | 68 |
+| Anexo D. Manual de usuario por rol (extracto) | 70 |
+| Anexo E. Evidencias de repositorio, SQL y build | 72 |
+| Anexo F. Declaración de originalidad | 74 |
 
 ---
 
@@ -102,13 +103,14 @@ Lugar y fecha de presentación: Ayacucho, `[mes]` de 2026
 | Tabla 3 | Modelo de datos y seguridad multisucursal | … |
 | Tabla 4 | Scripts SQL versionados (muestra representativa) | … |
 | Tabla 5 | Rebanadas Strangler y estado de migración | … |
-| Tabla 6 | Catálogo SSD 00–20 | … |
+| Tabla 6 | Catálogo SSD 00–20 (estado documental) | … |
 | Tabla 7 | Capas de Credito.Modern y responsabilidades | … |
 | Tabla 8 | Backlog por épica / módulo migrado | … |
 | Tabla 9 | Recursos de despliegue (Cloudflare y Azure) | … |
 | Tabla 10 | Problemas → objetivos → resultados | … |
 | Tabla 11 | Comparativo detallado por módulo (Anexo A) | … |
-| Tabla 12 | Perfiles de usuario y pantallas habituales (Anexo D) | … |
+| Tabla 12 | Catálogo completo SSD-00 a SSD-20 (Anexo B) | … |
+| Tabla 13 | Perfiles de usuario y pantallas habituales (Anexo D) | … |
 
 ---
 
@@ -125,9 +127,9 @@ Lugar y fecha de presentación: Ayacucho, `[mes]` de 2026
 | Figura 7 | Caja diario — cobranzas | … |
 | Figura 8 | Bóveda / operaciones de tesorería | … |
 | Figura 9 | Apariencia y checklist Aprender CrediX | … |
-| Figura 10 | Diagrama de despliegue nube (Anexo / §4.12) | … |
+| Figura 10 | Diagrama de despliegue en la nube | … |
 
-*Nota:* las Figuras 5–9 se insertan desde capturas reales del sistema en operación (piloto). Cada figura llevará pie: «Figura *n*. … Fuente: elaboración propia a partir de Credix (2026).»
+*Nota:* las Figuras 5–9 se insertan desde capturas reales del sistema en operación (piloto). Cada figura lleva pie: «Figura *n*. … Fuente: elaboración propia a partir de Credix (2026).»
 
 ---
 
@@ -138,11 +140,14 @@ Lugar y fecha de presentación: Ayacucho, `[mes]` de 2026
 | ACL | *Anti-Corruption Layer* (capa anticorruption) |
 | API | *Application Programming Interface* |
 | BL | *Business Logic* (capa de negocio del legado) |
+| BRS / SRS | *Business / Software Requirements Specification* |
+| CDN | *Content Delivery Network* |
 | CI/CD | Integración y entrega continuas |
 | CORS | *Cross-Origin Resource Sharing* |
 | JWT | *JSON Web Token* |
 | MVC | *Model–View–Controller* |
 | OCR | *Optical Character Recognition* |
+| OE | Objetivo específico |
 | RDLC | Informes Report Definition Language Client (ReportViewer) |
 | SPA | *Single-Page Application* |
 | SQL | *Structured Query Language* |
@@ -158,9 +163,9 @@ Lugar y fecha de presentación: Ayacucho, `[mes]` de 2026
 
 El presente informe documenta las prácticas preprofesionales realizadas en **Inversiones Crediconfiable S.A.C.** (Ayacucho, Perú), orientadas a la **migración incremental** del sistema de créditos **Credix** desde una aplicación monolítica **ASP.NET MVC** hacia una plataforma moderna compuesta por: (a) una API en **.NET** con autenticación **JWT**; (b) una aplicación de página única (**SPA**) en **React**, **TypeScript** y **Ant Design**; (c) la misma base de datos transaccional **Microsoft SQL Server** (`CREDITO`); y (d) un esquema de despliegue con el frontend en **Cloudflare** y el backend junto a la base de datos en **Microsoft Azure**.
 
-La estrategia metodológica central es el patrón ***Strangler Fig*** (Fowler, 2004/2024; Microsoft, 2024): un proxy intercepta las peticiones y las enruta hacia el sistema legado o hacia la plataforma nueva por **rebanadas funcionales**, evitando un reemplazo «big bang» que pondría en riesgo caja, desembolsos y cierres diarios. En paralelo se consolidó el modelo **multisucursal** —una sola base física, aislamiento lógico por `OficinaId` y claims JWT—, se versionaron decenas de scripts SQL y se formalizó un catálogo de especificaciones **as-built (SSD 00–20)** como **fuente de verdad** del estado de migración, alineado a principios de ingeniería de requisitos (ISO/IEC/IEEE 29148:2018).
+La estrategia metodológica central es el patrón ***Strangler Fig*** (Fowler, 2004/2024; Microsoft, 2024): un proxy intercepta las peticiones y las enruta hacia el sistema legado o hacia la plataforma nueva por **rebanadas funcionales**, evitando un reemplazo «big bang» que pondría en riesgo caja, desembolsos y cierres diarios. En paralelo se consolidó el modelo **multisucursal** —una sola base física, aislamiento lógico por `OficinaId` y claims JWT—, se versionaron cerca de **noventa scripts SQL** y se formalizó un catálogo de especificaciones **as-built (SSD 00–20)** como **fuente de verdad** del estado de migración, alineado a principios de ingeniería de requisitos (ISO/IEC/IEEE 29148:2018).
 
-Los resultados incluyen la paridad operativa de autenticación, crédito, clientes, caja, bóveda/tesorería, informes y administración; mejoras de usabilidad (Apariencia, onboarding contextual, consulta de crédito modernizada); endurecimiento de plataforma (CI, cabeceras, validación FE/BE); y un piloto reproducible en la nube. Se concluye que la modernización incremental, gobernada por el contrato de datos (`usp_*`), reduce el riesgo operativo y eleva mantenibilidad y control multisucursal. El estado técnico documentado es de **candidato a go-live**, pendiente de smoke con datos reales de producción y de la firma de negocio para el retiro gradual del MVC.
+Los resultados incluyen la paridad operativa de autenticación, crédito, clientes, caja, bóveda/tesorería, informes y administración; mejoras de usabilidad (Apariencia, onboarding contextual con quince tips, consulta de crédito modernizada); endurecimiento de plataforma (CI, cabeceras, validación FE/BE); y un piloto reproducible en la nube. Se concluye que la modernización incremental, gobernada por el contrato de datos (`usp_*`), reduce el riesgo operativo y eleva mantenibilidad y control multisucursal. El estado técnico documentado es de **candidato a go-live**, pendiente de smoke con datos reales de producción y de la firma de negocio para el retiro gradual del MVC.
 
 *Palabras clave:* migración de software, Strangler Fig, sistemas legados, multisucursal, Spec-Driven Development, React, .NET, Azure, Cloudflare, crédito personal, ISO/IEC 25010.
 
@@ -223,6 +228,20 @@ Se necesitaba un piloto con frontend estático en CDN/edge (Cloudflare) y backen
 3. Una tesis experimental o un estudio empírico controlado; el documento es **informe de prácticas preprofesionales**.  
 4. La clonación pixel a pixel de informes RDLC (se adoptó PDF tabular Credix con los mismos datos de negocio).
 
+## 1.4. Metodología de la práctica
+
+La práctica combinó ingeniería de software aplicada y documentación as-built, en este orden de trabajo:
+
+1. **Diagnóstico del legado.** Revisión de controladores MVC, menú SQL, procedimientos `usp_*` y flujos de caja/crédito/bóveda.  
+2. **Migración por rebanadas (Strangler Fig).** Cada módulo se implementó en API + SPA, se contrastó con el legado y se dejó el MVC vivo hasta smoke + OK de negocio (Fowler, 2004/2024; Microsoft, 2024).  
+3. **Constitución de datos.** Ningún cálculo de cuota, mora o saldo se reinventó en C#; la API orquesta y valida; SQL permanece como contrato.  
+4. **Especificación as-built (SSD).** Tras (o junto a) el código, se redactó el spec del módulo con alcance, API, seguridad, criterios y evidencia (ISO/IEC/IEEE 29148:2018).  
+5. **Calidad continua.** Compilación, tests .NET, Vitest, scripts de smoke y endurecimiento de plataforma.  
+6. **Piloto en la nube.** Publicación de la SPA en Cloudflare y de la API contenedorizada + Azure SQL en Azure, con variables fuera de Git.  
+7. **Síntesis académica.** El presente informe articula problemas, marco teórico, resultados y recomendaciones.
+
+Esta metodología es **iterativa e incremental**, no en cascada: cada rebanada cierra un ciclo análisis → implementación → verificación → documentación.
+
 ---
 
 # CAPÍTULO II: OBJETIVOS
@@ -233,13 +252,13 @@ Diseñar, implementar, documentar y desplegar la **migración incremental** del 
 
 ## 2.2. Objetivos específicos
 
-1. Analizar y contrastar el sistema legado y Credix moderno en arquitectura, stack, seguridad, UX y operación.  
-2. Consolidar el modelo **multisucursal** (datos, JWT, menú, fondeo/remesa) sobre una sola base `CREDITO`.  
-3. Implementar y estabilizar el **backend .NET** y el **frontend React/TypeScript**, con paridad monetaria vía `usp_*`.  
-4. Aplicar el patrón **Strangler Fig** (proxy, rebanadas, criterios de retiro del MVC).  
-5. Formalizar el **catálogo SSD** y la bitácora de desviaciones como gobierno documental del avance.  
-6. Documentar y operar el **despliegue en la nube**: SPA en Cloudflare; API y base de datos en Azure.  
-7. Elaborar el presente informe conforme al formato institucional de la UNSCH.
+1. **OE1.** Analizar y contrastar el sistema legado y Credix moderno en arquitectura, stack, seguridad, UX y operación.  
+2. **OE2.** Consolidar el modelo **multisucursal** (datos, JWT, menú, fondeo/remesa) sobre una sola base `CREDITO`.  
+3. **OE3.** Implementar y estabilizar el **backend .NET** y el **frontend React/TypeScript**, con paridad monetaria vía `usp_*` y mejoras de usabilidad.  
+4. **OE4.** Aplicar el patrón **Strangler Fig** (proxy, rebanadas, criterios de retiro del MVC).  
+5. **OE5.** Formalizar el **catálogo SSD** y la bitácora de desviaciones como gobierno documental del avance.  
+6. **OE6.** Documentar y operar el **despliegue en la nube**: SPA en Cloudflare; API y base de datos en Azure.  
+7. **OE7.** Elaborar el presente informe conforme al formato institucional de la UNSCH.
 
 ---
 
@@ -259,9 +278,9 @@ Microsoft (2024), en el Azure Architecture Center, formaliza el patrón: una **f
 
 ## 3.3. Spec-Driven Development y especificaciones as-built (SSD)
 
-La ingeniería de requisitos exige artefactos especificados, verificables y trazables (ISO/IEC/IEEE 29148:2018; Nuseibeh y Easterbrook, 2000). En la práctica reciente, el *Spec-Driven Development* (SDD) trata la especificación como **contrato versionado** junto al código: los cambios no triviales originan o actualizan una especificación; cuando especificación y artefacto divergen, se resuelve explicitando el contrato (literatura emergente sobre SDD; alineada a requisitos vivos).
+La ingeniería de requisitos exige artefactos especificados, verificables y trazables (ISO/IEC/IEEE 29148:2018; Nuseibeh y Easterbrook, 2000). En la práctica reciente, el *Spec-Driven Development* (SDD) trata la especificación como **contrato versionado** junto al código: los cambios no triviales originan o actualizan una especificación; cuando especificación y artefacto divergen, se resuelve explicitando el contrato.
 
-En Credix, el catálogo **SSD** adopta un enfoque **as-built**: las especificaciones se redactan a partir del avance real (no se inventan fechas previas al código), con propósito, actores, contrato de datos, API, seguridad, criterios de aceptación y evidencia. El índice `docs/ssd/` y `DOCUMENTACION.md` convierten ese catálogo en la **única fuente de verdad** operativa del estado de migración, complementada por la bitácora de desviaciones.
+En Credix, el catálogo **SSD** adopta un enfoque **as-built**: las especificaciones se redactan a partir del avance real (no se inventan fechas previas al código), con propósito, actores, contrato de datos, API, seguridad, criterios de aceptación y evidencia. El índice `docs/ssd/` y `DOCUMENTACION.md` convierten ese catálogo en la **única fuente de verdad** operativa del estado de migración, complementada por la bitácora de desviaciones. Los cambios posteriores se abren con Spec Kit (constitución → spec → plan → tasks) sin fingir que el as-built fue escrito «antes» del código.
 
 ## 3.4. Arquitectura en capas y Clean Architecture
 
@@ -271,41 +290,55 @@ Credito.Modern organiza **Domain → Application → Infrastructure → Api**, c
 
 ## 3.5. ASP.NET MVC como plataforma legada
 
-El patrón *Model–View–Controller* separa datos, presentación y control de flujo en aplicaciones web. La plataforma **ASP.NET MVC** de Microsoft materializó ese patrón con controladores C#, vistas Razor y un pipeline de servidor. El sistema legado Credito/Credix utiliza ese enfoque, más informes **RDLC** (ReportViewer). Sus fortalezas históricas —rapidez de desarrollo de formularios y cercanía a SQL— se convierten hoy en límites: acoplamiento UI–servidor, dificultad para ofrecer una API estable a múltiples clientes y fricción para UX responsive moderna.
+El patrón *Model–View–Controller* separa datos, presentación y control de flujo en aplicaciones web. La plataforma **ASP.NET MVC** de Microsoft materializó ese patrón con controladores C#, vistas Razor (`.cshtml`), filtros de autorización y un pipeline de servidor que renderiza HTML en cada petición. El sistema legado Credito/Credix utiliza ese enfoque, más informes **RDLC** vía ReportViewer.
+
+Sus fortalezas históricas —rapidez de desarrollo de formularios, integración natural con IIS y cercanía a SQL— sostuvieron años de operación. Sus límites actuales son estructurales: (a) acoplamiento UI–servidor que dificulta una API estable para múltiples clientes; (b) fricción para UX responsive y densidades configurables; (c) costo alto de evolución concurrente (móvil, OCR, temas). Por ello el legado se trata como **sistema a estrangular**, no como plataforma a extender indefinidamente (Sommerville, 2016; Fowler, 2004/2024).
 
 ## 3.6. .NET Minimal APIs, JWT y SQL Server
 
-La API moderna se implementa con **.NET** Minimal APIs: endpoints ligeros, inyección de dependencias y políticas de autorización. La autenticación se basa en **JWT** (access + refresh), con claims de usuario, oficina y roles. El acceso a datos emplea **Dapper** / SqlClient sobre **Microsoft SQL Server**, invocando procedimientos `usp_*`. El reloj de negocio permanece en `CREDITO.usp_FechaBD`, preservando la paridad temporal con el legado.
+La API moderna se implementa con **.NET** Minimal APIs: endpoints ligeros, inyección de dependencias, middlewares y políticas de autorización. La autenticación se basa en **JWT** (*JSON Web Token*): un *access token* de corta vida y un *refresh token* para renovación, con claims de usuario, oficina activa y roles. El acceso a datos emplea **Dapper** / SqlClient sobre **Microsoft SQL Server**, invocando procedimientos `usp_*` en lugar de ORM que reescriban reglas de negocio.
+
+El reloj de negocio permanece en `CREDITO.usp_FechaBD`, preservando la paridad temporal con el legado (cierres, mora y reportes usan la misma «fecha del sistema»). Los errores se exponen como `ProblemDetails` (RFC 7807), facilitando mensajes consistentes en la SPA. Esta combinación —Minimal APIs + JWT + SQL contract— es el corazón técnico de Credito.Modern.
 
 ## 3.7. React, TypeScript y Ant Design
 
-**React** es una biblioteca de interfaz basada en componentes y estado declarativo. **TypeScript** añade tipado estático, reduciendo errores en contratos FE/BE. **Ant Design** aporta un design system empresarial (formularios, tablas, layouts). Credix construye la SPA con **Vite**, React Query para datos asíncronos y tokens CSS `--credix-*` para tema claro/oscuro conforme a **WCAG 2.2** (W3C, 2023).
+**React** es una biblioteca de interfaz basada en componentes y estado declarativo; permite componer pantallas densas (consulta de crédito, caja, bóveda) sin recargar el documento completo. **TypeScript** añade tipado estático a JavaScript, reduciendo errores en contratos FE/BE y en formularios. **Ant Design** aporta un design system empresarial (tablas, formularios, layouts, temas) adecuado a software de operaciones.
+
+Credix construye la SPA con **Vite** (herramienta de build rápida), **React Query** para datos asíncronos y caché, y tokens CSS `--credix-*` para tema claro/oscuro. La accesibilidad de contraste se alinea a **WCAG 2.2** nivel AA (W3C, 2023), en particular en el modo oscuro (SSD-19). El onboarding contextual (SSD-20) usa revelaciones bajo demanda (*pull*), no mascaras que bloqueen la pantalla.
 
 ## 3.8. Multitenancy lógico y sistemas multisucursal
 
-El *multitenancy* puede implementarse con aislamiento físico (una BD por inquilino) o lógico (filas/esquemas compartidos). Credix eligió **tenancy lógico**: una sola base `CREDITO`; la sucursal es una fila de `MAESTRO.Oficina`; el aislamiento operativo usa `OficinaId`, `UsuarioOficina` y claims JWT. Central (`IndPrincipal`) fondea y ve la red; las sucursales operan su caja/bóveda sin fragmentar el ledger. Esta decisión evita reconciliaciones nocturnas entre bases y mantiene un único libro mayor (ARCHITECTURE.md).
+El *multitenancy* puede implementarse con aislamiento físico (una BD por inquilino) o lógico (filas/esquemas compartidos con filtros de seguridad). Credix eligió **tenancy lógico**: una sola base `CREDITO`; la sucursal es una fila de `MAESTRO.Oficina`; el aislamiento operativo usa `OficinaId`, `UsuarioOficina` y claims JWT. Central (`IndPrincipal`) fondea y ve la red; las sucursales operan su caja/bóveda sin fragmentar el ledger.
+
+Esta decisión evita reconciliaciones nocturnas entre bases y mantiene un único libro mayor, coherente con la constitución del proyecto (ARCHITECTURE.md). El riesgo —fugas de datos entre oficinas— se mitiga con guards en Application, menú SQL por rol/oficina y denegación explícita (p. ej. 403 a sucursal en consolidado de red).
 
 ## 3.9. Calidad del producto (ISO/IEC 25010) y usabilidad
 
 ISO/IEC 25010 (2011; edición de producto 2023) define un modelo de calidad del producto (idoneidad funcional, eficiencia, compatibilidad, capacidad de interacción/usabilidad, fiabilidad, seguridad, mantenibilidad, flexibilidad, entre otras). En la migración Credix, la **idoneidad funcional** se traduce en paridad de reglas; la **seguridad**, en JWT y guards; la **mantenibilidad**, en capas y tests; la **usabilidad**, en Apariencia, consulta modernizada y onboarding contextual (SSD-19, SSD-20).
 
-Nielsen (1994/2024) propone diez heurísticas; resultan especialmente relevantes: visibilidad del estado del sistema, prevención de errores, consistencia y estándares, y reconocimiento antes que recuerdo.
+Nielsen (1994/2024) propone diez heurísticas; resultan especialmente relevantes: visibilidad del estado del sistema, prevención de errores, consistencia y estándares, y reconocimiento antes que recuerdo. El checklist «Aprender CrediX» y los tips por módulo operativizan esas heurísticas sin sobrecargar al usuario experto.
 
 ## 3.10. Ingeniería de requisitos (ISO/IEC/IEEE 29148)
 
-ISO/IEC/IEEE 29148:2018 especifica procesos e ítems de información de requisitos (BRS, StRS, SyRS, SRS), características de requisitos bien formados y guías de contenido. Aunque el SSD Credix no es un SRS formal de proyecto greenfield, **adapta** la disciplina de especificación verificable al contexto de migración: cada módulo declara alcance, contrato, API, seguridad, criterios y evidencia, evitando que el conocimiento viva solo en la cabeza del desarrollador.
+ISO/IEC/IEEE 29148:2018 especifica procesos e ítems de información de requisitos (BRS, StRS, SyRS, SRS), características de requisitos bien formados (completos, consistentes, verificables, trazables) y guías de contenido. Aunque el SSD Credix no es un SRS formal de proyecto *greenfield*, **adapta** la disciplina de especificación verificable al contexto de migración: cada módulo declara alcance, contrato, API, seguridad, criterios y evidencia, evitando que el conocimiento viva solo en la cabeza del desarrollador.
 
 ## 3.11. Despliegue en la nube: Azure y Cloudflare
 
-**Microsoft Azure** ofrece App Service (hospedaje de API, inclusive contenedores) y Azure SQL Database. **Cloudflare** ofrece entrega de sitios estáticos y Workers con assets, adecuado para SPA. Separar el frontend (edge/CDN) del backend (región con SQL) es un patrón habitual de aplicaciones web modernas: baja latencia de assets y control del origen API. El piloto Credix documenta ambas piezas (AZURE-PILOTO-BASIC.md; CLOUDFLARE-PAGES.md).
+**Microsoft Azure** ofrece App Service (hospedaje de API, inclusive contenedores Linux) y Azure SQL Database (instancia administrada con respaldos y escalado por DTU/vCore). **Cloudflare** ofrece entrega de sitios estáticos y Workers con assets, adecuado para una SPA compilada (HTML/JS/CSS) con baja latencia global.
+
+Separar el frontend (edge/CDN) del backend (región cercana a SQL) es un patrón habitual de aplicaciones web modernas: los assets se sirven desde el borde; las mutaciones de negocio pasan por la API con CORS controlado. El piloto Credix documenta ambas piezas (`AZURE-PILOTO-BASIC.md`; `CLOUDFLARE-PAGES.md`), incluyendo variables de entorno (`Jwt__SigningKey`, cadena SQL, orígenes CORS) fuera del control de versiones.
 
 ## 3.12. Contenedores Docker y CI/CD con GitHub
 
-**Docker** empaqueta la API con dependencias del sistema operativo (por ejemplo Tesseract para OCR de vouchers). **GitHub Actions** automatiza calidad y publicación de imágenes a GHCR. El control de versiones en GitHub sostiene trazabilidad de commits, revisiones y despliegues, requisito implícito de un strangler auditable.
+**Docker** empaqueta la API con el runtime .NET y dependencias del sistema operativo (por ejemplo Tesseract para OCR de vouchers de medios digitales). La imagen se publica en **GHCR** (GitHub Container Registry). **GitHub Actions** automatiza calidad (build/test) y publicación de imagen, reduciendo el «funciona en mi máquina».
+
+El control de versiones en GitHub sostiene trazabilidad de commits, revisiones y despliegues, requisito implícito de un strangler auditable y alineado al proceso de mantenimiento (ISO/IEC/IEEE 14764:2022). Los secretos de producción no viven en el repositorio: se inyectan en Azure App Service / Cloudflare.
 
 ## 3.13. Pruebas unitarias e integración
 
-Sommerville (2016) distingue pruebas unitarias, de componentes, de sistema y de aceptación. En Credix: batería .NET (`Credito.Modern.Tests`), pruebas Vitest en SPA (validación de login, permisos, guía contextual) y scripts PowerShell de smoke (API local y proxy strangler). Las pruebas no sustituyen el smoke de negocio, pero reducen regresiones en cada rebanada.
+Sommerville (2016) distingue pruebas unitarias, de componentes, de sistema y de aceptación. En Credix: batería .NET (`Credito.Modern.Tests`) orientada a endpoints y contratos; pruebas **Vitest** en la SPA (validación de login, permisos, guía contextual, apariencia); y scripts PowerShell de smoke (`smoke-local-api.ps1`, `smoke-strangler-proxy.ps1`) que ejercitan la API local y el enrutamiento del proxy.
+
+Las pruebas automatizadas **no sustituyen** el smoke de negocio con datos reales (caja, remesa, consulta), pero reducen regresiones en cada rebanada y documentan criterios de aceptación ejecutables, coherentes con la calidad del producto (ISO/IEC 25010).
 
 ---
 
@@ -351,7 +384,25 @@ Usuario (navegador)
  SQL Server CREDITO (usp_*, una base, muchas oficinas)
 ```
 
-## 4.2. De lógica unisucursal a modelo multisucursal
+## 4.2. Cambio de stack tecnológico
+
+**Tabla 2.** Stack tecnológico: antes y después
+
+| Capa | Antes (legado) | Después (Credix) |
+|------|----------------|------------------|
+| UI | Razor/CSHTML, postbacks | React 18+, Vite, Ant Design |
+| Estado cliente | ViewState / sesión | React Query + estado local |
+| Backend | ASP.NET MVC + BL | .NET Minimal APIs + Application/Infrastructure |
+| Contratos HTTP | Acciones MVC | REST `/api/v1/*` + JWT |
+| Datos | SQL Server + `usp_*` | **Misma** SQL Server + `usp_*` (+ scripts versionados) |
+| Informes | RDLC | QuestPDF / CSV / JSON |
+| Auth | Forms/session | JWT; huella WebAuthn opcional |
+| FE hosting | IIS | Cloudflare Workers/Assets |
+| BE/BD hosting | On-prem / IIS | Azure App Service + Azure SQL |
+
+El cambio no es «moda»: habilita clientes desacoplados, UX contemporánea, despliegue independiente del frontend y una API auditable. Cumple **OE1** y **OE3**.
+
+## 4.3. De lógica unisucursal a modelo multisucursal
 
 La decisión arquitectónica documentada (2026-10-24) es inequívoca: **una sola base `CREDITO`**. La sucursal no es un servidor ni un esquema aislado que se reconcilia de noche.
 
@@ -370,31 +421,27 @@ La decisión arquitectónica documentada (2026-10-24) es inequívoca: **una sola
 **Figura 3.** Una base `CREDITO` y muchas oficinas.  
 *Fuente: elaboración propia.*
 
-Perfiles operativos resultantes (síntesis del manual por rol): gestor/analista, cajero, aprobador, encargado de sede y administrador de red. Cada uno ve menú y datos acotados a su alcance; el dinero siempre se calcula por suma de cuotas (céntimo a céntimo).
+```
+                    ┌─────────────────────┐
+                    │  SQL Server CREDITO │
+                    │  (un solo ledger)   │
+                    └──────────┬──────────┘
+           ┌───────────────────┼───────────────────┐
+           ▼                   ▼                   ▼
+     Oficina Central      Oficina Huanta     Oficina Pichari
+     (IndPrincipal)       (caja/bóveda)      (caja/bóveda)
+           │                   │                   │
+     JWT oficina_id      JWT oficina_id      JWT oficina_id
+     + Tablero Red       + menú acotado      + menú acotado
+```
 
-## 4.3. Cambio de stack tecnológico
-
-**Tabla 2.** Stack tecnológico: antes y después
-
-| Capa | Antes (legado) | Después (Credix) |
-|------|----------------|------------------|
-| UI | Razor/CSHTML, postbacks | React 18+, Vite, Ant Design |
-| Estado cliente | ViewState / sesión | React Query + estado local |
-| Backend | ASP.NET MVC + BL | .NET Minimal APIs + Application/Infrastructure |
-| Contratos HTTP | Acciones MVC | REST `/api/v1/*` + JWT |
-| Datos | SQL Server + `usp_*` | **Misma** SQL Server + `usp_*` (+ scripts versionados) |
-| Informes | RDLC | QuestPDF / CSV / JSON |
-| Auth | Forms/session | JWT; huella WebAuthn opcional |
-| FE hosting | IIS | Cloudflare Workers/Assets |
-| BE/BD hosting | On-prem / IIS | Azure App Service + Azure SQL |
-
-El cambio no es «moda»: habilita clientes desacoplados, UX contemporánea, despliegue independiente del frontend y una API auditable.
+Perfiles operativos resultantes (síntesis del manual por rol): gestor/analista, cajero, aprobador, encargado de sede y administrador de red. Cada uno ve menú y datos acotados a su alcance; el dinero siempre se calcula por suma de cuotas (céntimo a céntimo). Cumple **OE2**.
 
 ## 4.4. Evolución de la base de datos y contrato `usp_*`
 
 Constitución no negociable del proyecto: **el C# no inventa cuota, mora ni saldo**. La API valida entradas, traduce errores y aplica seguridad; el cálculo vive en procedimientos almacenados.
 
-Se versionaron **más de 90 scripts** en `deploy/sql/` (mora postergada, prendario, condonación, huella WebAuthn, claves PBKDF2, índices de consulta, menú SQL, mapeos de bóveda, etc.). Existe snapshot de esquema en `db/schema/`. Toda desviación relevante se registra en `BITACORA-DESVIACIONES.md`.
+Se versionaron **87 scripts** en `deploy/sql/` (mora postergada, prendario, condonación, huella WebAuthn, claves PBKDF2, índices de consulta, menú SQL, mapeos de bóveda, etc.). Existe snapshot de esquema en `db/schema/`. Toda desviación relevante se registra en `BITACORA-DESVIACIONES.md`.
 
 **Tabla 4.** Scripts SQL versionados (muestra representativa)
 
@@ -424,29 +471,37 @@ Se versionaron **más de 90 scripts** en `deploy/sql/` (mora postergada, prendar
 | Ventas / almacén | `/ventas/*`, `/almacen/*` | SPA hecha; menú según oficina |
 | Cutover productivo | SSD-00 | Parcial: no firmado |
 
-Regla de retiro: una ruta MVC solo se apaga cuando la rebanada moderna pasa smoke funcional, seguridad y validación de negocio (`STRANGLER-MIGRATION.md`, SSD-00).
+Regla de retiro: una ruta MVC solo se apaga cuando la rebanada moderna pasa smoke funcional, seguridad y validación de negocio (`STRANGLER-MIGRATION.md`, SSD-00). Cumple **OE4**.
 
 ## 4.6. Catálogo SSD como fuente de verdad
 
-**Tabla 6.** Catálogo SSD 00–20
+**Tabla 6.** Catálogo SSD 00–20 (estado documental)
 
 | Id | Tema | Estado |
 |----|------|--------|
-| SSD-00 | Cutover y strangler | Parcial |
-| SSD-01 | Auth, menú, inicio | As-built |
-| SSD-02 | Crédito | As-built |
-| SSD-03 | Caja | As-built |
-| SSD-04 | Bóveda | As-built |
-| SSD-05 | Clientes | As-built |
-| SSD-06 | Prendario | As-built |
-| SSD-07 | Informes | As-built |
-| SSD-08–11 | Admin, maestros, ventas, almacén | As-built |
-| SSD-12 | Validación FE/BE | As-built |
-| SSD-13–18 | Experiencia, comunicados, móvil, flujos | Spec / as-built mixto |
+| SSD-00 | Cutover y strangler | Parcial (corte no ejecutado) |
+| SSD-01 | Auth, menú, inicio | As-built / código hecho |
+| SSD-02 | Crédito | As-built / código hecho |
+| SSD-03 | Caja | As-built / código hecho |
+| SSD-04 | Bóveda | As-built / código hecho |
+| SSD-05 | Clientes | As-built / código hecho |
+| SSD-06 | Prendario + WhatsApp | As-built / código hecho |
+| SSD-07 | Informes y reportes | As-built / código hecho |
+| SSD-08 | Admin / seguridad | As-built / código hecho |
+| SSD-09 | Maestros | As-built / código hecho |
+| SSD-10 | Ventas | As-built (SPA; menú según sede) |
+| SSD-11 | Almacén | As-built (SPA; menú según sede) |
+| SSD-12 | Validación FE/BE | As-built / código hecho |
+| SSD-13 | Experiencia operativa + red | Spec de cambio |
+| SSD-14 | Comunicados y agenda | As-built |
+| SSD-15 | Shell móvil | As-built |
+| SSD-16 | Lecciones Facturador Smart | Spec de cambio |
+| SSD-17 | Estructura contemporánea | Change / Spec Kit |
+| SSD-18 | Flujos por módulo | As-built |
 | SSD-19 | Color / Apariencia | As-built |
 | SSD-20 | Onboarding contextual (15 tips) | As-built |
 
-El índice navegable está en `docs/DOCUMENTACION.md`. Cada SSD incluye criterios de aceptación; las casillas `[ ]` representan evidencia de smoke, no huecos de especificación.
+El índice navegable está en `docs/DOCUMENTACION.md` y el mapa detallado en el Anexo B. Cada SSD incluye criterios de aceptación; las casillas `[ ]` representan evidencia de smoke, no huecos de especificación. Cumple **OE5**.
 
 ## 4.7. Arquitectura resultante Credito.Modern
 
@@ -454,15 +509,33 @@ El índice navegable está en `docs/DOCUMENTACION.md`. Cada SSD incluye criterio
 
 | Proyecto | Responsabilidad |
 |----------|-----------------|
-| `Credito.Modern.Web` | SPA React/TS |
-| `Credito.Modern.Api` | Minimal APIs, JWT, ProblemDetails |
-| `Credito.Modern.Application` | Casos de uso, DTOs, Validation |
-| `Credito.Modern.Infrastructure` | Dapper, SQL, integraciones |
-| `Credito.Modern.Domain` | Contratos de dominio |
+| `Credito.Modern.Web` | SPA React/TS (Vite, Ant Design, design system Credix) |
+| `Credito.Modern.Api` | Minimal APIs, JWT, ProblemDetails, CORS, rate limit |
+| `Credito.Modern.Application` | Casos de uso, DTOs, Validation (SSD-12) |
+| `Credito.Modern.Infrastructure` | Dapper, SQL, OCR, integraciones |
+| `Credito.Modern.Domain` | Contratos e invariantes de dominio |
 | `Credito.Modern.Tests` | Pruebas de endpoints y contratos |
 
 **Figura 2.** Capas Credito.Modern (.NET).  
 *Fuente: elaboración propia.*
+
+```
+ Credito.Modern.Web (SPA)
+            │  HTTPS + JWT
+            ▼
+ Credito.Modern.Api
+            │
+            ▼
+ Credito.Modern.Application  ← validación, casos de uso
+            │
+            ▼
+ Credito.Modern.Infrastructure  ← Dapper / usp_*
+            │
+            ▼
+        SQL Server CREDITO
+```
+
+La dependencia apunta hacia adentro (Domain/Application); Infrastructure y Api son detalles reemplazables (Martin, 2017; Bass et al., 2021).
 
 ## 4.8. Product backlog y rebanadas migradas
 
@@ -487,13 +560,28 @@ La priorización siguió el valor operativo (caja/crédito/bóveda primero) y el
 
 | Recurso | Plataforma | Identificador / nota |
 |---------|------------|----------------------|
-| SPA | Cloudflare | `credito-personal…workers.dev` |
+| SPA | Cloudflare | Workers / Assets (`credito-personal…workers.dev`) |
 | API | Azure App Service (contenedor) | `api-credito-ocr` + imagen GHCR |
 | BD | Azure SQL | Base `CREDITO` (DTU Basic en piloto) |
 | CI | GitHub Actions | Calidad + publish de imagen |
 | Grupo recursos | Azure | `rg-credito-basic` (piloto 2026-11) |
 
-Variables críticas: cadena SQL, `Jwt__SigningKey`, CORS hacia orígenes SPA, flags de Production (`AllowDevToken=false`).
+**Figura 4.** Pipeline de despliegue CI/CD.  
+*Fuente: elaboración propia.*
+
+```
+ GitHub (rama Eber-migracion)
+        │
+        ├─► GitHub Actions: build / test
+        │         │
+        │         └─► GHCR (imagen API)
+        │                   │
+        │                   └─► Azure App Service
+        │
+        └─► Build Vite SPA ──► Cloudflare (assets)
+```
+
+Variables críticas: cadena SQL, `Jwt__SigningKey`, CORS hacia orígenes SPA, flags de Production (`AllowDevToken=false`). Cumple **OE6**.
 
 ## 4.10. Pruebas, calidad y endurecimiento
 
@@ -501,23 +589,36 @@ Variables críticas: cadena SQL, `Jwt__SigningKey`, CORS hacia orígenes SPA, fl
 2. Suite `Credito.Modern.Tests` (centenares de casos históricos de endpoints).  
 3. Vitest: login, permisos, guía contextual, apariencia.  
 4. Smoke: `smoke-local-api.ps1`, `smoke-strangler-proxy.ps1`.  
-5. Hardening: rate limit de login, mensajes 401 genéricos, headers, ACL de menú, WCAG 2.2 AA en oscuro (SSD-19).
+5. Hardening: rate limit de login, mensajes 401 genéricos, headers de seguridad, ACL de menú, WCAG 2.2 AA en oscuro (SSD-19).  
+6. Validación transversal FE/BE (SSD-12): reglas en Application y `formRules.ts` antes de invocar `usp_*`.
+
+Estos controles reducen regresiones por rebanada; el go-live sigue exigiendo smoke con datos reales de producción (SSD-00).
 
 ## 4.11. Interfaz de usuario — capturas del sistema
 
-Se deben insertar en el Word definitivo:
+*(Insertar en Word las capturas reales; los pies de figura ya están redactados.)*
 
-- **Figura 5.** Login Credix (claro/oscuro; autofill con marco estable).  
-- **Figura 6.** Consulta de crédito (buscador dock, toolbar, pestañas Plan/Gestión/Movimientos).  
-- **Figura 7.** Caja diario — cobranzas.  
-- **Figura 8.** Bóveda — operaciones.  
-- **Figura 9.** Apariencia + Aprender CrediX (SSD-20).
+**Figura 5.** Pantalla de inicio de sesión Credix (tema claro/oscuro; marco estable ante autofill del navegador).  
+*Fuente: elaboración propia a partir de Credix (2026).*
 
-Cada captura acredita usabilidad y el contraste con el legado MVC.
+**Figura 6.** Consulta de crédito: buscador dock, toolbar de acciones y pestañas Plan / Gestión / Movimientos.  
+*Fuente: elaboración propia a partir de Credix (2026).*
 
-## 4.12. Arquitectura de despliegue
+**Figura 7.** Caja diario — registro y consulta de cobranzas.  
+*Fuente: elaboración propia a partir de Credix (2026).*
 
-**Figura 10.** Despliegue nube.
+**Figura 8.** Bóveda / operaciones de tesorería (medios, transferencias, fondeo/remesa).  
+*Fuente: elaboración propia a partir de Credix (2026).*
+
+**Figura 9.** Apariencia (densidad, tema) y checklist «Aprender CrediX» (SSD-20, quince tips).  
+*Fuente: elaboración propia a partir de Credix (2026).*
+
+Cada captura acredita usabilidad y el contraste con el legado MVC, en línea con Nielsen (1994/2024) e ISO/IEC 25010.
+
+## 4.12. Arquitectura de despliegue y trazabilidad
+
+**Figura 10.** Diagrama de despliegue en la nube.  
+*Fuente: elaboración propia.*
 
 ```
 [Usuarios]
@@ -536,12 +637,14 @@ Cada captura acredita usabilidad y el contraste con el legado MVC.
 | Problema | Objetivo | Resultado principal |
 |----------|----------|---------------------|
 | P1 Monolito | OE3 | API + SPA en capas |
-| P2 Big bang | OE4 | Proxy strangler |
+| P2 Big bang | OE4 | Proxy strangler y rebanadas |
 | P3 Unisucursal | OE2 | JWT + OficinaId + fondeo/remesa |
-| P4 Paridad | OE3 | Constitución `usp_*` |
+| P4 Paridad | OE3 | Constitución `usp_*` (87 scripts) |
 | P5 UX | OE3 | Apariencia + SSD-20 + consulta |
 | P6 Specs | OE5 | SSD 00–20 + bitácora |
-| P7 Nube | OE6 | Cloudflare + Azure |
+| P7 Nube | OE6 | Cloudflare + Azure documentados |
+
+La elaboración del informe cumple **OE7**.
 
 ---
 
@@ -555,7 +658,7 @@ Cada captura acredita usabilidad y el contraste con el legado MVC.
 6. El despliegue piloto **Cloudflare + Azure** es reproducible y documentado.  
 7. Persisten pendientes propios de un strangler vivo: **smoke con datos reales de producción** y **firma de negocio** para retirar el MVC por rebanadas (SSD-00).
 
-En conjunto, los objetivos específicos 1–7 se cumplen en el ámbito técnico del repositorio y del piloto; el go-live productivo permanece como decisión formal de la empresa.
+En conjunto, los objetivos específicos OE1–OE7 se cumplen en el ámbito técnico del repositorio y del piloto; el go-live productivo permanece como decisión formal de la empresa.
 
 ---
 
@@ -564,7 +667,7 @@ En conjunto, los objetivos específicos 1–7 se cumplen en el ámbito técnico 
 ## 6.1. Recomendaciones
 
 1. Ejecutar el checklist de cutover (SSD-00) con oficina piloto, smoke de login/caja/crédito/bóveda/informe y plan de rollback.  
-2. Aplicar en Azure todos los scripts `deploy/sql/` pendientes antes de confiar plenamente en producción.  
+2. Aplicar en Azure todos los scripts `deploy/sql/` aún no desplegados antes de confiar plenamente en producción.  
 3. Retirar el MVC solo módulo por módulo, con firma explícita de negocio.  
 4. Capacitar a cajeros, encargados y aprobadores con el manual por rol.  
 5. Mantener SSD y bitácora actualizados en cada entrega (evitar documentación zombie).  
@@ -577,7 +680,8 @@ En conjunto, los objetivos específicos 1–7 se cumplen en el ámbito técnico 
 2. Fortalecer escenarios offline / cola de cobros en sedes con enlace inestable.  
 3. Evaluar BFF / cookies httpOnly para tokens cuando el visor de PDF lo permita.  
 4. Extender onboarding contextual a más flujos según roles.  
-5. Continuar la modernización UX de módulos aún con deuda visual, sin romper paridad.
+5. Continuar la modernización UX de módulos aún con deuda visual, sin romper paridad.  
+6. Implementar o archivar los specs de cambio SSD-13 y SSD-16 según prioridad de negocio.
 
 ---
 
@@ -591,9 +695,7 @@ Bass, L., Clements, P., & Kazman, R. (2021). *Software architecture in practice*
 
 Evans, E. (2003). *Domain-driven design: Tackling complexity in the heart of software*. Addison-Wesley Professional.
 
-Fowler, M. (2004, 29 de junio). *Strangler fig application*. https://martinfowler.com/bliki/StranglerFigApplication.html
-
-Fowler, M. (2024, 22 de agosto). *Strangler Fig*. https://martinfowler.com/bliki/StranglerFigApplication.html
+Fowler, M. (2004/2024). *Strangler Fig Application*. https://martinfowler.com/bliki/StranglerFigApplication.html
 
 ISO/IEC. (2011). *Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — System and software quality models* (ISO/IEC 25010:2011). International Organization for Standardization.
 
@@ -646,27 +748,59 @@ Inversiones Crediconfiable S.A.C. / Spec74. (2026). *ARCHITECTURE.md*; *DOCUMENT
 | Prendario | Módulo MVC | `/credito/prendario*` + WhatsApp | SSD-06 |
 | Informes | RDLC / menú REPORTES | `/informes/*`, PDF Credix | SSD-07 |
 | Admin | Seguridad MVC | `/admin/*` | SSD-08 |
+| Maestros | Catálogos MVC | `/maestros/*` | SSD-09 |
+| Ventas | Módulo MVC | `/ventas/*` (menú según sede) | SSD-10 |
+| Almacén | Módulo MVC | `/almacen/*` (menú según sede) | SSD-11 |
 | UX transversal | Limitada | Apariencia + onboarding | SSD-19/20 |
 
 ## Anexo B. Mapa completo del catálogo SSD
 
-Incluir en el expediente impreso un extracto de `docs/ssd/README.md` (tabla de SSD-00 a SSD-20) y, si el asesor lo solicita, un PDF por módulo crítico (SSD-00, 01, 02, 03, 04, 19, 20).
+**Tabla 12.** Catálogo completo SSD-00 a SSD-20
+
+| Id | Módulo | Código / doc | Estado SSD |
+|----|--------|--------------|------------|
+| SSD-00 | Cutover y strangler | Docs de corte listos; smoke prod pendiente | Parcial |
+| SSD-01 | Auth, menú, inicio | Código hecho | As-built |
+| SSD-02 | Crédito | Código hecho | As-built |
+| SSD-03 | Caja | Código hecho | As-built |
+| SSD-04 | Bóveda | Código hecho | As-built |
+| SSD-05 | Clientes | Código hecho | As-built |
+| SSD-06 | Prendario + WhatsApp | Código hecho | As-built |
+| SSD-07 | Informes y reportes | Código hecho | As-built |
+| SSD-08 | Admin / seguridad / oficinas | Código hecho | As-built |
+| SSD-09 | Maestros | Código hecho | As-built |
+| SSD-10 | Ventas | SPA hecha; menú según oficina | As-built |
+| SSD-11 | Almacén | SPA hecha; menú según oficina | As-built |
+| SSD-12 | Validación FE/BE transversal | Application + `formRules.ts` | As-built |
+| SSD-13 | Experiencia operativa + red de sedes | Spec Kit `001` | Spec de cambio |
+| SSD-14 | Comunicados y agenda | Spec Kit `002` | As-built |
+| SSD-15 | Shell móvil | Spec Kit `003` | As-built |
+| SSD-16 | Lecciones Facturador Smart | Spec Kit `005` | Spec de cambio |
+| SSD-17 | Estructura contemporánea | Spec Kit `006` | Change |
+| SSD-18 | Flujos de cada módulo + alcance red | Diagramas | As-built |
+| SSD-19 | Esquema de color (claro/oscuro) | Tokens `--credix-*` | As-built |
+| SSD-20 | Copy + onboarding contextual (15 tips) | Guía progresiva | As-built |
+
+Fuente: `docs/ssd/README.md` (2026). Si el asesor lo solicita, adjuntar PDF de SSD-00, 01, 02, 03, 04, 19 y 20.
 
 ## Anexo C. Manual técnico (extracto)
 
 **Reglas de constitución técnica**
 
-1. La lógica monetaria vive en SQL (`usp_*`).  
+1. La lógica monetaria vive en SQL (`usp_*`). El C# moderno no recalcula cuotas, mora ni saldos.  
 2. El JWT define la oficina activa; las escrituras validan oficina del cuerpo = claim.  
-3. El menú proviene de `usp_MenuLst`; la SPA navega por `ruta`.  
-4. Los padres de menú (CREDITO, REPORTES, …) no otorgan hubs completos.  
-5. Toda desviación financiera o de paridad se registra en bitácora.
+3. El menú proviene de `usp_MenuLst`; la SPA navega por `ruta`. Los padres de menú (CREDITO, REPORTES, …) no otorgan hubs completos.  
+4. Entradas inválidas se rechazan en Application/SPA **antes** del SP (SSD-12).  
+5. Strangler: el MVC sigue vivo hasta smoke + OK de negocio.  
+6. Secretos fuera de Git (user-secrets / variables de entorno).  
+7. PDFs modernos son tabulares Credix, no copia píxel a píxel de ReportViewer.  
+8. Toda desviación financiera o de paridad se registra en `BITACORA-DESVIACIONES.md`.
 
-**Diagrama de capas:** ver Figura 2 / ARCHITECTURE.md.
+**Diagrama de capas:** ver Figura 2 / `ARCHITECTURE.md`.
 
 ## Anexo D. Manual de usuario por rol (extracto)
 
-**Tabla 12.** Perfiles y pantallas habituales
+**Tabla 13.** Perfiles y pantallas habituales
 
 | Perfil | Roles típicos | Pantallas clave |
 |--------|---------------|-----------------|
@@ -681,16 +815,16 @@ Fuente: `MANUAL-USUARIO-POR-ROL.md` (2026-11-28).
 ## Anexo E. Evidencias de repositorio, SQL y build
 
 1. Rama `Eber-migracion` y commits de migración / UX / SSD / despliegue.  
-2. Carpeta `deploy/sql/` (≥ 90 scripts versionados).  
-3. Catálogo `docs/ssd/` (21 archivos SSD-*).  
-4. Resultado de `dotnet build` / `dotnet test` / `npm run build` / Vitest.  
-5. URLs piloto: SPA Cloudflare y API Azure.  
-6. Capturas Figuras 5–9.  
+2. Carpeta `deploy/sql/` (**87** scripts `.sql` versionados).  
+3. Catálogo `docs/ssd/` (**21** archivos `SSD-*.md`, de SSD-00 a SSD-20).  
+4. Resultado de `dotnet build` / `dotnet test` / `npm run build` / Vitest (adjuntar captura o log al expediente).  
+5. URLs piloto: SPA Cloudflare y API Azure (`api-credito-ocr`).  
+6. Capturas Figuras 5–9 (insertar en Word).  
 7. Constancia de prácticas y evaluación del supervisor (expediente físico).
 
 ## Anexo F. Declaración de originalidad
 
-El suscrito declara que el presente informe es producto de las prácticas preprofesionales realizadas en **Inversiones Crediconfiable S.A.C.** y de la documentación técnica del proyecto **Credix / Credito.Modern**, citando las fuentes teóricas utilizadas. Los datos entre corchetes serán completados antes de la presentación oficial ante la Escuela Profesional de Ingeniería de Sistemas de la UNSCH.
+El suscrito declara que el presente informe es producto de las prácticas preprofesionales realizadas en **Inversiones Crediconfiable S.A.C.** y de la documentación técnica del proyecto **Credix / Credito.Modern**, citando las fuentes teóricas utilizadas. Los datos personales entre corchetes serán completados antes de la presentación oficial ante la Escuela Profesional de Ingeniería de Sistemas de la UNSCH.
 
 _______________________________  
 Eber Cristian Sulca Paredes  
@@ -704,13 +838,13 @@ Ayacucho, `[mes]` de 2026
 
 ## Lista de verificación final (antes de imprimir)
 
-- [ ] Completar código, asesor, supervisor, fechas y DNI.  
+- [ ] Completar código, asesor, supervisor, fechas y DNI *(únicos datos personales pendientes)*.  
 - [ ] Pegar en Word con estilos Título 1/2 y regenerar índices.  
-- [ ] Insertar Figuras 5–9 (capturas reales).  
+- [ ] Insertar Figuras 5–9 (capturas reales; pies ya redactados).  
 - [ ] Verificar que ninguna tabla exceda 14,5 cm de ancho.  
 - [ ] Revisar citas APA frente a la lista de referencias.  
 - [ ] Adjuntar anexos y evidencias al CD / repositorio digital del expediente.  
 
 ---
 
-*Fin del informe completo (borrador listo para Word). Fuente maestra en el repositorio Credito.Modern / docs/practicas.*
+*Fin del informe. Fuente maestra: Credito.Modern / docs/practicas.*

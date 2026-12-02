@@ -15,23 +15,23 @@
 - Texto justificado; títulos con sangría francesa  
 - Tablas ≤ 14,5 cm; índices automáticos (general, tablas, figuras)  
 
-## Checklist de completitud del informe
+## Checklist de completitud
 
-| Bloque | Estado en Markdown |
-|--------|--------------------|
-| Carátula UNSCH | Completo (placeholders personales) |
+| Bloque | Estado |
+|--------|--------|
+| Carátula UNSCH | Completo (solo `[COMPLETAR]` personales) |
 | Índice general + tablas + figuras + abreviaturas | Completo |
 | Resumen + palabras clave | Completo |
-| Cap. I Introducción (contexto, problema, alcance) | Completo |
-| Cap. II Objetivos | Completo |
-| Cap. III Marco teórico (13 secciones, fuentes verificables) | Completo |
-| Cap. IV Resultados (12 secciones + tablas 1–10) | Completo |
+| Cap. I (contexto, problema, alcance, **metodología 1.4**) | Completo |
+| Cap. II Objetivos (OE1–OE7) | Completo |
+| Cap. III Marco teórico (13 secciones) | Completo |
+| Cap. IV Resultados (12 secciones; tablas 1–10; figs. 1–10) | Completo |
 | Cap. V Conclusiones | Completo |
 | Cap. VI Recomendaciones + trabajos futuros | Completo |
 | Referencias (ISO, Fowler, Microsoft, Sommerville, etc.) | Completo |
-| Anexos A–F | Completo |
-| Capturas Figuras 5–9 | Pendiente insertar en Word (el alumno) |
-| Datos personales / asesor / fechas | Pendiente `[COMPLETAR]` |
+| Anexos A–F (B = mapa SSD-00…20 completo; D = Tabla 13) | Completo |
+| Datos personales / asesor / fechas / DNI | Pendiente `[COMPLETAR]` |
+| Capturas Figuras 5–9 en Word | Insertar imagen (pies ya redactados) |
 
 ## Evidencia técnica citada (repo)
 
@@ -39,4 +39,4 @@
 - `docs/migration/STRANGLER-MIGRATION.md`, `BITACORA-DESVIACIONES.md`  
 - `docs/AZURE-PILOTO-BASIC.md`, `docs/CLOUDFLARE-PAGES.md`  
 - `docs/MANUAL-USUARIO-POR-ROL.md`  
-- `deploy/sql/` (≥ 90 scripts)  
+- `deploy/sql/` (87 scripts)  
