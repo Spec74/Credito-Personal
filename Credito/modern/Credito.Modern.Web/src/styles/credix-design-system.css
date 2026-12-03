@@ -172,10 +172,14 @@ body.credix-app-body {
   gap: 12px;
   padding: 0 max(clamp(12px, 2vw, 20px), env(safe-area-inset-right))
     0 max(clamp(12px, 2vw, 20px), env(safe-area-inset-left));
-  background: var(--credix-brand);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--credix-brand) 92%, #fff 8%) 0%,
+    var(--credix-brand) 100%
+  );
   color: #fff;
-  box-shadow: none;
-  border-bottom: 1px solid var(--credix-brand-active);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 8px 24px rgba(8, 28, 52, 0.18);
+  border-bottom: 1px solid color-mix(in srgb, var(--credix-brand-active) 70%, #000 30%);
 }
 
 .credix-header-start,
@@ -203,6 +207,7 @@ body.credix-app-body {
   flex: 1 1 auto;
   justify-content: flex-end;
   flex-wrap: nowrap;
+  gap: 10px;
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
@@ -215,6 +220,56 @@ body.credix-app-body {
 
 .credix-header-end > * {
   flex-shrink: 0;
+}
+
+.credix-header-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+}
+
+.credix-header-tool.ant-btn,
+.credix-header-tools .credix-theme-toggle.ant-btn,
+.credix-header-tools .credix-header-guide.ant-btn,
+.credix-header-tools .credix-notify-trigger.ant-btn {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  color: #fff !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.credix-header-tool.ant-btn:hover,
+.credix-header-tool.ant-btn:focus-visible,
+.credix-header-tools .ant-btn:hover,
+.credix-header-tools .ant-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #fff !important;
+}
+
+.credix-header-tool.is-active,
+.credix-header-settings.is-active {
+  background: rgba(255, 255, 255, 0.22) !important;
+}
+
+.credix-header-logout.ant-btn {
+  padding-inline: 12px !important;
+  width: auto;
+  min-width: 36px;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  font-weight: 600;
 }
 
 .credix-header-brand {
@@ -233,9 +288,18 @@ body.credix-app-body {
   min-width: 0;
   max-width: min(42vw, 280px);
   height: 36px;
-  padding: 0 10px;
+  padding: 0 12px;
   color: #fff !important;
   font-weight: 650;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.credix-session.ant-btn:hover,
+.credix-session.ant-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #fff !important;
 }
 
 .credix-session__office {

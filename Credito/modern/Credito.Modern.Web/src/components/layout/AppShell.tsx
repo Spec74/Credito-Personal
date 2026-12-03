@@ -442,28 +442,30 @@ export function AppShell() {
         </div>
         <div className="credix-header-end" role="navigation" aria-label="Contexto de sede">
           <CredixContextBar oficinaId={session?.oficinaId ?? 0} />
-          <CredixColorSchemeToggle compact />
-          <CredixGuideHelpButton />
+          <div className="credix-header-tools" role="group" aria-label="Herramientas">
+            <CredixColorSchemeToggle compact />
+            <CredixGuideHelpButton />
+            <Button
+              type="text"
+              icon={<SettingOutlined />}
+              aria-label="Apariencia"
+              title="Apariencia y navegación"
+              aria-current={
+                location.pathname.startsWith('/configuracion/apariencia') ? 'page' : undefined
+              }
+              className={
+                location.pathname.startsWith('/configuracion/apariencia')
+                  ? 'credix-header-tool credix-header-settings is-active'
+                  : 'credix-header-tool credix-header-settings'
+              }
+              data-guide="shell-apariencia"
+              onClick={() => navigate('/configuracion/apariencia')}
+            />
+            <CredixNotifyBell />
+          </div>
           <Button
             type="text"
-            icon={<SettingOutlined />}
-            aria-label="Apariencia"
-            title="Apariencia y navegación"
-            aria-current={
-              location.pathname.startsWith('/configuracion/apariencia') ? 'page' : undefined
-            }
-            className={
-              location.pathname.startsWith('/configuracion/apariencia')
-                ? 'credix-header-settings is-active'
-                : 'credix-header-settings'
-            }
-            data-guide="shell-apariencia"
-            onClick={() => navigate('/configuracion/apariencia')}
-          />
-          <CredixNotifyBell />
-          <Button
-            type="text"
-            className="credix-header-logout"
+            className="credix-header-tool credix-header-logout"
             icon={<LogoutOutlined />}
             aria-label="Salir"
             title="Cerrar sesión para cambiar de oficina"

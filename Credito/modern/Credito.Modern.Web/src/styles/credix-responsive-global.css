@@ -1216,18 +1216,24 @@
 
 /* Chrome + intranet (avisos / agenda) */
 @media (max-width: 991px) {
-  .credix-header .ant-btn {
+  .credix-header .ant-btn,
+  .credix-header-tool.ant-btn,
+  .credix-header-tools .ant-btn {
     min-width: var(--credix-touch-min, 40px);
     min-height: var(--credix-touch-min, 40px);
+    width: var(--credix-touch-min, 40px);
   }
 
-  .credix-header-end .ant-btn {
-    min-width: var(--credix-touch-min, 40px);
-    min-height: var(--credix-touch-min, 40px);
+  .credix-header-logout.ant-btn {
+    width: auto;
   }
 
   .credix-header-end {
-    gap: 4px;
+    gap: 6px;
+  }
+
+  .credix-header-tools {
+    padding: 2px;
   }
 
   .credix-page-head {

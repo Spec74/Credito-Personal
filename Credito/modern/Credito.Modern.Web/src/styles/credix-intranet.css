@@ -18,6 +18,8 @@
   display: flex;
   flex-direction: column;
   background: var(--credix-surface);
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 .credix-notify-panel__head {
@@ -25,8 +27,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--credix-border);
+  background: color-mix(in srgb, var(--credix-brand-light) 40%, var(--credix-surface));
 }
 
 .credix-notify-panel__head strong {
@@ -116,7 +119,10 @@
 
 .credix-notify-panel__foot {
   display: flex;
+  gap: 8px;
+  padding: 10px 12px;
   border-top: 1px solid var(--credix-border);
+  background: var(--credix-bg);
 }
 
 .credix-notify-panel__foot a {
@@ -126,8 +132,15 @@
   align-items: center;
   justify-content: center;
   color: var(--credix-ink-brand);
-  font-weight: 600;
+  font-weight: 650;
   text-decoration: none;
+  border-radius: 10px;
+  background: var(--credix-surface);
+  border: 1px solid var(--credix-border);
+}
+
+.credix-notify-panel__foot a:hover {
+  background: var(--credix-brand-light);
 }
 
 .credix-notify-panel__foot a + a {
@@ -135,9 +148,13 @@
 }
 
 .credix-intranet-scope {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   max-width: 48rem;
-  font-size: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--credix-border);
+  background: color-mix(in srgb, var(--credix-brand-light) 55%, var(--credix-surface));
+  font-size: 12.5px;
   line-height: 1.45;
   color: var(--credix-text-muted);
 }
@@ -145,29 +162,40 @@
 .credix-inbox-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--credix-border);
+  border-radius: 12px;
+  background: var(--credix-surface);
+  box-shadow: var(--credix-shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.04));
 }
 
 .credix-inbox-toolbar .ant-input-affix-wrapper,
-.credix-inbox-toolbar .ant-input {
-  flex: 1 1 220px;
+.credix-inbox-toolbar .ant-input,
+.credix-inbox-toolbar__search {
+  flex: 1 1 240px;
   min-width: 0;
+  border-radius: 10px !important;
 }
 
 .credix-inbox-toolbar .ant-segmented {
-  flex: 1 1 240px;
+  flex: 1 1 260px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--credix-bg);
 }
 
 .credix-inbox {
   display: grid;
-  grid-template-columns: minmax(260px, 34%) minmax(0, 1fr);
-  min-height: min(620px, calc(100dvh - 220px));
+  grid-template-columns: minmax(280px, 36%) minmax(0, 1fr);
+  min-height: min(640px, calc(100dvh - 230px));
   border: 1px solid var(--credix-border);
-  border-radius: var(--credix-radius);
+  border-radius: 14px;
   background: var(--credix-surface);
   overflow: hidden;
+  box-shadow: var(--credix-shadow-sm, 0 8px 24px rgba(15, 23, 42, 0.06));
 }
 
 .credix-inbox__list {
@@ -175,7 +203,7 @@
   flex-direction: column;
   min-width: 0;
   border-right: 1px solid var(--credix-border);
-  background: var(--credix-bg);
+  background: color-mix(in srgb, var(--credix-bg) 70%, var(--credix-surface));
 }
 
 .credix-inbox__scroll {
@@ -189,28 +217,43 @@
 .credix-inbox-row {
   display: grid;
   grid-template-columns: 10px minmax(0, 1fr);
-  gap: 8px;
+  gap: 10px;
   width: 100%;
   min-height: var(--credix-touch-min);
-  padding: 12px 14px;
+  padding: 14px 16px;
   border: 0;
-  border-bottom: 1px solid var(--credix-border);
-  background: var(--credix-surface);
+  border-bottom: 1px solid color-mix(in srgb, var(--credix-border) 80%, transparent);
+  background: transparent;
   text-align: left;
   cursor: pointer;
   font: inherit;
   color: inherit;
+  transition: background 0.15s ease;
 }
 
 .credix-inbox-row:hover,
 .credix-inbox-row:focus-visible {
-  background: var(--credix-brand-light);
+  background: color-mix(in srgb, var(--credix-brand-light) 70%, transparent);
   outline: none;
 }
 
 .credix-inbox-row.is-active {
   background: var(--credix-brand-light);
   box-shadow: inset 3px 0 0 var(--credix-brand);
+}
+
+.credix-inbox-row__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.credix-inbox-row__head time {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--credix-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .credix-inbox-row.is-read strong {
@@ -262,12 +305,14 @@
   display: inline-flex;
   align-items: center;
   min-height: 22px;
-  padding: 0 8px;
+  padding: 0 9px;
   border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--credix-border) 85%, transparent);
   background: var(--credix-bg);
   color: var(--credix-text-muted);
   font-size: 11px;
   line-height: 1;
+  font-weight: 500;
 }
 
 .credix-chip--brand {
@@ -288,8 +333,13 @@
 .credix-inbox__detail {
   min-width: 0;
   overflow: auto;
-  padding: 20px 24px 28px;
-  background: var(--credix-surface);
+  padding: 22px 26px 32px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--credix-brand-light) 35%, var(--credix-surface)) 0%,
+      var(--credix-surface) 120px
+    );
 }
 
 .credix-inbox__empty {
@@ -299,27 +349,37 @@
   padding: 24px 16px;
 }
 
+.credix-aviso-lectura__header {
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--credix-border);
+}
+
 .credix-aviso-lectura h2 {
-  margin: 0 0 8px;
-  font-size: 1.35rem;
+  margin: 0 0 10px;
+  font-size: clamp(1.25rem, 2.4vw, 1.55rem);
   line-height: 1.25;
-  color: var(--credix-ink-brand);
+  letter-spacing: -0.01em;
+  color: var(--credix-text);
+  font-weight: 700;
 }
 
 .credix-aviso-lectura__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 10px;
-  margin: 0 0 16px;
+  gap: 6px;
+  margin: 0;
   color: var(--credix-text-muted);
   font-size: 13px;
 }
 
 .credix-aviso-lectura__cuerpo {
   white-space: pre-wrap;
-  margin: 0 0 20px;
-  font-size: 15px;
-  line-height: 1.55;
+  margin: 0 0 22px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--credix-text);
+  max-width: 46rem;
 }
 
 .credix-aviso-lectura__back {
@@ -389,10 +449,17 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 14px 16px;
   border: 1px solid var(--credix-border);
-  border-radius: var(--credix-radius);
+  border-radius: 12px;
   background: var(--credix-surface);
+  box-shadow: var(--credix-shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.04));
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.credix-gestion-card:hover {
+  border-color: color-mix(in srgb, var(--credix-brand) 35%, var(--credix-border));
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
 }
 
 .credix-gestion-card__body {

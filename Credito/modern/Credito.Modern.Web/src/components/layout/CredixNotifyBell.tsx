@@ -132,7 +132,7 @@ export function CredixNotifyBell() {
       <Badge count={items.length} size="small" overflowCount={9} offset={[-2, 4]}>
         <Button
           type="text"
-          className="credix-notify-trigger"
+          className="credix-header-tool credix-notify-trigger"
           icon={<BellOutlined />}
           aria-label={items.length > 0 ? `Avisos, ${items.length} sin ver` : 'Avisos'}
         />

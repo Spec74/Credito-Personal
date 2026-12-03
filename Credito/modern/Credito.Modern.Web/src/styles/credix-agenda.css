@@ -9,21 +9,49 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 10px 14px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--credix-border);
+  border-radius: 12px;
+  background: var(--credix-surface);
+  box-shadow: var(--credix-shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.04));
 }
 
 .credix-gcal-toolbar__nav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
-.credix-gcal-toolbar__nav h2 {
-  margin: 0 0 0 6px;
-  font-size: 1.15rem;
+.credix-gcal-toolbar__today.ant-btn {
+  border-radius: 999px;
   font-weight: 600;
+}
+
+.credix-gcal-toolbar__arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--credix-bg);
+  border: 1px solid var(--credix-border);
+}
+
+.credix-gcal-toolbar__arrows .ant-btn {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  border-radius: 999px;
+}
+
+.credix-gcal-toolbar__nav h2 {
+  margin: 0 0 0 4px;
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  font-weight: 650;
+  letter-spacing: -0.01em;
   color: var(--credix-text);
   text-transform: capitalize;
   white-space: nowrap;
@@ -31,14 +59,21 @@
   text-overflow: ellipsis;
 }
 
+.credix-gcal-toolbar__views.ant-segmented {
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--credix-bg);
+}
+
 .credix-gcal {
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
-  min-height: min(680px, calc(100dvh - 210px));
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: min(700px, calc(100dvh - 220px));
   border: 1px solid var(--credix-border);
-  border-radius: var(--credix-radius);
+  border-radius: 14px;
   background: var(--credix-surface);
   overflow: hidden;
+  box-shadow: var(--credix-shadow-sm, 0 8px 24px rgba(15, 23, 42, 0.06));
 }
 
 .credix-gcal.is-movil {
@@ -48,8 +83,9 @@
 
 .credix-gcal__side {
   border-right: 1px solid var(--credix-border);
-  padding: 12px 10px 16px;
+  padding: 14px 12px 18px;
   overflow: auto;
+  background: color-mix(in srgb, var(--credix-bg) 55%, var(--credix-surface));
 }
 
 .credix-gcal__main {
@@ -251,22 +287,24 @@
 .credix-gcal-pill {
   display: block;
   width: 100%;
-  padding: 2px 6px;
+  padding: 3px 7px;
   border: 0;
-  border-radius: 4px;
-  background: var(--credix-brand);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--credix-brand) 92%, #000 8%);
   color: var(--credix-on-brand);
   font-size: 12px;
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: left;
   cursor: pointer;
   font: inherit;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset;
 }
 
 .credix-gcal-pill.is-sede {
-  background: var(--credix-warning);
+  background: color-mix(in srgb, var(--credix-warning) 88%, #000 12%);
   color: #141414;
 }
 

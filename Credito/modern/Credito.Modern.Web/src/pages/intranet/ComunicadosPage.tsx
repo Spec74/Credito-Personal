@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Button, Empty, Input, Segmented, Spin } from 'antd'
-import { ArrowLeftOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, SearchOutlined } from '@ant-design/icons'
 import { fetchComunicado, fetchComunicados, marcarComunicadoLeido } from '../../api/intranet'
 import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/useAuth'
@@ -129,18 +129,21 @@ export function ComunicadosPage() {
       <div className="credix-inbox-toolbar">
         <Input
           allowClear
-          placeholder="Buscar aviso"
+          size="large"
+          prefix={<SearchOutlined aria-hidden />}
+          placeholder="Buscar por título o contenido"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           aria-label="Buscar aviso"
+          className="credix-inbox-toolbar__search"
         />
         <Segmented<Filtro>
           value={filtro}
           onChange={setFiltro}
           options={[
             { label: 'Todos', value: 'todos' },
-            { label: `Nuevos${nNuevos ? ` ${nNuevos}` : ''}`, value: 'nuevos' },
-            { label: 'Siempre', value: 'permanentes' },
+            { label: `Nuevos${nNuevos ? ` · ${nNuevos}` : ''}`, value: 'nuevos' },
+            { label: 'Fijos', value: 'permanentes' },
           ]}
         />
       </div>
@@ -179,8 +182,11 @@ export function ComunicadosPage() {
                     onClick={() => abrir(c.comunicadoId, c.leido)}
                   >
                     <i className="credix-inbox-row__mark" aria-hidden />
-                    <div>
-                      <strong>{c.titulo}</strong>
+                    <div className="credix-inbox-row__body">
+                      <div className="credix-inbox-row__head">
+                        <strong>{c.titulo}</strong>
+                        <time dateTime={c.fechaReg}>{formatRelativo(c.fechaReg)}</time>
+                      </div>
                       <p className="credix-inbox-row__preview">{previewTexto(c.cuerpo)}</p>
                       <div className="credix-chip-row">
                         <span className={`credix-chip${c.permanente ? ' credix-chip--brand' : ''}`}>
@@ -236,16 +242,17 @@ export function ComunicadosPage() {
             </div>
           ) : detalle.data ? (
             <article className="credix-aviso-lectura">
-              <h2>{detalle.data.cabecera.titulo}</h2>
-              <p className="credix-aviso-lectura__meta">
-                <span>{detalle.data.cabecera.nombreUsuario?.trim() || 'Gerencia'}</span>
-                <span>·</span>
-                <span>{formatRelativo(detalle.data.cabecera.fechaReg)}</span>
-                <span>·</span>
-                <span>{destinoAviso(detalle.data.cabecera)}</span>
-                <span>·</span>
-                <span>{vigenciaAviso(detalle.data.cabecera)}</span>
-              </p>
+              <header className="credix-aviso-lectura__header">
+                <h2>{detalle.data.cabecera.titulo}</h2>
+                <p className="credix-aviso-lectura__meta">
+                  <span className="credix-chip credix-chip--brand">
+                    {detalle.data.cabecera.nombreUsuario?.trim() || 'Gerencia'}
+                  </span>
+                  <span className="credix-chip">{formatRelativo(detalle.data.cabecera.fechaReg)}</span>
+                  <span className="credix-chip">{destinoAviso(detalle.data.cabecera)}</span>
+                  <span className="credix-chip">{vigenciaAviso(detalle.data.cabecera)}</span>
+                </p>
+              </header>
               <p className="credix-aviso-lectura__cuerpo">{detalle.data.cabecera.cuerpo}</p>
               {detalle.data.adjuntos.length > 0 ? (
                 <ul className="credix-comunicado-adjuntos">

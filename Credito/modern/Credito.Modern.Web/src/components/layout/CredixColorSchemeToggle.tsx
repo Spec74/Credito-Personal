@@ -36,7 +36,7 @@ export function CredixColorSchemeToggle({
   return (
     <Button
       type="text"
-      className="credix-theme-toggle"
+      className="credix-header-tool credix-theme-toggle"
       icon={dark ? <SunOutlined /> : <MoonOutlined />}
       aria-label={label}
       title={label}

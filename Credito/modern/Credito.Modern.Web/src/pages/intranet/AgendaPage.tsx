@@ -288,20 +288,31 @@ export function AgendaPage() {
 
       <div className="credix-gcal-toolbar">
         <div className="credix-gcal-toolbar__nav">
-          <Button onClick={irHoy}>Hoy</Button>
-          <Button
-            icon={<LeftOutlined />}
-            aria-label="Anterior"
-            onClick={() => setAncla((d) => moverVista(vista, d, -1))}
-          />
-          <Button
-            icon={<RightOutlined />}
-            aria-label="Siguiente"
-            onClick={() => setAncla((d) => moverVista(vista, d, 1))}
-          />
+          <Button className="credix-gcal-toolbar__today" onClick={irHoy}>
+            Hoy
+          </Button>
+          <div className="credix-gcal-toolbar__arrows" role="group" aria-label="Navegar periodo">
+            <Button
+              type="text"
+              icon={<LeftOutlined />}
+              aria-label="Anterior"
+              onClick={() => setAncla((d) => moverVista(vista, d, -1))}
+            />
+            <Button
+              type="text"
+              icon={<RightOutlined />}
+              aria-label="Siguiente"
+              onClick={() => setAncla((d) => moverVista(vista, d, 1))}
+            />
+          </div>
           <h2>{tituloPeriodo(vista, ancla)}</h2>
         </div>
-        <Segmented<VistaAgenda> value={vista} onChange={cambiarVista} options={opcionesVista} />
+        <Segmented<VistaAgenda>
+          className="credix-gcal-toolbar__views"
+          value={vista}
+          onChange={cambiarVista}
+          options={opcionesVista}
+        />
       </div>
 
       {movil ? (

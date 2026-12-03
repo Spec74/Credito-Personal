@@ -42,7 +42,7 @@ export function CredixGuideHelpButton() {
           icon={<QuestionCircleOutlined />}
           aria-label={`Aprender CrediX, ${done} de ${total} tips`}
           title={`Aprender CrediX (${completionPercent}%)`}
-          className="credix-header-guide"
+          className="credix-header-tool credix-header-guide"
           data-guide="shell-help"
         />
       </Badge>
