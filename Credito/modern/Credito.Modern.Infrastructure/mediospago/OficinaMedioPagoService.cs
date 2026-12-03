@@ -195,6 +195,29 @@ public sealed class OficinaMedioPagoService(IOptions<SqlDatabaseOptions> options
                         throw new InvalidOperationException(
                             $"La sucursal ya tiene un medio con TipoPagoId {tipoPagoId}.");
                     }
+
+                    await RequireTipoPagoCatalogoPermitidoAsync(
+                            connection,
+                            (SqlTransaction)tx,
+                            request.OficinaId,
+                            tipoPagoId,
+                            cancellationToken)
+                        .ConfigureAwait(false);
+                }
+
+                if (request.SoloCentral)
+                {
+                    var esCentral = await EsOficinaCentralAsync(
+                            connection,
+                            (SqlTransaction)tx,
+                            request.OficinaId,
+                            cancellationToken)
+                        .ConfigureAwait(false);
+                    if (!esCentral)
+                    {
+                        throw new InvalidOperationException(
+                            "Solo Central puede marcar un medio como SoloCentral.");
+                    }
                 }
 
                 var newId = await connection
@@ -374,6 +397,135 @@ public sealed class OficinaMedioPagoService(IOptions<SqlDatabaseOptions> options
         }
     }
 
+    public async Task EliminarAsync(
+        int oficinaMedioPagoId,
+        int oficinaId,
+        CancellationToken cancellationToken)
+    {
+        if (oficinaMedioPagoId < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(oficinaMedioPagoId));
+        }
+
+        if (oficinaId < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(oficinaId));
+        }
+
+        await using var connection = new SqlConnection(_cs);
+        await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var tx = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+
+        try
+        {
+            var row = await connection
+                .QueryFirstOrDefaultAsync<(short TipoPagoId, int? ParentOficinaMedioPagoId)>(
+                    new CommandDefinition(
+                        """
+                        SELECT TipoPagoId, ParentOficinaMedioPagoId
+                        FROM CREDITO.OficinaMedioPago
+                        WHERE OficinaMedioPagoId = @Id AND OficinaId = @OficinaId;
+                        """,
+                        new { Id = oficinaMedioPagoId, OficinaId = oficinaId },
+                        transaction: tx,
+                        cancellationToken: cancellationToken))
+                .ConfigureAwait(false);
+
+            if (row.TipoPagoId < 1)
+            {
+                throw new InvalidOperationException("Medio de pago no encontrado en la oficina.");
+            }
+
+            var tipoPagoId = row.TipoPagoId;
+            var parentId = row.ParentOficinaMedioPagoId;
+
+            // Cuentas canónicas de bóveda (1–13): solo desactivar, no borrar.
+            if (tipoPagoId is >= 1 and <= 13 && parentId is null or 0)
+            {
+                throw new InvalidOperationException(
+                    "Las cuentas canónicas de bóveda no se eliminan. Desactívelas si no las usa.");
+            }
+
+            var hijos = await connection
+                .ExecuteScalarAsync<int>(
+                    new CommandDefinition(
+                        """
+                        SELECT COUNT(1)
+                        FROM CREDITO.OficinaMedioPago
+                        WHERE ParentOficinaMedioPagoId = @Id AND OficinaId = @OficinaId;
+                        """,
+                        new { Id = oficinaMedioPagoId, OficinaId = oficinaId },
+                        transaction: tx,
+                        cancellationToken: cancellationToken))
+                .ConfigureAwait(false);
+
+            if (hijos > 0)
+            {
+                throw new InvalidOperationException(
+                    "Elimine o reasigne primero las variantes hijas de este medio.");
+            }
+
+            var saldo = await SumSaldoMedioOficinaAsync(
+                    connection,
+                    (SqlTransaction)tx,
+                    oficinaId,
+                    tipoPagoId,
+                    cancellationToken)
+                .ConfigureAwait(false);
+
+            if (Math.Abs(saldo) > 0.005m)
+            {
+                throw new InvalidOperationException(
+                    $"No se puede eliminar: hay saldo S/ {saldo:N2} en bóveda para este medio. " +
+                    "Transfiera o liquide el saldo y vuelva a intentar (o desactívelo).");
+            }
+
+            await connection
+                .ExecuteAsync(
+                    new CommandDefinition(
+                        """
+                        DELETE FROM CREDITO.OficinaMedioPago
+                        WHERE OficinaMedioPagoId = @Id AND OficinaId = @OficinaId;
+                        """,
+                        new { Id = oficinaMedioPagoId, OficinaId = oficinaId },
+                        transaction: tx,
+                        cancellationToken: cancellationToken))
+                .ConfigureAwait(false);
+
+            // Marca catálogo propio de la sede como OBSOLETO si nadie más lo usa.
+            if (tipoPagoId > 13)
+            {
+                await connection
+                    .ExecuteAsync(
+                        new CommandDefinition(
+                            """
+                            IF NOT EXISTS (
+                                SELECT 1 FROM CREDITO.OficinaMedioPago WHERE TipoPagoId = @TipoPagoId)
+                            AND EXISTS (
+                                SELECT 1 FROM MAESTRO.ValorTabla
+                                WHERE TablaId = 13 AND ItemId = @TipoPagoId
+                                  AND (DesCorta = CONCAT('OFI:', @OficinaId) OR DesCorta = 'CENTRAL'))
+                            BEGIN
+                                UPDATE MAESTRO.ValorTabla
+                                SET DesCorta = 'OBSOLETO'
+                                WHERE TablaId = 13 AND ItemId = @TipoPagoId;
+                            END
+                            """,
+                            new { TipoPagoId = tipoPagoId, OficinaId = oficinaId },
+                            transaction: tx,
+                            cancellationToken: cancellationToken))
+                    .ConfigureAwait(false);
+            }
+
+            await tx.CommitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            await tx.RollbackAsync(cancellationToken).ConfigureAwait(false);
+            throw;
+        }
+    }
+
     /// <summary>
     /// Abre BovedaCuenta en bóvedas abiertas de la oficina al activar/crear un medio.
     /// Paridad con EnsureBovedaCuenta de movimientos: SI cabecera → efectivo si no había cuentas.
@@ -466,6 +618,17 @@ public sealed class OficinaMedioPagoService(IOptions<SqlDatabaseOptions> options
         bool soloCentral,
         CancellationToken cancellationToken)
     {
+        if (soloCentral)
+        {
+            var esCentral = await EsOficinaCentralAsync(connection, tx, oficinaId, cancellationToken)
+                .ConfigureAwait(false);
+            if (!esCentral)
+            {
+                throw new InvalidOperationException(
+                    "Solo Central puede crear tipos de catálogo con bandera SoloCentral.");
+            }
+        }
+
         var next = await connection
             .ExecuteScalarAsync<int>(
                 new CommandDefinition(
@@ -504,6 +667,130 @@ public sealed class OficinaMedioPagoService(IOptions<SqlDatabaseOptions> options
             .ConfigureAwait(false);
 
         return (short)next;
+    }
+
+    /// <summary>
+    /// Paridad FE <c>esMarcaTipoPagoCatalogo</c>: no reutilizar CENTRAL / OFI:ajena / OBSOLETO.
+    /// </summary>
+    private static async Task RequireTipoPagoCatalogoPermitidoAsync(
+        SqlConnection connection,
+        SqlTransaction tx,
+        int oficinaId,
+        short tipoPagoId,
+        CancellationToken cancellationToken)
+    {
+        var meta = await connection
+            .QueryFirstOrDefaultAsync<(string? Denominacion, string? DesCorta)>(
+                new CommandDefinition(
+                    """
+                    SELECT Denominacion, DesCorta
+                    FROM MAESTRO.ValorTabla
+                    WHERE TablaId = 13 AND ItemId = @TipoPagoId;
+                    """,
+                    new { TipoPagoId = tipoPagoId },
+                    transaction: tx,
+                    cancellationToken: cancellationToken))
+            .ConfigureAwait(false);
+
+        if (string.IsNullOrWhiteSpace(meta.Denominacion))
+        {
+            throw new InvalidOperationException($"TipoPagoId {tipoPagoId} no existe en el catálogo.");
+        }
+
+        var dc = (meta.DesCorta ?? string.Empty).Trim().ToUpperInvariant();
+        if (dc == "OBSOLETO")
+        {
+            throw new InvalidOperationException("Ese tipo de pago está marcado OBSOLETO y no se puede reutilizar.");
+        }
+
+        var esCentral = await EsOficinaCentralAsync(connection, tx, oficinaId, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (!esCentral && dc == "CENTRAL")
+        {
+            throw new InvalidOperationException(
+                "Ese medio pertenece al catálogo de Central. Cree una variante propia de su sucursal.");
+        }
+
+        if (dc.StartsWith("OFI:", StringComparison.Ordinal))
+        {
+            var expected = $"OFI:{oficinaId}";
+            if (!string.Equals(dc, expected, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    "Ese tipo de pago pertenece a otra sucursal. Cada sede configura sus propios medios.");
+            }
+        }
+    }
+
+    private static async Task<bool> EsOficinaCentralAsync(
+        SqlConnection connection,
+        SqlTransaction tx,
+        int oficinaId,
+        CancellationToken cancellationToken)
+    {
+        var flag = await connection
+            .ExecuteScalarAsync<bool?>(
+                new CommandDefinition(
+                    """
+                    SELECT CAST(ISNULL(IndPrincipal, 0) AS bit)
+                    FROM MAESTRO.Oficina
+                    WHERE OficinaId = @OficinaId;
+                    """,
+                    new { OficinaId = oficinaId },
+                    transaction: tx,
+                    cancellationToken: cancellationToken))
+            .ConfigureAwait(false);
+        return flag == true;
+    }
+
+    private static async Task<decimal> SumSaldoMedioOficinaAsync(
+        SqlConnection connection,
+        SqlTransaction tx,
+        int oficinaId,
+        short tipoPagoId,
+        CancellationToken cancellationToken)
+    {
+        return await connection
+            .ExecuteScalarAsync<decimal>(
+                new CommandDefinition(
+                    """
+                    DECLARE @Total decimal(16, 2) = 0;
+                    DECLARE @BovedaId int;
+
+                    DECLARE cur CURSOR LOCAL FAST_FORWARD FOR
+                    SELECT BovedaId FROM CREDITO.Boveda WHERE OficinaId = @OficinaId;
+
+                    OPEN cur;
+                    FETCH NEXT FROM cur INTO @BovedaId;
+                    WHILE @@FETCH_STATUS = 0
+                    BEGIN
+                        DECLARE @HayCuentas bit = CASE
+                            WHEN EXISTS (SELECT 1 FROM CREDITO.BovedaCuenta WHERE BovedaId = @BovedaId)
+                            THEN 1 ELSE 0 END;
+                        DECLARE @SiMedio decimal(16, 2) = ISNULL((
+                            SELECT SaldoInicial
+                            FROM CREDITO.BovedaCuenta
+                            WHERE BovedaId = @BovedaId AND TipoPagoId = @TipoPagoId), 0);
+                        IF @HayCuentas = 0 AND @TipoPagoId = 1
+                            SET @SiMedio = ISNULL((
+                                SELECT SaldoInicial FROM CREDITO.Boveda WHERE BovedaId = @BovedaId), 0);
+                        DECLARE @Neto decimal(16, 2) = ISNULL((
+                            SELECT SUM(IIF(IndEntrada = 1, Importe, -Importe))
+                            FROM CREDITO.BovedaMov
+                            WHERE BovedaId = @BovedaId
+                              AND Estado = 1
+                              AND TipoPagoId = @TipoPagoId), 0);
+                        SET @Total = @Total + ROUND(@SiMedio + @Neto, 2);
+                        FETCH NEXT FROM cur INTO @BovedaId;
+                    END
+                    CLOSE cur; DEALLOCATE cur;
+                    SELECT CAST(@Total AS decimal(16, 2));
+                    """,
+                    new { OficinaId = oficinaId, TipoPagoId = tipoPagoId },
+                    transaction: tx,
+                    cancellationToken: cancellationToken))
+            .ConfigureAwait(false);
     }
 
     private static object Bind(

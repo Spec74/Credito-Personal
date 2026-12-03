@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Button, Checkbox, Form, Grid, Input, InputNumber, Select, Space, Switch, Tag } from 'antd'
 import { message } from '../../components/credix/credixMessage'
-import { EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
+import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import {
+  eliminarOficinaMedioPago,
   fetchOficinaMediosPago,
   guardarOficinaMedioPago,
   setOficinaMedioPagoActivo,
@@ -81,12 +82,14 @@ function MedioFormFields({
   tiposDisponibles,
   previewQr,
   isMobile,
+  esCentral,
 }: {
   form: ReturnType<typeof Form.useForm<FormValues>>[0]
   editing: OficinaMedioPago | null
   tiposDisponibles: { value: number; label: string }[]
   previewQr?: string
   isMobile: boolean
+  esCentral: boolean
 }) {
   return (
     <>
@@ -116,9 +119,15 @@ function MedioFormFields({
           <Form.Item name="esDigital" label="Digital" valuePropName="checked">
             <Switch />
           </Form.Item>
-          <Form.Item name="soloCentral" label="Solo Central" valuePropName="checked">
-            <Switch />
-          </Form.Item>
+          {esCentral ? (
+            <Form.Item name="soloCentral" label="Solo Central" valuePropName="checked">
+              <Switch />
+            </Form.Item>
+          ) : (
+            <Form.Item name="soloCentral" hidden valuePropName="checked">
+              <Switch />
+            </Form.Item>
+          )}
         </div>
       </div>
 
@@ -426,6 +435,27 @@ export function MediosPagoPage() {
     },
   })
 
+  const eliminar = useMutation({
+    mutationFn: (id: number) => eliminarOficinaMedioPago(id, oficinaId),
+    onSuccess: () => {
+      message.success('Medio eliminado')
+      void queryClient.invalidateQueries({ queryKey: ['oficina-medios-pago'] })
+      void queryClient.invalidateQueries({ queryKey: ['valores-tabla', 13] })
+      void queryClient.invalidateQueries({ queryKey: ['boveda'] })
+      void queryClient.invalidateQueries({ queryKey: ['boveda-medios-red'] })
+      void queryClient.invalidateQueries({ queryKey: ['resumen-cuenta-boveda'] })
+    },
+    onError: (e: unknown) => {
+      message.error(e instanceof ApiError ? e.message : 'Error al eliminar')
+    },
+  })
+
+  const puedeEliminar = (row: OficinaMedioPago) => {
+    // Canónicos raíz 1–13: solo desactivar. Variantes y tipos propios sí se eliminan (si saldo 0).
+    if (esTipoPagoBovedaCanonico(row.tipoPagoId) && !row.parentOficinaMedioPagoId) return false
+    return true
+  }
+
   const openCreate = (parent?: OficinaMedioPago) => {
     setEditing(null)
     setAsVariantOf(parent ?? null)
@@ -439,7 +469,7 @@ export function MediosPagoPage() {
       usaCuenta: parent?.usaCuenta ?? false,
       usaQr: parent?.usaQr ?? true,
       familiaCodigo: parent?.familiaCodigo ?? undefined,
-      soloCentral: parent?.soloCentral ?? false,
+      soloCentral: esCentral ? (parent?.soloCentral ?? false) : false,
       crearTipoPagoCatalogo: true,
       parentOficinaMedioPagoId: parent?.oficinaMedioPagoId ?? null,
       tipoPagoId: null,
@@ -503,7 +533,7 @@ export function MediosPagoPage() {
       qrEmvPayload: values.qrEmvPayload ?? null,
       qrNota: values.qrNota ?? null,
       familiaCodigo: values.familiaCodigo ?? null,
-      soloCentral: values.soloCentral,
+      soloCentral: esCentral ? values.soloCentral === true : false,
       crearTipoPagoCatalogo: values.crearTipoPagoCatalogo === true,
     }
     guardar.mutate(body)
@@ -598,6 +628,26 @@ export function MediosPagoPage() {
               Variante
             </Button>
           ) : null}
+          {puedeEliminar(row) ? (
+            <Button
+              size={isMobile ? 'middle' : 'small'}
+              danger
+              icon={<DeleteOutlined />}
+              loading={eliminar.isPending}
+              onClick={() =>
+                credixConfirm({
+                  title: '¿Eliminar este medio?',
+                  content:
+                    'Solo si no tiene saldo en bóveda. Si tiene dinero, transfiera o desactive el medio.',
+                  okText: 'Eliminar',
+                  okButtonProps: { danger: true },
+                  onOk: () => eliminar.mutateAsync(row.oficinaMedioPagoId),
+                })
+              }
+            >
+              Eliminar
+            </Button>
+          ) : null}
         </Space>
       ),
     },
@@ -617,6 +667,7 @@ export function MediosPagoPage() {
         tiposDisponibles={tiposDisponibles}
         previewQr={previewQr}
         isMobile={isMobile}
+        esCentral={esCentral}
       />
     </Form>
   )

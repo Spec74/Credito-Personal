@@ -141,6 +141,22 @@ html[data-content-width='wide'] .credix-content.app-shell-content .credix-page {
   min-width: 0;
 }
 
+/* Kardex: filtros densos y táctiles (sin look “legacy”). */
+.credix-informe-page .kardex-filtros.credix-informe-filter-row {
+  gap: 12px 16px;
+  padding: 4px 0 2px;
+}
+
+.credix-informe-page .kardex-filtros .ant-form-item-label > label {
+  font-weight: 600;
+  color: var(--credix-text);
+}
+
+.credix-informe-page .kardex-filtros .ant-select,
+.credix-informe-page .kardex-filtros .ant-btn {
+  min-height: 40px;
+}
+
 .credix-informe-filter-row {
   display: block;
   width: 100%;

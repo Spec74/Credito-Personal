@@ -421,6 +421,7 @@ export function AppShell() {
         <div className="credix-header-start">
           <Button
             type="text"
+            className="credix-header-menu-trigger"
             icon={mobileNavOpen && isMobile ? <MenuFoldOutlined /> : <MenuUnfoldOutlined />}
             onClick={toggleNav}
             aria-label={isMobile && mobileNavOpen ? 'Cerrar menú' : 'Abrir menú'}
@@ -431,11 +432,13 @@ export function AppShell() {
           <span className="credix-header-brand">
             <strong>CREDICONFIABLE</strong>
           </span>
-          <CredixSessionControl
-            usuarioNombre={usuarioNombre}
-            oficinaNombre={oficinaNombre}
-            roles={session?.roles ?? []}
-          />
+          {!isMobile ? (
+            <CredixSessionControl
+              usuarioNombre={usuarioNombre}
+              oficinaNombre={oficinaNombre}
+              roles={session?.roles ?? []}
+            />
+          ) : null}
         </div>
         <div className="credix-header-end" role="navigation" aria-label="Contexto de sede">
           <CredixContextBar oficinaId={session?.oficinaId ?? 0} />
@@ -460,6 +463,7 @@ export function AppShell() {
           <CredixNotifyBell />
           <Button
             type="text"
+            className="credix-header-logout"
             icon={<LogoutOutlined />}
             aria-label="Salir"
             title="Cerrar sesión para cambiar de oficina"
@@ -468,7 +472,7 @@ export function AppShell() {
               navigate('/login')
             }}
           >
-            {screens.sm ? 'Salir' : null}
+            {screens.md ? 'Salir' : null}
           </Button>
         </div>
       </header>

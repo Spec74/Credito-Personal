@@ -175,6 +175,57 @@ internal static class OficinaMedioPagoEndpoints
             .WithTags("medios-pago")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador)
             .Produces<OficinaMedioPagoOperacionResponse>();
+
+        app.MapPost(
+                "/api/v1/medios-pago/{oficinaMedioPagoId:int}/eliminar",
+                async Task<Results<Ok, ProblemHttpResult>> (
+                    int oficinaMedioPagoId,
+                    int? oficinaId,
+                    HttpContext httpContext,
+                    IOficinaMedioPagoService service,
+                    IOficinaReadService oficinas,
+                    ILoggerFactory loggerFactory,
+                    CancellationToken ct) =>
+                {
+                    if (!MenuIdentity.TryGetOficinaIdFromJwt(httpContext.User, out var jwtOficinaId))
+                    {
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status403Forbidden,
+                            title: "Prohibido",
+                            detail: "El token no contiene una oficina válida (vendix:oficina_id).");
+                    }
+
+                    var targetOficinaId = oficinaId is > 0 ? oficinaId.Value : jwtOficinaId;
+                    var oficinaError = await ValidateMediosWriteOficinaAsync(
+                            httpContext,
+                            targetOficinaId,
+                            oficinas,
+                            ct)
+                        .ConfigureAwait(false);
+                    if (oficinaError is not null)
+                    {
+                        return oficinaError;
+                    }
+
+                    try
+                    {
+                        await service
+                            .EliminarAsync(oficinaMedioPagoId, targetOficinaId, ct)
+                            .ConfigureAwait(false);
+                        return TypedResults.Ok();
+                    }
+                    catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or DbException)
+                    {
+                        loggerFactory.CreateLogger("OficinaMedioPago").LogWarning(ex, "Eliminar medio");
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status400BadRequest,
+                            title: "No se pudo eliminar el medio",
+                            detail: ex.Message);
+                    }
+                })
+            .WithName("OficinaMedioPagoEliminar")
+            .WithTags("medios-pago")
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador);
     }
 
     /// <summary>

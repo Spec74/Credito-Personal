@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Badge, Button, Popover } from 'antd'
+import { Badge, Button, Grid, Popover } from 'antd'
 import { BellOutlined } from '@ant-design/icons'
 import { descartarAgenda, fetchBandeja, marcarComunicadoLeido, type BandejaItem } from '../../api/intranet'
 import { formatRelativo } from '../../utils/formatFecha'
@@ -10,6 +10,8 @@ export function CredixNotifyBell() {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const [open, setOpen] = useState(false)
+  const screens = Grid.useBreakpoint()
+  const isNarrow = screens.md !== true
 
   const bandeja = useQuery({
     queryKey: ['bandeja'],
@@ -54,10 +56,12 @@ export function CredixNotifyBell() {
   return (
     <Popover
       trigger="click"
-      placement="bottomRight"
+      placement={isNarrow ? 'bottom' : 'bottomRight'}
       open={open}
       onOpenChange={setOpen}
       arrow={false}
+      autoAdjustOverflow
+      getPopupContainer={() => document.body}
       rootClassName="credix-notify-popover"
       content={
         <div className="credix-notify-panel" role="dialog" aria-label="Avisos y recordatorios">

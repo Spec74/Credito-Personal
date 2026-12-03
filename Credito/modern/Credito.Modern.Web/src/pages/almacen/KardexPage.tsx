@@ -137,6 +137,10 @@ export function KardexPage() {
     <CredixInformePage
       title="Kardex de artículo"
       subtitle="Movimientos de almacén"
+      className="kardex-page"
+      panelTitle="Movimientos"
+      tableSearchVariant="prominent"
+      searchPlaceholder="Buscar concepto, det. o montos…"
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
         { title: <Link to="/almacen">Almacén</Link> },

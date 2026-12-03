@@ -1,11 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Tour } from 'antd'
+import { Grid, Tour } from 'antd'
 import type { TourProps } from 'antd'
 import { useCredixGuide } from './CredixGuideProvider'
-import { lessonById, lessonsForPath, type CredixGuideLesson } from './credixGuideLessons'
+import {
+  lessonById,
+  lessonsForPath,
+  type CredixGuideLesson,
+  type CredixGuidePlacement,
+} from './credixGuideLessons'
 import type { CredixGuideLessonId } from './credixContextualGuide'
 import '../styles/credix-guide.css'
+
+function placementForViewport(
+  preferred: CredixGuidePlacement | undefined,
+  isNarrow: boolean,
+): CredixGuidePlacement {
+  if (!isNarrow) return preferred ?? 'bottom'
+  // En móvil priorizar abajo/arriba para no empujar fuera del viewport.
+  if (preferred === 'left' || preferred === 'right') return 'bottom'
+  return preferred ?? 'bottom'
+}
 
 function resolveTarget(selector: string): HTMLElement | null {
   if (typeof document === 'undefined') return null
@@ -50,6 +65,8 @@ function scrollTargetIntoView(selector: string) {
  */
 export function CredixGuideHost() {
   const location = useLocation()
+  const screens = Grid.useBreakpoint()
+  const isNarrow = screens.md !== true
   const {
     progress,
     enabled,
@@ -148,7 +165,7 @@ export function CredixGuideHost() {
       </div>
     ),
     target: () => resolveTarget(l.target) as HTMLElement,
-    placement: l.placement,
+    placement: placementForViewport(l.placement, isNarrow),
     nextButtonProps: {
       children: i === active.length - 1 ? 'Entendido' : 'Siguiente',
     },

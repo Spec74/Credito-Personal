@@ -1216,9 +1216,18 @@
 
 /* Chrome + intranet (avisos / agenda) */
 @media (max-width: 991px) {
+  .credix-header .ant-btn {
+    min-width: var(--credix-touch-min, 40px);
+    min-height: var(--credix-touch-min, 40px);
+  }
+
   .credix-header-end .ant-btn {
     min-width: var(--credix-touch-min, 40px);
     min-height: var(--credix-touch-min, 40px);
+  }
+
+  .credix-header-end {
+    gap: 4px;
   }
 
   .credix-page-head {
@@ -1260,12 +1269,18 @@
   }
 
   .credix-notify-dropdown,
-  .credix-notify-popover {
+  .credix-notify-popover,
+  .credix-guide-help-popover {
     max-width: calc(100vw - 12px);
   }
 
-  .credix-notify-popover .ant-popover-inner {
+  .credix-notify-popover .ant-popover-inner,
+  .credix-guide-help-popover .ant-popover-inner {
     max-width: calc(100vw - 12px);
+  }
+
+  .credix-header-end {
+    gap: 2px;
   }
 
   /* Drawer: acciones del header (Publicar aviso) en columna táctil */

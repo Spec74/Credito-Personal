@@ -60,7 +60,15 @@
   box-shadow: none;
 }
 
-:root[data-theme='dark'] .credix-informe-results-panel.credix-box .credix-box-header h2,
+:root[data-theme='dark'] .credix-informe-results-panel.credix-box .credix-box-header {
+  background: var(--credix-surface);
+  border-bottom-color: var(--credix-border);
+}
+
+:root[data-theme='dark'] .credix-informe-results-panel.credix-box .credix-box-header h2 {
+  color: var(--credix-text);
+}
+
 :root[data-theme='dark'] .credix-header,
 :root[data-theme='dark'] .credix-header-brand {
   color: var(--credix-on-brand);

@@ -121,9 +121,9 @@ body.credix-density-standard {
 
 @media (max-width: 991px) {
   .credix-header-caja {
-    max-width: none;
+    max-width: min(34vw, 120px);
     min-height: var(--credix-touch-min, 40px);
-    padding: 0 12px;
+    padding: 0 10px;
   }
 
   .credix-header-caja__full {
@@ -132,6 +132,14 @@ body.credix-density-standard {
 
   .credix-header-caja__short {
     display: inline;
+  }
+}
+
+@media (max-width: 640px) {
+  .credix-header-caja {
+    max-width: 88px;
+    padding: 0 8px;
+    font-size: 11px;
   }
 }
 

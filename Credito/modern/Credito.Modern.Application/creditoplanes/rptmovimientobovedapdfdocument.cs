@@ -138,17 +138,25 @@ public static class RptMovimientoBovedaPdfDocument
     private static void ResumenCard(IContainer container, ResumenCuentaCajaParser.Item item)
     {
         var etiqueta = ResumenCuentaCajaParser.DisplayLabel(item.Cuenta);
+        var (mark, markColor) = BrandGlyph(etiqueta);
         var neg = item.Importe < 0;
-        container.Row(row =>
-        {
-            row.ConstantItem(2.4f).Background(CajaSaldosPdfStyle.Brand);
-            row.RelativeItem()
-                .Background(CajaSaldosPdfStyle.BandBg)
-                .Border(0.6f)
-                .BorderColor(CajaSaldosPdfStyle.Border)
-                .PaddingVertical(6)
-                .PaddingHorizontal(6)
-                .Column(col =>
+        container
+            .Background(CajaSaldosPdfStyle.BandBg)
+            .Border(0.6f)
+            .BorderColor(CajaSaldosPdfStyle.Border)
+            .Padding(6)
+            .Row(row =>
+            {
+                row.ConstantItem(18)
+                    .Height(18)
+                    .Background(Color.FromHex(markColor))
+                    .AlignMiddle()
+                    .AlignCenter()
+                    .Text(mark)
+                    .FontSize(7)
+                    .Bold()
+                    .FontColor(Colors.White);
+                row.RelativeItem().PaddingLeft(6).Column(col =>
                 {
                     col.Item().Text(etiqueta)
                         .FontSize(6.5f)
@@ -158,7 +166,31 @@ public static class RptMovimientoBovedaPdfDocument
                         .Bold()
                         .FontColor(neg ? Colors.Red.Darken2 : CajaSaldosPdfStyle.Brand);
                 });
-        });
+            });
+    }
+
+    /// <summary>Glifo compacto por marca (paridad visual con logos SPA / sede propia).</summary>
+    private static (string Mark, string Hex) BrandGlyph(string etiqueta)
+    {
+        var k = (etiqueta ?? string.Empty).Trim().ToUpperInvariant();
+        if (k.Contains("EFECTIVO", StringComparison.Ordinal) || k is "CASH")
+            return ("$", "#15803d");
+        if (k.Contains("YAPE", StringComparison.Ordinal))
+            return ("Y", "#742384");
+        if (k.Contains("PLIN", StringComparison.Ordinal))
+            return ("P", "#00a8e8");
+        if (k.Contains("INTERBANK", StringComparison.Ordinal))
+            return ("IB", "#00a651");
+        if (k.Contains("BCP", StringComparison.Ordinal) || k.Contains("CREDITO", StringComparison.Ordinal))
+            return ("BCP", "#002a8d");
+        if (k.Contains("NACION", StringComparison.Ordinal))
+            return ("BN", "#c8102e");
+        if (k.Contains("BBVA", StringComparison.Ordinal))
+            return ("BB", "#004481");
+        if (k.Contains("SCOTIA", StringComparison.Ordinal))
+            return ("SC", "#ec111a");
+        var initial = k.Length > 0 ? k[..1] : "?";
+        return (initial, "#114885");
     }
 
     private static void Kpi(RowDescriptor row, string label, decimal value, bool bold = false)

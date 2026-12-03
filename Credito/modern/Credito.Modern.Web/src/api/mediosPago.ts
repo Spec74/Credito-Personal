@@ -82,3 +82,14 @@ export async function setOficinaMedioPagoActivo(
     method: 'POST',
   })
 }
+
+/** Elimina configuración de medio en la oficina. BE bloquea si hay saldo o es canónico. */
+export async function eliminarOficinaMedioPago(
+  oficinaMedioPagoId: number,
+  oficinaId: number,
+): Promise<void> {
+  const q = new URLSearchParams({ oficinaId: String(oficinaId) })
+  await apiFetch(`/medios-pago/${oficinaMedioPagoId}/eliminar?${q}`, {
+    method: 'POST',
+  })
+}

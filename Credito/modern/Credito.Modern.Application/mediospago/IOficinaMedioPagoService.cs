@@ -19,6 +19,15 @@ public interface IOficinaMedioPagoService
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// Elimina configuración de medio en la oficina.
+    /// Bloquea si hay saldo en bóveda, variantes hijas o filas canónicas 1–13.
+    /// </summary>
+    Task EliminarAsync(
+        int oficinaMedioPagoId,
+        int oficinaId,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Null si el TipoPagoId está activo en la oficina; mensaje de error si no.
     /// Asegura semilla base antes de validar.
     /// </summary>
