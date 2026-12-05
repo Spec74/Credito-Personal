@@ -72,25 +72,11 @@ internal static class ControlCobranzaDiariaEndpoints
                         return Forbidden();
                     }
 
-                    var (info, oficinaProblem) = await SesionOficina
-                        .ResolverAsync(httpContext, oficinas, oficinaId, ct)
+                    var scope = await ResolveOficinaEfectivaAsync(httpContext, oficinas, oficinaId, roles, ct)
                         .ConfigureAwait(false);
-                    if (oficinaProblem is not null)
+                    if (scope.Problem is not null)
                     {
-                        return oficinaProblem;
-                    }
-
-                    var esAdmin = CreditoAuthorizationPolicies.HasAdministrador(roles);
-                    var alcanceRed = esAdmin && info!.EsCentral;
-                    // Encargado / admin en sucursal: solo su sede. Admin central: sede opcional o red.
-                    int? oficinaEfectiva;
-                    if (!alcanceRed)
-                    {
-                        oficinaEfectiva = info!.OficinaId;
-                    }
-                    else
-                    {
-                        oficinaEfectiva = oficinaId is >= 1 ? oficinaId : null;
+                        return scope.Problem;
                     }
 
                     if (!TryResolveRango(fechaIni, fechaFin, fechaCorte, dias, out var ini, out var fin, out var corte, out var rangoProblem))
@@ -102,7 +88,7 @@ internal static class ControlCobranzaDiariaEndpoints
                     try
                     {
                         var rows = await read
-                            .ObtenerPlanPagoRangoAsync(ini, fin, oficinaEfectiva, gestorId, ct)
+                            .ObtenerPlanPagoRangoAsync(ini, fin, scope.OficinaEfectiva, gestorId, ct)
                             .ConfigureAwait(false);
 
                         var response = ControlCobranzaDiariaBuilder.Build(
@@ -110,9 +96,9 @@ internal static class ControlCobranzaDiariaEndpoints
                             ini,
                             fin,
                             corte,
-                            info!.EsCentral,
-                            info.OficinaId,
-                            oficinaEfectiva,
+                            scope.Info!.EsCentral,
+                            scope.Info.OficinaId,
+                            scope.OficinaEfectiva,
                             gestorId is >= 1 ? gestorId : null,
                             DateTimeOffset.UtcNow);
 
@@ -148,7 +134,371 @@ internal static class ControlCobranzaDiariaEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        app.MapPost(
+                "/api/v1/cobranzas/control-diario/alertas/sync",
+                async Task<Results<Ok<CobranzaAlertaSyncResult>, ProblemHttpResult>> (
+                    HttpContext httpContext,
+                    string? fechaCorte,
+                    string? fechaIni,
+                    int? oficinaId,
+                    int? gestorId,
+                    int? dias,
+                    ICobranzaAlertaService alertas,
+                    IOficinaReadService oficinas,
+                    ILoggerFactory loggerFactory,
+                    IHostEnvironment env,
+                    CancellationToken ct) =>
+                {
+                    if (!TryUsuarioYRoles(httpContext, out var usuarioId, out var roles, out var problem))
+                    {
+                        return problem!;
+                    }
+
+                    if (!CreditoAuthorizationPolicies.HasEncargadoOAdministrador(roles))
+                    {
+                        return Forbidden();
+                    }
+
+                    var scope = await ResolveOficinaEfectivaAsync(httpContext, oficinas, oficinaId, roles, ct)
+                        .ConfigureAwait(false);
+                    if (scope.Problem is not null)
+                    {
+                        return scope.Problem;
+                    }
+
+                    if (!TryResolveRango(fechaIni, null, fechaCorte, dias, out var ini, out _, out var corte, out var rangoProblem))
+                    {
+                        return rangoProblem!;
+                    }
+
+                    var log = loggerFactory.CreateLogger("CobranzaAlertaSync");
+                    try
+                    {
+                        var result = await alertas
+                            .SincronizarAsync(corte, ini, scope.OficinaEfectiva, gestorId, usuarioId, ct)
+                            .ConfigureAwait(false);
+                        return TypedResults.Ok(result);
+                    }
+                    catch (SqlException ex) when (ex.Number is 208 or 207)
+                    {
+                        log.LogWarning(ex, "Tablas de alerta no desplegadas");
+                        return EsquemaIncompleto();
+                    }
+                    catch (SqlException ex)
+                    {
+                        log.LogError(ex, "Error SQL sync alertas");
+                        return SqlConflict(ex, env);
+                    }
+                    catch (DbException ex)
+                    {
+                        log.LogError(ex, "Error DB sync alertas");
+                        return DbUnavailable(ex, env);
+                    }
+                    catch (InvalidOperationException ex)
+                    {
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status503ServiceUnavailable,
+                            title: "Configuración incompleta",
+                            detail: ex.Message);
+                    }
+                })
+            .WithName("ControlCobranzaAlertasSync")
+            .WithSummary("Sincroniza alertas desde rachas del corte (crea / escala / auto-resuelve).")
+            .WithTags("cobranzas")
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador);
+
+        app.MapGet(
+                "/api/v1/cobranzas/control-diario/alertas",
+                async Task<Results<Ok<CobranzaAlertasResponse>, ProblemHttpResult>> (
+                    HttpContext httpContext,
+                    string? fechaCorte,
+                    int? oficinaId,
+                    int? gestorId,
+                    string? prioridad,
+                    string? estado,
+                    ICobranzaAlertaService alertas,
+                    IOficinaReadService oficinas,
+                    ILoggerFactory loggerFactory,
+                    IHostEnvironment env,
+                    CancellationToken ct) =>
+                {
+                    if (!TryUsuarioYRoles(httpContext, out _, out var roles, out var problem))
+                    {
+                        return problem!;
+                    }
+
+                    if (!CreditoAuthorizationPolicies.HasEncargadoOAdministrador(roles))
+                    {
+                        return Forbidden();
+                    }
+
+                    var scope = await ResolveOficinaEfectivaAsync(httpContext, oficinas, oficinaId, roles, ct)
+                        .ConfigureAwait(false);
+                    if (scope.Problem is not null)
+                    {
+                        return scope.Problem;
+                    }
+
+                    DateOnly? corte = TryParseDate(fechaCorte, out var c) ? c : null;
+                    var log = loggerFactory.CreateLogger("CobranzaAlertasList");
+                    try
+                    {
+                        var rows = await alertas
+                            .ListarActivasAsync(corte, scope.OficinaEfectiva, gestorId, prioridad, estado, ct)
+                            .ConfigureAwait(false);
+
+                        var dtos = rows.Select(MapAlerta).ToList();
+                        var resumen = new CobranzaAlertaResumenDto(
+                            dtos.Count(x => x.Estado == CobranzaAlertaRules.EstadoAbierta),
+                            dtos.Count(x => x.Estado == CobranzaAlertaRules.EstadoEnGestion),
+                            dtos.Count(x => x.Prioridad == CobranzaAlertaRules.PrioridadCritico),
+                            dtos.Count(x => x.Prioridad == CobranzaAlertaRules.PrioridadAlto),
+                            dtos.Count);
+
+                        return TypedResults.Ok(new CobranzaAlertasResponse(
+                            true,
+                            corte?.ToString("yyyy-MM-dd")
+                                ?? DateOnly.FromDateTime(DateTime.Now).ToString("yyyy-MM-dd"),
+                            resumen,
+                            dtos,
+                            null));
+                    }
+                    catch (SqlException ex) when (ex.Number is 208 or 207)
+                    {
+                        log.LogWarning(ex, "Tablas de alerta no desplegadas");
+                        return EsquemaIncompleto();
+                    }
+                    catch (SqlException ex)
+                    {
+                        log.LogError(ex, "Error SQL listar alertas");
+                        return SqlConflict(ex, env);
+                    }
+                    catch (DbException ex)
+                    {
+                        log.LogError(ex, "Error DB listar alertas");
+                        return DbUnavailable(ex, env);
+                    }
+                })
+            .WithName("ControlCobranzaAlertasList")
+            .WithTags("cobranzas")
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador);
+
+        app.MapGet(
+                "/api/v1/cobranzas/control-diario/alertas/{alertaId:int}",
+                async Task<Results<Ok<CobranzaAlertaDetalleResponse>, ProblemHttpResult>> (
+                    HttpContext httpContext,
+                    int alertaId,
+                    ICobranzaAlertaService alertas,
+                    IOficinaReadService oficinas,
+                    CancellationToken ct) =>
+                {
+                    if (!TryUsuarioYRoles(httpContext, out _, out var roles, out var problem))
+                    {
+                        return problem!;
+                    }
+
+                    if (!CreditoAuthorizationPolicies.HasEncargadoOAdministrador(roles))
+                    {
+                        return Forbidden();
+                    }
+
+                    var scope = await ResolveOficinaEfectivaAsync(httpContext, oficinas, null, roles, ct)
+                        .ConfigureAwait(false);
+                    if (scope.Problem is not null)
+                    {
+                        return scope.Problem;
+                    }
+
+                    var alerta = await alertas.ObtenerAsync(alertaId, ct).ConfigureAwait(false);
+                    if (alerta is null)
+                    {
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status404NotFound,
+                            title: "No encontrada",
+                            detail: "No existe la alerta indicada.");
+                    }
+
+                    if (scope.OficinaEfectiva is >= 1 && alerta.OficinaId != scope.OficinaEfectiva.Value)
+                    {
+                        return Forbidden();
+                    }
+
+                    var gestiones = await alertas.ListarGestionesAsync(alertaId, ct).ConfigureAwait(false);
+                    return TypedResults.Ok(new CobranzaAlertaDetalleResponse(
+                        true,
+                        MapAlerta(alerta),
+                        gestiones.Select(MapGestion).ToList()));
+                })
+            .WithName("ControlCobranzaAlertaDetalle")
+            .WithTags("cobranzas")
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador);
+
+        app.MapPost(
+                "/api/v1/cobranzas/control-diario/alertas/{alertaId:int}/gestiones",
+                async Task<Results<Ok<CobranzaAlertaDetalleResponse>, ProblemHttpResult>> (
+                    HttpContext httpContext,
+                    int alertaId,
+                    CobranzaAlertaGestionRequest body,
+                    ICobranzaAlertaService alertas,
+                    IOficinaReadService oficinas,
+                    ILoggerFactory loggerFactory,
+                    IHostEnvironment env,
+                    CancellationToken ct) =>
+                {
+                    if (!TryUsuarioYRoles(httpContext, out var usuarioId, out var roles, out var problem))
+                    {
+                        return problem!;
+                    }
+
+                    if (!CreditoAuthorizationPolicies.HasEncargadoOAdministrador(roles))
+                    {
+                        return Forbidden();
+                    }
+
+                    var scope = await ResolveOficinaEfectivaAsync(httpContext, oficinas, null, roles, ct)
+                        .ConfigureAwait(false);
+                    if (scope.Problem is not null)
+                    {
+                        return scope.Problem;
+                    }
+
+                    var existente = await alertas.ObtenerAsync(alertaId, ct).ConfigureAwait(false);
+                    if (existente is null)
+                    {
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status404NotFound,
+                            title: "No encontrada",
+                            detail: "No existe la alerta indicada.");
+                    }
+
+                    if (scope.OficinaEfectiva is >= 1 && existente.OficinaId != scope.OficinaEfectiva.Value)
+                    {
+                        return Forbidden();
+                    }
+
+                    DateOnly? compromiso = null;
+                    if (!string.IsNullOrWhiteSpace(body.FechaCompromiso))
+                    {
+                        if (!TryParseDate(body.FechaCompromiso, out var fc))
+                        {
+                            return TypedResults.Problem(
+                                statusCode: StatusCodes.Status400BadRequest,
+                                title: "Fecha inválida",
+                                detail: "fechaCompromiso debe ser yyyy-MM-dd.");
+                        }
+
+                        compromiso = fc;
+                    }
+
+                    var log = loggerFactory.CreateLogger("CobranzaAlertaGestion");
+                    try
+                    {
+                        var (alerta, error) = await alertas
+                            .RegistrarGestionAsync(
+                                alertaId,
+                                usuarioId,
+                                body.Estado,
+                                body.Comentario,
+                                compromiso,
+                                body.EvidenciaUrl,
+                                ct)
+                            .ConfigureAwait(false);
+
+                        if (error is not null || alerta is null)
+                        {
+                            return TypedResults.Problem(
+                                statusCode: StatusCodes.Status400BadRequest,
+                                title: "Gestión rechazada",
+                                detail: error ?? "No se pudo registrar la gestión.");
+                        }
+
+                        var gestiones = await alertas.ListarGestionesAsync(alertaId, ct).ConfigureAwait(false);
+                        return TypedResults.Ok(new CobranzaAlertaDetalleResponse(
+                            true,
+                            MapAlerta(alerta),
+                            gestiones.Select(MapGestion).ToList()));
+                    }
+                    catch (SqlException ex)
+                    {
+                        log.LogError(ex, "Error SQL gestión alerta");
+                        return SqlConflict(ex, env);
+                    }
+                    catch (DbException ex)
+                    {
+                        log.LogError(ex, "Error DB gestión alerta");
+                        return DbUnavailable(ex, env);
+                    }
+                })
+            .WithName("ControlCobranzaAlertaGestion")
+            .WithSummary("Registra gestión (ABIERTA → EN_GESTION → RESUELTA) con comentario y compromiso.")
+            .WithTags("cobranzas")
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador);
     }
+
+    private static async Task<(
+        SesionOficinaInfo? Info,
+        int? OficinaEfectiva,
+        ProblemHttpResult? Problem)> ResolveOficinaEfectivaAsync(
+        HttpContext httpContext,
+        IOficinaReadService oficinas,
+        int? oficinaId,
+        List<string> roles,
+        CancellationToken ct)
+    {
+        var (info, oficinaProblem) = await SesionOficina
+            .ResolverAsync(httpContext, oficinas, oficinaId, ct)
+            .ConfigureAwait(false);
+        if (oficinaProblem is not null)
+        {
+            return (null, null, oficinaProblem);
+        }
+
+        var esAdmin = CreditoAuthorizationPolicies.HasAdministrador(roles);
+        var alcanceRed = esAdmin && info!.EsCentral;
+        int? oficinaEfectiva = !alcanceRed
+            ? info!.OficinaId
+            : oficinaId is >= 1 ? oficinaId : null;
+        return (info, oficinaEfectiva, null);
+    }
+
+    private static CobranzaAlertaDto MapAlerta(CobranzaAlertaRow a) =>
+        new(
+            a.CobranzaAlertaId,
+            a.CreditoId,
+            a.PersonaId,
+            a.Cliente,
+            a.Documento,
+            a.OficinaId,
+            a.Oficina,
+            a.GestorId,
+            a.Gestor,
+            a.Tipo,
+            a.Prioridad,
+            a.Estado,
+            DateOnly.FromDateTime(a.FechaCorte).ToString("yyyy-MM-dd"),
+            a.RachaIncumplimiento,
+            a.RachaSinPago,
+            a.AtrasoAcumulado,
+            a.ResponsableUsuarioId,
+            a.Responsable,
+            a.FechaCompromiso is { } fc ? DateOnly.FromDateTime(fc).ToString("yyyy-MM-dd") : null,
+            a.Comentario,
+            a.FechaAlta.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture),
+            a.GestionesCount);
+
+    private static CobranzaAlertaGestionDto MapGestion(CobranzaAlertaGestionRow g) =>
+        new(
+            g.CobranzaAlertaGestionId,
+            g.CobranzaAlertaId,
+            g.EstadoAnterior,
+            g.EstadoNuevo,
+            g.Comentario,
+            g.FechaCompromiso is { } fc ? DateOnly.FromDateTime(fc).ToString("yyyy-MM-dd") : null,
+            g.EvidenciaUrl,
+            g.FechaReg.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture),
+            g.UsuarioRegId,
+            g.UsuarioReg);
 
     private static bool TryResolveRango(
         string? fechaIni,
@@ -161,7 +511,7 @@ internal static class ControlCobranzaDiariaEndpoints
         out ProblemHttpResult? problem)
     {
         problem = null;
-        var hoy = DateOnly.FromDateTime(DateTime.Now); // America/Lima vía reloj del host
+        var hoy = DateOnly.FromDateTime(DateTime.Now);
 
         corte = TryParseDate(fechaCorte, out var c) ? c : hoy;
         var ventana = dias is 7 or 15 or 26 ? dias.Value : 7;
@@ -249,6 +599,12 @@ internal static class ControlCobranzaDiariaEndpoints
             statusCode: StatusCodes.Status403Forbidden,
             title: "Sin permiso",
             detail: "Solo ADMINISTRADOR o ENCARGADO pueden consultar el control de cobranza diaria.");
+
+    private static ProblemHttpResult EsquemaIncompleto() =>
+        TypedResults.Problem(
+            statusCode: StatusCodes.Status503ServiceUnavailable,
+            title: "Esquema incompleto",
+            detail: "Ejecute deploy/sql/2026-12-05-cobranza-alerta-fase2.sql en la base CREDITO.");
 
     private static ProblemHttpResult SqlConflict(SqlException ex, IHostEnvironment env)
     {

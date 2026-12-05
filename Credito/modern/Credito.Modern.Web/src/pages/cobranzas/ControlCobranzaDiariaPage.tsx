@@ -20,6 +20,7 @@ import {
 } from '../../components/credix'
 import { useEsCentral } from '../../hooks/useEsCentral'
 import { formatMoney } from '../../utils/formatMoney'
+import { ControlCobranzaAlertasPanel } from './ControlCobranzaAlertasPanel'
 import '../../styles/control-cobranza-diaria.css'
 
 const { Text } = Typography
@@ -332,6 +333,17 @@ export function ControlCobranzaDiariaPage() {
           </div>
         </CredixPanel>
       ) : null}
+
+      <div style={{ marginBottom: 12 }}>
+        <ControlCobranzaAlertasPanel
+          fechaCorte={fechaCorteIso}
+          fechaIni={fechaIniIso}
+          ventana={ventana}
+          oficinaId={oficinaId}
+          gestorId={gestorId}
+          enabled={permisos.data?.puedeConsultar === true}
+        />
+      </div>
 
       <CredixPanel
         title="Matriz de cartera"

@@ -195,6 +195,7 @@ public static class DependencyInjection
         services.AddScoped<IMorosidadAccessService, MorosidadAccessService>();
         services.AddScoped<IMorosidadReadService, MorosidadReadService>();
         services.AddScoped<IControlCobranzaDiariaReadService, ControlCobranzaDiariaReadService>();
+        services.AddScoped<ICobranzaAlertaService, CobranzaAlertaService>();
         services.AddScoped<ICajaDiarioOperacionWriteService, CajaDiarioOperacionWriteService>();
         services.AddScoped<ICajaDiarioTransferWriteService, CajaDiarioTransferWriteService>();
         services.AddScoped<IConfirmarClaveCajaDiarioService, ConfirmarClaveCajaDiarioService>();
