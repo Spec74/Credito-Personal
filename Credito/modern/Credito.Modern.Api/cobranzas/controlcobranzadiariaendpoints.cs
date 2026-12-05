@@ -167,7 +167,8 @@ internal static class ControlCobranzaDiariaEndpoints
                         return scope.Problem;
                     }
 
-                    if (!TryResolveRango(fechaIni, null, fechaCorte, dias, out var ini, out _, out var corte, out var rangoProblem))
+                    // fechaFin = corte: conserva fechaIni del SPA; si falta, recalcula por dias.
+                    if (!TryResolveRango(fechaIni, fechaCorte, fechaCorte, dias, out var ini, out _, out var corte, out var rangoProblem))
                     {
                         return rangoProblem!;
                     }
@@ -184,6 +185,14 @@ internal static class ControlCobranzaDiariaEndpoints
                     {
                         log.LogWarning(ex, "Tablas de alerta no desplegadas");
                         return EsquemaIncompleto();
+                    }
+                    catch (SqlException ex) when (ex.Number is 2601 or 2627)
+                    {
+                        log.LogWarning(ex, "Conflicto de alerta activa (índice único)");
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status409Conflict,
+                            title: "Alerta duplicada",
+                            detail: "Ya existe una alerta activa para el crédito. Amplíe el filtro (sin analista) y reintente sincronizar.");
                     }
                     catch (SqlException ex)
                     {
@@ -291,6 +300,7 @@ internal static class ControlCobranzaDiariaEndpoints
                     int alertaId,
                     ICobranzaAlertaService alertas,
                     IOficinaReadService oficinas,
+                    ILoggerFactory loggerFactory,
                     CancellationToken ct) =>
                 {
                     if (!TryUsuarioYRoles(httpContext, out _, out var roles, out var problem))
@@ -310,25 +320,34 @@ internal static class ControlCobranzaDiariaEndpoints
                         return scope.Problem;
                     }
 
-                    var alerta = await alertas.ObtenerAsync(alertaId, ct).ConfigureAwait(false);
-                    if (alerta is null)
+                    var log = loggerFactory.CreateLogger("CobranzaAlertaDetalle");
+                    try
                     {
-                        return TypedResults.Problem(
-                            statusCode: StatusCodes.Status404NotFound,
-                            title: "No encontrada",
-                            detail: "No existe la alerta indicada.");
-                    }
+                        var alerta = await alertas.ObtenerAsync(alertaId, ct).ConfigureAwait(false);
+                        if (alerta is null)
+                        {
+                            return TypedResults.Problem(
+                                statusCode: StatusCodes.Status404NotFound,
+                                title: "No encontrada",
+                                detail: "No existe la alerta indicada.");
+                        }
 
-                    if (scope.OficinaEfectiva is >= 1 && alerta.OficinaId != scope.OficinaEfectiva.Value)
+                        if (scope.OficinaEfectiva is >= 1 && alerta.OficinaId != scope.OficinaEfectiva.Value)
+                        {
+                            return Forbidden();
+                        }
+
+                        var gestiones = await alertas.ListarGestionesAsync(alertaId, ct).ConfigureAwait(false);
+                        return TypedResults.Ok(new CobranzaAlertaDetalleResponse(
+                            true,
+                            MapAlerta(alerta),
+                            gestiones.Select(MapGestion).ToList()));
+                    }
+                    catch (SqlException ex) when (ex.Number is 208 or 207)
                     {
-                        return Forbidden();
+                        log.LogWarning(ex, "Tablas de alerta no desplegadas");
+                        return EsquemaIncompleto();
                     }
-
-                    var gestiones = await alertas.ListarGestionesAsync(alertaId, ct).ConfigureAwait(false);
-                    return TypedResults.Ok(new CobranzaAlertaDetalleResponse(
-                        true,
-                        MapAlerta(alerta),
-                        gestiones.Select(MapGestion).ToList()));
                 })
             .WithName("ControlCobranzaAlertaDetalle")
             .WithTags("cobranzas")
@@ -363,20 +382,6 @@ internal static class ControlCobranzaDiariaEndpoints
                         return scope.Problem;
                     }
 
-                    var existente = await alertas.ObtenerAsync(alertaId, ct).ConfigureAwait(false);
-                    if (existente is null)
-                    {
-                        return TypedResults.Problem(
-                            statusCode: StatusCodes.Status404NotFound,
-                            title: "No encontrada",
-                            detail: "No existe la alerta indicada.");
-                    }
-
-                    if (scope.OficinaEfectiva is >= 1 && existente.OficinaId != scope.OficinaEfectiva.Value)
-                    {
-                        return Forbidden();
-                    }
-
                     DateOnly? compromiso = null;
                     if (!string.IsNullOrWhiteSpace(body.FechaCompromiso))
                     {
@@ -394,6 +399,20 @@ internal static class ControlCobranzaDiariaEndpoints
                     var log = loggerFactory.CreateLogger("CobranzaAlertaGestion");
                     try
                     {
+                        var existente = await alertas.ObtenerAsync(alertaId, ct).ConfigureAwait(false);
+                        if (existente is null)
+                        {
+                            return TypedResults.Problem(
+                                statusCode: StatusCodes.Status404NotFound,
+                                title: "No encontrada",
+                                detail: "No existe la alerta indicada.");
+                        }
+
+                        if (scope.OficinaEfectiva is >= 1 && existente.OficinaId != scope.OficinaEfectiva.Value)
+                        {
+                            return Forbidden();
+                        }
+
                         var (alerta, error) = await alertas
                             .RegistrarGestionAsync(
                                 alertaId,
@@ -418,6 +437,11 @@ internal static class ControlCobranzaDiariaEndpoints
                             true,
                             MapAlerta(alerta),
                             gestiones.Select(MapGestion).ToList()));
+                    }
+                    catch (SqlException ex) when (ex.Number is 208 or 207)
+                    {
+                        log.LogWarning(ex, "Tablas de alerta no desplegadas");
+                        return EsquemaIncompleto();
                     }
                     catch (SqlException ex)
                     {

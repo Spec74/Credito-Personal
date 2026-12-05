@@ -45,6 +45,9 @@ public sealed class CobranzaAlertaService(
         var clavesActivas = new HashSet<string>(
             candidatas.Select(c => Key(c.CreditoId, c.Tipo)),
             StringComparer.OrdinalIgnoreCase);
+        var creditosEvaluados = new HashSet<int>(matriz.Filas.Select(f => f.CreditoId));
+        var hoy = DateOnly.FromDateTime(DateTime.Now);
+        var puedeAutoResolver = CobranzaAlertaRules.PermiteAutoResolver(fechaCorte, hoy);
 
         await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
@@ -54,23 +57,28 @@ public sealed class CobranzaAlertaService(
 
         try
         {
-            var activas = (await connection.QueryAsync<AlertaActivaRow>(
-                new CommandDefinition(
-                    """
-                    SELECT CobranzaAlertaId, CreditoId, Tipo, Prioridad, Estado,
-                           RachaIncumplimiento, RachaSinPago, AtrasoAcumulado
-                    FROM CREDITO.CobranzaAlerta WITH (UPDLOCK, HOLDLOCK)
-                    WHERE Estado IN (N'ABIERTA', N'EN_GESTION')
-                      AND (@OficinaId IS NULL OR OficinaId = @OficinaId)
-                      AND (@GestorId IS NULL OR GestorId = @GestorId);
-                    """,
-                    new
-                    {
-                        OficinaId = oficinaId is >= 1 ? oficinaId : null,
-                        GestorId = gestorId is >= 1 ? gestorId : null,
-                    },
-                    transaction: tx,
-                    cancellationToken: cancellationToken)).ConfigureAwait(false)).AsList();
+            // Cargar activas por CreditoId evaluado (sin filtro sede/gestor) para respetar
+            // UX_CobranzaAlerta_Activa global y no insertar duplicados ni auto-resolver fuera de alcance.
+            List<AlertaActivaRow> activas;
+            if (creditosEvaluados.Count < 1)
+            {
+                activas = [];
+            }
+            else
+            {
+                activas = (await connection.QueryAsync<AlertaActivaRow>(
+                    new CommandDefinition(
+                        """
+                        SELECT CobranzaAlertaId, CreditoId, Tipo, Prioridad, Estado,
+                               RachaIncumplimiento, RachaSinPago, AtrasoAcumulado
+                        FROM CREDITO.CobranzaAlerta WITH (UPDLOCK, HOLDLOCK)
+                        WHERE Estado IN (N'ABIERTA', N'EN_GESTION')
+                          AND CreditoId IN @CreditoIds;
+                        """,
+                        new { CreditoIds = creditosEvaluados.ToArray() },
+                        transaction: tx,
+                        cancellationToken: cancellationToken)).ConfigureAwait(false)).AsList();
+            }
 
             var porClave = activas.ToDictionary(
                 a => Key(a.CreditoId, a.Tipo),
@@ -166,8 +174,9 @@ public sealed class CobranzaAlertaService(
 
             foreach (var a in activas)
             {
-                var k = Key(a.CreditoId, a.Tipo);
-                if (clavesActivas.Contains(k))
+                if (!puedeAutoResolver
+                    || !CobranzaAlertaRules.DebeAutoResolver(
+                        a.CreditoId, a.Tipo, creditosEvaluados, clavesActivas))
                 {
                     continue;
                 }
@@ -371,12 +380,6 @@ public sealed class CobranzaAlertaService(
         }
 
         var estadoNorm = (estadoNuevo ?? string.Empty).Trim().ToUpperInvariant();
-        if (!CobranzaAlertaRules.EstadosGestionables.Contains(estadoNorm)
-            || estadoNorm == CobranzaAlertaRules.EstadoResuelta && false)
-        {
-            // permitir ABIERTA, EN_GESTION, RESUELTA
-        }
-
         if (estadoNorm is not (
             CobranzaAlertaRules.EstadoAbierta
             or CobranzaAlertaRules.EstadoEnGestion

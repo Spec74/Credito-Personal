@@ -182,7 +182,7 @@ export function ControlCobranzaAlertasPanel({
                 credixConfirm({
                   title: '¿Sincronizar alertas con el corte?',
                   content:
-                    'Crea o escala alertas según rachas, y resuelve automáticamente las que ya no aplican. No modifica pagos.',
+                    'Crea o escala alertas según rachas del periodo. La auto-resolución solo corre si el corte es hoy y solo sobre créditos evaluados. No modifica pagos.',
                   okText: 'Sincronizar',
                   onOk: () => syncMut.mutateAsync(),
                 })

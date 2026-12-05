@@ -16,3 +16,8 @@ CREATE TABLE [CREDITO].[CobranzaAlertaGestion] (
 
 CREATE INDEX [IX_CobranzaAlertaGestion_Alerta]
     ON [CREDITO].[CobranzaAlertaGestion] ([CobranzaAlertaId], [FechaReg] DESC);
+
+ALTER TABLE [CREDITO].[CobranzaAlertaGestion] WITH CHECK
+ADD CONSTRAINT [FK_CobranzaAlertaGestion_Alerta]
+    FOREIGN KEY ([CobranzaAlertaId])
+    REFERENCES [CREDITO].[CobranzaAlerta] ([CobranzaAlertaId]);

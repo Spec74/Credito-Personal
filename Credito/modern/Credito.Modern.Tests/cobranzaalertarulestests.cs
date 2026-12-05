@@ -71,4 +71,22 @@ public class CobranzaAlertaRulesTests
             && c.Prioridad == CobranzaAlertaRules.PrioridadPreventivo);
         Assert.DoesNotContain(candidatas, c => c.CreditoId == 2);
     }
+
+    [Fact]
+    public void Auto_resolver_solo_corte_hoy_y_creditos_evaluados()
+    {
+        var hoy = new DateOnly(2026, 12, 5);
+        Assert.True(CobranzaAlertaRules.PermiteAutoResolver(hoy, hoy));
+        Assert.False(CobranzaAlertaRules.PermiteAutoResolver(hoy.AddDays(-1), hoy));
+
+        var evaluados = new HashSet<int> { 10, 20 };
+        var claves = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "10|INCUMPLIMIENTO" };
+
+        Assert.False(CobranzaAlertaRules.DebeAutoResolver(
+            10, CobranzaAlertaRules.TipoIncumplimiento, evaluados, claves));
+        Assert.True(CobranzaAlertaRules.DebeAutoResolver(
+            10, CobranzaAlertaRules.TipoSinPago3, evaluados, claves));
+        Assert.False(CobranzaAlertaRules.DebeAutoResolver(
+            99, CobranzaAlertaRules.TipoIncumplimiento, evaluados, claves));
+    }
 }

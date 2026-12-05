@@ -79,6 +79,30 @@ public static class CobranzaAlertaRules
         };
     }
 
+    /// <summary>
+    /// Auto-resolución solo en sync operativo del corte de hoy (evita cerrar alertas al explorar histórico).
+    /// </summary>
+    public static bool PermiteAutoResolver(DateOnly fechaCorte, DateOnly hoy) =>
+        fechaCorte == hoy;
+
+    /// <summary>
+    /// Solo auto-resuelve créditos evaluados en este sync y que ya no son candidatas.
+    /// </summary>
+    public static bool DebeAutoResolver(
+        int creditoId,
+        string tipo,
+        IReadOnlySet<int> creditosEvaluados,
+        IReadOnlySet<string> clavesCandidatas)
+    {
+        if (!creditosEvaluados.Contains(creditoId))
+        {
+            return false;
+        }
+
+        var key = $"{creditoId}|{(tipo ?? string.Empty).Trim().ToUpperInvariant()}";
+        return !clavesCandidatas.Contains(key);
+    }
+
     public sealed record AlertaCandidata(
         int CreditoId,
         int OficinaId,

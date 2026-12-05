@@ -1,6 +1,11 @@
 /*
   Control cobranza diaria · Fase 2: alertas + gestiones.
   Idempotente. Crear CREDITO.CobranzaAlerta y CobranzaAlertaGestion.
+
+  Azure (orden):
+    1) 2026-12-05-menu-control-cobranza-diaria.sql  (si aún no se aplicó en Fase 1)
+    2) este archivo
+  NO ejecutar db/schema/tables/CREDITO.CobranzaAlerta*.sql aparte (quedan cubiertos aquí).
 */
 
 SET NOCOUNT ON;
