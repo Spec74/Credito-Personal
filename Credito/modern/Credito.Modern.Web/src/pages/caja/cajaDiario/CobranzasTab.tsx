@@ -5,7 +5,7 @@ import {
   useState,
   type Key,
 } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   Alert,
@@ -130,7 +130,14 @@ export function CobranzasTab({
   const [mediosCuota, setMediosCuota] = useState<PagoMedioLineaUi[]>([])
   const [fechaTransferencia, setFechaTransferencia] = useState('')
   const [fechaPagoLibre, setFechaPagoLibre] = useState('')
-  const [showCxc, setShowCxc] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [showCxc, setShowCxc] = useState(() => searchParams.get('panel') === 'gad')
+
+  useEffect(() => {
+    if (searchParams.get('panel') === 'gad') {
+      setShowCxc(true)
+    }
+  }, [searchParams])
   const [cuotasModalOpen, setCuotasModalOpen] = useState(false)
   const [moraModalOpen, setMoraModalOpen] = useState(false)
   const [solicitarOpen, setSolicitarOpen] = useState(false)
@@ -844,8 +851,18 @@ export function CobranzasTab({
             icon={<WalletOutlined />}
             type={showCxc ? 'primary' : 'default'}
             onClick={() => {
-              setShowCxc(true)
+              const nextOpen = !showCxc
+              setShowCxc(nextOpen)
               setPersonaId(0)
+              setSearchParams(
+                (prev) => {
+                  const next = new URLSearchParams(prev)
+                  if (nextOpen) next.set('panel', 'gad')
+                  else next.delete('panel')
+                  return next
+                },
+                { replace: true },
+              )
             }}
           >
             {isMobile ? 'GAD' : 'GAD pendientes'}

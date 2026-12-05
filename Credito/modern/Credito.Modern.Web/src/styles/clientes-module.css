@@ -50,7 +50,7 @@
 
 /* —— Mantener (ficha): respeta Apariencia → ancho —— */
 .cliente-mantener-page .credix-page-body {
-  max-width: 1280px;
+  max-width: var(--credix-content-max, 1440px);
 }
 
 html[data-content-width='wide'] .cliente-mantener-page .credix-page-body {

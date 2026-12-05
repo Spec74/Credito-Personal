@@ -21,6 +21,12 @@ export { CredixArticuloSelect } from './CredixArticuloSelect'
 export { CredixModal } from './CredixModal'
 export { CredixDrawer } from './CredixDrawer'
 export {
+  CredixOpsNotice,
+  CredixOpsNoticeStack,
+  type CredixOpsNoticeAction,
+  type CredixOpsNoticeTone,
+} from './CredixOpsNotice'
+export {
   credixConfirm,
   credixSuccess,
   credixWarning,

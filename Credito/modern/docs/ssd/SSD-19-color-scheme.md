@@ -21,7 +21,7 @@ Quien opera de noche o con Windows en oscuro debe leer importes, menú e informe
 
 - Preferencia `light` / `dark` / `system` (`localStorage` `credix-color-scheme`)
 - Apariencia: menú, densidad (`auto`/`compact`/`comfortable`), startup (`inicio`/`last`), ancho (`standard`/`wide`) en `credix-appearance`
-- Ancho `standard` = `.credix-page` acotado a 1280px (PC); bajo 992px = 100%; `wide` = sin tope (CSS global)
+- Ancho `standard` = `.credix-page` acotado a `--credix-content-max` (1440px PC); bajo 992px = 100%; `wide` = sin tope (CSS global)
 - Densidad alimenta Ant (`ConfigProvider` anidado) + chrome Credix (`--credix-density-*`); auto usa breakpoint 991px alineado al drawer
 - Overlays Ant (popover/tooltip/message/notification), autofill y disabled usan tokens en oscuro
 - Semáforos/chips: tinte + texto cromático (claro y oscuro); sin neón + `#fff`

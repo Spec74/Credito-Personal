@@ -63,6 +63,11 @@
   --credix-header-h: 52px;
   --credix-sidebar-w: 240px;
   --credix-sidebar-collapsed: 72px;
+  /* Ancho estándar corporativo: aire lateral en PC; fluido en portátil. */
+  --credix-content-max: 1440px;
+  --credix-notify-card-max: 380px;
+  --credix-guide-card-max: 360px;
+  --credix-ops-notice-max: 360px;
   --credix-radius: 8px;
   --credix-shadow-sm: 0 1px 2px rgba(32, 33, 36, 0.04);
   --credix-shadow-md: 0 1px 3px rgba(32, 33, 36, 0.06);

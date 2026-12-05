@@ -6,14 +6,24 @@
 /* Apariencia → ancho de contenido (data-content-width en <html>; global, no solo en /apariencia). */
 html[data-content-width='standard'] .credix-content.app-shell-content .credix-page {
   width: 100%;
-  max-width: 1280px;
+  max-width: var(--credix-content-max, 1440px);
   margin-inline: auto;
+  padding-inline: clamp(0px, 1.2vw, 8px);
+  box-sizing: border-box;
 }
 
 html[data-content-width='wide'] .credix-content.app-shell-content .credix-page {
   max-width: none;
   width: 100%;
   margin-inline: 0;
+  padding-inline: 0;
+}
+
+/* Laptop angosto: no forzar columna estrecha; usa el viewport. */
+@media (max-width: 1366px) and (min-width: 992px) {
+  html[data-content-width='standard'] .credix-content.app-shell-content .credix-page {
+    max-width: min(var(--credix-content-max, 1440px), 100%);
+  }
 }
 
 /* En tablet/móvil el ancho estándar no debe centrar ni limitar: pantallas ya son angostas. */
@@ -21,6 +31,7 @@ html[data-content-width='wide'] .credix-content.app-shell-content .credix-page {
   html[data-content-width='standard'] .credix-content.app-shell-content .credix-page {
     max-width: 100%;
     margin-inline: 0;
+    padding-inline: 0;
   }
 }
 

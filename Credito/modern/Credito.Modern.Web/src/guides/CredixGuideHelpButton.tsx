@@ -4,6 +4,7 @@ import { QuestionCircleOutlined } from '@ant-design/icons'
 import { CredixGuideChecklist } from './CredixGuideChecklist'
 import { useCredixGuide } from './CredixGuideProvider'
 import { guideDoneCount } from './credixGuideLessons'
+import { headerPopoverPlacement } from '../utils/credixViewportPlacement'
 
 /** Engranaje de ayuda: checklist recuperable desde cualquier pantalla autenticada. */
 export function CredixGuideHelpButton() {
@@ -19,8 +20,8 @@ export function CredixGuideHelpButton() {
       trigger="click"
       open={open}
       onOpenChange={setOpen}
-      placement={isNarrow ? 'bottom' : 'bottomRight'}
-      align={isNarrow ? { overflow: { adjustX: true, adjustY: true } } : undefined}
+      placement={headerPopoverPlacement(isNarrow)}
+      align={{ overflow: { adjustX: true, adjustY: true } }}
       getPopupContainer={() => document.body}
       overlayClassName="credix-guide-help-popover"
       autoAdjustOverflow

@@ -10,16 +10,17 @@ import {
   type CredixGuidePlacement,
 } from './credixGuideLessons'
 import type { CredixGuideLessonId } from './credixContextualGuide'
+import { placementForViewport as smartPlacement } from '../utils/credixViewportPlacement'
 import '../styles/credix-guide.css'
 
 function placementForViewport(
   preferred: CredixGuidePlacement | undefined,
   isNarrow: boolean,
+  targetSelector: string,
 ): CredixGuidePlacement {
-  if (!isNarrow) return preferred ?? 'bottom'
-  // En móvil priorizar abajo/arriba para no empujar fuera del viewport.
-  if (preferred === 'left' || preferred === 'right') return 'bottom'
-  return preferred ?? 'bottom'
+  const el = resolveTarget(targetSelector)
+  const rect = el?.getBoundingClientRect() ?? null
+  return smartPlacement(preferred, { isNarrow, target: rect }) as CredixGuidePlacement
 }
 
 function resolveTarget(selector: string): HTMLElement | null {
@@ -165,7 +166,7 @@ export function CredixGuideHost() {
       </div>
     ),
     target: () => resolveTarget(l.target) as HTMLElement,
-    placement: placementForViewport(l.placement, isNarrow),
+    placement: placementForViewport(l.placement, isNarrow, l.target),
     nextButtonProps: {
       children: i === active.length - 1 ? 'Entendido' : 'Siguiente',
     },

@@ -1,11 +1,12 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Space, Spin, Tabs } from 'antd'
+import { Alert, Badge, Button, Space, Spin, Tabs } from 'antd'
 import { ReloadOutlined } from '@ant-design/icons'
 import {
   completarImpagosValidacion,
   fetchCajaDiarioSesion,
+  fetchDesembolsosPendientes,
   fetchResumenIngresoCaja,
   fetchRptSaldosCaja,
   fetchSaldoCuentaCajaDiario,
@@ -23,6 +24,7 @@ import { formatMoney } from '../../utils/formatMoney'
 import { formatFechaHora } from '../../utils/formatFecha'
 import { invalidateCajaOperacion } from '../../utils/cajaOperacionSync'
 import { CajaDiarioOperacionesBar } from './cajaDiario/CajaDiarioOperacionesBar'
+import { CajaDiarioPendientesNotices } from './cajaDiario/CajaDiarioPendientesNotices'
 import { CobranzasTab } from './cajaDiario/CobranzasTab'
 
 const ArqueoTab = lazy(() =>
@@ -138,6 +140,39 @@ export function CajaDiarioPage() {
   const cantidadImpagosPendientes =
     impagosValidacionQuery.data?.cantidadImpagosPendientes ?? 0
 
+  const desembolsosPendientesQuery = useQuery({
+    queryKey: ['caja-ops-desembolsos', oficinaId],
+    queryFn: () => fetchDesembolsosPendientes(oficinaId, 0),
+    enabled: !!ctx && !ctx.indCierre && oficinaId > 0,
+    staleTime: 45_000,
+    refetchInterval: 90_000,
+  })
+  const desembolsosPendientesCount = desembolsosPendientesQuery.data?.length ?? 0
+
+  const openGadPanel = () => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.set('tab', 'cobranzas')
+        next.set('panel', 'gad')
+        return next
+      },
+      { replace: true },
+    )
+  }
+
+  const openDesembolsosTab = () => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.set('tab', 'desembolsos')
+        next.delete('panel')
+        return next
+      },
+      { replace: true },
+    )
+  }
+
   const movimientos = useMemo(
     () => movimientosQuery.data ?? [],
     [movimientosQuery.data],
@@ -245,6 +280,13 @@ export function CajaDiarioPage() {
         .join(' ')}
     >
       <div className="caja-diario-shell" data-guide="caja-diario">
+        {ctx && !ctx.indCierre ? (
+          <CajaDiarioPendientesNotices
+            ctx={ctx}
+            onOpenGad={openGadPanel}
+            onOpenDesembolsos={openDesembolsosTab}
+          />
+        ) : null}
         {cantidadImpagosPendientes > 0 ? (
           <Alert
             type="warning"
@@ -414,7 +456,19 @@ export function CajaDiarioPage() {
                       },
                       {
                         key: 'desembolsos',
-                        label: 'Desembolsos',
+                        label:
+                          desembolsosPendientesCount > 0 ? (
+                            <Badge
+                              count={desembolsosPendientesCount}
+                              size="small"
+                              offset={[8, -2]}
+                              color="var(--credix-brand, #114885)"
+                            >
+                              <span>Desembolsos</span>
+                            </Badge>
+                          ) : (
+                            'Desembolsos'
+                          ),
                         children: (
                           <Suspense fallback={<TabFallback />}>
                             <DesembolsosTab

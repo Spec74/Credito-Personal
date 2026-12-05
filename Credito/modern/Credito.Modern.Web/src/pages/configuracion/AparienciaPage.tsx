@@ -77,7 +77,7 @@ export function AparienciaPage() {
     <CredixPage
       className="credix-apariencia-page"
       title="Apariencia"
-      subtitle="Se guarda en este navegador."
+      subtitle="Preferencias del estándar CrediX en este navegador. Los valores por defecto son los corporativos."
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
         { title: 'Configuración' },
@@ -85,7 +85,7 @@ export function AparienciaPage() {
       ]}
       actions={
         <Button icon={<ReloadOutlined />} onClick={restablecerTodo}>
-          Restablecer
+          Restablecer estándar
         </Button>
       }
     >
@@ -197,14 +197,15 @@ export function AparienciaPage() {
 
         <CredixPanel title="Organización del contenido">
           <Text type="secondary" className="credix-apariencia-hint">
-            Ancho útil de las pantallas de operación e informes.
+            Ancho horizontal del área de trabajo. Estándar = columna corporativa adaptable
+            (hasta 1440px, con aire lateral). Amplio = sin tope en monitores grandes.
           </Text>
           <div className="credix-apariencia-grid" role="radiogroup" aria-label="Ancho de contenido">
             <ChoiceCard
               value="standard"
               selected={prefs.contentWidth === 'standard'}
               label="Estándar"
-              description="Lectura cómoda"
+              description="Recomendado · adaptable PC/móvil"
               preview="width-standard"
               onSelect={(v: CredixContentWidth) => setContentWidth(v)}
             />
@@ -212,7 +213,7 @@ export function AparienciaPage() {
               value="wide"
               selected={prefs.contentWidth === 'wide'}
               label="Amplio"
-              description="Aprovecha monitores anchos"
+              description="Pantalla completa (solo PC anchos)"
               preview="width-wide"
               onSelect={(v: CredixContentWidth) => setContentWidth(v)}
             />

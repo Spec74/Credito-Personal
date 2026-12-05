@@ -5,6 +5,7 @@ import { Badge, Button, Grid, Popover } from 'antd'
 import { BellOutlined } from '@ant-design/icons'
 import { descartarAgenda, fetchBandeja, marcarComunicadoLeido, type BandejaItem } from '../../api/intranet'
 import { formatRelativo } from '../../utils/formatFecha'
+import { headerPopoverPlacement } from '../../utils/credixViewportPlacement'
 
 export function CredixNotifyBell() {
   const navigate = useNavigate()
@@ -56,7 +57,7 @@ export function CredixNotifyBell() {
   return (
     <Popover
       trigger="click"
-      placement={isNarrow ? 'bottom' : 'bottomRight'}
+      placement={headerPopoverPlacement(isNarrow)}
       open={open}
       onOpenChange={setOpen}
       arrow={false}
