@@ -61,20 +61,25 @@ namespace VendixWeb.Controllers
             {
                 //----------------------------------------------------------
                 // 1. VALIDAR ACCESO POR TOKEN / DIRECCIÓN AUTORIZADA
+                //    En IIS Express / localhost no exigir MAESTRO.Acceso
+                //    (el login SPA tampoco exige fila Acceso en Development).
                 //----------------------------------------------------------
 
-                var acceso = AccesoBL.Contar(
-                    x => x.DireccionIp == tk
-                );
-
-                if (acceso == 0)
+                if (!Request.IsLocal)
                 {
-                    rm.SetResponse(
-                        false,
-                        "Acceso No Autorizado"
+                    var acceso = AccesoBL.Contar(
+                        x => x.DireccionIp == tk
                     );
 
-                    return Json(rm);
+                    if (acceso == 0)
+                    {
+                        rm.SetResponse(
+                            false,
+                            "Acceso No Autorizado"
+                        );
+
+                        return Json(rm);
+                    }
                 }
 
                 //----------------------------------------------------------
@@ -96,21 +101,23 @@ namespace VendixWeb.Controllers
                 }
 
                 //----------------------------------------------------------
-                // 3. AUTENTICAR USUARIO
+                // 3. AUTENTICAR USUARIO (claro legado o hash PBKDF2 $pbk2$)
                 //----------------------------------------------------------
 
                 var usuarioOficina =
                     UsuarioOficinaBL.Listar(
                         x =>
                             x.Usuario.NombreUsuario == login_name &&
-                            x.Usuario.ClaveUsuario == login_pw &&
                             x.OficinaId == oficinaId &&
                             x.Estado &&
                             x.Usuario.Estado,
                         null,
                         "Usuario,Usuario.Persona,Oficina"
                     )
-                    .FirstOrDefault();
+                    .FirstOrDefault(x =>
+                        UsuarioPasswordHasherCompat.Verify(
+                            x.Usuario.ClaveUsuario,
+                            login_pw));
 
                 if (usuarioOficina == null)
                 {
@@ -340,14 +347,13 @@ namespace VendixWeb.Controllers
                 Error = false
             };
 
-            var admin =
-                UsuarioBL.Contar(
-                    x =>
-                        x.ClaveUsuario == clave &&
-                        x.NombreUsuario == "ADMVENDIX"
-                );
+            // Misma verificación que login: acepta claro o $pbk2$ (botón Acceso del login).
+            var admin = UsuarioBL
+                .Listar(x => x.NombreUsuario == "ADMVENDIX" && x.Estado)
+                .FirstOrDefault();
 
-            if (admin <= 0)
+            if (admin == null
+                || !UsuarioPasswordHasherCompat.Verify(admin.ClaveUsuario, clave))
             {
                 rpta.Error = true;
                 rpta.Mensaje = "NO AUTORIZADO!!!!";

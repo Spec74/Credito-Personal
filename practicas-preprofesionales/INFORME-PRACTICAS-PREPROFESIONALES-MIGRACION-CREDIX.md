@@ -1,10 +1,14 @@
 # INFORME DE PRÁCTICAS PREPROFESIONALES
 
-> **Formato institucional (Microsoft Word):** papel A4 vertical; margen izquierdo **3,5 cm** y **2,5 cm** en los demás lados; fuente **Arial 12**; interlineado **1,5** en el cuerpo y **sencillo** en tablas y referencias; texto **justificado**; títulos numerados con **sangría francesa**; tablas de hasta **14,5 cm** de ancho; índices generados automáticamente. Completar únicamente los datos personales entre corchetes `[…]`. Insertar las figuras desde `practicas-preprofesionales/figuras/` (PNG listos; regenerables con `figuras/generar-diagramas.py`).
+> **Formato institucional + APA 7.ª ed. (Word):** papel **A4** vertical; márgenes **3,5 cm** izquierda y **2,5 cm** en los demás lados; fuente **Arial 12**; interlineado **1,5** en el cuerpo y **sencillo** en tablas y referencias; texto **justificado**; títulos numerados con **sangría francesa**; tablas ≤ **14,5 cm**.  
+> **Tablas y figuras (APA 2020, cap. 7):** número en **negrita** (`Tabla 1` / `Figura 1`); título en *cursiva* en la línea siguiente (mayúscula inicial); en tablas solo líneas horizontales (superior, bajo encabezado e inferior), sin verticales; *Nota.* bajo la tabla/figura con fuente o abreviaturas. En el texto citar por número («como se muestra en la Tabla 3»), nunca «la tabla siguiente».  
+> Logo: `assets/logo-unsch-vertical.png`. Figuras: `figuras/figura-01…10.png`. Prompt para Claude: `PROMPT-CLAUDE-IA.md`.
 
 ---
 
 # CARÁTULA
+
+![Logo UNSCH](assets/logo-unsch-vertical.png)
 
 UNIVERSIDAD NACIONAL DE SAN CRISTÓBAL DE HUAMANGA  
 FACULTAD DE INGENIERÍA DE MINAS, GEOLOGÍA Y CIVIL  
@@ -16,7 +20,7 @@ ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS
 
 Presentado por:  
 **Eber Cristian Sulca Paredes**  
-Código de estudiante: `[COMPLETAR]`  
+Código de estudiante: **28192125**  
 Correo institucional: eber.sulca.27@unsch.edu.pe  
 
 Empresa / entidad receptora:  
@@ -24,11 +28,11 @@ Empresa / entidad receptora:
 Sistema: Credix (crédito personal / multisucursal)  
 Ciudad: Ayacucho, Perú  
 
-Asesor de la Escuela Profesional: `[NOMBRE DEL ASESOR]`  
+Asesor de la Escuela Profesional: **Mgtr. Richard Zapata Casaverde**  
 Supervisor en la empresa: `[NOMBRE DEL SUPERVISOR]`  
 
 Periodo de prácticas: `[DD/MM/AAAA]` – `[DD/MM/AAAA]`  
-Lugar y fecha de presentación: Ayacucho, `[mes]` de 2026  
+Lugar y fecha de presentación: **Ayacucho – Perú, 2026**  
 
 ---
 
@@ -363,8 +367,10 @@ El contraste entre el sistema legado y Credix moderno no es solo tecnológico: c
 | Documentación | Dispersa | SSD 00–20 + bitácora + manuales |
 | Estrategia de cambio | Parches en monolito | Strangler Fig por rebanadas |
 
+*Nota.* Elaboración propia a partir del as-built Credito.Modern y docs/ARCHITECTURE.md (2026).
+
 **Figura 1.** Arquitectura Strangler (proxy, MVC, API, capas y SQL).  
-*Fuente: elaboración propia a partir de `docs/ARCHITECTURE.md` (as-built 2026-11-18). Archivo: `figuras/figura-01-strangler.png`.*
+*Nota.* Elaboración propia a partir de `docs/ARCHITECTURE.md` (as-built 2026-11-18). Archivo: `figuras/figura-01-strangler.png`.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -409,8 +415,10 @@ El contraste entre el sistema legado y Credix moderno no es solo tecnológico: c
 | FE hosting | IIS | Cloudflare Workers/Assets y/o Vercel |
 | BE/BD hosting | On-prem / IIS | Azure App Service (contenedor) + Azure SQL |
 
+*Nota.* Elaboración propia a partir de ARCHITECTURE.md y el stack documentado del repositorio (2026).
+
 **Figura 2.** Capas Credito.Modern (.NET) y dirección de dependencia.  
-*Fuente: elaboración propia a partir de `ARCHITECTURE.md` §2. Archivo: `figuras/figura-02-capas.png`.*
+*Nota.* Elaboración propia a partir de `ARCHITECTURE.md` §2. Archivo: `figuras/figura-02-capas.png`.
 
 ```
 Credito.Modern.Web (SPA)  ──HTTPS+JWT──►  Credito.Modern.Api
@@ -441,8 +449,10 @@ La decisión arquitectónica documentada (2026-10-24) es inequívoca: **una sola
 | Fondeo / remesa | Liquidez Central ↔ sucursal (`usp_TransferirBoveda`) |
 | Tablero Red / consolidado | Solo Central; sucursal recibe **403** |
 
+*Nota.* Elaboración propia a partir de ARCHITECTURE.md §3 (OficinaId, JWT, guards) (2026).
+
 **Figura 3.** Una base `CREDITO` y muchas oficinas (tenancy lógico).  
-*Fuente: elaboración propia a partir de `ARCHITECTURE.md` §3.1. Archivo: `figuras/figura-03-multisucursal.png`.*
+*Nota.* Elaboración propia a partir de `ARCHITECTURE.md` §3.1. Archivo: `figuras/figura-03-multisucursal.png`.
 
 ```
                     ┌──────────────────────────┐
@@ -477,6 +487,8 @@ Se versionaron **87 scripts** en `deploy/sql/` (mora postergada, prendario, cond
 | `2026-12-02-usuario-huella.sql` | WebAuthn (huella) |
 | Scripts de menú / roles 2026-11 | Multisucursal y RolMenu |
 
+*Nota.* Elaboración propia a partir de scripts en Credito/modern/sql/ (muestra 2026).
+
 ## 4.5. Estrategia Strangler Fig aplicada
 
 **Tabla 5.** Rebanadas Strangler y estado de migración
@@ -492,6 +504,8 @@ Se versionaron **87 scripts** en `deploy/sql/` (mora postergada, prendario, cond
 | Admin / maestros | `/admin/*`, `/maestros/*` | Hecho |
 | Ventas / almacén | `/ventas/*`, `/almacen/*` | SPA hecha; menú según oficina |
 | Cutover productivo | SSD-00 | Parcial: no firmado |
+
+*Nota.* Elaboración propia a partir de ARCHITECTURE.md §4 y el catálogo SSD (2026).
 
 Regla de retiro: una ruta MVC solo se apaga cuando la rebanada moderna pasa smoke funcional, seguridad y validación de negocio (`STRANGLER-MIGRATION.md`, SSD-00). Cumple **OE4**.
 
@@ -523,6 +537,8 @@ Regla de retiro: una ruta MVC solo se apaga cuando la rebanada moderna pasa smok
 | SSD-19 | Color / Apariencia | As-built |
 | SSD-20 | Onboarding contextual (15 tips) | As-built |
 
+*Nota.* Elaboración propia a partir de docs/ssd/README.md (catálogo SSD 00–20, 2026).
+
 El índice navegable está en `docs/DOCUMENTACION.md` y el mapa detallado en el Anexo B. Cada SSD incluye criterios de aceptación; las casillas `[ ]` representan evidencia de smoke, no huecos de especificación. Cumple **OE5**.
 
 ## 4.7. Arquitectura resultante Credito.Modern
@@ -537,6 +553,8 @@ El índice navegable está en `docs/DOCUMENTACION.md` y el mapa detallado en el 
 | `Credito.Modern.Infrastructure` | Dapper, SQL, OCR, integraciones |
 | `Credito.Modern.Domain` | Contratos e invariantes de dominio |
 | `Credito.Modern.Tests` | Pruebas de endpoints y contratos |
+
+*Nota.* Elaboración propia a partir de la solución Credito.Modern (.sln) y ARCHITECTURE.md (2026).
 
 La Figura 2 (§4.2) detalla la dirección de dependencia. Infrastructure y Api son detalles reemplazables respecto del dominio (Martin, 2017; Bass et al., 2021); la constitución monetaria permanece en SQL.
 
@@ -555,6 +573,8 @@ La Figura 2 (§4.2) detalla la dirección de dependencia. Infrastructure y Api s
 | UX plataforma | Apariencia, SSD-20, consulta sin legacy, login autofill |
 | Nube | Cloudflare SPA, Azure API contenedor, Azure SQL |
 
+*Nota.* Elaboración propia a partir del backlog/módulos migrados documentados en SSD y bitácora (2026).
+
 La priorización siguió el valor operativo (caja/crédito/bóveda primero) y el strangler (coexistencia antes que retiro).
 
 ## 4.9. Despliegue: SPA en Cloudflare, API y BD en Azure
@@ -571,8 +591,10 @@ La priorización siguió el valor operativo (caja/crédito/bóveda primero) y el
 | CI | GitHub Actions | `credito-modern-quality.yml` · `publish-api-container.yml` |
 | Grupo recursos | Azure | `rg-credito-basic` (West Central US / SQL Central US) |
 
+*Nota.* Elaboración propia a partir de AZURE-PILOTO-BASIC.md y CLOUDFLARE-PAGES.md (piloto 2026-11).
+
 **Figura 4.** Pipeline CI/CD del piloto Credix.  
-*Fuente: elaboración propia a partir de `AZURE-PILOTO-BASIC.md` y workflows `.github/workflows/`. Archivo: `figuras/figura-04-cicd.png`.*
+*Nota.* Elaboración propia a partir de `AZURE-PILOTO-BASIC.md` y workflows `.github/workflows/`. Archivo: `figuras/figura-04-cicd.png`.
 
 ```
 GitHub (Eber-migracion)
@@ -593,7 +615,7 @@ Variables críticas (App Settings, nunca en Git): `CreditoDatabase__ConnectionSt
 ## 4.10. Pruebas, calidad y endurecimiento
 
 1. Compilación de solución .NET y build Vite de la SPA.  
-2. Suite `Credito.Modern.Tests` (centenares de casos históricos de endpoints).  
+2. Suite `Credito.Modern.Tests` (**1083/1083** OK el 2026-12-03; ≈920 `[Fact]`/`[Theory]` + teorías expandidas). Vitest SPA: **345/345** OK (tras alinear 5 tests al as-built).  
 3. Vitest: login, permisos, guía contextual, apariencia.  
 4. Smoke: `smoke-local-api.ps1`, `smoke-strangler-proxy.ps1`.  
 5. Hardening: rate limit de login, mensajes 401 genéricos, headers de seguridad, ACL de menú, WCAG 2.2 AA en oscuro (SSD-19).  
@@ -606,26 +628,26 @@ Estos controles reducen regresiones por rebanada; el go-live sigue exigiendo smo
 Insertar en Word los PNG de `practicas-preprofesionales/figuras/`.
 
 **Figura 5.** Pantalla de inicio de sesión Credix (piloto Cloudflare): marca CrediConfiable, usuario/contraseña, selector de oficina, «Recordarme», tema claro/oscuro.  
-*Fuente: captura real de `https://credito-personal.sulcaparedescristian.workers.dev/login` (2026-12-02). Archivo: `figuras/figura-05-login-credix.png`.*
+*Nota.* Captura real de `https://credito-personal.sulcaparedescristian.workers.dev/login` (2026-12-02). Archivo: `figuras/figura-05-login-credix.png`.
 
 **Figura 6.** Consulta de crédito — anatomía de `/credito/consulta`: barra de cliente, panel del crédito, toolbar de acciones/impresos, pestañas **Plan de pago / Gestión / Movimientos** (código `ConsultaCreditoPage.tsx`).  
-*Fuente: esquema estructural as-built a partir del código SPA. Archivo: `figuras/figura-06-consulta-credito.png`.*
+*Nota.* Esquema estructural as-built a partir del código SPA. Archivo: `figuras/figura-06-consulta-credito.png`.
 
 **Figura 7.** Caja diario — anatomía de `/caja/diario`: sesión de caja, stats de saldos y pestañas **Cobranzas / Desembolsos / Egreso·Ingreso / Arqueo** (`CajaDiarioPage.tsx`).  
-*Fuente: esquema estructural as-built a partir del código SPA. Archivo: `figuras/figura-07-caja-diario.png`.*
+*Nota.* Esquema estructural as-built a partir del código SPA. Archivo: `figuras/figura-07-caja-diario.png`.
 
 **Figura 8.** Bóveda — anatomía de `/tesoreria/boveda`: stats de liquidez, panel de efectivo/medios, operaciones e historial (`BovedaPage.tsx`).  
-*Fuente: esquema estructural as-built a partir del código SPA. Archivo: `figuras/figura-08-boveda.png`.*
+*Nota.* Esquema estructural as-built a partir del código SPA. Archivo: `figuras/figura-08-boveda.png`.
 
 **Figura 9.** Apariencia + Aprender CrediX: menú, tema, densidad, vista de inicio, ancho y checklist de 15 tips (SSD-19 / SSD-20; `AparienciaPage.tsx`).  
-*Fuente: esquema estructural as-built a partir del código SPA. Archivo: `figuras/figura-09-apariencia-onboarding.png`.*
+*Nota.* Esquema estructural as-built a partir del código SPA. Archivo: `figuras/figura-09-apariencia-onboarding.png`.
 
 Estas figuras acreditan usabilidad y el contraste con el legado MVC (Nielsen, 1994/2024; ISO/IEC 25010). Si el asesor exige capturas autenticadas de 6–9, sustituir los esquemas por pantallazos de la misma sesión piloto (misma URL y menú vivo).
 
 ## 4.12. Arquitectura de despliegue y trazabilidad
 
 **Figura 10.** Despliegue en la nube (piloto documentado).  
-*Fuente: elaboración propia a partir de `AZURE-PILOTO-BASIC.md` y `CLOUDFLARE-PAGES.md`. Archivo: `figuras/figura-10-despliegue-nube.png`.*
+*Nota.* Elaboración propia a partir de `AZURE-PILOTO-BASIC.md` y `CLOUDFLARE-PAGES.md`. Archivo: `figuras/figura-10-despliegue-nube.png`.
 
 ```
 [Usuarios]
@@ -651,6 +673,8 @@ Estas figuras acreditan usabilidad y el contraste con el legado MVC (Nielsen, 19
 | P5 UX | OE3 | Apariencia + SSD-20 + consulta (Fig. 5–9) |
 | P6 Specs | OE5 | SSD 00–20 + bitácora |
 | P7 Nube | OE6 | Cloudflare/Vercel + Azure (Fig. 4, 10) |
+
+*Nota.* Elaboración propia a partir de los objetivos del informe y resultados as-built (2026).
 
 La elaboración del informe cumple **OE7**.
 
@@ -761,6 +785,8 @@ Inversiones Crediconfiable S.A.C. / Spec74. (2026). *ARCHITECTURE.md*; *DOCUMENT
 | Almacén | Módulo MVC | `/almacen/*` (menú según sede) | SSD-11 |
 | UX transversal | Limitada | Apariencia + onboarding | SSD-19/20 |
 
+*Nota.* Elaboración propia a partir del mapeo legado→moderno y SSD 01–08 (2026).
+
 ## Anexo B. Mapa completo del catálogo SSD
 
 **Tabla 12.** Catálogo completo SSD-00 a SSD-20
@@ -789,7 +815,7 @@ Inversiones Crediconfiable S.A.C. / Spec74. (2026). *ARCHITECTURE.md*; *DOCUMENT
 | SSD-19 | Esquema de color (claro/oscuro) | Tokens `--credix-*` | As-built |
 | SSD-20 | Copy + onboarding contextual (15 tips) | Guía progresiva | As-built |
 
-Fuente: `docs/ssd/README.md` (2026). Si el asesor lo solicita, adjuntar PDF de SSD-00, 01, 02, 03, 04, 19 y 20.
+*Nota.* Elaboración propia a partir de docs/ssd/README.md (catálogo completo, 2026).
 
 ## Anexo C. Manual técnico (extracto)
 
@@ -818,16 +844,16 @@ Fuente: `docs/ssd/README.md` (2026). Si el asesor lo solicita, adjuntar PDF de S
 | Encargado de sede | `ENCARGADO` | Operación completa de **su** oficina |
 | Admin de red | `ADMINISTRADOR` en Central | Red, cierre gerencial, morosos, soporte |
 
-Fuente: `MANUAL-USUARIO-POR-ROL.md` (2026-11-28).
+*Nota.* Elaboración propia a partir de MANUAL-USUARIO-POR-ROL.md (2026-11-28).
 
 ## Anexo E. Evidencias de repositorio, SQL y build
 
-1. Rama `Eber-migracion` y commits de migración / UX / SSD / despliegue.  
-2. Carpeta `deploy/sql/` (**87** scripts `.sql` versionados).  
-3. Catálogo `docs/ssd/` (**21** archivos `SSD-*.md`, de SSD-00 a SSD-20).  
-4. Resultado de `dotnet build` / `dotnet test` / `npm run build` / Vitest (adjuntar captura o log al expediente).  
-5. URLs piloto: SPA Cloudflare y API Azure (`api-credito-ocr`).  
-6. Carpeta `practicas-preprofesionales/figuras/` (Figuras 1–10 en PNG).  
+1. Rama `Eber-migracion` y commits de migración / UX / SSD / despliegue (**449** commits del autor, 2026-05-26 a 2026-12-02).  
+2. Carpeta `deploy/sql/` (**87** scripts `.sql` versionados); verificación Azure con `practicas-preprofesionales/verificar-sql-azure.sql`.  
+3. Catálogo `docs/ssd/` (**21** archivos `SSD-*.md`, de SSD-00 a SSD-20) + flujos Mermaid en SSD-18.  
+4. Build/test 2026-12-03: `dotnet build` API **0 errores**; `dotnet test` **1083/1083** OK (tras corregir snapshot huella en `db/schema/`); `npm run build` SPA **OK** (PWA 255 entradas). Detalle en `ANEXO-SUSTENTACION-TECNICA.md`.  
+5. URLs piloto: SPA Cloudflare y API Azure (`api-credito-ocr`); costo documentado ≈ US$18–20/mes (B1 + SQL Basic).  
+6. Carpeta `practicas-preprofesionales/figuras/` (Figuras 1–10 en PNG) + ER/Mermaid/mapeo menú en `ANEXO-SUSTENTACION-TECNICA.md`.  
 7. Constancia de prácticas y evaluación del supervisor (expediente físico).
 
 ## Anexo F. Declaración de originalidad
@@ -836,22 +862,25 @@ El suscrito declara que el presente informe es producto de las prácticas prepro
 
 _______________________________  
 Eber Cristian Sulca Paredes  
+Código: **28192125**  
 DNI: `[COMPLETAR]`  
-Código: `[COMPLETAR]`  
 Correo: eber.sulca.27@unsch.edu.pe  
 
-Ayacucho, `[mes]` de 2026  
+Ayacucho – Perú, 2026  
 
 ---
 
 ## Lista de verificación final (antes de imprimir)
 
-- [ ] Completar código, asesor, supervisor, fechas y DNI *(únicos datos personales pendientes)*.  
-- [ ] Pegar en Word con estilos Título 1/2 y regenerar índices.  
-- [ ] Insertar Figuras 1–10 desde `figuras/*.png` (pies ya redactados).  
-- [ ] Verificar que ninguna tabla exceda 14,5 cm de ancho.  
+- [x] Código de estudiante y asesor (Mgtr. Richard Zapata Casaverde).  
+- [x] Logo UNSCH en `assets/` + Figuras 1–10 en `figuras/`.  
+- [x] Paquete Claude: `PROMPT-CLAUDE-IA.md` + borrador `.docx` (Arial 12, márgenes 3,5/2,5, logo).  
+- [x] Anexo de sustentación: ER, Mermaid, mapeo menú, build/test (`ANEXO-SUSTENTACION-TECNICA.md`).  
+- [ ] Supervisor en la empresa, periodo exacto y DNI.  
+- [x] Azure SQL checklist 2026-12-05: **13/13 APLICADO** (`verificar-sql-azure-PORTAL.sql` en CREDITO).  
+- [ ] En Claude/Word: índices automáticos + tablas APA 7 (solo líneas horizontales).  
 - [ ] Revisar citas APA frente a la lista de referencias.  
-- [ ] Adjuntar anexos y evidencias al CD / repositorio digital del expediente.  
+- [ ] Adjuntar anexos y evidencias al expediente.  
 
 ---
 

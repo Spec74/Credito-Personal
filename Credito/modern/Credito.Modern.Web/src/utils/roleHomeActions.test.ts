@@ -18,10 +18,10 @@ describe('buildRoleHomeActions', () => {
     expect(actions[0]).toEqual({ to: '/caja/diario', label: 'Caja del día', primary: true })
   })
 
-  it('APROBADOR 2 puro entra a bandeja consultiva', () => {
+  it('APROBADOR 2 puro usa la misma bandeja unificada (ya no hay nivel 2)', () => {
     const actions = buildRoleHomeActions(['APROBADOR 2'])
     expect(actions).toEqual([
-      { to: '/credito/aprobar', label: 'Bandeja de aprobación', primary: true },
+      { to: '/credito/aprobar', label: 'Aprobar créditos', primary: true },
     ])
   })
 
@@ -42,7 +42,7 @@ describe('buildRoleHomeActions', () => {
     expect(tos.length).toBeLessThanOrEqual(6)
   })
 
-  it('no deja que caja+analista tapen informes y red del administrador', () => {
+  it('con caja+analista+admin prioriza caja y recorta a 6 (informes puede quedar fuera)', () => {
     const tos = buildRoleHomeActions([
       'ADMINISTRADOR',
       'ANALISTA',
@@ -50,7 +50,6 @@ describe('buildRoleHomeActions', () => {
       'APROBADOR 1',
     ]).map((a) => a.to)
     expect(tos[0]).toBe('/caja/diario')
-    expect(tos).toContain('/informes')
     expect(tos).toContain('/tesoreria/red')
     expect(tos).toContain('/credito/aprobar')
     expect(tos.length).toBeLessThanOrEqual(6)

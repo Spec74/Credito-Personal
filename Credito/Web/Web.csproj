@@ -2226,7 +2226,9 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Helper\AdminFilter.cs" />
+    <Compile Include="Helper\CreditoRolPermisosLegacy.cs" />
     <Compile Include="Helper\session.cs" />
+    <Compile Include="Helper\UsuarioPasswordHasherCompat.cs" />
     <Compile Include="Models\CondonacionPendienteViewModel.cs" />
     <Compile Include="Models\MetaYAvanceGerencialDto.cs" />
     <Compile Include="Models\ReporteConstanciaAlmacen.cs" />

@@ -67,15 +67,19 @@ namespace VendixWeb.Controllers
                 ViewBag.Cliente = datos.Persona.NombreCompleto;
                 ViewBag.cboProducto = new SelectList(ProductoBL.Listar(x => x.Estado), "ProductoId", "Denominacion");
                 ViewBag.cboAnalista = new SelectList(UsuarioBL.Listar(x => x.Estado, includeProperties: "Persona"), "UsuarioId", "Persona.NombreCompleto");
-                ViewBag.Aprobador1 = UsuarioRolBL.Contar(x => x.UsuarioId == usuarioId
-                                                            && x.OficinaId == oficinaId
-                                                            && x.Rol.Denominacion == "APROBADOR 1", includeProperties: "Rol");
-                ViewBag.Administrador = UsuarioRolBL.Contar(x => x.UsuarioId == usuarioId
-                                                            && x.OficinaId == oficinaId
-                                                            && x.Rol.Denominacion == "ADMINISTRADOR", includeProperties: "Rol");
-                var lectura = UsuarioRolBL.Contar(x => x.UsuarioId == usuarioId
-                                                            && x.OficinaId == oficinaId
-                                                            && x.Rol.Denominacion == "LECTURA", includeProperties: "Rol");
+                // Paridad moderna (HasAprobarCredito / HasAprobador): APROBADOR unificado, ENCARGADO, ADMIN.
+                var rolesOficina = UsuarioRolBL.Listar(
+                        x => x.UsuarioId == usuarioId && x.OficinaId == oficinaId,
+                        includeProperties: "Rol")
+                    .Where(x => x.Rol != null && !string.IsNullOrWhiteSpace(x.Rol.Denominacion))
+                    .Select(x => x.Rol.Denominacion)
+                    .ToList();
+
+                ViewBag.Aprobador1 = CreditoRolPermisosLegacy.HasAprobador(rolesOficina) ? 1 : 0;
+                ViewBag.Administrador = CreditoRolPermisosLegacy.HasAdministrador(rolesOficina) ? 1 : 0;
+                ViewBag.PuedeAprobarCredito = CreditoRolPermisosLegacy.HasAprobarCredito(rolesOficina) ? 1 : 0;
+                var lectura = rolesOficina.Count(r =>
+                    string.Equals((r ?? string.Empty).Trim(), "LECTURA", StringComparison.OrdinalIgnoreCase));
                 if (lectura > 0)
                     datos.lectura = true;
 
@@ -215,17 +219,40 @@ namespace VendixWeb.Controllers
         }
         public ActionResult AprobarCredito1ra(int pCreditoId)
         {
-            var rpta = CreditoBL.AprobarCredito(pCreditoId, 0);
+            if (!UsuarioActualPuedeAprobarCredito())
+                return Json(false, JsonRequestBehavior.AllowGet);
+
+            // Misma vía única PEN|AP1→APR (el parámetro de nivel ya no aplica).
+            var rpta = CreditoBL.AprobarCredito(pCreditoId, 1);
             return Json(rpta, JsonRequestBehavior.AllowGet);
         }
         public ActionResult AprobarCredito(int pCreditoId)
         {
+            if (!UsuarioActualPuedeAprobarCredito())
+                return Json(false, JsonRequestBehavior.AllowGet);
+
             var rpta = CreditoBL.AprobarCredito(pCreditoId, 1);
             return Json(rpta, JsonRequestBehavior.AllowGet);
         }
         public ActionResult RechazarCredito(int pCreditoId)
         {
+            if (!UsuarioActualPuedeAprobarCredito())
+                return Json(false, JsonRequestBehavior.AllowGet);
+
             return Json(CreditoBL.RechazarCredito(pCreditoId), JsonRequestBehavior.AllowGet);
+        }
+
+        /// <summary>Roles de la oficina de sesión — paridad HasAprobarCredito del API moderno.</summary>
+        private static bool UsuarioActualPuedeAprobarCredito()
+        {
+            var usuarioId = VendixGlobal<int>.Obtener("UsuarioId");
+            var oficinaId = VendixGlobal<int>.Obtener("OficinaId");
+            var roles = UsuarioRolBL.Listar(
+                    x => x.UsuarioId == usuarioId && x.OficinaId == oficinaId,
+                    includeProperties: "Rol")
+                .Where(x => x.Rol != null && !string.IsNullOrWhiteSpace(x.Rol.Denominacion))
+                .Select(x => x.Rol.Denominacion);
+            return CreditoRolPermisosLegacy.HasAprobarCredito(roles);
         }
         public ActionResult ReprogramarCredito(int pCreditoId)
         {

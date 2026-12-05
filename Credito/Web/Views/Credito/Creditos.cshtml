@@ -750,12 +750,17 @@
                     <div class="right">
                         @if (Model.lectura == false)
                         {
-                            if (ViewBag.Aprobador1 > 0)
+                            @* Anular: APROBADOR|ADMIN (paridad CreditoRolAprobador1OAdministrador). *@
+                            if (ViewBag.Administrador > 0 || ViewBag.Aprobador1 > 0)
                             {
                                 <button id="btncAnular" class="todo des apr block red"><span class="icon icon-remove"></span>Anular</button>
-                                <button id="btncAprobar2" class="todo pen block"><span class="icon icon-ok"></span>Aprobar</button>
                             }
-                            <button id="btncRechazar" class="todo pen block red"><span class="icon icon-remove"></span>Rechazar</button>
+                            @* Aprobar/Rechazar: APROBADOR|ENCARGADO|ADMIN (paridad HasAprobarCredito / puedeAprobarCreditoUi). *@
+                            if (ViewBag.PuedeAprobarCredito > 0)
+                            {
+                                <button id="btncAprobar2" class="todo pen block"><span class="icon icon-ok"></span>Aprobar</button>
+                                <button id="btncRechazar" class="todo pen block red"><span class="icon icon-remove"></span>Rechazar</button>
+                            }
                         }
                     </div>
                 </div>

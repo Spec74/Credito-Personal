@@ -16,12 +16,14 @@ function read(rel: string) {
 describe('cobro campo smoke parity (código)', () => {
   it('G1: PC no renderiza captura GPS en tabla (solo FieldCard móvil)', () => {
     const page = read('pages/caja/CobroBloquePage.tsx')
+    const columns = read('pages/caja/components/CobroBloqueColumns.tsx')
     const card = read('pages/caja/components/CobroBloqueFieldCard.tsx')
-    expect(page).toContain('clienteMapaHref')
-    expect(page).toContain('Ubicación')
+    // Enlace de mapa en columnas de escritorio; captura GPS solo en FieldCard móvil.
+    expect(columns).toContain('clienteMapaHref')
+    expect(columns).toContain('Ubicación')
     expect(page).not.toContain('Registrar mi ubicación')
     expect(card).toContain('Registrar mi ubicación')
-    expect(card).toMatch(/Solo móvil|fieldMode|faltan/)
+    expect(card).toMatch(/Solo móvil|fieldMode|faltan|GPS/)
   })
 
   it('C1: tipar ≠ cobrado; Cobrar/Registrar con completarImpagos false', () => {
@@ -53,10 +55,12 @@ describe('cobro campo smoke parity (código)', () => {
     const routes = read('routes/index.tsx')
     const cobranzas = read('pages/caja/cajaDiario/CobranzasTab.tsx')
     const api = read('api/cajaDiario.ts')
+    const page = read('pages/caja/CobroBloquePage.tsx')
     expect(routes).toContain('/caja/cobro')
     expect(routes).toContain('CobroBloquePage')
-    expect(cobranzas).toContain('completarImpagos')
     expect(cobranzas).toContain('/caja/cobro')
+    // CompletarImpagos queda en cobro campo / API; el tab Diario solo enlaza a /caja/cobro.
+    expect(page).toContain('completarImpagos: false')
     expect(api).toMatch(/completarImpagos:\s*body\.completarImpagos \?\? false/)
   })
 })

@@ -53,8 +53,10 @@ import {
 import { useAuth } from '../../auth/useAuth'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import { useUsuarioOficinaRolesScope } from '../../hooks/useUsuarioOficinaRolesScope'
 import { roleDisplayHint, roleSelectLabel } from '../../utils/roleDisplayLabels'
 import { filterRolesParaAsignacion, isRoleLegacy } from '../../utils/roleCatalog'
+import { resolveUsuariosAlcanceRed } from '../../utils/usuariosGestionScope'
 
 const { Paragraph, Text } = Typography
 
@@ -97,8 +99,7 @@ export function UsuariosPage() {
     enabled: drawerOpen,
   })
 
-  // alcanceRed = permiso de red. Compat: APIs anteriores lo enviaban como esCentral.
-  const alcanceRed = usuariosQuery.data?.alcanceRed ?? usuariosQuery.data?.esCentral === true
+  const alcanceRed = resolveUsuariosAlcanceRed(usuariosQuery.data)
   const oficinaSesionId =
     [usuariosQuery.data?.oficinaId, session?.oficinaId].find((id) => (id ?? 0) >= 1) ?? 0
   const oficinaSesionNombre =
@@ -106,18 +107,13 @@ export function UsuariosPage() {
     session?.oficinaDenominacion?.trim() ||
     'esta sucursal'
 
-  /** Oficina para catálogo/asignación de roles en el drawer. */
-  const oficinaRolesId = alcanceRed
-    ? ((Form.useWatch('oficinaIds', form) as number[] | undefined)?.[0] ??
-      detalleQuery.data?.oficinas.find((o) => o.asignado)?.oficinaId ??
-      oficinaSesionId)
-    : oficinaSesionId
+  const { rolIdsWatch, oficinaRolesId } = useUsuarioOficinaRolesScope(form, {
+    alcanceRed,
+    oficinaSesionId,
+    oficinasDetalle: detalleQuery.data?.oficinas,
+  })
 
-  /**
-   * Picker de asignación (admin y encargado):
-   * alta → GET /usuarios/roles-disponibles; edición → GET /usuarios/{id}/roles-asignacion.
-   * CRUD de roles globales sigue en /admin/roles → /roles/gestion.
-   */
+  /** Alta: roles-disponibles; edición: roles-asignacion. CRUD global → /admin/roles. */
   const rolesCatalogoQuery = useQuery({
     queryKey: [
       'usuarios-roles-catalogo',
@@ -138,6 +134,9 @@ export function UsuariosPage() {
     },
     enabled: drawerOpen && oficinaRolesId >= 1,
   })
+
+  const usuariosRows = usuariosQuery.data?.rows ?? []
+  const stats = useCrudListStats(usuariosRows, 'usuarios')
 
   const guardar = useMutation({
     mutationFn: guardarUsuario,
@@ -487,13 +486,10 @@ export function UsuariosPage() {
     },
   }
 
-  const usuariosRows = usuariosQuery.data?.rows ?? []
-  const stats = useCrudListStats(usuariosRows, 'usuarios')
   const oficinasOptions = (oficinasQuery.data ?? []).map((o) => ({
     value: o.oficinaId,
     label: o.denominacion ?? `Oficina ${o.oficinaId}`,
   }))
-  const rolIdsWatch = (Form.useWatch('rolIds', form) as number[] | undefined) ?? []
   const rolesOptions = useMemo(() => {
     const catalog = rolesCatalogoQuery.data ?? []
     const canonicos = filterRolesParaAsignacion(catalog)

@@ -366,8 +366,15 @@ namespace ITB.VENDIX.BL
             }
             return retorno;
         }
+        /// <summary>
+        /// Paridad moderna: aprobación única PEN|AP1 → APR.
+        /// <paramref name="pOpcion"/> se conserva por compat de firmas; la escritura siempre
+        /// ejecuta la vía definitiva (opcion=1). Si el crédito está en PEN, primero registra
+        /// Nivel 1 (opcion=0) en la misma transacción (auditoría), igual que CreditoCicloWriteService.
+        /// </summary>
         public static bool AprobarCredito(int pCreditoId, int pOpcion)
         {
+            _ = pOpcion; // legado 0/1; producto = un solo paso a APR
             var usuario = VendixGlobal<int>.Obtener("UsuarioId");
             using (var scope = new TransactionScope())
             {
@@ -375,7 +382,19 @@ namespace ITB.VENDIX.BL
                 {
                     using (var db = new VENDIXEntities())
                     {
-                        db.usp_Credito_Upd(pOpcion, pCreditoId, usuario);
+                        var credito = db.Credito.Find(pCreditoId);
+                        if (credito == null)
+                            throw new InvalidOperationException("No existe el crédito indicado.");
+
+                        var est = (credito.Estado ?? string.Empty).Trim().ToUpperInvariant();
+                        if (est != "PEN" && est != "AP1")
+                            throw new InvalidOperationException(
+                                "Solo se aprueban créditos en PEN o AP1. Estado actual: " + est + ".");
+
+                        if (est == "PEN")
+                            db.usp_Credito_Upd(0, pCreditoId, usuario);
+
+                        db.usp_Credito_Upd(1, pCreditoId, usuario);
                     }
                     scope.Complete();
                     return true;
