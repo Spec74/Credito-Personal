@@ -113,6 +113,7 @@ public static class MenuSpaPathResolver
         (Rx("/canjearpuntos"), "/ventas/canjear-puntos"),
         (Rx("reportecobrodiario"), "/informes/cobro-diario"),
         (Rx("reportecobrodiariodetalle"), "/informes/cobro-diario-detalle"),
+        (Rx("controlcobranzadiaria|controlcobranzadiario|/cobranzas/control-diario"), "/cobranzas/control-diario"),
     ];
 
     private static readonly Dictionary<string, string> ModuloHubs = new(StringComparer.OrdinalIgnoreCase)

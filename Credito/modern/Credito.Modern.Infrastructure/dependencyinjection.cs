@@ -7,7 +7,9 @@ using Credito.Modern.Application.CreditoTareas;
 using Credito.Modern.Application.CajaMaestro;
 using Credito.Modern.Application.RolAdmin;
 using Credito.Modern.Application.UsuariosAdmin;
+using Credito.Modern.Application.Cobranzas;
 using Credito.Modern.Application.CreditoPlanes;
+using Credito.Modern.Infrastructure.Cobranzas;
 using Credito.Modern.Application.Documentos;
 using Credito.Modern.Application.Maestros;
 using Credito.Modern.Application.Marcas;
@@ -192,6 +194,7 @@ public static class DependencyInjection
         services.AddScoped<ICierreGerencialWriteService, CierreGerencialWriteService>();
         services.AddScoped<IMorosidadAccessService, MorosidadAccessService>();
         services.AddScoped<IMorosidadReadService, MorosidadReadService>();
+        services.AddScoped<IControlCobranzaDiariaReadService, ControlCobranzaDiariaReadService>();
         services.AddScoped<ICajaDiarioOperacionWriteService, CajaDiarioOperacionWriteService>();
         services.AddScoped<ICajaDiarioTransferWriteService, CajaDiarioTransferWriteService>();
         services.AddScoped<IConfirmarClaveCajaDiarioService, ConfirmarClaveCajaDiarioService>();

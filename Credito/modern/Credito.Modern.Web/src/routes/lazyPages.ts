@@ -132,6 +132,10 @@ export const CobroDiarioPage = lazyNamed(
   () => import('../pages/informes/CobroDiarioPage'),
   'CobroDiarioPage',
 )
+export const ControlCobranzaDiariaPage = lazyNamed(
+  () => import('../pages/cobranzas/ControlCobranzaDiariaPage'),
+  'ControlCobranzaDiariaPage',
+)
 export const ClientesInactivosPage = lazyNamed(
   () => import('../pages/informes/ClientesInactivosPage'),
   'ClientesInactivosPage',

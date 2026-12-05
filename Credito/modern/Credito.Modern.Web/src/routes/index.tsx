@@ -69,6 +69,10 @@ export function AppRoutes() {
         <Route path="/informes/concentracion-clientes" element={<Pages.ConcentracionClientesPage />} />
         <Route path="/informes/cobro-diario" element={<Pages.CobroDiarioPage />} />
         <Route
+          path="/cobranzas/control-diario"
+          element={<Pages.ControlCobranzaDiariaPage />}
+        />
+        <Route
           path="/informes/clientes-inactivos"
           element={<Pages.ClientesInactivosPage />}
         />
