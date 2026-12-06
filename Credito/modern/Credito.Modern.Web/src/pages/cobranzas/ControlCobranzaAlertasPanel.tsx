@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Form, Input, Select, Space, Tag, Tooltip, Typography } from 'antd'
+import { Alert, Button, Form, Grid, Input, Select, Tag, Tooltip, Typography } from 'antd'
 import { ReloadOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import {
@@ -61,6 +61,8 @@ export function ControlCobranzaAlertasPanel({
   enabled: boolean
 }) {
   const queryClient = useQueryClient()
+  const screens = Grid.useBreakpoint()
+  const isNarrow = screens.md !== true
   const [filtroPrio, setFiltroPrio] = useState<string | undefined>()
   const [alertaId, setAlertaId] = useState<number | null>(null)
   const [form] = Form.useForm<{
@@ -160,11 +162,10 @@ export function ControlCobranzaAlertasPanel({
       <CredixPanel
         title="Alertas y gestiones"
         extra={
-          <Space wrap size="small">
+          <div className="ccd-panel-tools">
             <Select
               allowClear
               placeholder="Prioridad"
-              style={{ minWidth: 140 }}
               value={filtroPrio}
               options={[
                 { value: 'CRITICO', label: 'Crítico' },
@@ -197,7 +198,7 @@ export function ControlCobranzaAlertasPanel({
             >
               Actualizar
             </Button>
-          </Space>
+          </div>
         }
       >
         {alertasQuery.isError ? (
@@ -243,59 +244,119 @@ export function ControlCobranzaAlertasPanel({
             description="Pulse Sincronizar para generar alertas a partir de las rachas del corte actual."
           />
         ) : (
-          <div className="ccd-matrix-wrap">
-            <table className="ccd-matrix">
-              <thead>
-                <tr>
-                  <th>Prioridad</th>
-                  <th>Cliente / crédito</th>
-                  <th>Tipo</th>
-                  <th>Racha</th>
-                  <th>Atraso</th>
-                  <th>Estado</th>
-                  <th>Compromiso</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {filas.map((a) => (
-                  <tr key={a.cobranzaAlertaId}>
-                    <td>{tagPrioridad(a.prioridad)}</td>
-                    <td>
-                      <div>
-                        <Link to={`/credito/consulta?creditoId=${a.creditoId}&personaId=${a.personaId}`}>
-                          {a.cliente}
-                        </Link>
-                      </div>
-                      <Text type="secondary" style={{ fontSize: 11 }}>
-                        #{a.creditoId}
+          <>
+            <p className="ccd-scroll-hint">En móvil las alertas se muestran como tarjetas.</p>
+            <div className="ccd-alertas-desktop">
+              <div className="ccd-matrix-wrap">
+                <table className="ccd-matrix">
+                  <thead>
+                    <tr>
+                      <th>Prioridad</th>
+                      <th>Cliente / crédito</th>
+                      <th>Tipo</th>
+                      <th>Racha</th>
+                      <th>Atraso</th>
+                      <th>Estado</th>
+                      <th>Compromiso</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filas.map((a) => (
+                      <tr key={a.cobranzaAlertaId}>
+                        <td>{tagPrioridad(a.prioridad)}</td>
+                        <td>
+                          <div>
+                            <Link to={`/credito/consulta?creditoId=${a.creditoId}&personaId=${a.personaId}`}>
+                              {a.cliente}
+                            </Link>
+                          </div>
+                          <Text type="secondary" style={{ fontSize: 11 }}>
+                            #{a.creditoId}
+                            {a.gestor ? ` · ${a.gestor}` : ''}
+                            {a.gestionesCount > 0 ? ` · ${a.gestionesCount} gest.` : ''}
+                          </Text>
+                        </td>
+                        <td>{labelTipo(a.tipo)}</td>
+                        <td>
+                          <Tooltip title="Sin pago / Incumplimiento">
+                            {a.rachaSinPago}/{a.rachaIncumplimiento}
+                          </Tooltip>
+                        </td>
+                        <td>{formatMoney(a.atrasoAcumulado)}</td>
+                        <td>{tagEstado(a.estado)}</td>
+                        <td>
+                          {a.fechaCompromiso
+                            ? dayjs(a.fechaCompromiso).format('DD/MM/YYYY')
+                            : '—'}
+                        </td>
+                        <td>
+                          <Button size="small" type="link" onClick={() => openGestion(a)}>
+                            Gestionar
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="ccd-alertas-mobile">
+              {filas.map((a) => (
+                <article key={a.cobranzaAlertaId} className="ccd-alerta-card">
+                  <div className="ccd-alerta-card__top">
+                    <div>
+                      {tagPrioridad(a.prioridad)} {tagEstado(a.estado)}
+                    </div>
+                    <Text type="secondary" style={{ fontSize: 11 }}>
+                      #{a.creditoId}
+                    </Text>
+                  </div>
+                  <div>
+                    <Link to={`/credito/consulta?creditoId=${a.creditoId}&personaId=${a.personaId}`}>
+                      <strong>{a.cliente}</strong>
+                    </Link>
+                    <div>
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        {labelTipo(a.tipo)}
                         {a.gestor ? ` · ${a.gestor}` : ''}
-                        {a.gestionesCount > 0 ? ` · ${a.gestionesCount} gest.` : ''}
                       </Text>
-                    </td>
-                    <td>{labelTipo(a.tipo)}</td>
-                    <td>
-                      <Tooltip title="Sin pago / Incumplimiento">
+                    </div>
+                  </div>
+                  <div className="ccd-alerta-card__meta">
+                    <div>
+                      Racha
+                      <strong>
                         {a.rachaSinPago}/{a.rachaIncumplimiento}
-                      </Tooltip>
-                    </td>
-                    <td>{formatMoney(a.atrasoAcumulado)}</td>
-                    <td>{tagEstado(a.estado)}</td>
-                    <td>
-                      {a.fechaCompromiso
-                        ? dayjs(a.fechaCompromiso).format('DD/MM/YYYY')
-                        : '—'}
-                    </td>
-                    <td>
-                      <Button size="small" type="link" onClick={() => openGestion(a)}>
-                        Gestionar
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      </strong>
+                    </div>
+                    <div>
+                      Atraso
+                      <strong>{formatMoney(a.atrasoAcumulado)}</strong>
+                    </div>
+                    <div>
+                      Compromiso
+                      <strong>
+                        {a.fechaCompromiso
+                          ? dayjs(a.fechaCompromiso).format('DD/MM/YYYY')
+                          : '—'}
+                      </strong>
+                    </div>
+                    <div>
+                      Gestiones
+                      <strong>{a.gestionesCount}</strong>
+                    </div>
+                  </div>
+                  <div className="ccd-alerta-card__actions">
+                    <Button type="primary" onClick={() => openGestion(a)}>
+                      Gestionar
+                    </Button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </>
         )}
       </CredixPanel>
 
@@ -307,9 +368,10 @@ export function ControlCobranzaAlertasPanel({
         }
         open={alertaId != null}
         onClose={() => setAlertaId(null)}
-        width={480}
+        width={isNarrow ? '100%' : 480}
+        styles={isNarrow ? { body: { paddingBottom: 24 } } : undefined}
         footer={
-          <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
+          <div className="ccd-drawer-footer">
             <Button onClick={() => setAlertaId(null)}>Cerrar</Button>
             <Button
               type="primary"
@@ -330,7 +392,7 @@ export function ControlCobranzaAlertasPanel({
             >
               Guardar gestión
             </Button>
-          </Space>
+          </div>
         }
       >
         {detalleQuery.isLoading ? (
@@ -346,7 +408,12 @@ export function ControlCobranzaAlertasPanel({
               </Text>
             </Paragraph>
 
-            <Form form={form} layout="vertical" disabled={detalleQuery.data.alerta.estado === 'RESUELTA'}>
+            <Form
+              form={form}
+              layout="vertical"
+              className="ccd-drawer-form"
+              disabled={detalleQuery.data.alerta.estado === 'RESUELTA'}
+            >
               <Form.Item
                 name="estado"
                 label="Nuevo estado"
@@ -362,29 +429,23 @@ export function ControlCobranzaAlertasPanel({
                   { min: 3, message: 'Mínimo 3 caracteres' },
                 ]}
               >
-                <Input.TextArea rows={3} maxLength={500} showCount />
+                <Input.TextArea rows={isNarrow ? 4 : 3} maxLength={500} showCount />
               </Form.Item>
               <Form.Item name="fechaCompromiso" label="Fecha compromiso">
                 <CredixDatePicker format="DD/MM/YYYY" />
               </Form.Item>
               <Form.Item name="evidenciaUrl" label="Evidencia (URL opcional)">
-                <Input maxLength={500} placeholder="https://…" />
+                <Input maxLength={500} placeholder="https://…" inputMode="url" />
               </Form.Item>
             </Form>
 
             <Text strong>Historial</Text>
-            <div style={{ marginTop: 8, maxHeight: 240, overflow: 'auto' }}>
+            <div className="ccd-historial">
               {(detalleQuery.data.gestiones ?? []).length < 1 ? (
                 <Text type="secondary">Sin gestiones aún.</Text>
               ) : (
                 detalleQuery.data.gestiones.map((g) => (
-                  <div
-                    key={g.cobranzaAlertaGestionId}
-                    style={{
-                      borderBottom: '1px solid rgba(255,255,255,0.08)',
-                      padding: '8px 0',
-                    }}
-                  >
+                  <div key={g.cobranzaAlertaGestionId} className="ccd-historial__item">
                     <Text type="secondary" style={{ fontSize: 11 }}>
                       {dayjs(g.fechaReg).format('DD/MM/YYYY HH:mm')} · {g.usuarioReg ?? g.usuarioRegId} ·{' '}
                       {g.estadoAnterior} → {g.estadoNuevo}

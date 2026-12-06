@@ -17,10 +17,14 @@ describe('control cobranza alertas (Fase 2)', () => {
     const page = read('pages/cobranzas/ControlCobranzaDiariaPage.tsx')
     const panel = read('pages/cobranzas/ControlCobranzaAlertasPanel.tsx')
     expect(page).toContain('ControlCobranzaAlertasPanel')
+    expect(page).toContain('control-cobranza-diaria-page')
+    expect(page).toContain('ccd-filter-field')
     expect(panel).toContain('syncControlCobranzaAlertas')
     expect(panel).toContain('postControlCobranzaAlertaGestion')
     expect(panel).toContain('Sincronizar')
     expect(panel).toContain('Gestionar')
+    expect(panel).toContain('ccd-alertas-mobile')
+    expect(panel).toContain('ccd-drawer-form')
   })
 
   it('API client expone sync/list/detalle/gestiones', () => {
@@ -30,5 +34,13 @@ describe('control cobranza alertas (Fase 2)', () => {
     expect(api).toContain('/gestiones')
     expect(api).toContain('export function syncControlCobranzaAlertas')
     expect(api).toContain('export function postControlCobranzaAlertaGestion')
+  })
+
+  it('CSS responsive cubre filtros, cards y drawer', () => {
+    const css = read('styles/control-cobranza-diaria.css')
+    expect(css).toContain('@media (max-width: 640px)')
+    expect(css).toContain('.ccd-filter-field')
+    expect(css).toContain('.ccd-alertas-mobile')
+    expect(css).toContain('.ccd-drawer-form')
   })
 })

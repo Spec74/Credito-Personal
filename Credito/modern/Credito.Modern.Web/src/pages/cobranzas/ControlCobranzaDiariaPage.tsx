@@ -162,6 +162,7 @@ export function ControlCobranzaDiariaPage() {
 
   return (
     <CredixPage
+      className="control-cobranza-diaria-page"
       title="Control cobranza diaria"
       subtitle="Créditos diarios · cobertura al corte · sin alterar pagos"
       breadcrumb={[
@@ -170,7 +171,7 @@ export function ControlCobranzaDiariaPage() {
         { title: 'Control diario' },
       ]}
       actions={
-        <Space wrap>
+        <Space wrap className="ccd-panel-tools">
           <Text type="secondary" style={{ fontSize: 12 }}>
             Actualizado{' '}
             {dataQuery.data?.generadoEn
@@ -188,53 +189,59 @@ export function ControlCobranzaDiariaPage() {
       }
     >
       <CredixFilterBar>
-        <CredixDatePicker
-          value={fechaCorte}
-          onChange={(d) => d && setFechaCorte(d)}
-          allowClear={false}
-          format="DD/MM/YYYY"
-        />
-        <Select
-          value={ventana}
-          style={{ minWidth: 120 }}
-          options={[
-            { value: 7, label: '7 días' },
-            { value: 15, label: '15 días' },
-            { value: 26, label: '26 días' },
-          ]}
-          onChange={(v) => setVentana(v)}
-        />
+        <div className="ccd-filter-field">
+          <CredixDatePicker
+            value={fechaCorte}
+            onChange={(d) => d && setFechaCorte(d)}
+            allowClear={false}
+            format="DD/MM/YYYY"
+          />
+        </div>
+        <div className="ccd-filter-field">
+          <Select
+            value={ventana}
+            options={[
+              { value: 7, label: '7 días' },
+              { value: 15, label: '15 días' },
+              { value: 26, label: '26 días' },
+            ]}
+            onChange={(v) => setVentana(v)}
+          />
+        </div>
         {alcanceRed ? (
+          <div className="ccd-filter-field">
+            <Select
+              allowClear
+              placeholder="Todas las sedes"
+              value={oficinaId}
+              options={oficinas.map((o) => ({
+                value: o.oficinaId,
+                label: o.denominacion ?? `Oficina ${o.oficinaId}`,
+              }))}
+              onChange={(v) => {
+                setOficinaId(v)
+                setGestorId(undefined)
+              }}
+            />
+          </div>
+        ) : null}
+        <div className="ccd-filter-field">
           <Select
             allowClear
-            placeholder="Todas las sedes"
-            style={{ minWidth: 180 }}
-            value={oficinaId}
-            options={oficinas.map((o) => ({
-              value: o.oficinaId,
-              label: o.denominacion ?? `Oficina ${o.oficinaId}`,
-            }))}
-            onChange={(v) => {
-              setOficinaId(v)
-              setGestorId(undefined)
-            }}
+            placeholder="Todos los analistas"
+            value={gestorId}
+            options={gestores}
+            onChange={setGestorId}
           />
-        ) : null}
-        <Select
-          allowClear
-          placeholder="Todos los analistas"
-          style={{ minWidth: 180 }}
-          value={gestorId}
-          options={gestores}
-          onChange={setGestorId}
-        />
-        <Input.Search
-          allowClear
-          placeholder="Cliente, DNI o crédito"
-          style={{ maxWidth: 240 }}
-          value={buscar}
-          onChange={(e) => setBuscar(e.target.value)}
-        />
+        </div>
+        <div className="ccd-filter-field">
+          <Input.Search
+            allowClear
+            placeholder="Cliente, DNI o crédito"
+            value={buscar}
+            onChange={(e) => setBuscar(e.target.value)}
+          />
+        </div>
       </CredixFilterBar>
 
       {dataQuery.isError ? (
@@ -358,6 +365,8 @@ export function ControlCobranzaDiariaPage() {
         ) : filasFiltradas.length < 1 ? (
           <Alert type="info" showIcon message="Sin créditos diarios DES en el periodo con los filtros actuales." />
         ) : (
+          <>
+          <p className="ccd-scroll-hint">Deslice horizontalmente para ver todos los días.</p>
           <div className="ccd-matrix-wrap">
             <table className="ccd-matrix">
               <thead>
@@ -408,6 +417,7 @@ export function ControlCobranzaDiariaPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </CredixPanel>
     </CredixPage>
