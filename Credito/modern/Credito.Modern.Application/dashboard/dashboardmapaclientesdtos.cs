@@ -4,11 +4,14 @@ public sealed record DashboardMapaClientesDto(
     bool AlcanceRed,
     int? OficinaId,
     string AlcanceEtiqueta,
+    /// <summary>Fecha de corte de mora/cartera (<c>dbo.ufnFecha()</c>), misma del tablero.</summary>
+    DateOnly FechaCorte,
     DashboardMapaResumenDto Resumen,
     IReadOnlyList<DashboardMapaDistritoDto> Distritos,
     IReadOnlyList<DashboardMapaPuntoDto> Puntos);
 
 public sealed record DashboardMapaResumenDto(
+    /// <summary>Personas distintas con crédito DES (no suma de filas distrito×sede).</summary>
     int TotalClientes,
     int ConGps,
     int SinGps,
@@ -19,6 +22,10 @@ public sealed record DashboardMapaResumenDto(
     decimal PctCoberturaGps,
     string? DistritoTop,
     decimal PctConcentracionTop,
+    /// <summary>Puntos GPS totales (personas con coordenadas).</summary>
+    int PuntosGpsTotal,
+    /// <summary>Puntos incluidos en la capa (tope 500, prioriza mora/saldo).</summary>
+    int PuntosGpsMostrados,
     string Insight);
 
 public sealed record DashboardMapaDistritoDto(
@@ -33,6 +40,7 @@ public sealed record DashboardMapaDistritoDto(
     decimal SaldoCartera,
     decimal SaldoMora,
     decimal PctMora,
+    /// <summary>% sobre el total de filas distrito×sede (suma 100%).</summary>
     decimal PctShare,
     string NivelRiesgo,
     double? Lat,

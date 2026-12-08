@@ -94,6 +94,11 @@ export function DashboardClientesDistritoMap({
 
   const data = mapQuery.data
   const r = data.resumen
+  const fechaCorte = formatFechaCorte(data.fechaCorte)
+  const capaGpsNota =
+    r.puntosGpsMostrados < r.puntosGpsTotal
+      ? `Capa GPS: ${formatEntero(r.puntosGpsMostrados)} de ${formatEntero(r.puntosGpsTotal)} (prioriza mora/saldo)`
+      : `Capa GPS: ${formatEntero(r.puntosGpsTotal)} clientes con coordenadas`
 
   return (
     <section className="dash-panel dash-mapa-clientes" aria-label="Mapa de cartera por distrito">
@@ -101,7 +106,7 @@ export function DashboardClientesDistritoMap({
         <div>
           <h2>Mapa de cartera por distrito</h2>
           <p>
-            Densidad · mora · cobertura GPS · {data.alcanceEtiqueta}
+            Cartera DES verificada · {data.alcanceEtiqueta} · corte {fechaCorte}
             {mapQuery.isFetching ? ' · actualizando…' : ''}
           </p>
         </div>
@@ -118,21 +123,27 @@ export function DashboardClientesDistritoMap({
       </div>
       <div className="dash-panel-body">
         <div className="dash-mapa-clientes__kpis" aria-label="Indicadores del mapa">
-          <Kpi tip="Clientes DES en el alcance" label="Clientes" value={formatEntero(r.totalClientes)} />
           <Kpi
-            tip="% saldo en mora (cuotas vencidas)"
+            tip="Personas distintas con crédito DES (misma base que Total clientes del tablero)"
+            label="Clientes DES"
+            value={formatEntero(r.totalClientes)}
+          />
+          <Kpi
+            tip="% saldo de créditos en mora / saldo cartera DES (paridad tablero: PlanPago PEN + ufnFecha)"
             label="Mora cartera"
             value={`${r.pctMora.toFixed(1)}%`}
+            meta={`S/ ${formatMoney(r.saldoMora)} / ${formatMoney(r.saldoCartera)}`}
             accent={r.pctMora >= 25 ? 'danger' : r.pctMora >= 15 ? 'warn' : 'ok'}
           />
           <Kpi
-            tip="Clientes con coordenadas en ficha"
+            tip="Clientes DES con lat/lng válidos en ficha"
             label="Cobertura GPS"
             value={`${r.pctCoberturaGps.toFixed(0)}%`}
+            meta={`${formatEntero(r.conGps)} con GPS`}
             accent={r.pctCoberturaGps < 40 ? 'warn' : 'ok'}
           />
           <Kpi
-            tip="Participación del distrito con más clientes"
+            tip="% de clientes DES en el distrito con más personas (agregado geográfico, no por sede)"
             label="Concentración"
             value={r.distritoTop ? `${r.pctConcentracionTop.toFixed(0)}%` : '—'}
             meta={r.distritoTop ?? undefined}
@@ -156,6 +167,7 @@ export function DashboardClientesDistritoMap({
                 {formatEntero(r.sinGps)} sin GPS
               </Tag>
               <Tag>S/ {formatMoney(r.saldoCartera)} cartera</Tag>
+              <Tag>{capaGpsNota}</Tag>
             </div>
           </aside>
         </div>
@@ -210,7 +222,9 @@ function Legend() {
         </li>
       </ul>
       <p className="dash-mapa-clientes__legend-hint">
-        Tamaño del círculo = cantidad de clientes. Color = nivel de riesgo del distrito.
+        Tamaño = clientes del distrito×sede. Color = mora/concentración. Distritos sin GPS
+        aparecen en el ranking pero no como círculo. Mora = misma regla del tablero (cuota PEN
+        vencida).
       </p>
     </div>
   )
@@ -420,6 +434,17 @@ function distritoPopup(d: DashboardMapaDistrito, alcanceRed: boolean): string {
 
 function formatEntero(value: number): string {
   return value.toLocaleString('es-PE')
+}
+
+function formatFechaCorte(iso: string): string {
+  const d = iso.slice(0, 10)
+  const [y, m, day] = d.split('-').map(Number)
+  if (!y || !m || !day) return iso
+  return new Date(y, m - 1, day).toLocaleDateString('es-PE', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })
 }
 
 function escapeHtml(value: string): string {

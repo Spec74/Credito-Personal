@@ -327,6 +327,8 @@ export interface DashboardMapaResumen {
   pctCoberturaGps: number
   distritoTop: string | null
   pctConcentracionTop: number
+  puntosGpsTotal: number
+  puntosGpsMostrados: number
   insight: string
 }
 
@@ -364,6 +366,8 @@ export interface DashboardMapaClientes {
   alcanceRed: boolean
   oficinaId: number | null
   alcanceEtiqueta: string
+  /** Fecha de corte dbo.ufnFecha() — misma del tablero. */
+  fechaCorte: string
   resumen: DashboardMapaResumen
   distritos: DashboardMapaDistrito[]
   puntos: DashboardMapaPunto[]

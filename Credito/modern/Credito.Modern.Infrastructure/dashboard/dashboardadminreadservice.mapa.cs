@@ -8,75 +8,129 @@ namespace Credito.Modern.Infrastructure.Dashboard;
 public sealed partial class DashboardAdminReadService
 {
     private const int MapaCommandTimeoutSeconds = 45;
-    private static readonly TimeSpan MapaCacheTtl = TimeSpan.FromSeconds(120);
+    private const int MapaPuntosLimite = 500;
+    private static readonly TimeSpan MapaCacheTtl = TimeSpan.FromSeconds(90);
 
     /// <summary>
-    /// Cartera DES por distrito con saldo/mora (misma lógica de PlanPago PEN que el tablero).
-    /// Sirve concentración geográfica y early-warning para Central/sede.
+    /// Misma semántica de cartera/mora que el tablero admin (#Saldos / PlanPago PEN + dbo.ufnFecha).
+    /// Resumen con COUNT(DISTINCT PersonaId) — no sumar filas distrito×sede.
     /// </summary>
-    private static readonly string SqlMapaDistritos = """
-        DECLARE @Hoy date = CAST(SYSDATETIME() AS date);
+    private static readonly string SqlMapaBatch = """
+        DECLARE @Hoy date = dbo.ufnFecha();
 
-        ;WITH Creditos AS (
+        IF OBJECT_ID('tempdb..#MapaCreditos') IS NOT NULL DROP TABLE #MapaCreditos;
+        IF OBJECT_ID('tempdb..#MapaSaldos') IS NOT NULL DROP TABLE #MapaSaldos;
+
+        CREATE TABLE #MapaCreditos (
+            CreditoId int NOT NULL PRIMARY KEY,
+            PersonaId int NOT NULL,
+            OficinaId int NOT NULL,
+            Oficina nvarchar(120) NOT NULL,
+            DistritoId int NULL,
+            Distrito nvarchar(120) NOT NULL,
+            Provincia nvarchar(120) NULL,
+            TieneGps bit NOT NULL,
+            Lat float NULL,
+            Lng float NULL,
+            Nombre nvarchar(200) NOT NULL
+        );
+
+        INSERT INTO #MapaCreditos (
+            CreditoId, PersonaId, OficinaId, Oficina, DistritoId, Distrito, Provincia,
+            TieneGps, Lat, Lng, Nombre)
+        SELECT
+            c.CreditoId,
+            c.PersonaId,
+            c.OficinaId,
+            ISNULL(o.Denominacion, N'Oficina'),
+            d.idDist,
+            ISNULL(NULLIF(LTRIM(RTRIM(d.Denominacion)), ''), N'Sin distrito'),
+            NULLIF(LTRIM(RTRIM(pr.Denominacion)), ''),
+            CASE
+                WHEN cl.Latitud IS NOT NULL AND cl.Longitud IS NOT NULL
+                     AND cl.Latitud <> 0 AND cl.Longitud <> 0
+                THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END,
+            CASE
+                WHEN cl.Latitud IS NOT NULL AND cl.Longitud IS NOT NULL
+                     AND cl.Latitud <> 0 AND cl.Longitud <> 0
+                THEN CAST(cl.Latitud AS float) END,
+            CASE
+                WHEN cl.Latitud IS NOT NULL AND cl.Longitud IS NOT NULL
+                     AND cl.Latitud <> 0 AND cl.Longitud <> 0
+                THEN CAST(cl.Longitud AS float) END,
+            ISNULL(NULLIF(LTRIM(RTRIM(p.NombreCompleto)), ''), N'Cliente')
+        FROM CREDITO.Credito AS c
+        INNER JOIN MAESTRO.Persona AS p ON p.PersonaId = c.PersonaId
+        INNER JOIN MAESTRO.Cliente AS cl ON cl.PersonaId = p.PersonaId
+        LEFT JOIN MAESTRO.Distrito AS d ON d.idDist = p.DistritoId
+        LEFT JOIN MAESTRO.Provincia AS pr ON pr.idProv = d.idProv
+        LEFT JOIN MAESTRO.Oficina AS o ON o.OficinaId = c.OficinaId
+        WHERE c.Estado = N'DES'
+          AND c.IndIrrecuperable = CAST(0 AS bit)
+          AND (@OficinaId IS NULL OR c.OficinaId = @OficinaId);
+
+        CREATE TABLE #MapaSaldos (
+            CreditoId int NOT NULL PRIMARY KEY,
+            PersonaId int NOT NULL,
+            OficinaId int NOT NULL,
+            Oficina nvarchar(120) NOT NULL,
+            DistritoId int NULL,
+            Distrito nvarchar(120) NOT NULL,
+            Provincia nvarchar(120) NULL,
+            TieneGps bit NOT NULL,
+            Lat float NULL,
+            Lng float NULL,
+            Nombre nvarchar(200) NOT NULL,
+            Saldo decimal(18, 2) NOT NULL,
+            EnMora bit NOT NULL
+        );
+
+        INSERT INTO #MapaSaldos (
+            CreditoId, PersonaId, OficinaId, Oficina, DistritoId, Distrito, Provincia,
+            TieneGps, Lat, Lng, Nombre, Saldo, EnMora)
+        SELECT
+            cr.CreditoId,
+            cr.PersonaId,
+            cr.OficinaId,
+            cr.Oficina,
+            cr.DistritoId,
+            cr.Distrito,
+            cr.Provincia,
+            cr.TieneGps,
+            cr.Lat,
+            cr.Lng,
+            cr.Nombre,
+            ISNULL(pen.Saldo, 0),
+            CAST(ISNULL(pen.EnMora, 0) AS bit)
+        FROM #MapaCreditos AS cr
+        LEFT JOIN (
             SELECT
-                c.CreditoId,
-                c.PersonaId,
-                c.OficinaId,
-                ISNULL(o.Denominacion, N'Oficina') AS Oficina,
-                d.idDist AS DistritoId,
-                ISNULL(NULLIF(LTRIM(RTRIM(d.Denominacion)), ''), N'Sin distrito') AS Distrito,
-                NULLIF(LTRIM(RTRIM(pr.Denominacion)), '') AS Provincia,
-                CASE
-                    WHEN cl.Latitud IS NOT NULL AND cl.Longitud IS NOT NULL
-                         AND cl.Latitud <> 0 AND cl.Longitud <> 0
-                    THEN 1 ELSE 0 END AS TieneGps,
-                CASE
-                    WHEN cl.Latitud IS NOT NULL AND cl.Longitud IS NOT NULL
-                         AND cl.Latitud <> 0 AND cl.Longitud <> 0
-                    THEN CAST(cl.Latitud AS float) END AS Lat,
-                CASE
-                    WHEN cl.Latitud IS NOT NULL AND cl.Longitud IS NOT NULL
-                         AND cl.Latitud <> 0 AND cl.Longitud <> 0
-                    THEN CAST(cl.Longitud AS float) END AS Lng
-            FROM CREDITO.Credito AS c
-            INNER JOIN MAESTRO.Persona AS p ON p.PersonaId = c.PersonaId
-            INNER JOIN MAESTRO.Cliente AS cl ON cl.PersonaId = p.PersonaId
-            LEFT JOIN MAESTRO.Distrito AS d ON d.idDist = p.DistritoId
-            LEFT JOIN MAESTRO.Provincia AS pr ON pr.idProv = d.idProv
-            LEFT JOIN MAESTRO.Oficina AS o ON o.OficinaId = c.OficinaId
-            WHERE c.Estado = N'DES'
-              AND c.IndIrrecuperable = CAST(0 AS bit)
-              AND (@OficinaId IS NULL OR c.OficinaId = @OficinaId)
-        ),
-        Saldos AS (
-            SELECT
-                cr.CreditoId,
-                cr.PersonaId,
-                cr.OficinaId,
-                cr.Oficina,
-                cr.DistritoId,
-                cr.Distrito,
-                cr.Provincia,
-                cr.TieneGps,
-                cr.Lat,
-                cr.Lng,
-                ISNULL(pen.Saldo, 0) AS Saldo,
-                CAST(ISNULL(pen.EnMora, 0) AS bit) AS EnMora
-            FROM Creditos AS cr
-            LEFT JOIN (
-                SELECT
-                    pp.CreditoId,
-                    SUM(CASE
-                        WHEN pp.Cuota + pp.Cargo - ISNULL(pp.PagoCuota, 0) - pp.PagoLibre > 0
-                        THEN pp.Cuota + pp.Cargo - ISNULL(pp.PagoCuota, 0) - pp.PagoLibre
-                        ELSE 0 END) AS Saldo,
-                    MAX(CASE WHEN pp.FechaVencimiento < @Hoy THEN 1 ELSE 0 END) AS EnMora
-                FROM CREDITO.PlanPago AS pp
-                INNER JOIN Creditos AS c2 ON c2.CreditoId = pp.CreditoId
-                WHERE pp.Estado = N'PEN'
-                GROUP BY pp.CreditoId
-            ) AS pen ON pen.CreditoId = cr.CreditoId
-        )
+                pp.CreditoId,
+                SUM(CASE
+                    WHEN pp.Cuota + pp.Cargo - ISNULL(pp.PagoCuota, 0) - pp.PagoLibre > 0
+                    THEN pp.Cuota + pp.Cargo - ISNULL(pp.PagoCuota, 0) - pp.PagoLibre
+                    ELSE 0 END) AS Saldo,
+                -- Paridad tablero admin: cuota PEN vencida marca mora del crédito.
+                MAX(CASE WHEN pp.FechaVencimiento < @Hoy THEN 1 ELSE 0 END) AS EnMora
+            FROM CREDITO.PlanPago AS pp
+            INNER JOIN #MapaCreditos AS c2 ON c2.CreditoId = pp.CreditoId
+            WHERE pp.Estado = N'PEN'
+            GROUP BY pp.CreditoId
+        ) AS pen ON pen.CreditoId = cr.CreditoId;
+
+        -- 0) Fecha de corte (misma ufnFecha del tablero)
+        SELECT CAST(@Hoy AS date) AS FechaCorte;
+
+        -- 1) Resumen: personas distintas (verificable vs tablero TotalClientes / cartera)
+        SELECT
+            COUNT(DISTINCT PersonaId) AS TotalClientes,
+            COUNT(DISTINCT CASE WHEN TieneGps = 1 THEN PersonaId END) AS ConGps,
+            COUNT(DISTINCT CASE WHEN EnMora = 1 AND Saldo > 0 THEN PersonaId END) AS ClientesMora,
+            CAST(ISNULL(SUM(Saldo), 0) AS decimal(18, 2)) AS SaldoCartera,
+            CAST(ISNULL(SUM(CASE WHEN EnMora = 1 THEN Saldo ELSE 0 END), 0) AS decimal(18, 2)) AS SaldoMora
+        FROM #MapaSaldos;
+
+        -- 2) Distritos × sede (granularidad operativa)
         SELECT
             DistritoId,
             Distrito,
@@ -90,7 +144,7 @@ public sealed partial class DashboardAdminReadService
             CAST(ISNULL(SUM(CASE WHEN EnMora = 1 THEN Saldo ELSE 0 END), 0) AS decimal(18, 2)) AS SaldoMora,
             AVG(CASE WHEN TieneGps = 1 THEN Lat END) AS Lat,
             AVG(CASE WHEN TieneGps = 1 THEN Lng END) AS Lng
-        FROM Saldos
+        FROM #MapaSaldos
         GROUP BY
             DistritoId,
             Distrito,
@@ -98,78 +152,53 @@ public sealed partial class DashboardAdminReadService
             OficinaId,
             Oficina
         ORDER BY COUNT(DISTINCT PersonaId) DESC, Distrito;
-        """;
 
-    private static readonly string SqlMapaPuntos = """
-        DECLARE @Hoy date = CAST(SYSDATETIME() AS date);
+        -- 3) Concentración geográfica (distrito, sumando sedes) — para insight Central
+        SELECT TOP (1)
+            Distrito,
+            COUNT(DISTINCT PersonaId) AS Clientes
+        FROM #MapaSaldos
+        GROUP BY DistritoId, Distrito
+        ORDER BY COUNT(DISTINCT PersonaId) DESC, Distrito;
 
-        ;WITH Creditos AS (
+        -- 4) Puntos GPS (tope), prioriza mora y saldo — mismos criterios de saldo/mora
+        ;WITH PersonaGps AS (
             SELECT
-                c.CreditoId,
-                c.PersonaId,
-                c.OficinaId,
-                ISNULL(o.Denominacion, N'Oficina') AS Oficina,
-                ISNULL(NULLIF(LTRIM(RTRIM(p.NombreCompleto)), ''), N'Cliente') AS Nombre,
-                NULLIF(LTRIM(RTRIM(d.Denominacion)), '') AS Distrito,
-                CAST(cl.Latitud AS float) AS Lat,
-                CAST(cl.Longitud AS float) AS Lng
-            FROM CREDITO.Credito AS c
-            INNER JOIN MAESTRO.Persona AS p ON p.PersonaId = c.PersonaId
-            INNER JOIN MAESTRO.Cliente AS cl ON cl.PersonaId = p.PersonaId
-            LEFT JOIN MAESTRO.Distrito AS d ON d.idDist = p.DistritoId
-            LEFT JOIN MAESTRO.Oficina AS o ON o.OficinaId = c.OficinaId
-            WHERE c.Estado = N'DES'
-              AND c.IndIrrecuperable = CAST(0 AS bit)
-              AND (@OficinaId IS NULL OR c.OficinaId = @OficinaId)
-              AND cl.Latitud IS NOT NULL AND cl.Longitud IS NOT NULL
-              AND cl.Latitud <> 0 AND cl.Longitud <> 0
-        ),
-        Saldos AS (
-            SELECT
-                cr.PersonaId,
-                cr.OficinaId,
-                cr.Oficina,
-                cr.Nombre,
-                cr.Distrito,
-                cr.Lat,
-                cr.Lng,
-                ISNULL(SUM(pen.Saldo), 0) AS Saldo,
-                CAST(MAX(CASE WHEN pen.EnMora = 1 THEN 1 ELSE 0 END) AS bit) AS EnMora
-            FROM Creditos AS cr
-            LEFT JOIN (
-                SELECT
-                    pp.CreditoId,
-                    SUM(CASE
-                        WHEN pp.Cuota + pp.Cargo - ISNULL(pp.PagoCuota, 0) - pp.PagoLibre > 0
-                        THEN pp.Cuota + pp.Cargo - ISNULL(pp.PagoCuota, 0) - pp.PagoLibre
-                        ELSE 0 END) AS Saldo,
-                    MAX(CASE WHEN pp.FechaVencimiento < @Hoy THEN 1 ELSE 0 END) AS EnMora
-                FROM CREDITO.PlanPago AS pp
-                INNER JOIN Creditos AS c2 ON c2.CreditoId = pp.CreditoId
-                WHERE pp.Estado = N'PEN'
-                GROUP BY pp.CreditoId
-            ) AS pen ON pen.CreditoId = cr.CreditoId
+                PersonaId,
+                OficinaId,
+                Oficina,
+                Nombre,
+                Distrito,
+                Lat,
+                Lng,
+                CAST(ISNULL(SUM(Saldo), 0) AS decimal(18, 2)) AS Saldo,
+                CAST(MAX(CASE WHEN EnMora = 1 AND Saldo > 0 THEN 1 ELSE 0 END) AS bit) AS EnMora
+            FROM #MapaSaldos
+            WHERE TieneGps = 1
             GROUP BY
-                cr.PersonaId,
-                cr.OficinaId,
-                cr.Oficina,
-                cr.Nombre,
-                cr.Distrito,
-                cr.Lat,
-                cr.Lng
+                PersonaId,
+                OficinaId,
+                Oficina,
+                Nombre,
+                Distrito,
+                Lat,
+                Lng
         )
-        SELECT TOP (500)
+        SELECT TOP (@PuntosLimite)
             PersonaId,
             Nombre,
             Distrito,
             OficinaId,
             Oficina,
             EnMora,
-            CAST(Saldo AS decimal(18, 2)) AS Saldo,
+            Saldo,
             Lat,
             Lng
-        FROM Saldos
+        FROM PersonaGps
         ORDER BY EnMora DESC, Saldo DESC, Nombre;
+
+        DROP TABLE #MapaSaldos;
+        DROP TABLE #MapaCreditos;
         """;
 
     public async Task<DashboardMapaClientesDto> ObtenerMapaClientesAsync(
@@ -177,7 +206,7 @@ public sealed partial class DashboardAdminReadService
         bool alcanceRed,
         CancellationToken cancellationToken = default)
     {
-        var cacheKey = $"dash:mapa-clientes:v2:{(oficinaId?.ToString() ?? "red")}";
+        var cacheKey = $"dash:mapa-clientes:v3:{(oficinaId?.ToString() ?? "red")}";
         if (cache.TryGetValue(cacheKey, out DashboardMapaClientesDto? cached) && cached is not null)
         {
             return cached;
@@ -186,40 +215,43 @@ public sealed partial class DashboardAdminReadService
         await using var connection = new SqlConnection(options.Value.ConnectionString);
         await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
 
-        var param = new { OficinaId = oficinaId };
-        var cmdDistritos = new CommandDefinition(
-            SqlMapaDistritos,
-            param,
+        var cmd = new CommandDefinition(
+            SqlMapaBatch,
+            new { OficinaId = oficinaId, PuntosLimite = MapaPuntosLimite },
             commandTimeout: MapaCommandTimeoutSeconds,
             cancellationToken: cancellationToken);
-        var rows = (await connection.QueryAsync<DistritoMapaRow>(cmdDistritos).ConfigureAwait(false))
-            .ToList();
 
-        var totalClientes = rows.Sum(r => r.Clientes);
-        var totalGps = rows.Sum(r => r.ConGps);
-        var totalMora = rows.Sum(r => r.ClientesMora);
-        var saldoCartera = rows.Sum(r => r.SaldoCartera);
-        var saldoMora = rows.Sum(r => r.SaldoMora);
+        await using var multi = await connection.QueryMultipleAsync(cmd).ConfigureAwait(false);
+
+        var fechaRow = await multi.ReadSingleAsync<FechaCorteRow>().ConfigureAwait(false);
+        var resumenRow = await multi.ReadSingleAsync<ResumenMapaRow>().ConfigureAwait(false);
+        var distritoRows = (await multi.ReadAsync<DistritoMapaRow>().ConfigureAwait(false)).ToList();
+        var concRow = await multi.ReadFirstOrDefaultAsync<ConcentracionMapaRow>().ConfigureAwait(false);
+        var puntoRows = (await multi.ReadAsync<PuntoMapaRow>().ConfigureAwait(false)).ToList();
+
+        var totalClientes = resumenRow.TotalClientes;
+        var conGps = resumenRow.ConGps;
+        var sinGps = Math.Max(0, totalClientes - conGps);
+        var clientesMora = resumenRow.ClientesMora;
+        var saldoCartera = resumenRow.SaldoCartera;
+        var saldoMora = resumenRow.SaldoMora;
         var pctMora = saldoCartera > 0
-            ? Math.Round(saldoMora / saldoCartera * 100m, 1)
+            ? Math.Round(saldoMora / saldoCartera * 100m, 1, MidpointRounding.AwayFromZero)
             : 0m;
         var pctGps = totalClientes > 0
-            ? Math.Round((decimal)totalGps / totalClientes * 100m, 1)
+            ? Math.Round((decimal)conGps / totalClientes * 100m, 1, MidpointRounding.AwayFromZero)
             : 0m;
 
-        var top = rows.FirstOrDefault();
-        var pctTop = totalClientes > 0 && top is not null
-            ? Math.Round((decimal)top.Clientes / totalClientes * 100m, 1)
-            : 0m;
-
-        var distritos = rows
+        // Share sobre suma de filas (distrito×sede) para que el ranking sume ~100%.
+        var baseShare = distritoRows.Sum(r => r.Clientes);
+        var distritos = distritoRows
             .Select(r =>
             {
-                var share = totalClientes > 0
-                    ? Math.Round((decimal)r.Clientes / totalClientes * 100m, 1)
+                var share = baseShare > 0
+                    ? Math.Round((decimal)r.Clientes / baseShare * 100m, 1, MidpointRounding.AwayFromZero)
                     : 0m;
                 var pctMoraDist = r.SaldoCartera > 0
-                    ? Math.Round(r.SaldoMora / r.SaldoCartera * 100m, 1)
+                    ? Math.Round(r.SaldoMora / r.SaldoCartera * 100m, 1, MidpointRounding.AwayFromZero)
                     : 0m;
                 return new DashboardMapaDistritoDto(
                     r.DistritoId,
@@ -240,12 +272,13 @@ public sealed partial class DashboardAdminReadService
             })
             .ToList();
 
-        var cmdPuntos = new CommandDefinition(
-            SqlMapaPuntos,
-            param,
-            commandTimeout: MapaCommandTimeoutSeconds,
-            cancellationToken: cancellationToken);
-        var puntos = (await connection.QueryAsync<PuntoMapaRow>(cmdPuntos).ConfigureAwait(false))
+        // Concentración geográfica real (por distrito, no por fila sede).
+        var pctTop = totalClientes > 0 && concRow is not null
+            ? Math.Round((decimal)concRow.Clientes / totalClientes * 100m, 1, MidpointRounding.AwayFromZero)
+            : 0m;
+        var distritoTop = concRow?.Distrito;
+
+        var puntos = puntoRows
             .Select(r => new DashboardMapaPuntoDto(
                 r.PersonaId,
                 r.Nombre,
@@ -265,26 +298,34 @@ public sealed partial class DashboardAdminReadService
 
         var resumen = new DashboardMapaResumenDto(
             totalClientes,
-            totalGps,
-            Math.Max(0, totalClientes - totalGps),
-            totalMora,
+            conGps,
+            sinGps,
+            clientesMora,
             saldoCartera,
             saldoMora,
             pctMora,
             pctGps,
-            top?.Distrito,
+            distritoTop,
             pctTop,
-            BuildInsight(alcanceRed, pctMora, pctGps, pctTop, top?.Distrito, totalMora));
+            conGps,
+            puntos.Count,
+            BuildInsight(alcanceRed, pctMora, pctGps, pctTop, distritoTop, clientesMora, conGps, puntos.Count));
 
         var dto = new DashboardMapaClientesDto(
             alcanceRed,
             oficinaId,
             etiqueta,
+            DateOnly.FromDateTime(fechaRow.FechaCorte),
             resumen,
             distritos,
             puntos);
         cache.Set(cacheKey, dto, MapaCacheTtl);
         return dto;
+    }
+
+    private sealed class FechaCorteRow
+    {
+        public DateTime FechaCorte { get; init; }
     }
 
     private static string NivelRiesgo(decimal pctMora, decimal pctShare) =>
@@ -300,31 +341,51 @@ public sealed partial class DashboardAdminReadService
         decimal pctGps,
         decimal pctTop,
         string? distritoTop,
-        int clientesMora)
+        int clientesMora,
+        int puntosGpsTotal,
+        int puntosMostrados)
     {
         if (pctMora >= 25m)
         {
             return alcanceRed
-                ? $"Alerta red: mora {pctMora:0.#}% del saldo. Priorice cobranza en distritos en rojo y pause colocación donde concentre riesgo."
-                : $"Alerta sede: mora {pctMora:0.#}% del saldo. Refuerce visitas en hotspots y revise analistas de esos distritos.";
+                ? $"Alerta red: mora {pctMora:0.#}% del saldo DES (misma lógica del tablero). Priorice cobranza en distritos en rojo."
+                : $"Alerta sede: mora {pctMora:0.#}% del saldo DES. Refuerce visitas en hotspots de mora.";
         }
 
         if (pctTop >= 30m && !string.IsNullOrWhiteSpace(distritoTop))
         {
-            return $"Concentración: {distritoTop} concentra {pctTop:0.#}% de clientes. Diversifique colocación hacia distritos con buena cobertura y baja mora.";
+            return $"Concentración geográfica: {distritoTop} agrupa {pctTop:0.#}% de los clientes DES. Diversifique colocación.";
         }
 
         if (pctGps < 40m)
         {
-            return $"Cobertura GPS {pctGps:0.#}%. Complete ubicación en ficha cliente para rutas de cobranza y mapa operativo.";
+            return $"Cobertura GPS {pctGps:0.#}% ({puntosGpsTotal} de clientes con coordenadas). Complete ubicación en ficha para rutas.";
         }
 
         if (clientesMora > 0)
         {
-            return $"{clientesMora} clientes en mora geolocalizables. Use el mapa para planificar rutas de cobranza por distrito.";
+            var capa = puntosMostrados < puntosGpsTotal
+                ? $" Capa GPS muestra {puntosMostrados} de {puntosGpsTotal} (prioriza mora/saldo)."
+                : string.Empty;
+            return $"{clientesMora} clientes DES con al menos un crédito en mora.{capa}";
         }
 
-        return "Cartera saludable en el alcance. Identifique distritos verdes con baja densidad para crecer con control de concentración.";
+        return "Cartera DES sin alertas de mora/concentración en el alcance. Use distritos verdes de baja densidad para crecer con control.";
+    }
+
+    private sealed class ResumenMapaRow
+    {
+        public int TotalClientes { get; init; }
+        public int ConGps { get; init; }
+        public int ClientesMora { get; init; }
+        public decimal SaldoCartera { get; init; }
+        public decimal SaldoMora { get; init; }
+    }
+
+    private sealed class ConcentracionMapaRow
+    {
+        public string Distrito { get; init; } = string.Empty;
+        public int Clientes { get; init; }
     }
 
     private sealed class DistritoMapaRow
