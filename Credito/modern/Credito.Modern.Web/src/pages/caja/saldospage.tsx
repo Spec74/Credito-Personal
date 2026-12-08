@@ -424,7 +424,7 @@ export function SaldosPage() {
   ])
 
   const iniciarCierreMasivo = () => {
-    if (importeCierreTotal <= 0 && (asignadas.data?.length ?? 0) === 0) {
+    if ((asignadas.data?.length ?? 0) === 0) {
       message.warning('No hay cajas asignadas para cerrar.')
       return
     }
@@ -435,6 +435,7 @@ export function SaldosPage() {
       })
       return
     }
+    // Efectivo 0 (solo digitales o cajas en cero) = cierre normal: el modal lo explica.
     setConteoOpen(true)
   }
 
@@ -694,8 +695,11 @@ export function SaldosPage() {
                     Posición total a transferir:{' '}
                     <strong>S/ {formatMoney(importeCierreTotal)}</strong> (efectivo + digitales).
                     El conteo de billetes solo exige el efectivo tipado:{' '}
-                    <strong>S/ {formatMoney(importeCierreEfectivo)}</strong>. Yape/Interbank/BCP
-                    pasan a bóveda con su mismo medio (sin contarse en billetes).
+                    <strong>S/ {formatMoney(importeCierreEfectivo)}</strong>
+                    {importeCierreEfectivo === 0
+                      ? ' — sin efectivo tipado: cierre normal sin contar billetes.'
+                      : '.'}{' '}
+                    Yape/Interbank/BCP pasan a bóveda con su mismo medio (sin contarse en billetes).
                   </Paragraph>
                   {descuadreResumenCierre ? (
                     <Alert

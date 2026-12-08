@@ -196,31 +196,86 @@
 }
 
 .caja-saldos-conteo-modal__resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
   margin: 0 0 12px;
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: 12px;
+  border-radius: 10px;
   background: var(--credix-brand-light, #e8f2fc);
-  font-size: 14px;
+  font-size: 13px;
+}
+
+.caja-saldos-conteo-modal__kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.caja-saldos-conteo-modal__kpi span {
+  color: var(--credix-text-muted, #64748b);
+  font-size: 12px;
+}
+
+.caja-saldos-conteo-modal__kpi strong {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--credix-brand, #114885);
+}
+
+.caja-saldos-conteo-modal__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .caja-saldos-conteo-modal__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 16px;
-  max-height: 340px;
+  gap: 4px 16px;
+  max-height: min(42vh, 360px);
   overflow-y: auto;
   padding-right: 4px;
+}
+
+.caja-saldos-conteo-modal__grid .ant-form-item {
+  margin-bottom: 10px;
+}
+
+.caja-saldos-conteo-modal__denom-label {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.caja-saldos-conteo-modal__line {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--credix-text-muted, #64748b);
+  font-weight: 500;
 }
 
 .caja-saldos-conteo-modal__totales {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 8px;
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--credix-border, #e5e7eb);
   font-size: 14px;
+}
+
+.caja-saldos-conteo-modal__hint {
+  font-size: 12px;
+  max-width: 220px;
+  text-align: right;
 }
 
 .caja-asignar-modal .ant-modal-content {
