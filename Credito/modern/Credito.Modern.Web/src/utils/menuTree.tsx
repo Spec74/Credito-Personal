@@ -16,7 +16,12 @@ function toMenuNode(item: MenuItemDto): AntMenuItem {
   return {
     key,
     icon: menuItemIcon(item.icono, item.denominacion, item.modulo),
-    label: <span className="credix-menu-label">{text}</span>,
+    // title nativo: si aún corta en pantallas angostas, el hover muestra el nombre completo.
+    label: (
+      <span className="credix-menu-label" title={text}>
+        {text}
+      </span>
+    ),
   }
 }
 
@@ -83,7 +88,11 @@ export function buildAntMenuItems(items: MenuItemDto[]): AntMenuItem[] {
     submenuParents.push({
       key: `parent-${parent.menuId}`,
       icon: parentMenuIcon(parent.denominacion),
-      label: parentLabel,
+      label: (
+        <span className="credix-menu-label" title={parentLabel}>
+          {parentLabel}
+        </span>
+      ),
       children: children.map((c) => toMenuNode(c)),
     })
   }

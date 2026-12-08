@@ -1,4 +1,12 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button, Grid, Menu, Result, Spin, Typography } from 'antd'
@@ -208,7 +216,16 @@ export function AppShell() {
     setMenuStamp(nextMenuStamp)
     setOpenKeysUser(null)
   }
-  const openKeys = openKeysUser ?? defaultOpenKeys
+  // Conserva lo que el usuario abrió y asegura el padre de la ruta activa.
+  const openKeys = useMemo(() => {
+    if (openKeysUser == null) {
+      return defaultOpenKeys
+    }
+    if (defaultOpenKeys.length === 0) {
+      return openKeysUser
+    }
+    return [...new Set([...openKeysUser, ...defaultOpenKeys])]
+  }, [openKeysUser, defaultOpenKeys])
 
   useEffect(() => {
     if (!session) {
@@ -566,11 +583,29 @@ function NavPanel({
   onQuickAction: (qa: QuickAction) => void
 }) {
   const menuScrollRef = useRef<HTMLDivElement>(null)
+  const menuScrollTopRef = useRef(0)
   const [quickOpen, setQuickOpen] = useState(readQuickAccessOpen)
   const { resolved: colorScheme } = useCredixColorScheme()
 
+  const rememberMenuScroll = () => {
+    const root = menuScrollRef.current
+    if (root) {
+      menuScrollTopRef.current = root.scrollTop
+    }
+  }
+
+  // Al cambiar de módulo Ant re-renderiza el menú y el scroll del sider vuelve a 0.
+  useLayoutEffect(() => {
+    const root = menuScrollRef.current
+    if (!root) {
+      return
+    }
+    root.scrollTop = menuScrollTopRef.current
+  }, [selectedKeys])
+
   const onOpenChange = (keys: string[]) => {
     const opened = keys.find((key) => !openKeys.includes(key))
+    rememberMenuScroll()
     setOpenKeys(keys)
     if (!opened) {
       return
@@ -584,6 +619,7 @@ function NavPanel({
         root.querySelector<HTMLElement>(`.ant-menu-submenu-open > .ant-menu-submenu-title`) ??
         root.querySelector<HTMLElement>('.ant-menu-submenu-open')
       row?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      window.requestAnimationFrame(rememberMenuScroll)
     })
   }
 
@@ -611,7 +647,11 @@ function NavPanel({
         )}
       </div>
 
-      <div className="app-shell-sider-menu" ref={menuScrollRef}>
+      <div
+        className="app-shell-sider-menu"
+        ref={menuScrollRef}
+        onScroll={rememberMenuScroll}
+      >
         {menuQuery.isLoading ? (
           <div style={{ padding: 24, textAlign: 'center' }}>
             <Spin />
@@ -642,7 +682,10 @@ function NavPanel({
               : {
                   triggerSubMenuAction: 'click' as const,
                 })}
-            onClick={onMenuClick}
+            onClick={(info) => {
+              rememberMenuScroll()
+              onMenuClick(info)
+            }}
             classNames={{ popup: { root: 'credix-menu-collapsed-popup' } }}
             getPopupContainer={() => document.body}
             style={{ borderInlineEnd: 0 }}
