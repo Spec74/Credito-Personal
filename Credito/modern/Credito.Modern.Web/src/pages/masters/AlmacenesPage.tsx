@@ -19,10 +19,14 @@ import {
   CredixModal,
   credixConfirm,
 } from '../../components/credix'
+import { useAuth } from '../../auth/useAuth'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
 import { useEsCentral } from '../../hooks/useEsCentral'
+import { esCreditoAdministrador } from '../../utils/creditoOperacionPermisos'
 
 export function AlmacenesPage() {
+  const { session } = useAuth()
+  const puedeAdministrar = esCreditoAdministrador(session?.roles ?? [])
   const { esCentral, oficinaSesionId, oficinas } = useEsCentral()
   const [sedeId, setSedeId] = useState<number | undefined>(undefined)
   const oficinaFiltro = esCentral ? sedeId : oficinaSesionId || undefined
@@ -128,25 +132,26 @@ export function AlmacenesPage() {
       title: 'Acciones',
       key: 'acc',
       width: 200,
-      render: (_, row) => (
-        <Space wrap size="small">
-          <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(row)}>
-            Editar
-          </Button>
-          <Button
-            size="small"
-            loading={activar.isPending}
-            onClick={() =>
-              credixConfirm({
-                title: row.estado ? '¿Desactivar almacén?' : '¿Activar almacén?',
-                onOk: () => activar.mutateAsync(row.almacenId),
-              })
-            }
-          >
-            {row.estado ? 'Desactivar' : 'Activar'}
-          </Button>
-        </Space>
-      ),
+      render: (_, row) =>
+        puedeAdministrar ? (
+          <Space wrap size="small">
+            <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(row)}>
+              Editar
+            </Button>
+            <Button
+              size="small"
+              loading={activar.isPending}
+              onClick={() =>
+                credixConfirm({
+                  title: row.estado ? '¿Desactivar almacén?' : '¿Activar almacén?',
+                  onOk: () => activar.mutateAsync(row.almacenId),
+                })
+              }
+            >
+              {row.estado ? 'Desactivar' : 'Activar'}
+            </Button>
+          </Space>
+        ) : null,
     },
   ]
 
@@ -196,9 +201,11 @@ export function AlmacenesPage() {
           >
             Incluir inactivos
           </Checkbox>
-          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-            Nuevo almacén
-          </Button>
+          {puedeAdministrar ? (
+            <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+              Nuevo almacén
+            </Button>
+          ) : null}
           <Button
             icon={<ReloadOutlined />}
             onClick={() => void almacenesQuery.refetch()}

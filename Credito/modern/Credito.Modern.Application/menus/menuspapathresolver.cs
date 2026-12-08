@@ -41,7 +41,7 @@ public static class MenuSpaPathResolver
         (Rx("morosidadempresa|/informes/morosos|^/?morosos$"), "/informes/morosos"),
         (Rx("cierregerencial|/informes/cierre-gerencial"), "/informes/cierre-gerencial"),
         (Rx("reporteavanceventa|rentabilidadventa"), "/informes/rentabilidad-venta"),
-        (Rx("/listaprecio/consulta"), "/ventas/lista-precios"),
+        (Rx("/listaprecio/consulta"), "/ventas/informe-lista-precios"),
         (Rx("^/listaprecio(/index)?$"), "/ventas/lista-precios"),
         (Rx("reportelistaprecio|listaprecioinforme"), "/ventas/informe-lista-precios"),
         (Rx("reportekardex|generarkardex"), "/almacen/kardex"),
@@ -409,6 +409,10 @@ public static class MenuSpaPathResolver
             return "/ventas/orden-venta";
         if (label.Contains("canje", StringComparison.Ordinal) && label.Contains("punto", StringComparison.Ordinal))
             return "/ventas/canjear-puntos";
+        // "Consulta de precio" = informe lectura; "Lista de precio" = mantenimiento CRUD.
+        if (label.Contains("consulta de precio", StringComparison.Ordinal)
+            || label is "consulta precio" or "consultaprecio")
+            return "/ventas/informe-lista-precios";
         if (label.Contains("lista precio", StringComparison.Ordinal) && !mod.Contains("REPORTE", StringComparison.Ordinal))
             return "/ventas/lista-precios";
         if (label.Contains("kardex", StringComparison.Ordinal))

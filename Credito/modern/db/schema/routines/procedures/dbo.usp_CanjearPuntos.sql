@@ -5,22 +5,25 @@ CREATE PROCEDURE [dbo].[usp_CanjearPuntos]
 
 AS
 DECLARE @NumPuntos	int , @TotalPuntos int, @Mensaje VARCHAR(150), @ArticuloId int,@EstadoEnAlmacen int,
-		@Descripcion varchar(150) 
+		@Descripcion varchar(150), @PersonaId int
 SET @NumPuntos = 0
 SET @Mensaje = ''
 SET @EstadoEnAlmacen = 2
+SET @PersonaId = CAST(@CodCliente AS int)
 
 BEGIN
 
 IF EXISTS(SELECT 1 FROM ALMACEN.SerieArticulo sa WHERE sa.NumeroSerie = @NumeroSerie AND sa.EstadoId = 2) 
 BEGIN
 	SELECT  @ArticuloId = sa.ArticuloId FROM ALMACEN.SerieArticulo sa WHERE sa.NumeroSerie = @NumeroSerie
-	SELECT  @NumPuntos = PuntosCanje FROM VENTAS.ListaPrecio WHERE ArticuloId = @ArticuloId
-	SELECT  @TotalPuntos = TotalPuntos FROM VENTAS.TarjetaPunto --WHERE CodCliente = @CodCliente
+	SELECT  @NumPuntos = PuntosCanje FROM VENTAS.ListaPrecio WHERE ArticuloId = @ArticuloId AND Estado = CAST(1 AS bit)
+	SELECT  @TotalPuntos = TotalPuntos FROM VENTAS.TarjetaPunto WHERE PersonaId = @PersonaId AND Estado = CAST(1 AS bit)
 
-	IF NOT EXISTS( SELECT	1 FROM	ALMACEN.SerieArticulo SA
+	IF @TotalPuntos IS NULL
+		SET @Mensaje = 'Sin tarjeta de puntos activa'
+	ELSE IF NOT EXISTS( SELECT	1 FROM	ALMACEN.SerieArticulo SA
 						INNER	JOIN ALMACEN.Articulo A ON SA.ArticuloId = A.ArticuloId AND A.Estado=1
-						INNER	JOIN VENTAS.ListaPrecio LP ON A.ArticuloId = LP.ArticuloId AND A.Estado=1
+						INNER	JOIN VENTAS.ListaPrecio LP ON A.ArticuloId = LP.ArticuloId AND LP.Estado=1
 						WHERE	NumeroSerie=@NumeroSerie AND SA.EstadoId=@EstadoEnAlmacen)
 		SELECT	@Mensaje='No existe Lista de Precio para el artículo ' + A.Denominacion
 		FROM	ALMACEN.SerieArticulo SA
@@ -30,12 +33,14 @@ BEGIN
 	BEGIN	
 	IF(@TotalPuntos >= @NumPuntos)
 		BEGIN
-		UPDATE VENTAS.TarjetaPunto SET TotalPuntos = TotalPuntos - @NumPuntos --WHERE CodCliente = @CodCliente
-	
+		UPDATE VENTAS.TarjetaPunto
+		SET TotalPuntos = TotalPuntos - @NumPuntos
+		WHERE PersonaId = @PersonaId AND Estado = CAST(1 AS bit)
+
 		--RealizarCanje
 		SELECT @Descripcion = a.Denominacion + ' SN: ' + @NumeroSerie  FROM ALMACEN.Articulo a WHERE a.ArticuloId = @ArticuloId
 		
-		UPDATE ALMACEN.SerieArticulo SET EstadoId = 3 WHERE NumeroSerie = @NumeroSerie
+		UPDATE ALMACEN.SerieArticulo SET EstadoId = 3 WHERE NumeroSerie = @NumeroSerie AND EstadoId = @EstadoEnAlmacen
 		END
 	ELSE
 		BEGIN

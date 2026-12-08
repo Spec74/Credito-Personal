@@ -314,6 +314,22 @@ export function downloadDashboardAdminRedPdf(): Promise<void> {
   return apiDownload('/dashboard/admin/red/pdf', 'comparativo-sedes.pdf')
 }
 
+export type DashboardMapaNivelRiesgo = 'bajo' | 'medio' | 'alto' | string
+
+export interface DashboardMapaResumen {
+  totalClientes: number
+  conGps: number
+  sinGps: number
+  clientesMora: number
+  saldoCartera: number
+  saldoMora: number
+  pctMora: number
+  pctCoberturaGps: number
+  distritoTop: string | null
+  pctConcentracionTop: number
+  insight: string
+}
+
 export interface DashboardMapaDistrito {
   distritoId: number | null
   distrito: string
@@ -322,6 +338,12 @@ export interface DashboardMapaDistrito {
   oficina: string
   clientes: number
   conGps: number
+  clientesMora: number
+  saldoCartera: number
+  saldoMora: number
+  pctMora: number
+  pctShare: number
+  nivelRiesgo: DashboardMapaNivelRiesgo
   lat: number | null
   lng: number | null
 }
@@ -332,6 +354,8 @@ export interface DashboardMapaPunto {
   distrito: string | null
   oficinaId: number
   oficina: string
+  enMora: boolean
+  saldo: number
   lat: number
   lng: number
 }
@@ -340,6 +364,7 @@ export interface DashboardMapaClientes {
   alcanceRed: boolean
   oficinaId: number | null
   alcanceEtiqueta: string
+  resumen: DashboardMapaResumen
   distritos: DashboardMapaDistrito[]
   puntos: DashboardMapaPunto[]
 }

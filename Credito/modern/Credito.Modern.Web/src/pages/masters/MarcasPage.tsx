@@ -19,7 +19,9 @@ import {
   CredixModal,
   credixConfirm,
 } from '../../components/credix'
+import { useAuth } from '../../auth/useAuth'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
+import { esCreditoAdministrador } from '../../utils/creditoOperacionPermisos'
 
 function downloadCsv(rows: MarcaGestionRow[]) {
   const header = 'MarcaId,Denominacion,Estado'
@@ -39,6 +41,8 @@ function downloadCsv(rows: MarcaGestionRow[]) {
 }
 
 export function MarcasPage() {
+  const { session } = useAuth()
+  const puedeActivar = esCreditoAdministrador(session?.roles ?? [])
   const [filtro, setFiltro] = useState('')
   const [incluirInactivos, setIncluirInactivos] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
@@ -142,18 +146,20 @@ export function MarcasPage() {
           <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(row)}>
             Editar
           </Button>
-          <Button
-            size="small"
-            loading={activar.isPending}
-            onClick={() => {
-              credixConfirm({
-                title: row.estado ? '¿Desactivar marca?' : '¿Activar marca?',
-                onOk: () => activar.mutateAsync(row.marcaId),
-              })
-            }}
-          >
-            {row.estado ? 'Desactivar' : 'Activar'}
-          </Button>
+          {puedeActivar ? (
+            <Button
+              size="small"
+              loading={activar.isPending}
+              onClick={() => {
+                credixConfirm({
+                  title: row.estado ? '¿Desactivar marca?' : '¿Activar marca?',
+                  onOk: () => activar.mutateAsync(row.marcaId),
+                })
+              }}
+            >
+              {row.estado ? 'Desactivar' : 'Activar'}
+            </Button>
+          ) : null}
         </Space>
       ),
     },

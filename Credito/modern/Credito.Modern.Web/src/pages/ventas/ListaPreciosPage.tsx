@@ -37,7 +37,9 @@ import {
   CredixModal,
   credixConfirm,
 } from '../../components/credix'
+import { useAuth } from '../../auth/useAuth'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
+import { esCreditoAdministrador } from '../../utils/creditoOperacionPermisos'
 
 function downloadCsv(rows: ListaPrecioGestionRow[]) {
 
@@ -84,6 +86,8 @@ function downloadCsv(rows: ListaPrecioGestionRow[]) {
 }
 
 export function ListaPreciosPage() {
+  const { session } = useAuth()
+  const puedeActivar = esCreditoAdministrador(session?.roles ?? [])
 
   const [articuloId, setArticuloId] = useState<number | undefined>()
 
@@ -297,27 +301,19 @@ export function ListaPreciosPage() {
 
           </Button>
 
-          <Button
-
-            size="small"
-
-            onClick={() =>
-
-              credixConfirm({
-
-                title: row.estado ? '¿Desactivar?' : '¿Activar?',
-
-                onOk: () => activar.mutateAsync(row.listaPrecioId),
-
-              })
-
-            }
-
-          >
-
-            {row.estado ? 'Desactivar' : 'Activar'}
-
-          </Button>
+          {puedeActivar ? (
+            <Button
+              size="small"
+              onClick={() =>
+                credixConfirm({
+                  title: row.estado ? '¿Desactivar?' : '¿Activar?',
+                  onOk: () => activar.mutateAsync(row.listaPrecioId),
+                })
+              }
+            >
+              {row.estado ? 'Desactivar' : 'Activar'}
+            </Button>
+          ) : null}
 
         </Space>
 

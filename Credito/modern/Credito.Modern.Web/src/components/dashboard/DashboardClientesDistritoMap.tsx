@@ -1,24 +1,31 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
-import { Alert, Skeleton, Tag } from 'antd'
+import { Alert, Segmented, Skeleton, Tag, Tooltip } from 'antd'
+import {
+  EnvironmentOutlined,
+  FundProjectionScreenOutlined,
+  WarningOutlined,
+} from '@ant-design/icons'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import {
   fetchDashboardMapaClientes,
   type DashboardMapaClientes,
   type DashboardMapaDistrito,
+  type DashboardMapaNivelRiesgo,
 } from '../../api/dashboard'
 import { ApiError } from '../../api/errors'
 import { DEFAULT_MAP_CENTER } from '../../config/googleMaps'
+import { formatMoney } from '../../utils/formatMoney'
 import './dashboard-clientes-distrito-map.css'
 
 type Props = {
-  /** Central en una sede; undefined = JWT / red según backend. */
   sedeId?: number
-  /** Cambia al refrescar el tablero padre. */
   refreshKey?: number | string
   height?: number
 }
+
+type Capa = 'distritos' | 'clientes' | 'ambos'
 
 const queryOpts = {
   staleTime: 2 * 60_000,
@@ -26,15 +33,26 @@ const queryOpts = {
   placeholderData: keepPreviousData,
 } as const
 
+const RIESGO_COLOR: Record<string, { stroke: string; fill: string; label: string }> = {
+  bajo: { stroke: '#1f7a4d', fill: '#3d9b6a', label: 'Bajo' },
+  medio: { stroke: '#a16207', fill: '#d4a017', label: 'Medio' },
+  alto: { stroke: '#a61b1b', fill: '#cf3a3a', label: 'Alto' },
+}
+
+function riesgoStyle(nivel: DashboardMapaNivelRiesgo) {
+  return RIESGO_COLOR[nivel] ?? RIESGO_COLOR.medio
+}
+
 /**
- * Mapa gerencial: clientes DES por distrito (OSM + Leaflet).
- * Admin red = todas las sedes; sede / encargado de oficina = su alcance.
+ * Mapa gerencial profesional: densidad + mora + cobertura GPS.
+ * Central = red; sede = oficina. Diseñado para decisión (concentración / cobranza / crecimiento).
  */
 export function DashboardClientesDistritoMap({
   sedeId,
   refreshKey = 0,
-  height = 380,
+  height = 420,
 }: Props) {
+  const [capa, setCapa] = useState<Capa>('ambos')
   const mapQuery = useQuery({
     queryKey: ['dashboard-admin-mapa-clientes', sedeId ?? 'red', refreshKey],
     queryFn: () => fetchDashboardMapaClientes(sedeId),
@@ -44,11 +62,11 @@ export function DashboardClientesDistritoMap({
 
   if (mapQuery.isLoading && !mapQuery.data) {
     return (
-      <section className="dash-panel dash-mapa-clientes" aria-label="Mapa de clientes">
+      <section className="dash-panel dash-mapa-clientes" aria-label="Mapa de cartera">
         <div className="dash-panel-head">
           <div>
-            <h2>Clientes por distrito</h2>
-            <p>Cargando mapa de cartera DES…</p>
+            <h2>Mapa de cartera por distrito</h2>
+            <p>Cargando densidad, mora y cobertura GPS…</p>
           </div>
         </div>
         <div className="dash-panel-body">
@@ -60,10 +78,10 @@ export function DashboardClientesDistritoMap({
 
   if (mapQuery.isError || !mapQuery.data) {
     return (
-      <section className="dash-panel dash-mapa-clientes" aria-label="Mapa de clientes">
+      <section className="dash-panel dash-mapa-clientes" aria-label="Mapa de cartera">
         <div className="dash-panel-head">
           <div>
-            <h2>Clientes por distrito</h2>
+            <h2>Mapa de cartera por distrito</h2>
             <p>No se pudo cargar el mapa</p>
           </div>
         </div>
@@ -75,50 +93,155 @@ export function DashboardClientesDistritoMap({
   }
 
   const data = mapQuery.data
-  const totalClientes = data.distritos.reduce((s, d) => s + d.clientes, 0)
-  const conGps = data.distritos.reduce((s, d) => s + d.conGps, 0)
+  const r = data.resumen
 
   return (
-    <section className="dash-panel dash-mapa-clientes" aria-label="Mapa de clientes por distrito">
+    <section className="dash-panel dash-mapa-clientes" aria-label="Mapa de cartera por distrito">
       <div className="dash-panel-head">
         <div>
-          <h2>Clientes por distrito</h2>
+          <h2>Mapa de cartera por distrito</h2>
           <p>
-            Cartera DES · {data.alcanceEtiqueta}
+            Densidad · mora · cobertura GPS · {data.alcanceEtiqueta}
             {mapQuery.isFetching ? ' · actualizando…' : ''}
           </p>
         </div>
-        <div className="dash-mapa-clientes__tags">
-          <Tag>{formatEntero(totalClientes)} clientes</Tag>
-          <Tag color="blue">{formatEntero(conGps)} con GPS</Tag>
-          <Tag>{formatEntero(data.distritos.length)} distritos</Tag>
-        </div>
+        <Segmented
+          size="small"
+          value={capa}
+          onChange={(v) => setCapa(v as Capa)}
+          options={[
+            { label: 'Distritos', value: 'distritos' },
+            { label: 'Clientes GPS', value: 'clientes' },
+            { label: 'Ambos', value: 'ambos' },
+          ]}
+        />
       </div>
       <div className="dash-panel-body">
+        <div className="dash-mapa-clientes__kpis" aria-label="Indicadores del mapa">
+          <Kpi tip="Clientes DES en el alcance" label="Clientes" value={formatEntero(r.totalClientes)} />
+          <Kpi
+            tip="% saldo en mora (cuotas vencidas)"
+            label="Mora cartera"
+            value={`${r.pctMora.toFixed(1)}%`}
+            accent={r.pctMora >= 25 ? 'danger' : r.pctMora >= 15 ? 'warn' : 'ok'}
+          />
+          <Kpi
+            tip="Clientes con coordenadas en ficha"
+            label="Cobertura GPS"
+            value={`${r.pctCoberturaGps.toFixed(0)}%`}
+            accent={r.pctCoberturaGps < 40 ? 'warn' : 'ok'}
+          />
+          <Kpi
+            tip="Participación del distrito con más clientes"
+            label="Concentración"
+            value={r.distritoTop ? `${r.pctConcentracionTop.toFixed(0)}%` : '—'}
+            meta={r.distritoTop ?? undefined}
+            accent={r.pctConcentracionTop >= 30 ? 'warn' : undefined}
+          />
+        </div>
+
+        <div className="dash-mapa-clientes__insight" role="status">
+          <FundProjectionScreenOutlined aria-hidden />
+          <span>{r.insight}</span>
+        </div>
+
         <div className="dash-mapa-clientes__layout">
-          <MapCanvas data={data} height={height} />
-          <DistritoList distritos={data.distritos} alcanceRed={data.alcanceRed} />
+          <MapCanvas data={data} height={height} capa={capa} />
+          <aside className="dash-mapa-clientes__side">
+            <Legend />
+            <DistritoList distritos={data.distritos} alcanceRed={data.alcanceRed} />
+            <div className="dash-mapa-clientes__side-foot">
+              <Tag icon={<WarningOutlined />}>{formatEntero(r.clientesMora)} en mora</Tag>
+              <Tag icon={<EnvironmentOutlined />}>
+                {formatEntero(r.sinGps)} sin GPS
+              </Tag>
+              <Tag>S/ {formatMoney(r.saldoCartera)} cartera</Tag>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
   )
 }
 
-function MapCanvas({ data, height }: { data: DashboardMapaClientes; height: number }) {
+function Kpi({
+  label,
+  value,
+  tip,
+  meta,
+  accent,
+}: {
+  label: string
+  value: string
+  tip: string
+  meta?: string
+  accent?: 'ok' | 'warn' | 'danger'
+}) {
+  return (
+    <Tooltip title={tip}>
+      <article className={`dash-mapa-clientes__kpi${accent ? ` is-${accent}` : ''}`}>
+        <span className="dash-mapa-clientes__kpi-label">{label}</span>
+        <strong className="dash-mapa-clientes__kpi-value">{value}</strong>
+        {meta ? <span className="dash-mapa-clientes__kpi-meta">{meta}</span> : null}
+      </article>
+    </Tooltip>
+  )
+}
+
+function Legend() {
+  return (
+    <div className="dash-mapa-clientes__legend-box" aria-label="Leyenda">
+      <p className="dash-mapa-clientes__list-title">Leyenda</p>
+      <ul className="dash-mapa-clientes__legend-list">
+        <li>
+          <span className="dash-mapa-clientes__swatch is-bajo" /> Riesgo bajo (&lt;15% mora)
+        </li>
+        <li>
+          <span className="dash-mapa-clientes__swatch is-medio" /> Riesgo medio / concentración
+        </li>
+        <li>
+          <span className="dash-mapa-clientes__swatch is-alto" /> Riesgo alto (≥30% mora)
+        </li>
+        <li>
+          <span className="dash-mapa-clientes__dot is-ok" /> Cliente al día
+        </li>
+        <li>
+          <span className="dash-mapa-clientes__dot is-mora" /> Cliente en mora
+        </li>
+      </ul>
+      <p className="dash-mapa-clientes__legend-hint">
+        Tamaño del círculo = cantidad de clientes. Color = nivel de riesgo del distrito.
+      </p>
+    </div>
+  )
+}
+
+function MapCanvas({
+  data,
+  height,
+  capa,
+}: {
+  data: DashboardMapaClientes
+  height: number
+  capa: Capa
+}) {
   const hostRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
 
   const geoKey = useMemo(() => {
     const d = data.distritos
       .filter((x) => x.lat != null && x.lng != null)
-      .map((x) => `${x.distritoId ?? 'x'}:${x.clientes}:${x.lat}:${x.lng}`)
+      .map(
+        (x) =>
+          `${x.distritoId ?? 'x'}:${x.clientes}:${x.pctMora}:${x.nivelRiesgo}:${x.lat}:${x.lng}`,
+      )
       .join('|')
     const p = data.puntos
-      .slice(0, 40)
-      .map((x) => `${x.personaId}:${x.lat}:${x.lng}`)
+      .slice(0, 60)
+      .map((x) => `${x.personaId}:${x.enMora ? 1 : 0}:${x.lat}:${x.lng}`)
       .join('|')
-    return `${data.alcanceEtiqueta}|${d}|${p}|${data.puntos.length}`
-  }, [data])
+    return `${data.alcanceEtiqueta}|${capa}|${d}|${p}|${data.puntos.length}`
+  }, [data, capa])
 
   useEffect(() => {
     const el = hostRef.current
@@ -129,55 +252,76 @@ function MapCanvas({ data, height }: { data: DashboardMapaClientes; height: numb
       mapRef.current = null
     }
 
-    const map = L.map(el, { zoomControl: true, attributionControl: true })
+    const map = L.map(el, {
+      zoomControl: true,
+      attributionControl: true,
+      preferCanvas: true,
+    })
     mapRef.current = map
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
       maxZoom: 19,
       attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
     }).addTo(map)
 
     const bounds = L.latLngBounds([])
     let hasBounds = false
-
     const maxClientes = Math.max(1, ...data.distritos.map((d) => d.clientes))
 
-    for (const d of data.distritos) {
-      if (d.lat == null || d.lng == null || d.lat === 0 || d.lng === 0) continue
-      const radius = 10 + Math.round((d.clientes / maxClientes) * 22)
-      const circle = L.circleMarker([d.lat, d.lng], {
-        radius,
-        color: '#114885',
-        weight: 2,
-        fillColor: '#2f6fad',
-        fillOpacity: 0.55,
-      })
-      circle.bindPopup(distritoPopup(d, data.alcanceRed))
-      circle.addTo(map)
-      bounds.extend([d.lat, d.lng])
-      hasBounds = true
+    if (capa === 'distritos' || capa === 'ambos') {
+      for (const d of data.distritos) {
+        if (d.lat == null || d.lng == null || d.lat === 0 || d.lng === 0) continue
+        const style = riesgoStyle(d.nivelRiesgo)
+        const radius = 12 + Math.round((d.clientes / maxClientes) * 26)
+        const circle = L.circleMarker([d.lat, d.lng], {
+          radius,
+          color: style.stroke,
+          weight: 2.5,
+          fillColor: style.fill,
+          fillOpacity: 0.62,
+          className: `dash-mapa-marker is-${d.nivelRiesgo}`,
+        })
+        circle.bindPopup(distritoPopup(d, data.alcanceRed), { maxWidth: 280 })
+        circle.bindTooltip(
+          `${d.distrito}: ${formatEntero(d.clientes)} · mora ${d.pctMora.toFixed(1)}%`,
+          { sticky: true, direction: 'top', opacity: 0.95 },
+        )
+        circle.addTo(map)
+        bounds.extend([d.lat, d.lng])
+        hasBounds = true
+      }
     }
 
-    for (const p of data.puntos) {
-      const m = L.circleMarker([p.lat, p.lng], {
-        radius: 4,
-        color: '#0f766e',
-        weight: 1,
-        fillColor: '#14b8a6',
-        fillOpacity: 0.85,
-      })
-      m.bindPopup(
-        `<strong>${escapeHtml(p.nombre)}</strong><br/>${escapeHtml(p.distrito ?? 'Sin distrito')}${
-          data.alcanceRed ? `<br/><span>${escapeHtml(p.oficina)}</span>` : ''
-        }`,
-      )
-      m.addTo(map)
-      bounds.extend([p.lat, p.lng])
-      hasBounds = true
+    if (capa === 'clientes' || capa === 'ambos') {
+      for (const p of data.puntos) {
+        const m = L.circleMarker([p.lat, p.lng], {
+          radius: p.enMora ? 5.5 : 4,
+          color: p.enMora ? '#7f1d1d' : '#0f5c4c',
+          weight: 1,
+          fillColor: p.enMora ? '#ef4444' : '#14b8a6',
+          fillOpacity: 0.9,
+        })
+        m.bindPopup(
+          [
+            `<strong>${escapeHtml(p.nombre)}</strong>`,
+            escapeHtml(p.distrito ?? 'Sin distrito'),
+            data.alcanceRed ? escapeHtml(p.oficina) : null,
+            p.enMora
+              ? `<span class="dash-mapa-popup-warn">En mora · S/ ${formatMoney(p.saldo)}</span>`
+              : `Saldo S/ ${formatMoney(p.saldo)}`,
+          ]
+            .filter(Boolean)
+            .join('<br/>'),
+        )
+        m.addTo(map)
+        bounds.extend([p.lat, p.lng])
+        hasBounds = true
+      }
     }
 
     if (hasBounds && bounds.isValid()) {
-      map.fitBounds(bounds.pad(0.18), { maxZoom: 14 })
+      map.fitBounds(bounds.pad(0.16), { maxZoom: 14 })
     } else {
       map.setView([DEFAULT_MAP_CENTER.lat, DEFAULT_MAP_CENTER.lng], 12)
     }
@@ -191,16 +335,12 @@ function MapCanvas({ data, height }: { data: DashboardMapaClientes; height: numb
       map.remove()
       mapRef.current = null
     }
-    // geoKey resume distritos/puntos; data se lee al montar ese key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geoKey, height])
 
   return (
     <div className="dash-mapa-clientes__map-wrap" style={{ height }}>
       <div ref={hostRef} className="dash-mapa-clientes__map-host" />
-      <p className="dash-mapa-clientes__legend">
-        Círculos = distritos (tamaño por clientes) · puntos = GPS individual (máx. 500)
-      </p>
     </div>
   )
 }
@@ -216,28 +356,41 @@ function DistritoList({
     return <p className="dash-empty">Sin clientes DES en el alcance actual.</p>
   }
 
-  const top = distritos.slice(0, 12)
+  const top = distritos.slice(0, 10)
   return (
     <div className="dash-mapa-clientes__list" aria-label="Ranking de distritos">
-      <p className="dash-mapa-clientes__list-title">Top distritos</p>
+      <p className="dash-mapa-clientes__list-title">Prioridad de distritos</p>
       <ul>
-        {top.map((d) => (
-          <li key={`${d.oficinaId}-${d.distritoId ?? 'nd'}-${d.distrito}`}>
-            <div>
-              <strong>{d.distrito}</strong>
-              {d.provincia ? <span className="muted"> · {d.provincia}</span> : null}
-              {alcanceRed ? <span className="muted"> · {d.oficina}</span> : null}
-            </div>
-            <div className="dash-mapa-clientes__list-meta">
-              <span>{formatEntero(d.clientes)}</span>
-              <span className="muted">{formatEntero(d.conGps)} GPS</span>
-            </div>
-          </li>
-        ))}
+        {top.map((d) => {
+          const style = riesgoStyle(d.nivelRiesgo)
+          return (
+            <li key={`${d.oficinaId}-${d.distritoId ?? 'nd'}-${d.distrito}`}>
+              <div className="dash-mapa-clientes__list-main">
+                <span
+                  className={`dash-mapa-clientes__risk-pill is-${d.nivelRiesgo}`}
+                  title={`Riesgo ${style.label}`}
+                >
+                  {style.label}
+                </span>
+                <div>
+                  <strong>{d.distrito}</strong>
+                  {d.provincia ? <span className="muted"> · {d.provincia}</span> : null}
+                  {alcanceRed ? <span className="muted"> · {d.oficina}</span> : null}
+                </div>
+              </div>
+              <div className="dash-mapa-clientes__list-meta">
+                <span>{formatEntero(d.clientes)} · {d.pctShare.toFixed(0)}%</span>
+                <span className="muted">
+                  mora {d.pctMora.toFixed(1)}% · S/ {formatMoney(d.saldoMora)}
+                </span>
+              </div>
+            </li>
+          )
+        })}
       </ul>
       {distritos.length > top.length ? (
         <p className="dash-mapa-clientes__list-more">
-          +{distritos.length - top.length} distritos más en el mapa / datos
+          +{distritos.length - top.length} distritos adicionales en el mapa
         </p>
       ) : null}
     </div>
@@ -245,13 +398,24 @@ function DistritoList({
 }
 
 function distritoPopup(d: DashboardMapaDistrito, alcanceRed: boolean): string {
-  const parts = [
-    `<strong>${escapeHtml(d.distrito)}</strong>`,
-    d.provincia ? escapeHtml(d.provincia) : null,
-    alcanceRed ? escapeHtml(d.oficina) : null,
-    `${formatEntero(d.clientes)} clientes · ${formatEntero(d.conGps)} con GPS`,
-  ].filter(Boolean)
-  return parts.join('<br/>')
+  const style = riesgoStyle(d.nivelRiesgo)
+  return `
+    <div class="dash-mapa-popup">
+      <div class="dash-mapa-popup__head">
+        <strong>${escapeHtml(d.distrito)}</strong>
+        <span class="dash-mapa-popup__pill is-${d.nivelRiesgo}">${style.label}</span>
+      </div>
+      ${d.provincia ? `<div>${escapeHtml(d.provincia)}</div>` : ''}
+      ${alcanceRed ? `<div>${escapeHtml(d.oficina)}</div>` : ''}
+      <div class="dash-mapa-popup__grid">
+        <span>Clientes</span><strong>${formatEntero(d.clientes)} (${d.pctShare.toFixed(1)}%)</strong>
+        <span>Con GPS</span><strong>${formatEntero(d.conGps)}</strong>
+        <span>En mora</span><strong>${formatEntero(d.clientesMora)}</strong>
+        <span>Cartera</span><strong>S/ ${formatMoney(d.saldoCartera)}</strong>
+        <span>Saldo mora</span><strong>S/ ${formatMoney(d.saldoMora)} (${d.pctMora.toFixed(1)}%)</strong>
+      </div>
+    </div>
+  `
 }
 
 function formatEntero(value: number): string {
@@ -269,5 +433,5 @@ function escapeHtml(value: string): string {
 function errMsg(e: unknown): string {
   return e instanceof ApiError
     ? e.message
-    : 'No se pudo cargar el mapa de clientes por distrito.'
+    : 'No se pudo cargar el mapa de cartera por distrito.'
 }

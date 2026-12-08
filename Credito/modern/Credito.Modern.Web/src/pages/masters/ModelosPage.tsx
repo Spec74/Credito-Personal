@@ -21,9 +21,13 @@ import {
   CredixSelect,
   credixConfirm,
 } from '../../components/credix'
+import { useAuth } from '../../auth/useAuth'
 import { useCrudListStats } from '../../hooks/useCrudListStats'
+import { esCreditoAdministrador } from '../../utils/creditoOperacionPermisos'
 
 export function ModelosPage() {
+  const { session } = useAuth()
+  const puedeActivar = esCreditoAdministrador(session?.roles ?? [])
   const [marcaId, setMarcaId] = useState<number | undefined>()
   const [filtro, setFiltro] = useState('')
   const [incluirInactivos, setIncluirInactivos] = useState(true)
@@ -129,18 +133,20 @@ export function ModelosPage() {
           <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(row)}>
             Editar
           </Button>
-          <Button
-            size="small"
-            loading={activar.isPending}
-            onClick={() =>
-              credixConfirm({
-                title: row.estado ? '¿Desactivar modelo?' : '¿Activar modelo?',
-                onOk: () => activar.mutateAsync(row.modeloId),
-              })
-            }
-          >
-            {row.estado ? 'Desactivar' : 'Activar'}
-          </Button>
+          {puedeActivar ? (
+            <Button
+              size="small"
+              loading={activar.isPending}
+              onClick={() =>
+                credixConfirm({
+                  title: row.estado ? '¿Desactivar modelo?' : '¿Activar modelo?',
+                  onOk: () => activar.mutateAsync(row.modeloId),
+                })
+              }
+            >
+              {row.estado ? 'Desactivar' : 'Activar'}
+            </Button>
+          ) : null}
         </Space>
       ),
     },

@@ -29,7 +29,7 @@ public class MenuSpaPathResolverTests
     [InlineData(null, "Cobranza", "REPORTES", "/reportes/cobranza")]
     [InlineData("Reporte/Almacen", "ALMACEN", "REPORTES", "/reportes/almacen")]
     [InlineData("Almacen", "ALMACEN", "MANTENIMIENTO", "/maestros/almacenes")]
-    [InlineData("ListaPrecio/Consulta", "CONSULTA DE PRECIO", "VENTAS", "/ventas/lista-precios")]
+    [InlineData("ListaPrecio/Consulta", "CONSULTA DE PRECIO", "VENTAS", "/ventas/informe-lista-precios")]
     [InlineData("Reporte/CobranzaPagos", "COBRANZA PAGOS", "REPORTES", "/reportes/cobranza")]
     public void Resolve_casos_canonicos(string? url, string? denom, string? modulo, string expected)
     {
