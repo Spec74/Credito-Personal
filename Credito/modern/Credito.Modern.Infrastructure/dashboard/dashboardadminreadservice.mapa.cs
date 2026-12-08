@@ -235,24 +235,16 @@ public sealed partial class DashboardAdminReadService
         var clientesMora = resumenRow.ClientesMora;
         var saldoCartera = resumenRow.SaldoCartera;
         var saldoMora = resumenRow.SaldoMora;
-        var pctMora = saldoCartera > 0
-            ? Math.Round(saldoMora / saldoCartera * 100m, 1, MidpointRounding.AwayFromZero)
-            : 0m;
-        var pctGps = totalClientes > 0
-            ? Math.Round((decimal)conGps / totalClientes * 100m, 1, MidpointRounding.AwayFromZero)
-            : 0m;
+        var pctMora = DashboardMapaAnalytics.Pct(saldoMora, saldoCartera);
+        var pctGps = DashboardMapaAnalytics.Pct(conGps, totalClientes);
 
         // Share sobre suma de filas (distrito×sede) para que el ranking sume ~100%.
         var baseShare = distritoRows.Sum(r => r.Clientes);
         var distritos = distritoRows
             .Select(r =>
             {
-                var share = baseShare > 0
-                    ? Math.Round((decimal)r.Clientes / baseShare * 100m, 1, MidpointRounding.AwayFromZero)
-                    : 0m;
-                var pctMoraDist = r.SaldoCartera > 0
-                    ? Math.Round(r.SaldoMora / r.SaldoCartera * 100m, 1, MidpointRounding.AwayFromZero)
-                    : 0m;
+                var share = DashboardMapaAnalytics.Pct(r.Clientes, baseShare);
+                var pctMoraDist = DashboardMapaAnalytics.Pct(r.SaldoMora, r.SaldoCartera);
                 return new DashboardMapaDistritoDto(
                     r.DistritoId,
                     r.Distrito,
@@ -266,15 +258,15 @@ public sealed partial class DashboardAdminReadService
                     r.SaldoMora,
                     pctMoraDist,
                     share,
-                    NivelRiesgo(pctMoraDist, share),
+                    DashboardMapaAnalytics.NivelRiesgo(pctMoraDist, share),
                     r.Lat,
                     r.Lng);
             })
             .ToList();
 
         // Concentración geográfica real (por distrito, no por fila sede).
-        var pctTop = totalClientes > 0 && concRow is not null
-            ? Math.Round((decimal)concRow.Clientes / totalClientes * 100m, 1, MidpointRounding.AwayFromZero)
+        var pctTop = concRow is not null
+            ? DashboardMapaAnalytics.Pct(concRow.Clientes, totalClientes)
             : 0m;
         var distritoTop = concRow?.Distrito;
 
@@ -309,7 +301,15 @@ public sealed partial class DashboardAdminReadService
             pctTop,
             conGps,
             puntos.Count,
-            BuildInsight(alcanceRed, pctMora, pctGps, pctTop, distritoTop, clientesMora, conGps, puntos.Count));
+            DashboardMapaAnalytics.BuildInsight(
+                alcanceRed,
+                pctMora,
+                pctGps,
+                pctTop,
+                distritoTop,
+                clientesMora,
+                conGps,
+                puntos.Count));
 
         var dto = new DashboardMapaClientesDto(
             alcanceRed,
@@ -326,51 +326,6 @@ public sealed partial class DashboardAdminReadService
     private sealed class FechaCorteRow
     {
         public DateTime FechaCorte { get; init; }
-    }
-
-    private static string NivelRiesgo(decimal pctMora, decimal pctShare) =>
-        pctMora >= 30m || (pctShare >= 25m && pctMora >= 15m)
-            ? "alto"
-            : pctMora >= 15m || pctShare >= 20m
-                ? "medio"
-                : "bajo";
-
-    private static string BuildInsight(
-        bool alcanceRed,
-        decimal pctMora,
-        decimal pctGps,
-        decimal pctTop,
-        string? distritoTop,
-        int clientesMora,
-        int puntosGpsTotal,
-        int puntosMostrados)
-    {
-        if (pctMora >= 25m)
-        {
-            return alcanceRed
-                ? $"Alerta red: mora {pctMora:0.#}% del saldo DES (misma lógica del tablero). Priorice cobranza en distritos en rojo."
-                : $"Alerta sede: mora {pctMora:0.#}% del saldo DES. Refuerce visitas en hotspots de mora.";
-        }
-
-        if (pctTop >= 30m && !string.IsNullOrWhiteSpace(distritoTop))
-        {
-            return $"Concentración geográfica: {distritoTop} agrupa {pctTop:0.#}% de los clientes DES. Diversifique colocación.";
-        }
-
-        if (pctGps < 40m)
-        {
-            return $"Cobertura GPS {pctGps:0.#}% ({puntosGpsTotal} de clientes con coordenadas). Complete ubicación en ficha para rutas.";
-        }
-
-        if (clientesMora > 0)
-        {
-            var capa = puntosMostrados < puntosGpsTotal
-                ? $" Capa GPS muestra {puntosMostrados} de {puntosGpsTotal} (prioriza mora/saldo)."
-                : string.Empty;
-            return $"{clientesMora} clientes DES con al menos un crédito en mora.{capa}";
-        }
-
-        return "Cartera DES sin alertas de mora/concentración en el alcance. Use distritos verdes de baja densidad para crecer con control.";
     }
 
     private sealed class ResumenMapaRow

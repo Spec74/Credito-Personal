@@ -106,7 +106,8 @@ Manual equivalente:
 POST /api/v1/dev/token  { usuarioId, oficinaId:1, roles:["ADMINISTRADOR"] }  → Bearer
 GET  /api/v1/dashboard/admin/red     → 200 (Central)
 GET  /api/v1/dashboard/admin/red     → 403 (oficina no IndPrincipal)
+GET  /api/v1/dashboard/admin/mapa-clientes → 200 (Central=red; `?sedeId=` o sucursal=oficina)
 GET  /api/v1/dashboard/analista      → 200 (rol ANALISTA)
 ```
 
-SPA: `/app/inicio` con admin Central muestra “Toda la red”; selector “Toda la red | sede”.
+SPA: `/app/inicio` con admin Central muestra “Toda la red”; selector “Toda la red | sede”. El mapa gerencial (distritos / GPS / riesgo) usa la misma semántica DES + `dbo.ufnFecha` que el tablero.

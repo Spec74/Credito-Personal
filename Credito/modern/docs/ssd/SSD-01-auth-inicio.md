@@ -86,6 +86,8 @@ La verificación de clave es en C# (`UsuarioPasswordHasher` / `UsuarioPasswordHa
 | `GET /api/v1/dashboard/admin/shell` | `CreditoRolAdministrador` | `/inicio` sede (rápido) |
 | `GET /api/v1/dashboard/admin/detalle` | `CreditoRolAdministrador` | `/inicio` sede (diferido) |
 | `GET /api/v1/dashboard/admin/red` | `CreditoRolAdministrador` + Central | `/inicio` Red |
+| `GET /api/v1/dashboard/admin/mapa-clientes` | `CreditoRolAdministrador` (+ `?sedeId=` Central) | Mapa gerencial Inicio |
+| `GET /api/v1/geo/search`, `/api/v1/geo/reverse` | JWT + rate limit | Geocodificación OSM (Nominatim proxy) |
 
 `Auth:MigracionClavePerezosa`: true en Development, Staging, PreProduction, Production; false en tests. `dev/token` no reescribe claves.
 

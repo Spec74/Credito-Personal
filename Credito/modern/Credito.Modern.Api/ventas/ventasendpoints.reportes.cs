@@ -170,8 +170,10 @@ internal static partial class VentasEndpoints
         app.MapPost(
                 "/api/v1/ventas/canjear-puntos",
                 async Task<Results<Ok<CanjearPuntosResponse>, ProblemHttpResult>> (
+                    HttpContext httpContext,
                     CanjearPuntosRequest body,
                     ICanjearPuntosService canje,
+                    IOficinaReadService oficinas,
                     ILoggerFactory loggerFactory,
                     IHostEnvironment env,
                     CancellationToken ct) =>
@@ -183,11 +185,19 @@ internal static partial class VentasEndpoints
                     if (canjeError is not null)
                         return canjeError;
 
+                    var (info, oficinaProblem) = await SesionOficina
+                        .ResolverAsync(httpContext, oficinas, sedeId: null, ct)
+                        .ConfigureAwait(false);
+                    if (oficinaProblem is not null)
+                    {
+                        return oficinaProblem;
+                    }
+
                     var log = loggerFactory.CreateLogger("VentasCanjearPuntos");
                     try
                     {
                         var mensaje = await canje
-                            .CanjearAsync(body.PersonaId, body.NumeroSerie, ct)
+                            .CanjearAsync(body.PersonaId, body.NumeroSerie, info!.OficinaId, ct)
                             .ConfigureAwait(false);
                         return TypedResults.Ok(new CanjearPuntosResponse(mensaje));
                     }
@@ -220,12 +230,14 @@ internal static partial class VentasEndpoints
                     }
                 })
             .WithName("VentasCanjearPuntos")
-            .WithSummary("Paridad CanjearPuntosController.CanjearArticulo (usp_CanjearPuntos). Mensaje vacío = éxito.")
+            .WithSummary(
+                "Canje de puntos: descuenta tarjeta del PersonaId y consume serie en almacén de la oficina JWT. Mensaje vacío = éxito.")
             .WithTags("ventas")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolOperador)
             .Produces<CanjearPuntosResponse>(StatusCodes.Status200OK, "application/json")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
 

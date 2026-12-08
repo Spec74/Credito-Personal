@@ -6,8 +6,8 @@ using Microsoft.Extensions.Options;
 namespace Credito.Modern.Infrastructure.Ventas;
 
 /// <summary>
-/// Canje de puntos: lectura de tarjeta/artículos en SQL seguro.
-/// El canje ejecuta <c>usp_CanjearPuntos</c> (parcheado a filtrar por PersonaId).
+/// Canje de puntos con SQL transaccional seguro (PersonaId + stock de la oficina de sesión).
+/// No usa el SP legacy <c>usp_CanjearPuntos</c> (tenía UPDATE sin filtro de cliente).
 /// </summary>
 public sealed class CanjearPuntosService(IOptions<SqlDatabaseOptions> options) : ICanjearPuntosService
 {
@@ -60,6 +60,7 @@ public sealed class CanjearPuntosService(IOptions<SqlDatabaseOptions> options) :
 
         EnsureConnection();
 
+        // Catálogo de precios canjeables (paridad MVC). El stock se valida al canjear la serie.
         const string sql = """
             SELECT lp.ListaPrecioId,
                    lp.ArticuloId,
@@ -93,11 +94,17 @@ public sealed class CanjearPuntosService(IOptions<SqlDatabaseOptions> options) :
     public async Task<string> CanjearAsync(
         int personaId,
         string numeroSerie,
+        int oficinaId,
         CancellationToken cancellationToken = default)
     {
         if (personaId < 1)
         {
             throw new ArgumentOutOfRangeException(nameof(personaId));
+        }
+
+        if (oficinaId < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(oficinaId));
         }
 
         if (string.IsNullOrWhiteSpace(numeroSerie))
@@ -107,17 +114,16 @@ public sealed class CanjearPuntosService(IOptions<SqlDatabaseOptions> options) :
 
         EnsureConnection();
 
-        // Transacción moderna (no depende solo del SP legacy): descuenta puntos de ESA persona
-        // y marca la serie como canjeada solo si está en almacén (EstadoId=2).
         const string sql = """
             SET XACT_ABORT ON;
             BEGIN TRAN;
 
             DECLARE @Mensaje nvarchar(200) = N'';
-            DECLARE @Puntos int = 0;
+            DECLARE @Puntos int = NULL;
             DECLARE @Total int = NULL;
             DECLARE @ArticuloId int = NULL;
             DECLARE @SerieOk bit = 0;
+            DECLARE @SerieOficinaOk bit = 0;
 
             SELECT @ArticuloId = sa.ArticuloId, @SerieOk = CAST(1 AS bit)
             FROM ALMACEN.SerieArticulo AS sa
@@ -134,6 +140,21 @@ public sealed class CanjearPuntosService(IOptions<SqlDatabaseOptions> options) :
                     INNER JOIN MAESTRO.ValorTabla AS e ON e.TablaId = 6 AND e.ItemId = sa.EstadoId
                     WHERE sa.NumeroSerie = @NumeroSerie;
                 SELECT @Mensaje AS Mensaje;
+                ROLLBACK TRAN;
+                RETURN;
+            END
+
+            SELECT @SerieOficinaOk = CAST(1 AS bit)
+            FROM ALMACEN.SerieArticulo AS sa
+            INNER JOIN ALMACEN.Almacen AS al ON al.AlmacenId = sa.AlmacenId
+            WHERE sa.NumeroSerie = @NumeroSerie
+              AND sa.EstadoId = 2
+              AND al.OficinaId = @OficinaId
+              AND al.Estado = CAST(1 AS bit);
+
+            IF @SerieOficinaOk = 0
+            BEGIN
+                SELECT N'La serie no está disponible en un almacén activo de su oficina.' AS Mensaje;
                 ROLLBACK TRAN;
                 RETURN;
             END
@@ -190,7 +211,12 @@ public sealed class CanjearPuntosService(IOptions<SqlDatabaseOptions> options) :
         var rows = await connection.QueryAsync<string>(
             new CommandDefinition(
                 sql,
-                new { PersonaId = personaId, NumeroSerie = numeroSerie.Trim() },
+                new
+                {
+                    PersonaId = personaId,
+                    NumeroSerie = numeroSerie.Trim(),
+                    OficinaId = oficinaId,
+                },
                 cancellationToken: cancellationToken)).ConfigureAwait(false);
 
         return rows.FirstOrDefault()?.Trim() ?? string.Empty;

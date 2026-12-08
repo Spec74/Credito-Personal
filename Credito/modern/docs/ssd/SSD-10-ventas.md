@@ -62,7 +62,7 @@ Paridad con el BL/controlador MVC: donde el legado usaba `usp_*`, el moderno tam
 | `CREDITO.usp_RematarPrenda` | Crea `Articulo` `PRM{prendaId}` + `ListaPrecio` (tasación) + serie EN_ALMACEN. Venta = flujo de mostrador, no un POS nuevo. |
 | `CREDITO.usp_PagarCuentaxCobrar` | Cobro del pedido de mostrador |
 | `VENTAS.usp_OrdenVentaDet_Ins` / `_update`, `usp_OrdenVenta_Del` | Líneas de orden |
-| `dbo.usp_CanjearPuntos` | Canje |
+| SQL transaccional moderno (`CanjearPuntosService`) | Canje por `PersonaId` + serie en almacén de la oficina JWT (no usa `usp_CanjearPuntos` legacy) |
 | `VENTAS.usp_RptRentabilidadVenta`, informe lista precio | Informes |
 | `VENTAS.usp_CodigoBarras_Lst` | Listado (no stickers RDLC) |
 
@@ -78,7 +78,7 @@ Venta rápida: IGV 18 % para desglosar subtotal/impuesto, igual que el controlad
 | `POST crear-orden-venta`, detalle, eliminar | `CreditoUser` | Orden |
 | `POST enviar-orden-venta-contado` / `-credito` | `CreditoUser` | Orden |
 | `GET tarjeta-puntos`, `GET articulos-canjear` | `CreditoUser` | Canje |
-| `POST canjear-puntos` | `CreditoRolOperador` | Canje |
+| `POST canjear-puntos` | `CreditoRolOperador` + oficina JWT | Canje (stock de sede) |
 | `GET/POST /api/v1/lista-precios/*` | User / admin al guardar | `/ventas/lista-precios` |
 | `GET rpt-lista-precio*`, `GET rpt-rentabilidad-venta*` | `CreditoUser` | Informe e índice |
 
@@ -86,7 +86,7 @@ Venta rápida: IGV 18 % para desglosar subtotal/impuesto, igual que el controlad
 
 - Hub `/ventas` habilita `/ventas/*`.
 - Pedido: `oficinaId` y `cajaDiarioId` validados contra el JWT (misma guarda que caja).
-- Canje: operador; `REPORTEPARCIAL` recibe 403.
+- Canje: operador; `REPORTEPARCIAL` recibe 403. Descuento de puntos filtrado por `PersonaId`; la serie debe estar en almacén activo de la oficina de sesión.
 - Reportes → VENTA no abre el hub de ventas genérico.
 
 ## 7. Criterios de aceptación
@@ -97,7 +97,7 @@ Venta rápida: IGV 18 % para desglosar subtotal/impuesto, igual que el controlad
 - [ ] Sin caja abierta, la pantalla informa el mismo bloqueo que el MVC.
 - [ ] Stock insuficiente (series EN_ALMACEN) no confirma el pedido.
 - [ ] Orden: agregar/quitar detalle por serie; enviar contado o crédito replica el BL.
-- [ ] Canje llama `usp_CanjearPuntos`; rol no operador no escribe.
+- [ ] Canje descuenta puntos del `PersonaId` y consume serie de la oficina JWT; rol no operador no escribe.
 - [ ] Oficina 1 sin ítem VENTAS: el menú CREDITO no abre estas rutas; el mapa de Inicio puede mostrar el enlace (filtrar por menú en cutover si negocio no quiere el atajo).
 
 ## 8. Desviaciones
