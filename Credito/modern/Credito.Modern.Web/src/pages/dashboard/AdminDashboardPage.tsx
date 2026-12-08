@@ -22,7 +22,9 @@ import { AdminRedDashboard } from './AdminRedDashboard'
 import { ApiError } from '../../api/errors'
 import { DualMetricChart } from '../../components/dashboard/DualMetricChart'
 import { CarteraMixChart } from '../../components/dashboard/CarteraMixChart'
+import { DashboardClientesDistritoMap } from '../../components/dashboard/DashboardClientesDistritoMap'
 import { DashboardDecisionStrip } from '../../components/dashboard/DashboardDecisionStrip'
+import { DashboardVariacion } from '../../components/dashboard/DashboardVariacion'
 import { CredixDataTable, CredixPage } from '../../components/credix'
 import { useAuth } from '../../auth/useAuth'
 import { useEsCentral } from '../../hooks/useEsCentral'
@@ -368,7 +370,7 @@ function AdminSedeDashboard({
         title: 'Tendencia',
         dataIndex: 'variacionCobranzaPct',
         width: 110,
-        render: (v: number | null) => <Variacion pct={v} />,
+        render: (v: number | null) => <DashboardVariacion pct={v} />,
       },
     ],
     [],
@@ -471,7 +473,7 @@ function AdminSedeDashboard({
             value={`S/ ${formatMoney(r.cobradoHoy)}`}
             meta={
               <>
-                <Variacion pct={r.variacionCobradoHoyPct} />
+                <DashboardVariacion pct={r.variacionCobradoHoyPct} />
                 <span>
                   Ayer S/ {formatMoney(r.cobradoAyer)} · Anteayer S/ {formatMoney(r.cobradoAnteayer)}
                 </span>
@@ -485,7 +487,7 @@ function AdminSedeDashboard({
             value={`S/ ${formatMoney(r.desembolsoHoy)}`}
             meta={
               <>
-                <Variacion pct={r.variacionDesembolsoHoyPct} />
+                <DashboardVariacion pct={r.variacionDesembolsoHoyPct} />
                 <span>
                   Ayer S/ {formatMoney(r.desembolsoAyer)} · Anteayer S/ {formatMoney(r.desembolsoAnteayer)}
                 </span>
@@ -499,7 +501,7 @@ function AdminSedeDashboard({
             value={formatEntero(r.creditosHoy)}
             meta={
               <>
-                <Variacion pct={r.variacionCreditosHoyPct} />
+                <DashboardVariacion pct={r.variacionCreditosHoyPct} />
                 <span>
                   Ayer {formatEntero(r.creditosAyer)} · Anteayer {formatEntero(r.creditosAnteayer)}
                 </span>
@@ -513,7 +515,7 @@ function AdminSedeDashboard({
             value={`S/ ${formatMoney(r.flujoNetoHoy)}`}
             meta={
               <>
-                <Variacion pct={r.variacionFlujoHoyPct} />
+                <DashboardVariacion pct={r.variacionFlujoHoyPct} />
                 <span>
                   Ayer S/ {formatMoney(r.flujoNetoAyer)} · Anteayer S/ {formatMoney(r.flujoNetoAnteayer)}
                 </span>
@@ -534,7 +536,7 @@ function AdminSedeDashboard({
             value={`S/ ${formatMoney(r.cobradoMesActual)}`}
             meta={
               <>
-                <Variacion pct={r.variacionCobradoMesPct} />
+                <DashboardVariacion pct={r.variacionCobradoMesPct} />
                 <span>Período anterior S/ {formatMoney(r.cobradoMesAnteriorComparable)}</span>
               </>
             }
@@ -546,7 +548,7 @@ function AdminSedeDashboard({
             value={`S/ ${formatMoney(r.desembolsoMesActual)}`}
             meta={
               <>
-                <Variacion pct={r.variacionDesembolsoMesPct} />
+                <DashboardVariacion pct={r.variacionDesembolsoMesPct} />
                 <span>Período anterior S/ {formatMoney(r.desembolsoMesAnteriorComparable)}</span>
               </>
             }
@@ -558,7 +560,7 @@ function AdminSedeDashboard({
             value={formatEntero(r.creditosMesActual)}
             meta={
               <>
-                <Variacion pct={r.variacionCreditosMesPct} />
+                <DashboardVariacion pct={r.variacionCreditosMesPct} />
                 <span>Período anterior {formatEntero(r.creditosMesAnteriorComparable)}</span>
               </>
             }
@@ -570,7 +572,7 @@ function AdminSedeDashboard({
             value={`S/ ${formatMoney(r.flujoNetoMesActual)}`}
             meta={
               <>
-                <Variacion pct={r.variacionFlujoMesPct} />
+                <DashboardVariacion pct={r.variacionFlujoMesPct} />
                 <span>Período anterior S/ {formatMoney(r.flujoNetoMesAnteriorComparable)}</span>
               </>
             }
@@ -659,6 +661,12 @@ function AdminSedeDashboard({
             </div>
           </section>
         </div>
+
+        <DashboardClientesDistritoMap
+          sedeId={sedeQuery}
+          refreshKey={detalleQuery.dataUpdatedAt || shellQuery.dataUpdatedAt}
+          height={380}
+        />
 
         <h3 className="dash-section-title">Situación de cartera</h3>
         {carteraReady ? (
@@ -893,19 +901,6 @@ function KpiCard({
       <div className="dash-kpi-meta">{meta}</div>
     </article>
   )
-}
-
-function Variacion({ pct }: { pct: number | null }) {
-  if (pct == null) {
-    return <span className="dash-var is-new">Nuevo</span>
-  }
-  if (pct > 0) {
-    return <span className="dash-var is-up">▲ {pct.toFixed(1)}%</span>
-  }
-  if (pct < 0) {
-    return <span className="dash-var is-down">▼ {Math.abs(pct).toFixed(1)}%</span>
-  }
-  return <span className="dash-var">● 0.0%</span>
 }
 
 function sumaHoy(rows: DashboardAdminFlujoRow[]): number {

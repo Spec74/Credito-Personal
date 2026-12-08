@@ -1,7 +1,6 @@
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Alert, Spin, Table } from 'antd'
-import { CarteraMixChart } from '../dashboard/CarteraMixChart'
-import { DualMetricChart } from '../dashboard/DualMetricChart'
 import {
   fetchDashboardAdminDetalle,
   fetchDashboardAdminShell,
@@ -37,12 +36,6 @@ export function ReporteSedeResumen({ sedeId }: { sedeId: number }) {
   }
 
   const r = shell.data.resumen
-  const puntos = (detalle.data?.historicoMensual ?? []).map((p) => ({
-    fecha: p.fechaMes,
-    etiqueta: p.etiqueta,
-    cobrado: p.cobrado,
-    desembolsado: p.desembolsado,
-  }))
   const analistas = [...(detalle.data?.analistas ?? [])]
     .sort((a, b) => b.cobradoMes - a.cobradoMes)
     .slice(0, 8)
@@ -52,6 +45,11 @@ export function ReporteSedeResumen({ sedeId }: { sedeId: number }) {
       <h2 style={{ fontSize: 16, margin: '0 0 12px' }}>
         Resumen de sede — {shell.data.nombreOficina}
       </h2>
+      <p style={{ margin: '0 0 12px', fontSize: 13, opacity: 0.75 }}>
+        KPIs y ranking de asesores para esta sede. Las gráficas de composición y evolución
+        mensual viven en el{' '}
+        <Link to="/inicio">tablero (Inicio)</Link> para no duplicarlas aquí.
+      </p>
       <div
         style={{
           display: 'grid',
@@ -66,25 +64,6 @@ export function ReporteSedeResumen({ sedeId }: { sedeId: number }) {
         <Kpi label="Cobrado del mes" value={`S/ ${formatMoney(r.cobradoMesActual)}`} />
         <Kpi label="Desembolsado del mes" value={`S/ ${formatMoney(r.desembolsoMesActual)}`} />
         <Kpi label="Clientes activos" value={String(r.totalClientes)} />
-      </div>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(220px, 280px) 1fr',
-          gap: 16,
-          alignItems: 'start',
-        }}
-      >
-        <CarteraMixChart
-          sinMora={r.saldoCreditos}
-          conMora={r.saldoMoraCartera}
-          vencido={r.saldoVencido}
-          ariaLabel="Composición de cartera de la sede"
-        />
-        <DualMetricChart
-          puntos={puntos}
-          ariaLabel="Cobrado y desembolsado mensual de la sede"
-        />
       </div>
       <Table
         size="small"

@@ -3,15 +3,6 @@ export const DEFAULT_MAP_CENTER = { lat: -13.15878, lng: -74.22321 } as const
 
 export type MapLatLng = { lat: number; lng: number }
 
-export function getGoogleMapsApiKey(): string {
-  const key = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined
-  return key?.trim() ?? ''
-}
-
-export function isGoogleMapsConfigured(): boolean {
-  return getGoogleMapsApiKey().length > 0
-}
-
 export function hasValidCoordinates(
   lat: number | null | undefined,
   lng: number | null | undefined,

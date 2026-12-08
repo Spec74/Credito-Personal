@@ -30,4 +30,12 @@ public interface IDashboardAdminReadService
     Task<DashboardAdminRedDto> ObtenerRedAsync(
         IReadOnlyList<(int OficinaId, string Nombre)> sedes,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Clientes DES por distrito (+ puntos GPS). <paramref name="oficinaId"/> null = toda la red.
+    /// </summary>
+    Task<DashboardMapaClientesDto> ObtenerMapaClientesAsync(
+        int? oficinaId,
+        bool alcanceRed,
+        CancellationToken cancellationToken = default);
 }

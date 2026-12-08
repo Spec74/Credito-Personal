@@ -148,7 +148,7 @@ export function OficinaFormModal({
         <Form.Item name="estado" label="Activo" valuePropName="checked">
           <Switch />
         </Form.Item>
-        <Form.Item label="Ubicación (Google Maps)">
+        <Form.Item label="Ubicación (mapa)">
           <GoogleMapLocationPicker
             value={mapLocation}
             layoutKey={`oficina-${open ? 'open' : 'closed'}-${editing?.oficinaId ?? 'nueva'}`}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalculatorOutlined, FilePdfOutlined, PlusOutlined, ShoppingOutlined, UploadOutlined, WhatsAppOutlined } from '@ant-design/icons'
+import { CalculatorOutlined, FilePdfOutlined, GoldOutlined, PlusOutlined, UploadOutlined, WhatsAppOutlined } from '@ant-design/icons'
 import { Alert, Button, Input, InputNumber, Select, Space, Tooltip, Typography, Upload } from 'antd'
 import { message } from '../../components/credix/credixMessage'
 import {
@@ -993,7 +993,7 @@ export function CreditoPrendarioGestionPage() {
         width="min(480px, 96vw)"
         okText="Vender ahora"
         cancelText="Más tarde"
-        okButtonProps={{ icon: <ShoppingOutlined /> }}
+        okButtonProps={{ icon: <GoldOutlined /> }}
         onCancel={() => setStockRemate(null)}
         onOk={() => {
           if (!stockRemate) return

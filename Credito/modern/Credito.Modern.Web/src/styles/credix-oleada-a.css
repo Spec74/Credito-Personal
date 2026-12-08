@@ -477,6 +477,7 @@ body.credix-density-standard {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-height: var(--credix-touch-min);
   padding: 14px 16px;
   border: 1px solid var(--credix-border);
@@ -486,6 +487,12 @@ body.credix-density-standard {
   font-weight: 600;
   text-align: center;
   text-decoration: none;
+}
+
+.credix-role-home__action-icon {
+  display: inline-flex;
+  font-size: 16px;
+  line-height: 1;
 }
 
 .credix-role-home__action:hover {
@@ -515,6 +522,7 @@ body.credix-density-standard {
 .credix-role-home-strip a {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 32px;
   padding: 0 12px;
   border-radius: 999px;
@@ -524,6 +532,12 @@ body.credix-density-standard {
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
+}
+
+.credix-role-home-strip__icon {
+  display: inline-flex;
+  font-size: 14px;
+  line-height: 1;
 }
 
 .credix-role-home-strip a.is-primary {

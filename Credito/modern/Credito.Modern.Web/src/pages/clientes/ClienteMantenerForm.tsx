@@ -527,7 +527,7 @@ export function ClienteMantenerForm({ esEdicion, personaId }: Props) {
     )
     if (!pos) {
       message.warning(
-        'No se encontró la ubicación. Ajuste el marcador manualmente en Google Maps.',
+        'No se encontró la ubicación. Ajuste el marcador manualmente en el mapa.',
       )
       return
     }
@@ -989,7 +989,7 @@ export function ClienteMantenerForm({ esEdicion, personaId }: Props) {
                       onChange={commitMapLocation}
                       disabled={soloConsulta}
                       height={320}
-                      searchPlaceholder="Buscar en Google Maps…"
+                      searchPlaceholder="Buscar dirección (OpenStreetMap)…"
                       hintText="Alta/oficina: registre GPS del dispositivo o Ubicar/arrastre el pin (la vista aproximada de distrito no se guarda como GPS). En campo, cobro en bloque solo propone capturar si aún no hay coordenadas."
                     />
                   </div>

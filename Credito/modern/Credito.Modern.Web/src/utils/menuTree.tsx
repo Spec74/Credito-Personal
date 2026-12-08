@@ -129,6 +129,7 @@ function buildByModulo(items: MenuItemDto[]): AntMenuItem[] {
   }
   const grouped = [...groups.entries()].map(([modulo, groupItems]) => ({
     key: `mod-${modulo}`,
+    icon: parentMenuIcon(modulo),
     label: formatMenuLabel(modulo),
     children: sortItems(groupItems).map((i) => toMenuNode(i)),
   }))

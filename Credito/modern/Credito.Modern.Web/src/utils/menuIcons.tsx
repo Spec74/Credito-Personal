@@ -306,7 +306,7 @@ function iconFromDenominacion(denominacion: string | null | undefined): ReactNod
     return <SafetyOutlined />
   }
   if (d.includes('OFICINA')) {
-    return <HomeOutlined />
+    return <BankOutlined />
   }
   if (d.includes('COMISION')) {
     return <PercentageOutlined />

@@ -15,6 +15,8 @@ import {
 } from '../../api/dashboard'
 import { ApiError } from '../../api/errors'
 import { CredixDataTable, CredixPage } from '../../components/credix'
+import { DashboardClientesDistritoMap } from '../../components/dashboard/DashboardClientesDistritoMap'
+import { DashboardVariacion } from '../../components/dashboard/DashboardVariacion'
 import { formatMoney } from '../../utils/formatMoney'
 import '../../styles/dashboard-analista.css'
 
@@ -71,7 +73,7 @@ export function AdminRedDashboard({
         key: 'var',
         align: 'right',
         width: 100,
-        render: (pct: number | null) => <Variacion pct={pct} />,
+        render: (pct: number | null) => <DashboardVariacion pct={pct} />,
       },
       {
         title: 'Desembolso',
@@ -211,7 +213,7 @@ export function AdminRedDashboard({
             value={`S/ ${formatMoney(red.cobradoHoy)}`}
             meta={
               <>
-                <Variacion pct={red.variacionCobradoHoyPct} />
+                <DashboardVariacion pct={red.variacionCobradoHoyPct} />
                 <span>Ayer S/ {formatMoney(red.cobradoAyer)}</span>
               </>
             }
@@ -263,6 +265,11 @@ export function AdminRedDashboard({
           </div>
         </section>
 
+        <DashboardClientesDistritoMap
+          refreshKey={redQuery.dataUpdatedAt}
+          height={400}
+        />
+
         <section className="dash-panel">
           <div className="dash-panel-head">
             <div>
@@ -308,19 +315,6 @@ function KpiCard({
       <div className="dash-kpi-meta">{meta}</div>
     </article>
   )
-}
-
-function Variacion({ pct }: { pct: number | null }) {
-  if (pct == null) {
-    return <span className="dash-var is-new">Nuevo</span>
-  }
-  if (pct > 0) {
-    return <span className="dash-var is-up">▲ {pct.toFixed(1)}%</span>
-  }
-  if (pct < 0) {
-    return <span className="dash-var is-down">▼ {Math.abs(pct).toFixed(1)}%</span>
-  }
-  return <span className="dash-var">● 0.0%</span>
 }
 
 function formatEntero(value: number): string {

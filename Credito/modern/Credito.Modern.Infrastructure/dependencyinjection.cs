@@ -1,4 +1,6 @@
 using Credito.Modern.Application.Auth;
+using Credito.Modern.Application.Geo;
+using Credito.Modern.Infrastructure.Geo;
 using Credito.Modern.Application.CreditoTasas;
 using Credito.Modern.Application.CreditoCartera;
 using Credito.Modern.Application.Clientes;
@@ -301,6 +303,15 @@ public static class DependencyInjection
         services.AddScoped<IIntranetService, IntranetService>();
         services.AddScoped<IDashboardAnalistaReadService, DashboardAnalistaReadService>();
         services.AddScoped<IDashboardAdminReadService, DashboardAdminReadService>();
+        services.AddHttpClient(NominatimGeoSearchService.HttpClientName, client =>
+        {
+            client.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");
+            client.Timeout = TimeSpan.FromSeconds(12);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                "CrediConfiable/1.0 (credito-modern; geo-proxy; contacto-operaciones)");
+            client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("es");
+        });
+        services.AddSingleton<IGeoSearchService, NominatimGeoSearchService>();
         return services;
     }
 }

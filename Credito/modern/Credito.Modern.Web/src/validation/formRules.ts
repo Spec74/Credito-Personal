@@ -83,9 +83,16 @@ export const celularPeRequired: Rule[] = [
   celularPeRule,
 ]
 
+/** Correo opcional: vacío OK; si hay texto, debe ser email válido. */
 export const emailRule: Rule = {
-  type: 'email',
-  message: 'Correo no válido',
+  validator: async (_, value: string | null | undefined) => {
+    const v = String(value ?? '').trim()
+    if (!v) return
+    // Misma idea que OptionalEmail del API (no exigir el campo).
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+      throw new Error('Correo no válido')
+    }
+  },
 }
 
 /** Clave nueva: mín. 8, al menos una letra y un número (paridad UsuarioValidacion). */

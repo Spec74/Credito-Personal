@@ -258,6 +258,51 @@ internal static class DashboardAdminEndpoints
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        app.MapGet(
+                "/api/v1/dashboard/admin/mapa-clientes",
+                async Task<Results<Ok<DashboardMapaClientesDto>, ProblemHttpResult>> (
+                    HttpContext httpContext,
+                    int? sedeId,
+                    IDashboardAdminReadService dashboard,
+                    IOficinaReadService oficinas,
+                    ILoggerFactory loggerFactory,
+                    IHostEnvironment env,
+                    CancellationToken ct) =>
+                {
+                    var (info, oficinaProblem) = await SesionOficina
+                        .ResolverAsync(httpContext, oficinas, sedeId, ct)
+                        .ConfigureAwait(false);
+                    if (oficinaProblem is not null)
+                    {
+                        return oficinaProblem;
+                    }
+
+                    // Central sin sedeId = red completa; sucursal / sede elegida = una oficina.
+                    var oficinaFiltro = SesionOficina.OficinaLectura(info!, sedeId, allowRed: true);
+                    var alcanceRed = info!.EsCentral && oficinaFiltro is null;
+
+                    var log = loggerFactory.CreateLogger("DashboardAdminMapaClientes");
+                    try
+                    {
+                        var dto = await dashboard
+                            .ObtenerMapaClientesAsync(oficinaFiltro, alcanceRed, ct)
+                            .ConfigureAwait(false);
+                        return TypedResults.Ok(dto);
+                    }
+                    catch (Exception ex) when (ex is InvalidOperationException or DbException or TimeoutException)
+                    {
+                        return ReadError(log, env, ex);
+                    }
+                })
+            .WithName("DashboardAdminMapaClientes")
+            .WithSummary("Mapa de clientes DES por distrito (Central=red o sede; sucursal=JWT).")
+            .WithTags("dashboard")
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolAdministrador)
+            .Produces<DashboardMapaClientesDto>(StatusCodes.Status200OK, "application/json")
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
     }
 
     private static ProblemHttpResult ReadError(ILogger log, IHostEnvironment env, Exception ex)

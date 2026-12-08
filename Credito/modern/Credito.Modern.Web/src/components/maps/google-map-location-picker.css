@@ -45,3 +45,37 @@
   color: rgba(0, 0, 0, 0.65);
   font-variant-numeric: tabular-nums;
 }
+
+:root[data-theme='dark'] .gmaps-picker__hint {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+:root[data-theme='dark'] .gmaps-picker__coords {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+:root[data-theme='dark'] .gmaps-picker__map-wrap {
+  background: #1a1f27;
+  border-color: var(--credix-border, #2a3340);
+}
+
+:root[data-theme='dark'] .gmaps-picker__overlay {
+  background: rgba(15, 20, 28, 0.85);
+}
+
+.map-picker-pin-wrap {
+  background: transparent;
+  border: 0;
+}
+
+.map-picker-pin {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 5px auto 0;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #114885;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}

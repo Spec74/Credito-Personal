@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query'
 import {
   AlertOutlined,
   CalendarOutlined,
+  CaretDownOutlined,
+  CaretUpOutlined,
   PercentageOutlined,
   ReloadOutlined,
   RiseOutlined,
@@ -631,7 +633,8 @@ function Variacion({ pct }: { pct: number | null }) {
   const up = pct > 0
   return (
     <span className={`dash-var ${up ? 'is-up' : 'is-down'}`}>
-      {up ? '▲' : '▼'} {Math.abs(pct).toFixed(1)}%
+      {up ? <CaretUpOutlined aria-hidden /> : <CaretDownOutlined aria-hidden />}{' '}
+      {Math.abs(pct).toFixed(1)}%
     </span>
   )
 }

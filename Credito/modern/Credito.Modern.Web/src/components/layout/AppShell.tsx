@@ -22,8 +22,7 @@ import {
   PercentageOutlined,
   CalculatorOutlined,
   EyeOutlined,
-  ClockCircleOutlined,
-  TeamOutlined,
+  UserDeleteOutlined,
   SettingOutlined,
 } from '@ant-design/icons'
 import { fetchMenu } from '../../api/menu'
@@ -90,9 +89,9 @@ function quickActionIcon(icon: QuickActionIcon) {
     case 'observados':
       return <EyeOutlined />
     case 'vencidos':
-      return <ClockCircleOutlined />
+      return <WarningOutlined />
     case 'inactivos':
-      return <TeamOutlined />
+      return <UserDeleteOutlined />
     default:
       return <DoubleRightOutlined />
   }

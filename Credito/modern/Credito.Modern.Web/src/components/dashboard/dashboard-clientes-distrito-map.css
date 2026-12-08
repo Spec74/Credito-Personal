@@ -1,0 +1,125 @@
+.dash-mapa-clientes__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.dash-mapa-clientes__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(220px, 0.9fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.dash-mapa-clientes__map-wrap {
+  position: relative;
+  border: 1px solid var(--credix-border, #d9d9d9);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f5f5f5;
+  min-height: 280px;
+}
+
+.dash-mapa-clientes__map-host {
+  width: 100%;
+  height: calc(100% - 28px);
+  min-height: 240px;
+}
+
+.dash-mapa-clientes__legend {
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.45);
+  background: rgba(255, 255, 255, 0.92);
+  border-top: 1px solid var(--credix-border, #ececec);
+}
+
+.dash-mapa-clientes__list {
+  border: 1px solid var(--credix-border, #e8e8e8);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--credix-surface, #fff);
+  max-height: 380px;
+  overflow: auto;
+}
+
+.dash-mapa-clientes__list-title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.dash-mapa-clientes__list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dash-mapa-clientes__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.dash-mapa-clientes__list .muted {
+  color: rgba(0, 0, 0, 0.45);
+  font-weight: 400;
+}
+
+.dash-mapa-clientes__list-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.dash-mapa-clientes__list-more {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='dark'] .dash-mapa-clientes__map-wrap {
+  background: #1a1f27;
+  border-color: var(--credix-border, #2a3340);
+}
+
+:root[data-theme='dark'] .dash-mapa-clientes__legend {
+  background: rgba(15, 20, 28, 0.92);
+  color: rgba(255, 255, 255, 0.45);
+  border-top-color: #2a3340;
+}
+
+:root[data-theme='dark'] .dash-mapa-clientes__list {
+  background: var(--credix-surface, #151a22);
+  border-color: var(--credix-border, #2a3340);
+}
+
+:root[data-theme='dark'] .dash-mapa-clientes__list-title,
+:root[data-theme='dark'] .dash-mapa-clientes__list .muted,
+:root[data-theme='dark'] .dash-mapa-clientes__list-more {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+@media (max-width: 960px) {
+  .dash-mapa-clientes__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .dash-mapa-clientes__list {
+    max-height: 240px;
+  }
+}

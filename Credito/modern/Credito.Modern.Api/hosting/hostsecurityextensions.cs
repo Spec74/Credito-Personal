@@ -109,10 +109,12 @@ internal static class HostSecurityExtensions
             options.OnRejected = async (context, ct) =>
             {
                 context.HttpContext.Response.ContentType = "application/problem+json";
-                var isRefresh = context.HttpContext.Request.Path.StartsWithSegments("/api/v1/auth/refresh");
-                var detail = isRefresh
+                var path = context.HttpContext.Request.Path;
+                var detail = path.StartsWithSegments("/api/v1/auth/refresh")
                     ? "Has superado el límite de solicitudes de refresh por IP. Espera unos minutos o contacta al administrador."
-                    : "Has superado el límite de intentos de login por IP. Espera unos minutos o contacta al administrador.";
+                    : path.StartsWithSegments("/api/v1/geo")
+                        ? "Has superado el límite de búsquedas de mapa. Espera unos segundos e inténtalo de nuevo."
+                        : "Has superado el límite de intentos de login por IP. Espera unos minutos o contacta al administrador.";
                 await context.HttpContext.Response.WriteAsJsonAsync(
                     new
                     {
@@ -189,6 +191,33 @@ internal static class HostSecurityExtensions
                         {
                             AutoReplenishment = true,
                             PermitLimit = 300,
+                            Window = TimeSpan.FromMinutes(1),
+                            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                            QueueLimit = 0,
+                        });
+                });
+
+            // Nominatim ~1 rps global: proteger el proxy por usuario (o IP si anónimo).
+            options.AddPolicy(
+                "geo-nominatim",
+                context =>
+                {
+                    var opts = context.RequestServices.GetRequiredService<IOptions<LoginRateLimitOptions>>().Value;
+                    if (opts.Disabled)
+                    {
+                        return RateLimitPartition.GetNoLimiter("disabled");
+                    }
+
+                    var user = context.User?.Identity?.Name
+                        ?? context.User?.FindFirst("sub")?.Value
+                        ?? context.Connection.RemoteIpAddress?.ToString()
+                        ?? "unknown";
+                    return RateLimitPartition.GetFixedWindowLimiter(
+                        "geo-" + user,
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            AutoReplenishment = true,
+                            PermitLimit = 30,
                             Window = TimeSpan.FromMinutes(1),
                             QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
                             QueueLimit = 0,

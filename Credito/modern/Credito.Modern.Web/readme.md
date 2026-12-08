@@ -34,8 +34,9 @@ Variables (`.env.development` / `.env.development.local` — no commitear claves
 ```env
 VITE_API_BASE_URL=http://localhost:9080/api/v1
 VITE_LEGACY_ORIGIN=http://localhost:9080
-VITE_GOOGLE_MAPS_API_KEY=su_clave_aqui
 ```
+
+Mapas de ubicación usan **OpenStreetMap + Leaflet** vía API (`/geo/search`). No requiere clave de Google Maps.
 
 Si el login falla contra SQL tras clave correcta, reconstruya API:
 

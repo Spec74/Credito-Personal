@@ -313,3 +313,41 @@ export function fetchDashboardAdminRed(): Promise<DashboardAdminRed> {
 export function downloadDashboardAdminRedPdf(): Promise<void> {
   return apiDownload('/dashboard/admin/red/pdf', 'comparativo-sedes.pdf')
 }
+
+export interface DashboardMapaDistrito {
+  distritoId: number | null
+  distrito: string
+  provincia: string | null
+  oficinaId: number
+  oficina: string
+  clientes: number
+  conGps: number
+  lat: number | null
+  lng: number | null
+}
+
+export interface DashboardMapaPunto {
+  personaId: number
+  nombre: string
+  distrito: string | null
+  oficinaId: number
+  oficina: string
+  lat: number
+  lng: number
+}
+
+export interface DashboardMapaClientes {
+  alcanceRed: boolean
+  oficinaId: number | null
+  alcanceEtiqueta: string
+  distritos: DashboardMapaDistrito[]
+  puntos: DashboardMapaPunto[]
+}
+
+export function fetchDashboardMapaClientes(
+  sedeId?: number,
+): Promise<DashboardMapaClientes> {
+  return apiFetch<DashboardMapaClientes>(
+    `/dashboard/admin/mapa-clientes${dashboardSedeQuery(sedeId)}`,
+  )
+}

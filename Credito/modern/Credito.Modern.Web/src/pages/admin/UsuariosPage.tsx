@@ -645,8 +645,12 @@ export function UsuariosPage() {
             <Form.Item name="telefonoMovil" label="Celular" rules={[celularPeRule]}>
               <Input maxLength={FIELD_MAX.celular} inputMode="numeric" />
             </Form.Item>
-            <Form.Item name="emailPersonal" label="Email" rules={[emailRule, maxLen(FIELD_MAX.email)]}>
-              <Input type="email" maxLength={FIELD_MAX.email} />
+            <Form.Item
+              name="emailPersonal"
+              label="Email (opcional)"
+              rules={[emailRule, maxLen(FIELD_MAX.email)]}
+            >
+              <Input type="email" maxLength={FIELD_MAX.email} placeholder="Opcional" />
             </Form.Item>
             <Form.Item
               name="direccion"
