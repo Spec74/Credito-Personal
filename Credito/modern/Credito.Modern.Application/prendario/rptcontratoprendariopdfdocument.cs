@@ -14,6 +14,13 @@ public static class RptContratoPrendarioPdfDocument
 
     public static byte[] Build(PrendarioContratoDto d)
     {
+        // TOTAL de Anexo A = suma de subtotales mostrados; alinea Anexo B con la misma tasación.
+        var sumaTasacion = d.Bienes.Sum(b => b.ValorTasacion);
+        if (sumaTasacion > 0m && sumaTasacion != d.MontoTasacion)
+        {
+            d = d with { MontoTasacion = sumaTasacion };
+        }
+
         var anexos = Document.Create(document =>
         {
             document.Page(page => ComposeAnexoA(page, d));
@@ -67,7 +74,8 @@ public static class RptContratoPrendarioPdfDocument
             PrendarioPdfLayout.Entero(col, "REFERENCIA", PrendarioPdfTexto.Valor(d.Referencia));
 
             col.Item().PaddingTop(6).Text(
-                    "GRUPO CREDICONFIANZA S.A.C. recibió del CLIENTE en garantía prendaria del préstamo que le ha otorgado los bienes detallados a continuación, de acuerdo a las condiciones establecidas en los anexos y en el contrato adjunto.")
+                    PrendarioPdfTexto.EmpresaRazonSocial
+                    + " recibió del CLIENTE en garantía prendaria del préstamo que le ha otorgado los bienes detallados a continuación, de acuerdo a las condiciones establecidas en los anexos y en el contrato adjunto.")
                 .FontSize(8);
 
             col.Item().PaddingTop(6).Table(table =>
@@ -83,19 +91,25 @@ public static class RptContratoPrendarioPdfDocument
                 table.Cell().Element(c => PrendarioPdfLayout.Banda(c, "TASACIÓN"));
                 table.Cell().Element(c => PrendarioPdfLayout.Banda(c, "PRÉSTAMO"));
 
-                var filas = d.Bienes.Count * 7;
-                var primera = true;
-                foreach (var bien in d.Bienes)
+                const int filasPorBien = 7;
+                var prestamosPorBien = DistribuirPrestamoPorBien(d);
+                for (var i = 0; i < d.Bienes.Count; i++)
                 {
+                    var bien = d.Bienes[i];
                     var codigo = string.IsNullOrWhiteSpace(bien.CodigoInterno) ? "A/A" : bien.CodigoInterno;
-                    FilaPrenda(table, "PRENDA", codigo, primera, filas, d);
-                    primera = false;
-                    FilaPrenda(table, "DESCRIPCIÓN", bien.Descripcion, false, filas, d, 28);
-                    FilaPrenda(table, "MARCA", PrendarioPdfTexto.Valor(bien.Marca), false, filas, d);
-                    FilaPrenda(table, "MODELO", PrendarioPdfTexto.Valor(bien.Modelo), false, filas, d);
-                    FilaPrenda(table, "SERIE", bien.Serie, false, filas, d);
-                    FilaPrenda(table, "COLOR", PrendarioPdfTexto.Valor(bien.Color), false, filas, d);
-                    FilaPrenda(table, "OBSERVACIONES", PrendarioPdfTexto.Valor(bien.Observaciones), false, filas, d, 22);
+                    FilaPrendaConSubtotal(
+                        table,
+                        "PRENDA",
+                        codigo,
+                        bien.ValorTasacion,
+                        prestamosPorBien[i],
+                        filasPorBien);
+                    FilaPrendaDetalle(table, "DESCRIPCIÓN", bien.Descripcion, 28);
+                    FilaPrendaDetalle(table, "MARCA", PrendarioPdfTexto.Valor(bien.Marca));
+                    FilaPrendaDetalle(table, "MODELO", PrendarioPdfTexto.Valor(bien.Modelo));
+                    FilaPrendaDetalle(table, "SERIE", bien.Serie);
+                    FilaPrendaDetalle(table, "COLOR", PrendarioPdfTexto.Valor(bien.Color));
+                    FilaPrendaDetalle(table, "OBSERVACIONES", PrendarioPdfTexto.Valor(bien.Observaciones), 22);
                 }
 
                 table.Cell().ColumnSpan(2).Element(c => PrendarioPdfLayout.Banda(c, "TOTAL"));
@@ -103,26 +117,67 @@ public static class RptContratoPrendarioPdfDocument
                 table.Cell().Element(c => PrendarioPdfLayout.MontoTotal(c, d.MontoPrestamo));
             });
 
-            PrendarioPdfLayout.Firmas(col);
+            PrendarioPdfLayout.Firmas(col, d.ApellidosNombres, d.EjecutivoNombre);
         });
     }
 
-    private static void FilaPrenda(
+    /// <summary>
+    /// Reparte el préstamo del crédito entre bienes según su tasación
+    /// (el último absorbe el residuo de redondeo).
+    /// </summary>
+    private static decimal[] DistribuirPrestamoPorBien(PrendarioContratoDto d)
+    {
+        var n = d.Bienes.Count;
+        var result = new decimal[n];
+        if (n == 0)
+        {
+            return result;
+        }
+
+        var sumaTasacion = d.Bienes.Sum(b => b.ValorTasacion);
+        if (sumaTasacion <= 0m || n == 1)
+        {
+            result[0] = d.MontoPrestamo;
+            return result;
+        }
+
+        decimal acumulado = 0m;
+        for (var i = 0; i < n - 1; i++)
+        {
+            var parte = Math.Round(
+                d.MontoPrestamo * (d.Bienes[i].ValorTasacion / sumaTasacion),
+                2,
+                MidpointRounding.AwayFromZero);
+            result[i] = parte;
+            acumulado += parte;
+        }
+
+        result[n - 1] = Math.Round(d.MontoPrestamo - acumulado, 2, MidpointRounding.AwayFromZero);
+        return result;
+    }
+
+    private static void FilaPrendaConSubtotal(
         TableDescriptor table,
         string label,
         string valor,
-        bool conMontos,
-        int filas,
-        PrendarioContratoDto d,
+        decimal tasacionBien,
+        decimal prestamoBien,
+        int filasPorBien,
         int minHeight = 16)
     {
         PrendarioPdfLayout.FilaPrenda(table, label, valor, minHeight);
-        if (conMontos)
-        {
-            table.Cell().RowSpan((uint)filas).Element(c => PrendarioPdfLayout.MontoPrenda(c, d.MontoTasacion));
-            table.Cell().RowSpan((uint)filas).Element(c => PrendarioPdfLayout.MontoPrenda(c, d.MontoPrestamo));
-        }
+        table.Cell().RowSpan((uint)filasPorBien)
+            .Element(c => PrendarioPdfLayout.MontoPrenda(c, tasacionBien));
+        table.Cell().RowSpan((uint)filasPorBien)
+            .Element(c => PrendarioPdfLayout.MontoPrenda(c, prestamoBien));
     }
+
+    private static void FilaPrendaDetalle(
+        TableDescriptor table,
+        string label,
+        string valor,
+        int minHeight = 16) =>
+        PrendarioPdfLayout.FilaPrenda(table, label, valor, minHeight);
 
     private static void ComposeAnexoB(PageDescriptor page, PrendarioContratoDto d)
     {
@@ -151,8 +206,17 @@ public static class RptContratoPrendarioPdfDocument
                     "MONTO DE PRÉSTAMO",
                     PrendarioPdfTexto.Money(d.MontoPrestamo),
                     NumeroALetras.EnSoles(d.MontoPrestamo));
-                PrendarioPdfLayout.FilaMonto(table, "PLAZO", plazo.Numero, "MESES");
-                PrendarioPdfLayout.FilaMonto(table, "CUOTAS", "1", "CUOTAS");
+                var unidadPlazo = string.IsNullOrWhiteSpace(plazo.Unidad) ? "MES" : plazo.Unidad;
+                var nCuotas = int.TryParse(plazo.Numero, System.Globalization.NumberStyles.Integer,
+                    System.Globalization.CultureInfo.InvariantCulture, out var parsed)
+                    ? Math.Max(parsed, 1)
+                    : 1;
+                PrendarioPdfLayout.FilaMonto(table, "PLAZO", plazo.Numero, unidadPlazo);
+                PrendarioPdfLayout.FilaMonto(
+                    table,
+                    "CUOTAS",
+                    nCuotas.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    nCuotas == 1 ? "CUOTA" : "CUOTAS");
                 PrendarioPdfLayout.FilaMonto(
                     table,
                     "TASA DE INTERÉS COMPENSATORIA EFECTIVA MENSUAL",
@@ -162,7 +226,7 @@ public static class RptContratoPrendarioPdfDocument
                     table,
                     "R. G. ADM.",
                     PrendarioPdfTexto.PorcentajeFijo(PrendarioPdfTexto.RgAdmPorcentaje),
-                    "(Uno porciento del monto de préstamo)");
+                    "(Uno por ciento del monto de préstamo)");
                 PrendarioPdfLayout.FilaMonto(
                     table,
                     "IGV",
@@ -215,7 +279,7 @@ public static class RptContratoPrendarioPdfDocument
                 .FontSize(8)
                 .Justify();
 
-            PrendarioPdfLayout.Firmas(col);
+            PrendarioPdfLayout.Firmas(col, d.ApellidosNombres, d.EjecutivoNombre);
         });
     }
 }

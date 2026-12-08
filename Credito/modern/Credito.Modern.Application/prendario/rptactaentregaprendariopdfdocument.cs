@@ -17,6 +17,8 @@ public static class RptActaEntregaPrendarioPdfDocument
 
     public static byte[] Build(PrendarioActaDto d)
     {
+        var totalTasacion = d.Bienes.Sum(b => b.ValorTasacion);
+
         return Document.Create(document =>
         {
             document.Page(page =>
@@ -54,13 +56,13 @@ public static class RptActaEntregaPrendarioPdfDocument
                         text.Span("por medio de la presente, realizo la ");
                         text.Span("ENTREGA VOLUNTARIA").SemiBold();
                         text.Span(" de la(s) mercadería(s) detallada(s) en el presente documento, en calidad de garantía prendaria, a favor de ");
-                        text.Span(PrendarioPdfTexto.EmpresaActa).SemiBold();
+                        text.Span(PrendarioPdfTexto.EmpresaRazonSocial).SemiBold();
                         text.Span(", en virtud del Contrato de Préstamo Prendario N° ");
                         text.Span(d.NumeroContrato).SemiBold();
                         text.Span(" que suscribimos con fecha ");
                         text.Span(PrendarioPdfTexto.FechaCorta(d.FechaContrato)).SemiBold();
                         text.Span(", autorizando expresamente a ");
-                        text.Span(PrendarioPdfTexto.EmpresaActa).SemiBold();
+                        text.Span(PrendarioPdfTexto.EmpresaRazonSocial).SemiBold();
                         text.Span(" a ejercer los derechos que le correspondan conforme a dicho contrato, incluyendo, de ser el caso, la custodia, conservación, valorización, venta o disposición de los bienes entregados, de acuerdo con la normativa aplicable.");
                     });
 
@@ -70,35 +72,46 @@ public static class RptActaEntregaPrendarioPdfDocument
                     {
                         table.ColumnsDefinition(c =>
                         {
-                            c.ConstantColumn(24);
-                            c.RelativeColumn(2.3f);
-                            c.RelativeColumn(0.9f);
-                            c.RelativeColumn(1);
-                            c.RelativeColumn(1.35f);
-                            c.RelativeColumn(0.9f);
-                            c.RelativeColumn(1.1f);
+                            c.ConstantColumn(22);
+                            c.RelativeColumn(2.1f);
+                            c.RelativeColumn(0.85f);
+                            c.RelativeColumn(0.85f);
+                            c.RelativeColumn(1.05f);
+                            c.RelativeColumn(0.75f);
+                            c.RelativeColumn(0.95f);
+                            c.RelativeColumn(1.05f);
                         });
                         Cabecera(table, "N°");
-                        Cabecera(table, "Descripción del bien");
+                        Cabecera(table, "Descripción");
                         Cabecera(table, "Marca");
+                        Cabecera(table, "Modelo");
                         Cabecera(table, "Serie / IMEI");
                         Cabecera(table, "Color");
-                        Cabecera(table, "Código interno");
-                        Cabecera(table, "Valor referencial S/.");
+                        Cabecera(table, "Código");
+                        Cabecera(table, "Valor S/.");
                         var i = 1;
                         foreach (var bien in d.Bienes)
                         {
                             Cuerpo(table, i.ToString(System.Globalization.CultureInfo.InvariantCulture), true);
                             Cuerpo(table, bien.Descripcion);
                             Cuerpo(table, PrendarioPdfTexto.Valor(bien.Marca));
+                            Cuerpo(table, PrendarioPdfTexto.Valor(bien.Modelo));
                             Cuerpo(table, bien.Serie);
                             Cuerpo(table, PrendarioPdfTexto.Valor(bien.Color));
                             Cuerpo(table, PrendarioPdfTexto.Valor(bien.CodigoInterno), true);
-                            table.Cell().Border(0.6f).BorderColor(PrendarioPdfLayout.ActaAzul).Padding(4)
+                            table.Cell().Border(0.6f).BorderColor(PrendarioPdfLayout.ActaAzul).Padding(3)
                                 .AlignMiddle().AlignRight()
                                 .Text(bien.ValorTasacion.ToString("N2", PrendarioPdfTexto.Cultura)).FontSize(8);
                             i++;
                         }
+
+                        table.Cell().ColumnSpan(7).Element(c =>
+                            PrendarioPdfLayout.BandaActa(c, "TOTAL"));
+                        table.Cell().Border(0.6f).BorderColor(PrendarioPdfLayout.ActaAzul)
+                            .Background(PrendarioPdfLayout.ActaAzul).Padding(3)
+                            .AlignMiddle().AlignRight()
+                            .Text(totalTasacion.ToString("N2", PrendarioPdfTexto.Cultura))
+                            .FontColor(Colors.White).SemiBold().FontSize(8);
                     });
 
                     col.Item().PaddingTop(10).Element(c =>
@@ -118,7 +131,7 @@ public static class RptActaEntregaPrendarioPdfDocument
                             text.DefaultTextStyle(x => x.FontSize(9).LineHeight(Interlineado));
                             text.Justify();
                             text.Span("La entrega voluntaria de los bienes descritos se realiza en señal de garantía prendaria por el cumplimiento de la obligación asumida por el prestatario en el Contrato de Préstamo Prendario suscrito con ");
-                            text.Span(PrendarioPdfTexto.EmpresaActa).SemiBold();
+                            text.Span(PrendarioPdfTexto.EmpresaRazonSocial).SemiBold();
                             text.Span(". En señal de conformidad, suscribimos la presente acta en dos (02) ejemplares del mismo tenor en la ciudad de Ayacucho, a los ");
                             text.Span(PrendarioPdfTexto.Dia(d.FechaContrato)).SemiBold();
                             text.Span(" días del mes de ");
@@ -138,7 +151,6 @@ public static class RptActaEntregaPrendarioPdfDocument
                             text.Span("La presente acta no constituye novación ni modificación de la obligación contraída. Es parte integrante del Contrato de Préstamo Prendario suscrito entre las partes.");
                         });
 
-                    // Espacio justo para firmas: el interlineado ya consumió el hueco inferior vacío.
                     col.Item().PaddingTop(14).Table(table =>
                     {
                         table.ColumnsDefinition(c =>
@@ -151,15 +163,23 @@ public static class RptActaEntregaPrendarioPdfDocument
                             c.MinHeight(30).Element(x => PrendarioPdfLayout.BandaActa(x, "PRESTATARIO")));
                         table.Cell().PaddingRight(10).Element(c =>
                             c.MinHeight(30).Element(x =>
-                                PrendarioPdfLayout.BandaActa(x, "REPRESENTANTE DE " + PrendarioPdfTexto.EmpresaActa)));
+                                PrendarioPdfLayout.BandaActa(x, "REPRESENTANTE DE LA EMPRESA")));
                         table.Cell().Element(c =>
                             c.MinHeight(30).Element(x =>
-                                PrendarioPdfLayout.BandaActa(x, "HUELLA DIGITAL DEL PRESTATARIO")));
+                                PrendarioPdfLayout.BandaActa(x, "HUELLA DIGITAL")));
 
                         table.Cell().PaddingRight(10).Element(c =>
-                            BloqueFirma(c, "DNI N°: " + d.DniCliente, "FIRMA"));
+                            BloqueFirma(
+                                c,
+                                d.ApellidosNombres,
+                                "DNI N°: " + d.DniCliente,
+                                "FIRMA"));
                         table.Cell().PaddingRight(10).Element(c =>
-                            BloqueFirma(c, string.Empty, "FIRMA Y SELLO"));
+                            BloqueFirma(
+                                c,
+                                PrendarioPdfTexto.FirmaEmpresaContrato,
+                                PrendarioPdfTexto.EmpresaRazonSocial,
+                                "FIRMA Y SELLO"));
                         table.Cell().Border(0.6f).BorderColor(PrendarioPdfLayout.ActaAzul).MinHeight(78);
                     });
                 });
@@ -172,31 +192,36 @@ public static class RptActaEntregaPrendarioPdfDocument
 
     private static void Cuerpo(TableDescriptor table, string valor, bool centrar = false)
     {
-        var cell = table.Cell().Border(0.6f).BorderColor(PrendarioPdfLayout.ActaAzul).Padding(4).AlignMiddle();
+        var cell = table.Cell().Border(0.6f).BorderColor(PrendarioPdfLayout.ActaAzul).Padding(3).AlignMiddle();
         if (centrar)
         {
             cell.AlignCenter();
         }
 
-        cell.Text(valor).FontSize(8);
+        cell.Text(valor).FontSize(7.5f);
     }
 
-    private static void BloqueFirma(IContainer c, string linea, string pie)
+    private static void BloqueFirma(IContainer c, string nombre, string linea, string pie)
     {
         c.Column(col =>
         {
-            col.Item().Height(34);
+            col.Item().Height(30);
             PrendarioPdfLayout.LineaFirma(col, 150);
+            if (!string.IsNullOrWhiteSpace(nombre))
+            {
+                col.Item().PaddingTop(3).AlignCenter().Text(nombre).FontSize(7).SemiBold();
+            }
+
             if (!string.IsNullOrWhiteSpace(linea))
             {
-                col.Item().PaddingTop(4).AlignCenter().Text(linea).FontSize(8);
+                col.Item().PaddingTop(2).AlignCenter().Text(linea).FontSize(7);
             }
             else
             {
-                col.Item().Height(12);
+                col.Item().Height(10);
             }
 
-            col.Item().AlignCenter().Text(pie).FontSize(8);
+            col.Item().AlignCenter().Text(pie).FontSize(7.5f);
         });
     }
 }

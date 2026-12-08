@@ -42,7 +42,7 @@ public static class RptDevolucionPrendarioPdfDocument
                         text.Span(", provincia de " + PrendarioPdfTexto.Valor(d.Provincia));
                         text.Span(", departamento de " + PrendarioPdfTexto.Valor(d.Departamento));
                         text.Span(", recibe de ");
-                        text.Span(PrendarioPdfTexto.EmpresaActa).SemiBold();
+                        text.Span(PrendarioPdfTexto.EmpresaRazonSocial).SemiBold();
                         text.Span(" el bien que se detalla, previamente entregado en garantía del Contrato de Préstamo Prendario N° ");
                         text.Span(d.NumeroContrato).SemiBold();
                         text.Span(". Fecha de devolución: ");
@@ -100,9 +100,15 @@ public static class RptDevolucionPrendarioPdfDocument
                             c.MinHeight(30).Element(x => PrendarioPdfLayout.BandaActa(x, "PRESTATARIO")));
                         table.Cell().Element(c =>
                             c.MinHeight(30).Element(x =>
-                                PrendarioPdfLayout.BandaActa(x, "REPRESENTANTE DE " + PrendarioPdfTexto.EmpresaActa)));
-                        table.Cell().PaddingRight(10).Element(c => BloqueFirma(c, "DNI N°: " + d.DniCliente, "FIRMA"));
-                        table.Cell().Element(c => BloqueFirma(c, string.Empty, "FIRMA Y SELLO"));
+                                PrendarioPdfLayout.BandaActa(x, "REPRESENTANTE DE LA EMPRESA")));
+                        table.Cell().PaddingRight(10).Element(c =>
+                            BloqueFirma(c, d.ApellidosNombres, "DNI N°: " + d.DniCliente, "FIRMA"));
+                        table.Cell().Element(c =>
+                            BloqueFirma(
+                                c,
+                                PrendarioPdfTexto.FirmaEmpresaContrato,
+                                PrendarioPdfTexto.EmpresaRazonSocial,
+                                "FIRMA Y SELLO"));
                     });
                 });
             });
@@ -123,19 +129,24 @@ public static class RptDevolucionPrendarioPdfDocument
         cell.Text(valor).FontSize(8);
     }
 
-    private static void BloqueFirma(IContainer c, string linea, string pie)
+    private static void BloqueFirma(IContainer c, string nombre, string linea, string pie)
     {
         c.Column(col =>
         {
             col.Item().Height(34);
             PrendarioPdfLayout.LineaFirma(col, 150);
+            if (!string.IsNullOrWhiteSpace(nombre))
+            {
+                col.Item().PaddingTop(3).AlignCenter().Text(nombre).FontSize(7).SemiBold();
+            }
+
             if (!string.IsNullOrWhiteSpace(linea))
             {
-                col.Item().PaddingTop(4).AlignCenter().Text(linea).FontSize(8);
+                col.Item().PaddingTop(2).AlignCenter().Text(linea).FontSize(7.5f);
             }
             else
             {
-                col.Item().Height(12);
+                col.Item().Height(10);
             }
 
             col.Item().AlignCenter().Text(pie).FontSize(8);

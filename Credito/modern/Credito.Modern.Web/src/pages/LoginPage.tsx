@@ -366,6 +366,29 @@ export function LoginPage() {
   const usernameRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
 
+  // Chrome congela el inset de autofill al cambiar tema; re-dispara paint.
+  useEffect(() => {
+    for (const el of [usernameRef.current, passwordRef.current]) {
+      if (!el) continue
+      el.classList.remove('is-autofilled')
+      void el.offsetHeight
+      let autofilled = false
+      try {
+        autofilled = el.matches(':autofill')
+      } catch {
+        autofilled = false
+      }
+      if (!autofilled) {
+        try {
+          autofilled = el.matches(':-webkit-autofill')
+        } catch {
+          autofilled = false
+        }
+      }
+      if (autofilled) el.classList.add('is-autofilled')
+    }
+  }, [resolved])
+
   const phrase = useMemo(
     () => BUSINESS_QUOTES[Math.floor(Math.random() * BUSINESS_QUOTES.length)]!,
     [],

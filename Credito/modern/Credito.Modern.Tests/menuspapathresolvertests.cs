@@ -23,6 +23,10 @@ public class MenuSpaPathResolverTests
     [InlineData(null, "Morosos", "REPORTES", "/informes/morosos")]
     [InlineData("CierreGerencial", "CIERRE GERENCIAL", "REPORTES", "/informes/cierre-gerencial")]
     [InlineData(null, "Cierre gerencial", null, "/informes/cierre-gerencial")]
+    [InlineData("ControlCobranzaDiaria", "CONTROL COBRANZA", "REPORTES", "/cobranzas/control-diario")]
+    [InlineData("ControlCobranza", "Control Cobranza", "REPORTES", "/cobranzas/control-diario")]
+    [InlineData(null, "CONTROL COBRANZA", "REPORTES", "/cobranzas/control-diario")]
+    [InlineData(null, "Cobranza", "REPORTES", "/reportes/cobranza")]
     public void Resolve_casos_canonicos(string? url, string? denom, string? modulo, string expected)
     {
         Assert.Equal(expected, MenuSpaPathResolver.Resolve(url, denom, modulo));

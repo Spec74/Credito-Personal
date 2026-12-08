@@ -437,6 +437,7 @@ export function MediosPagoPage() {
 
   const eliminar = useMutation({
     mutationFn: (id: number) => eliminarOficinaMedioPago(id, oficinaId),
+    // onError abajo: 404 típico = API desplegada sin ruta /eliminar (redeploy Azure).
     onSuccess: () => {
       message.success('Medio eliminado')
       void queryClient.invalidateQueries({ queryKey: ['oficina-medios-pago'] })
@@ -446,6 +447,12 @@ export function MediosPagoPage() {
       void queryClient.invalidateQueries({ queryKey: ['resumen-cuenta-boveda'] })
     },
     onError: (e: unknown) => {
+      if (e instanceof ApiError && e.status === 404) {
+        message.error(
+          'No se encontró el endpoint de eliminar en la API (404). Debe redesplegar Credito.Modern.Api.',
+        )
+        return
+      }
       message.error(e instanceof ApiError ? e.message : 'Error al eliminar')
     },
   })

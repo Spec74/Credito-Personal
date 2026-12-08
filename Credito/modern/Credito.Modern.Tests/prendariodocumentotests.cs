@@ -49,11 +49,33 @@ public sealed class PrendarioDocumentoTests
             new DateTime(2026, 6, 18),
             "CLIENTE PRUEBA",
             "12345678"));
+        Assert.Equal(
+            "Representante de Inversiones Crediconfiable S.A.C.",
+            PrendarioPdfTexto.FirmaEmpresaContrato);
 
         var paginasClausulas = PrendarioPdfMerge.ContarPaginas(soloAnexo);
         Assert.True(paginasClausulas >= 1);
         Assert.Equal(2 + paginasClausulas, PrendarioPdfMerge.ContarPaginas(pdf));
         AssertPdf(PrendarioPdfMerge.BuildNumeracion(2 + paginasClausulas));
+    }
+
+    [Fact]
+    public void Contrato_con_varios_bienes_genera_anexo_con_subtotales()
+    {
+        var baseDto = DocumentoDePrueba();
+        var pdf = RptContratoPrendarioPdfDocument.Build(
+            baseDto with
+            {
+                MontoTasacion = 500m,
+                MontoPrestamo = 300m,
+                Bienes =
+                [
+                    new PrendarioBienDocumentoDto("JOYA A", "MARCA", "M1", "S1", "ORO", 300m, "P1", null),
+                    new PrendarioBienDocumentoDto("JOYA B", "MARCA", "M2", "S2", "PLATA", 200m, "P2", null),
+                ],
+            });
+        AssertPdf(pdf);
+        Assert.True(PrendarioPdfMerge.ContarPaginas(pdf) >= 2);
     }
 
     [Fact]
@@ -74,6 +96,30 @@ public sealed class PrendarioDocumentoTests
         var pdf = RptActaEntregaPrendarioPdfDocument.Build(acta);
         AssertPdf(pdf);
         Assert.Equal(1, PrendarioPdfMerge.ContarPaginas(pdf));
+    }
+
+    [Fact]
+    public void Acta_con_varios_bienes_incluye_total_de_tasacion()
+    {
+        var contrato = DocumentoDePrueba();
+        var acta = new PrendarioActaDto(
+            contrato.CreditoId,
+            contrato.NumeroContrato,
+            contrato.FechaEmision,
+            contrato.ApellidosNombres,
+            contrato.DniCliente,
+            contrato.Domicilio,
+            contrato.Distrito,
+            "HUAMANGA",
+            "AYACUCHO",
+            [
+                new PrendarioBienDocumentoDto("JOYA A", "M1", "MOD1", "S1", "ORO", 300m, "P1", null),
+                new PrendarioBienDocumentoDto("JOYA B", "M2", "MOD2", "S2", "PLATA", 200m, "P2", null),
+            ]);
+        var pdf = RptActaEntregaPrendarioPdfDocument.Build(acta);
+        AssertPdf(pdf);
+        Assert.Equal(1, PrendarioPdfMerge.ContarPaginas(pdf));
+        Assert.Equal("INVERSIONES CREDICONFIABLE S.A.C.", PrendarioPdfTexto.EmpresaRazonSocial);
     }
 
     [Fact]

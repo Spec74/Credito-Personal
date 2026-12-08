@@ -34,8 +34,18 @@ DECLARE @MenuId int;
 
 SELECT @MenuId = MenuId
 FROM MAESTRO.Menu
-WHERE Url IN (N'ControlCobranzaDiaria', N'/cobranzas/control-diario')
-   OR Denominacion IN (N'CONTROL COBRANZA DIARIA', N'Control cobranza diaria', N'CONTROL DIARIO');
+WHERE Url IN (
+        N'ControlCobranzaDiaria',
+        N'ControlCobranza',
+        N'/cobranzas/control-diario'
+    )
+   OR Denominacion IN (
+        N'CONTROL COBRANZA DIARIA',
+        N'CONTROL COBRANZA',
+        N'Control cobranza diaria',
+        N'Control Cobranza',
+        N'CONTROL DIARIO'
+    );
 
 IF @MenuId IS NULL
 BEGIN
@@ -43,7 +53,7 @@ BEGIN
         Denominacion, Modulo, Url, Icono, IndPadre, Orden, Referencia
     )
     VALUES (
-        N'CONTROL COBRANZA DIARIA',
+        N'CONTROL COBRANZA',
         N'REPORTES',
         N'ControlCobranzaDiaria',
         NULL,
@@ -57,7 +67,7 @@ ELSE
 BEGIN
     UPDATE MAESTRO.Menu
     SET
-        Denominacion = N'CONTROL COBRANZA DIARIA',
+        Denominacion = N'CONTROL COBRANZA',
         Modulo = N'REPORTES',
         Url = N'ControlCobranzaDiaria',
         IndPadre = 0,

@@ -98,6 +98,14 @@ internal static class OficinaMedioPagoSeedSql
             WHERE vt.TablaId = 13
               AND vt.ItemId > 0
               AND vt.ItemId NOT BETWEEN 6 AND 8
+              -- Solo catálogo base (1–13) o tipos propios de ESTA oficina / CENTRAL.
+              -- Sin esto, un «Yape Eber» creado en una sede se sembraba en todas.
+              AND (
+                    vt.ItemId BETWEEN 1 AND 13
+                 OR UPPER(LTRIM(RTRIM(ISNULL(vt.DesCorta, N'')))) = N'CENTRAL'
+                 OR UPPER(LTRIM(RTRIM(ISNULL(vt.DesCorta, N'')))) = CONCAT(N'OFI:', CAST(@OficinaId AS nvarchar(20)))
+                  )
+              AND UPPER(LTRIM(RTRIM(ISNULL(vt.DesCorta, N'')))) <> N'OBSOLETO'
         )
         INSERT INTO CREDITO.OficinaMedioPago (
             OficinaId, TipoPagoId, Nombre, MarcaCodigo, Orden, Activo,

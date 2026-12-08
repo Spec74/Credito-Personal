@@ -123,6 +123,8 @@ public static class PrendarioPdfMerge
         var fecha = PrendarioPdfTexto.FechaCiudad(fechaEmision);
         var nombre = PrendarioPdfTexto.Texto(cliente);
         var documento = PrendarioPdfTexto.Texto(dni);
+        var firmaCliente = PrendarioPdfTexto.Texto(cliente);
+        var firmaEmpresa = PrendarioPdfTexto.FirmaEmpresaContrato;
 
         return Document.Create(document =>
         {
@@ -132,26 +134,32 @@ public static class PrendarioPdfMerge
                 page.Margin(0);
                 page.Content().Layers(layers =>
                 {
+                    // Tapa guiones / rótulos fijos del PDF legal (fecha, NOMBRE, DNI, CLIENTE, EMPRESA).
                     Tap(layers, 16, 622, 340, 22);
-                    Tap(layers, 76, 736, 240, 16);
-                    Tap(layers, 380, 742, 200, 16);
-                    Tap(layers, 52, 750, 170, 16);
+                    Tap(layers, 76, 700, 240, 16);
+                    Tap(layers, 52, 716, 170, 14);
+                    Tap(layers, 40, FirmaTop, 220, 28);
+                    Tap(layers, 330, FirmaTop, 230, 28);
 
                     layers.PrimaryLayer().Column(col =>
                     {
                         col.Item().Height(624);
                         col.Item().Height(18).PaddingLeft(20).AlignMiddle()
                             .Text(fecha).FontSize(10).SemiBold();
-                        col.Item().Height(FirmaTop - 624 - 18);
+                        col.Item().Height(700 - 624 - 18);
                         col.Item().Height(16).PaddingLeft(80).AlignMiddle()
                             .Text(nombre).FontSize(9);
                         col.Item().Height(14).PaddingLeft(54).AlignMiddle()
                             .Text(documento).FontSize(9);
                     });
 
-                    layers.Layer().Unconstrained().TranslateX(380).TranslateY(742)
-                        .Width(200).Height(16).AlignMiddle().AlignCenter()
-                        .Text(PrendarioPdfTexto.EmpresaContrato).FontSize(7);
+                    // Rótulos bajo las líneas de firma (reemplazan CLIENTE / EMPRESA del PDF).
+                    layers.Layer().Unconstrained().TranslateX(40).TranslateY(FirmaTop + 4)
+                        .Width(220).Height(22).AlignMiddle().AlignCenter()
+                        .Text(firmaCliente).FontSize(8).SemiBold();
+                    layers.Layer().Unconstrained().TranslateX(330).TranslateY(FirmaTop + 2)
+                        .Width(230).Height(26).AlignMiddle().AlignCenter()
+                        .Text(firmaEmpresa).FontSize(7).SemiBold();
                 });
             });
         }).GeneratePdf();

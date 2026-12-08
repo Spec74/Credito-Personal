@@ -99,6 +99,7 @@ export function CreditoPrendarioGestionPage() {
     codArticulo: string
     precioVenta: number
     articuloId: number
+    bienesRematados: number
   } | null>(null)
   const puedeProrrogar = puedeProrrogarCreditoUi(roles)
 
@@ -346,9 +347,14 @@ export function CreditoPrendarioGestionPage() {
         fechaPagoTransferencia: tipoPagoId > 1 ? fechaTransferencia : undefined,
       })
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       setModalCobro(null)
-      message.success('Préstamo liberado. La prenda vuelve a su dueño.')
+      const n = res.bienesDevueltos ?? 0
+      message.success(
+        n <= 1
+          ? 'Préstamo liberado. El bien vuelve al cliente.'
+          : `Préstamo liberado. Se devolvieron ${n} bienes al cliente.`,
+      )
       invalidarPrendario()
     },
     onError: (e) => message.error(errMsg(e)),
@@ -358,21 +364,38 @@ export function CreditoPrendarioGestionPage() {
     mutationFn: (prendaId: number) => rematarPrenda({ oficinaId, prendaId }),
     onSuccess: (res) => {
       invalidarPrendario()
+      // Si el SP aún no devolvió BienesRematados (deploy pendiente), asumir al menos 1.
+      const n = res.bienesRematados > 0 ? res.bienesRematados : Math.max(1, bienesEnCustodia.length)
+      message.success(
+        n <= 1
+          ? 'Bien rematado e ingresado a stock.'
+          : `${n} bienes rematados e ingresados a stock (garantía indivisible).`,
+      )
       setStockRemate({
         codArticulo: res.codArticulo,
         precioVenta: res.precioVenta,
         articuloId: res.articuloId,
+        bienesRematados: n,
       })
     },
     onError: (e) => message.error(errMsg(e)),
   })
 
   const bienesPersistidos = (bienes.data ?? []).length > 0
+  const bienesEnCustodia = (bienes.data ?? []).filter(
+    (b) => (b.estado ?? 'EN CUSTODIA').trim().toUpperCase() === 'EN CUSTODIA',
+  )
+  const prendaRemateId = bienesEnCustodia[0]?.prendaId ?? 0
   const esPrendario = esCreditoProductoPrendario(contexto.data ?? {})
   const puedeEditarBienes =
     puedeCompletarBienes && esPrendario && !bienesPersistidos && creditoId > 0
   const puedeImprimir = bienesPersistidos
   const creditoDesembolsado = (contexto.data?.estado ?? '').toUpperCase() === 'DES'
+  const puedeRematarCredito =
+    creditoDesembolsado &&
+    Boolean(preview.data?.puedeRematar) &&
+    !preview.data?.fechaRemateEjecutado &&
+    prendaRemateId > 0
   const puedePedirDevolucion = puedeCompletarBienes && esPrendario && !creditoDesembolsado
   const estadoMeta = getCreditoEstadoMeta(contexto.data?.estado)
   const necesitaElegirCredito =
@@ -546,6 +569,33 @@ export function CreditoPrendarioGestionPage() {
                     Liberar
                   </Button>
                 </>
+              ) : null}
+              {puedeRematarCredito ? (
+                <Button
+                  danger
+                  loading={rematarMut.isPending}
+                  onClick={() => {
+                    const n = bienesEnCustodia.length
+                    void confirmMoney({
+                      title: `Rematar crédito #${creditoId}`,
+                      amount: bienesEnCustodia.reduce((s, b) => s + (b.valorTasacion ?? 0), 0),
+                      officeLabel:
+                        n <= 1
+                          ? bienesEnCustodia[0]?.descripcion || 'Bien en custodia'
+                          : `${n} bienes en custodia`,
+                      consequence:
+                        n <= 1
+                          ? 'El bien pasa a stock de esta sede (artículo PRM + precio = tasación). El préstamo queda cerrado. Siguiente paso: Venta rápida.'
+                          : `Se rematarán los ${n} bienes en custodia (garantía indivisible). Cada uno entra a stock como artículo PRM. El préstamo queda cerrado. Luego puede venderlos en Venta rápida.`,
+                      okText: n <= 1 ? 'Rematar' : `Rematar ${n} bienes`,
+                      onOk: async () => {
+                        await rematarMut.mutateAsync(prendaRemateId)
+                      },
+                    })
+                  }}
+                >
+                  Rematar
+                </Button>
               ) : null}
               <Tooltip title="Abre un chat libre con el cliente. El aviso oficial de vencimiento (plantilla a 3 días) se envía desde el listado o de forma automática a las 08:00.">
                 <Button
@@ -731,27 +781,6 @@ export function CreditoPrendarioGestionPage() {
                             </Upload>
                           </>
                         ) : null}
-                        {enCustodia && preview.data?.puedeRematar ? (
-                          <Button
-                            danger
-                            loading={rematarMut.isPending}
-                            onClick={() =>
-                              confirmMoney({
-                                title: `Rematar crédito #${creditoId}`,
-                                amount: b.valorTasacion,
-                                officeLabel: b.descripcion || 'Bien en custodia',
-                                consequence:
-                                  'El bien pasa directo a stock de esta sede (artículo PRM + precio = tasación). No hay compra a proveedor. El préstamo queda cerrado. Siguiente paso: Venta rápida.',
-                                okText: 'Rematar',
-                                onOk: async () => {
-                                  await rematarMut.mutateAsync(b.prendaId)
-                                },
-                              })
-                            }
-                          >
-                            Rematar
-                          </Button>
-                        ) : null}
                         {enCustodia && puedePedirDevolucion ? (
                           <Button
                             loading={devolverBien.isPending}
@@ -761,7 +790,7 @@ export function CreditoPrendarioGestionPage() {
                                 amount: b.valorTasacion,
                                 officeLabel: `Crédito #${creditoId}`,
                                 consequence:
-                                  'Solo si el crédito no está desembolsado (solicitud anulada o no desembolsada). El bien sale de custodia. Esta acción no se deshace.',
+                                  'Solo aplica si el crédito aún no está desembolsado (solicitud anulada o no desembolsada). Con deuda activa la garantía es indivisible: use Liberar (pago total, todos los bienes) o Rematar (todos a stock).',
                                 okText: 'Devolver',
                                 onOk: async () => {
                                   await devolverBien.mutateAsync(b.prendaId)
@@ -788,7 +817,8 @@ export function CreditoPrendarioGestionPage() {
               })}
               {creditoDesembolsado ? (
                 <Text type="secondary" className="credito-prendario-ficha__hint">
-                  Con deuda activa use Liberar (pago) o Rematar (venta).
+                  Con deuda activa la garantía es indivisible: Liberar (pago total → todos los bienes al
+                  cliente) o Rematar (cola de remate → todos a stock). No hay devolución parcial.
                 </Text>
               ) : null}
             </div>
@@ -839,7 +869,7 @@ export function CreditoPrendarioGestionPage() {
             ? `Renovar · crédito #${creditoId}`
             : modalCobro === 'abonar'
               ? `Abonar al capital · crédito #${creditoId}`
-              : `Liberar la prenda · crédito #${creditoId}`
+              : `Liberar bienes · crédito #${creditoId}`
         }
         open={modalCobro != null}
         onCancel={() => setModalCobro(null)}
@@ -871,11 +901,15 @@ export function CreditoPrendarioGestionPage() {
           if (modalCobro === 'renovar') renovarMut.mutate()
           if (modalCobro === 'abonar') abonarMut.mutate()
           if (modalCobro === 'liberar') {
+            const n = bienesEnCustodia.length
             void confirmMoney({
               title: `Liberar crédito #${creditoId}`,
               amount: preview.data?.saldoAprox ?? 0,
-              officeLabel: 'Pago total',
-              consequence: 'El préstamo queda liberado y la prenda vuelve a su dueño. Esta acción no se deshace.',
+              officeLabel: n <= 1 ? 'Pago total · 1 bien' : `Pago total · ${n} bienes`,
+              consequence:
+                n <= 1
+                  ? 'El préstamo queda cancelado y el bien vuelve al cliente. Esta acción no se deshace.'
+                  : `El préstamo queda cancelado y los ${n} bienes en custodia vuelven al cliente (garantía indivisible). Esta acción no se deshace.`,
               okText: 'Liberar',
               onOk: async () => {
                 await liberarMut.mutateAsync()
@@ -928,7 +962,10 @@ export function CreditoPrendarioGestionPage() {
             {formatMoney(preview.data?.interesPendiente ?? 0)}. A cobrar{' '}
             <Text strong>{formatMoney(preview.data?.saldoAprox ?? 0)}</Text>
             <br />
-            Al confirmar, el préstamo queda liberado y la prenda vuelve a su dueño.
+            Al confirmar, el préstamo queda cancelado y{' '}
+            {bienesEnCustodia.length <= 1
+              ? 'el bien en custodia vuelve al cliente.'
+              : `los ${bienesEnCustodia.length} bienes en custodia vuelven al cliente (no hay liberación parcial).`}
           </Paragraph>
         ) : null}
         <div className="credito-prendario-cobro__medio">
@@ -946,7 +983,11 @@ export function CreditoPrendarioGestionPage() {
 
       <CredixModal
         open={stockRemate != null}
-        title="La prenda ya está en el punto de venta"
+        title={
+          (stockRemate?.bienesRematados ?? 1) <= 1
+            ? 'Bien rematado — ya está en el punto de venta'
+            : `${stockRemate?.bienesRematados} bienes rematados — ya están en stock`
+        }
         className="credix-modal"
         wrapClassName="credix-modal-operativo"
         width="min(480px, 96vw)"
@@ -964,6 +1005,12 @@ export function CreditoPrendarioGestionPage() {
         {stockRemate ? (
           <>
             <Paragraph>
+              {(stockRemate.bienesRematados ?? 1) > 1 ? (
+                <>
+                  Se ingresaron <Text strong>{stockRemate.bienesRematados}</Text> artículos al almacén
+                  (códigos PRM…). Etiqueta de referencia:{' '}
+                </>
+              ) : null}
               Código <Text strong>{stockRemate.codArticulo}</Text> · precio{' '}
               <Text strong>S/ {formatMoney(stockRemate.precioVenta)}</Text> (tasación).
               Imprima la etiqueta QR, péguela en el producto y luego véndalo

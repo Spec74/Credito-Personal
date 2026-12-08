@@ -277,7 +277,7 @@ html[data-theme='light'] .circle-main,
 
 .welcome-brand-stack__logo {
   width: 100%;
-  max-width: min(340px, 100%);
+  max-width: min(480px, 100%);
   margin-bottom: clamp(0.9rem, 2vh, 1.25rem);
 }
 
@@ -486,13 +486,39 @@ html[data-theme='light'] .circle-main,
   border-radius: inherit !important;
   background-color: transparent !important;
   background-image: none !important;
-  /* Misma placa: evita amarillo/negro de Chrome sobre el control. */
+  /* Misma placa: evita amarillo/negro de Chrome. Sin transition eterna:
+     si no, al pasar a modo claro el inset oscuro queda “congelado” hasta editar. */
   -webkit-box-shadow: 0 0 0 1000px var(--color-input-bg) inset !important;
   box-shadow: 0 0 0 1000px var(--color-input-bg) inset !important;
-  transition: background-color 99999s ease-out, box-shadow 99999s ease-out;
+  transition: none !important;
   animation: credix-login-autofill 0.001s forwards;
   /* Padding fijo: Chrome a veces “olvida” el padding hasta el focus. */
   padding: 0 1.25rem 0 3.45rem !important;
+}
+
+/* Al cambiar data-scheme / data-theme, fuerza repaint del autofill con la placa nueva. */
+.login-page[data-scheme='light'] .input-group input:-webkit-autofill,
+.login-page[data-scheme='light'] .input-group input:autofill,
+.login-page[data-scheme='light'] .input-group input.is-autofilled,
+html[data-theme='light'] .login-page .input-group input:-webkit-autofill,
+html[data-theme='light'] .login-page .input-group input:autofill,
+html[data-theme='light'] .login-page .input-group input.is-autofilled {
+  -webkit-box-shadow: 0 0 0 1000px #f2f2f2 inset !important;
+  box-shadow: 0 0 0 1000px #f2f2f2 inset !important;
+  -webkit-text-fill-color: #202124 !important;
+  color: #202124 !important;
+}
+
+.login-page[data-scheme='dark'] .input-group input:-webkit-autofill,
+.login-page[data-scheme='dark'] .input-group input:autofill,
+.login-page[data-scheme='dark'] .input-group input.is-autofilled,
+html[data-theme='dark'] .login-page .input-group input:-webkit-autofill,
+html[data-theme='dark'] .login-page .input-group input:autofill,
+html[data-theme='dark'] .login-page .input-group input.is-autofilled {
+  -webkit-box-shadow: 0 0 0 1000px #1e2833 inset !important;
+  box-shadow: 0 0 0 1000px #1e2833 inset !important;
+  -webkit-text-fill-color: #f1f5f9 !important;
+  color: #f1f5f9 !important;
 }
 
 .login-page .input-group:has(.show-btn) input:-webkit-autofill,
@@ -838,7 +864,7 @@ html[data-theme='light'] .circle-main,
     padding-right: 2rem;
   }
   .welcome-brand-stack__logo {
-    max-width: 300px;
+    max-width: 400px;
   }
   .right-section {
     padding: 2rem 2.25rem;

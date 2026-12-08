@@ -113,7 +113,7 @@ public static class MenuSpaPathResolver
         (Rx("/canjearpuntos"), "/ventas/canjear-puntos"),
         (Rx("reportecobrodiario"), "/informes/cobro-diario"),
         (Rx("reportecobrodiariodetalle"), "/informes/cobro-diario-detalle"),
-        (Rx("controlcobranzadiaria|controlcobranzadiario|/cobranzas/control-diario"), "/cobranzas/control-diario"),
+        (Rx("controlcobranza(diaria|diario)?|/cobranzas/control-diario"), "/cobranzas/control-diario"),
     ];
 
     private static readonly Dictionary<string, string> ModuloHubs = new(StringComparer.OrdinalIgnoreCase)
@@ -195,6 +195,12 @@ public static class MenuSpaPathResolver
             if (fromUrl is not null)
                 return fromUrl;
         }
+
+        // Antes que el hub genérico «Cobranza»: control diario es pantalla propia.
+        if (label.Contains("control cobranza", StringComparison.Ordinal)
+            || label.Contains("controlcobranza", StringComparison.Ordinal)
+            || label.Contains("control diario", StringComparison.Ordinal))
+            return "/cobranzas/control-diario";
 
         if (label.Contains("cobranza", StringComparison.Ordinal))
             return "/reportes/cobranza";

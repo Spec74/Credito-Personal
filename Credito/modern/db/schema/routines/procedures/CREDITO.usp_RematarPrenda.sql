@@ -39,7 +39,7 @@ BEGIN
 
     IF @CreditoId IS NULL
     BEGIN
-        RAISERROR(N'Solo se remata un bien en custodia de un crédito en cola de remate (vencimiento + 30 d.).', 16, 1);
+        RAISERROR(N'Solo se rematan bienes en custodia de un crédito en cola de remate (vencimiento + 30 d.). La garantía es indivisible: se rematan todos los bienes del crédito.', 16, 1);
         RETURN;
     END;
 
@@ -184,5 +184,6 @@ BEGIN
         @ArticuloPedido AS ArticuloId,
         LEFT('PRM' + CAST(@PrendaId AS varchar(16)), 20) AS CodArticulo,
         @TasacionSolicitada AS PrecioVenta,
-        @AlmacenId AS AlmacenId;
+        @AlmacenId AS AlmacenId,
+        (SELECT COUNT(*) FROM CREDITO.Prenda WHERE CreditoId = @CreditoId AND Estado = N'REMATADO') AS BienesRematados;
 END

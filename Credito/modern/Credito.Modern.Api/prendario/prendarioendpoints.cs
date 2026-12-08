@@ -435,7 +435,7 @@ internal static class PrendarioEndpoints
                     }
                 })
             .WithName("PrendarioDevolverPrenda")
-            .WithSummary("Escritura: CREDITO.usp_DevolverPrenda. EN CUSTODIA → DEVUELTO (no DES).")
+            .WithSummary("Devuelve UN bien EN CUSTODIA → DEVUELTO. Solo si el crédito NO está DES (solicitud no desembolsada). Con deuda activa use Liberar.")
             .WithTags("prendario")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolPrendario)
             .Produces<DevolverPrendaResponse>(StatusCodes.Status200OK, "application/json")
@@ -1187,7 +1187,7 @@ internal static class PrendarioEndpoints
                         "No se pudo liberar la prenda.",
                         ct).ConfigureAwait(false))
             .WithName("PrendarioLiberar")
-            .WithSummary("usp_PagarCuotasCancelacion + prendas DEVUELTO.")
+            .WithSummary("Cancelación total + todas las prendas EN CUSTODIA → DEVUELTO (garantía indivisible).")
             .WithTags("prendario")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolPrendario);
 
@@ -1206,10 +1206,10 @@ internal static class PrendarioEndpoints
                         loggerFactory,
                         env,
                         "PrendarioRematar",
-                        "No se pudo rematar el bien.",
+                        "No se pudo rematar el crédito prendario.",
                         ct).ConfigureAwait(false))
             .WithName("PrendarioRematar")
-            .WithSummary("Pasa la prenda a stock (artículo + lista precio + serie EN_ALMACEN) y cierra como rematado.")
+            .WithSummary("Remata TODOS los bienes EN CUSTODIA del crédito → stock (PRM + lista precio + serie EN_ALMACEN). Cierra con FechaRemateEjecutado.")
             .WithTags("prendario")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolPrendario);
 

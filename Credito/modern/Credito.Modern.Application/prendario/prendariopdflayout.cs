@@ -158,23 +158,33 @@ internal static class PrendarioPdfLayout
         col.Item().AlignCenter().Width(ancho).Height(0.9f).Background(Brand);
     }
 
-    public static void Firmas(ColumnDescriptor col)
+    public static void Firmas(ColumnDescriptor col, string? nombreCliente = null, string? nombreEjecutivo = null)
     {
         col.Item().PaddingTop(28).Row(row =>
         {
-            Firma(row, "CLIENTE");
-            Firma(row, "CAJA");
-            Firma(row, "EJECUTIVO DE CRÉDITOS");
+            Firma(row, PrendarioPdfTexto.Texto(nombreCliente), "CLIENTE");
+            Firma(row, string.Empty, "CAJA");
+            Firma(
+                row,
+                string.IsNullOrWhiteSpace(nombreEjecutivo)
+                    ? string.Empty
+                    : nombreEjecutivo.Trim(),
+                PrendarioPdfTexto.EjecutivoCargo);
         });
     }
 
-    private static void Firma(RowDescriptor row, string titulo)
+    private static void Firma(RowDescriptor row, string nombre, string rol)
     {
         row.RelativeItem().AlignCenter().Column(c =>
         {
             c.Item().Height(36);
             c.Item().AlignCenter().Width(175).Height(0.9f).Background(Brand);
-            c.Item().PaddingTop(5).AlignCenter().Text(titulo).FontSize(9).FontColor(Brand);
+            if (!string.IsNullOrWhiteSpace(nombre) && nombre != "—")
+            {
+                c.Item().PaddingTop(4).AlignCenter().Text(nombre).FontSize(8).FontColor(Brand);
+            }
+
+            c.Item().PaddingTop(3).AlignCenter().Text(rol).FontSize(8).FontColor(Brand);
         });
     }
 

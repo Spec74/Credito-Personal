@@ -73,11 +73,12 @@ Política `CreditoRolPrendario` (ANALISTA o administrador).
 | `POST /api/v1/prendario/crear-solicitud` | Nuevo |
 | `GET /api/v1/credito/prendas`, `POST /api/v1/credito/guardar-prendas` | Gestión |
 | `GET .../contrato-pdf`, `GET .../acta-entrega-pdf` | Gestión |
-| `POST .../devolver-prenda`, `GET .../devolucion-pdf` | Gestión: devolver + comprobante |
+| `POST .../devolver-prenda`, `GET .../devolucion-pdf` | Un bien → `DEVUELTO` solo si el crédito **no** está `DES`; comprobante PDF |
 | `GET .../cobro-preview` | Importes de `PlanPago` (no inventa %) |
 | `POST .../actualizar-ficha`, `POST/GET .../prenda-foto` | Cómo llegó + foto (`storage/{creditoId}/`) |
-| `POST .../renovar`, `POST .../abonar`, `POST .../liberar` | Cobros con caja diario abierta |
-| `POST .../rematar` | Bien → artículo `PRM{id}` + lista precio + serie EN_ALMACEN. La SPA ofrece **Vender ahora** → `/ventas/venta-rapida?codigo=` |
+| `POST .../renovar`, `POST .../abonar` | Cobros con caja diario abierta |
+| `POST .../liberar` | Cancelación total + **todas** las prendas `EN CUSTODIA` → `DEVUELTO` (garantía indivisible) |
+| `POST .../rematar` | Remata **todos** los bienes `EN CUSTODIA` → `PRM{id}` + stock + `BienesRematados`. SPA: un botón Rematar a nivel crédito; **Vender ahora** → `/ventas/venta-rapida?codigo=` |
 | `GET .../avisos-vencimiento`, `GET .../estado` | Listado / estado canal |
 | `POST .../avisos-vencimiento/enviar` | Envío Cloud API (sin marca en BD) |
 | `POST .../marcar` | Solo valida que el crédito exista; **no** escribe columna de notificación |

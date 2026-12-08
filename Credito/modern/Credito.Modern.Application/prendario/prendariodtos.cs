@@ -225,7 +225,9 @@ public sealed record RematarPrendaResponse(
     int ArticuloId,
     string CodArticulo,
     decimal PrecioVenta,
-    int AlmacenId);
+    int AlmacenId,
+    /// <summary>Cantidad de bienes del crédito pasados a REMATADO (garantía indivisible).</summary>
+    int BienesRematados = 0);
 
 public sealed record PrendarioFotoArchivoDto(int CreditoId, string RelativePath);
 

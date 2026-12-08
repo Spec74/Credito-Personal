@@ -262,7 +262,11 @@ export function liberarPrendario(body: {
   tipoPagoId?: number
   fechaPagoTransferencia?: string
 }) {
-  return apiFetch('/prendario/liberar', {
+  return apiFetch<{
+    creditoId: number
+    estado: string
+    bienesDevueltos: number
+  }>('/prendario/liberar', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ tipoPagoId: 1, ...body }),
@@ -277,6 +281,8 @@ export function rematarPrenda(body: { oficinaId: number; prendaId: number }) {
     codArticulo: string
     precioVenta: number
     almacenId: number
+    /** Todos los bienes del crédito pasados a REMATADO (garantía indivisible). */
+    bienesRematados: number
   }>('/prendario/rematar', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

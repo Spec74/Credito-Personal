@@ -7,9 +7,16 @@ public static class PrendarioPdfTexto
 {
     public static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-PE");
 
-    public const string EmpresaContrato = "GRUPO CREDICONFIANZA S.A.C.";
-    public const string EmpresaActa = "INVERSIONES CREDICONFIABLE S.A.C.";
-    public const string EjecutivoCargo = "ANALISTA DE CRÉDITOS";
+    /// <summary>Razón social única en contrato, acta, devolución y cláusulas.</summary>
+    public const string EmpresaRazonSocial = "INVERSIONES CREDICONFIABLE S.A.C.";
+
+    /// <summary>Rótulo bajo la firma de la empresa en <c>ClausulasPrendario.pdf</c>.</summary>
+    public const string FirmaEmpresaContrato = "Representante de Inversiones Crediconfiable S.A.C.";
+
+    /// <summary>Alias histórico; preferir <see cref="EmpresaRazonSocial"/>.</summary>
+    public const string EmpresaActa = EmpresaRazonSocial;
+
+    public const string EjecutivoCargo = "EJECUTIVO DE CRÉDITOS";
     public const decimal RgAdmPorcentaje = 1m;
     public const decimal IgvPorcentaje = 18m;
     public const decimal ComisionVentaPorcentaje = 5m;
