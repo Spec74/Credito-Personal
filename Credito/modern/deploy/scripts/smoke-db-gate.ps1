@@ -92,7 +92,8 @@ SELECT CASE
 SELECT CASE WHEN OBJECT_DEFINITION(OBJECT_ID(N'CREDITO.usp_CentralRiesgoGenerar'))
   LIKE N'%C.OficinaId = @OficinaId%' THEN 1 ELSE 0 END
 "@ },
-    @{ Name = 'ProyeccionDiaria'; Sql = "SELECT OBJECT_ID(N'CREDITO.ProyeccionDiaria', N'U')" }
+    @{ Name = 'ProyeccionDiaria'; Sql = "SELECT OBJECT_ID(N'CREDITO.ProyeccionDiaria', N'U')" },
+    @{ Name = 'ClientePortalAcceso'; Sql = "SELECT OBJECT_ID(N'CREDITO.ClientePortalAcceso', N'U')" }
 )
 
 $failed = 0

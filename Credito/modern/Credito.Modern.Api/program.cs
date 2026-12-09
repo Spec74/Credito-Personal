@@ -12,6 +12,7 @@ using Credito.Modern.Api.Articulos;
 using Credito.Modern.Api.Clientes;
 using Credito.Modern.Api.Caja;
 using Credito.Modern.Api.Cobranzas;
+using Credito.Modern.Api.PortalClientes;
 using Credito.Modern.Api.Proyecciones;
 using Credito.Modern.Api.Dashboard;
 using Credito.Modern.Api.Geo;
@@ -126,8 +127,12 @@ builder.Services.AddOptions<JwtOptions>()
 
 builder.Services.AddSingleton<JwtTokenIssuer>();
 builder.Services.AddSingleton<RefreshTokenValidator>();
+builder.Services.AddSingleton<PortalClienteTokenIssuer>();
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer()
+    .AddJwtBearer(PortalClienteTokenIssuer.Scheme);
 
 builder.Services
     .AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
@@ -147,8 +152,34 @@ builder.Services
         };
     });
 
+builder.Services
+    .AddOptions<JwtBearerOptions>(PortalClienteTokenIssuer.Scheme)
+    .Configure<Microsoft.Extensions.Options.IOptions<JwtOptions>>((options, jwtApp) =>
+    {
+        var j = jwtApp.Value;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(j.SigningKey)),
+            ValidateIssuer = true,
+            ValidIssuer = j.Issuer,
+            ValidateAudience = true,
+            ValidAudience = PortalClienteTokenIssuer.Audience,
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(2),
+        };
+    });
+
 builder.Services.AddAuthorization(options =>
 {
+    options.AddPolicy(
+        PortalClienteTokenIssuer.Policy,
+        static policy =>
+        {
+            policy.AddAuthenticationSchemes(PortalClienteTokenIssuer.Scheme);
+            policy.RequireAuthenticatedUser();
+            policy.RequireClaim(PortalClienteTokenIssuer.ClaimTipo, "cliente");
+        });
     options.AddPolicy(CreditoAuthorizationPolicies.CreditoUser, static policy => policy.RequireAuthenticatedUser());
     options.AddPolicy(
         CreditoAuthorizationPolicies.CreditoRolAdministrador,
@@ -319,6 +350,7 @@ app.MapCierreGerencialEndpoints();
 app.MapMorosidadEndpoints();
 app.MapControlCobranzaDiariaEndpoints();
 app.MapProyeccionDiariaEndpoints();
+app.MapPortalClienteEndpoints();
 app.MapCreditoReportesRestantesEndpoints();
 app.MapCobroDiarioMorosidadGestorEndpoints();
 app.MapVentasEndpoints();

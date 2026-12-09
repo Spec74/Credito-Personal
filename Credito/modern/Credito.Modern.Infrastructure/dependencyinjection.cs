@@ -10,9 +10,11 @@ using Credito.Modern.Application.CajaMaestro;
 using Credito.Modern.Application.RolAdmin;
 using Credito.Modern.Application.UsuariosAdmin;
 using Credito.Modern.Application.Cobranzas;
+using Credito.Modern.Application.PortalClientes;
 using Credito.Modern.Application.Proyecciones;
 using Credito.Modern.Application.CreditoPlanes;
 using Credito.Modern.Infrastructure.Cobranzas;
+using Credito.Modern.Infrastructure.PortalClientes;
 using Credito.Modern.Infrastructure.Proyecciones;
 using Credito.Modern.Application.Documentos;
 using Credito.Modern.Application.Maestros;
@@ -307,6 +309,8 @@ public static class DependencyInjection
         services.AddScoped<IIntranetService, IntranetService>();
         services.AddScoped<IDashboardAnalistaReadService, DashboardAnalistaReadService>();
         services.AddScoped<IDashboardAdminReadService, DashboardAdminReadService>();
+        services.AddScoped<IPortalClienteAuthService, PortalClienteAuthService>();
+        services.AddScoped<IPortalClienteReadService, PortalClienteReadService>();
         services.AddHttpClient(NominatimGeoSearchService.HttpClientName, client =>
         {
             client.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");

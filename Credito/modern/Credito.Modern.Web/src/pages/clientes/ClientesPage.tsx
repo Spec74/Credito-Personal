@@ -1,8 +1,8 @@
 ﻿import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { PlusOutlined } from '@ant-design/icons'
-import { Alert, Button } from 'antd'
+import { MobileOutlined, PlusOutlined } from '@ant-design/icons'
+import { Alert, Button, Space, Tooltip } from 'antd'
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table'
 import type { SorterResult } from 'antd/es/table/interface'
 import { listarClientes, type ClienteListadoRow } from '../../api/clientes'
@@ -17,6 +17,7 @@ import {
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { CLIENTE_CRUZADO_AVISO } from '../../utils/clienteCruzado'
 import { ClientesTableEmpty } from './components/ClientesTableEmpty'
+import { PortalClienteAccesoModal } from './components/PortalClienteAccesoModal'
 import '../../styles/clientes-module.css'
 
 const PAGE_SIZES = [15, 30, 45] as const
@@ -31,6 +32,7 @@ export function ClientesPage() {
   const [pageSize, setPageSize] = useState<number>(15)
   const [sortField, setSortField] = useState('Cliente')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
+  const [portalCliente, setPortalCliente] = useState<{ personaId: number; nombre: string } | null>(null)
 
   useEffect(() => {
     if (buscarFlush != null && buscarFlush === debounced) {
@@ -81,19 +83,32 @@ export function ClientesPage() {
       {
         title: '',
         key: 'acc',
-        width: 100,
+        width: 146,
         fixed: 'right',
         render: (_, row) => (
-          <Button
-            size="small"
-            type="primary"
-            onClick={(e) => {
-              e.stopPropagation()
-              navigate(`/clientes/editar/${row.personaId}`)
-            }}
-          >
-            Editar
-          </Button>
+          <Space size={6}>
+            <Tooltip title="Acceso Portal de Clientes (PWA)">
+              <Button
+                size="small"
+                icon={<MobileOutlined />}
+                aria-label={`Portal de clientes para ${row.cliente}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setPortalCliente({ personaId: row.personaId, nombre: row.cliente })
+                }}
+              />
+            </Tooltip>
+            <Button
+              size="small"
+              type="primary"
+              onClick={(e) => {
+                e.stopPropagation()
+                navigate(`/clientes/editar/${row.personaId}`)
+              }}
+            >
+              Editar
+            </Button>
+          </Space>
         ),
       },
     ],
@@ -225,6 +240,12 @@ export function ClientesPage() {
         locale={{
           emptyText: listado.isLoading ? 'Cargando clientes…' : emptyNode,
         }}
+      />
+
+      <PortalClienteAccesoModal
+        personaId={portalCliente?.personaId ?? null}
+        clienteNombre={portalCliente?.nombre}
+        onClose={() => setPortalCliente(null)}
       />
     </CredixCrudPage>
   )
