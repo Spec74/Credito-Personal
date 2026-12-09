@@ -2,6 +2,7 @@ import {
   CreditCardOutlined,
   EditOutlined,
   EnvironmentOutlined,
+  GoldOutlined,
   MailOutlined,
   MobileOutlined,
   PhoneOutlined,
@@ -20,6 +21,7 @@ interface ClienteAccionesDrawerProps {
   onVerCreditos: (personaId: number) => void
   onEditarCliente: (personaId: number) => void
   onNuevoCredito: (personaId: number) => void
+  onNuevoCreditoPrendario: (personaId: number) => void
   onPortalClientes: (cliente: ClienteListadoRow) => void
 }
 
@@ -29,6 +31,7 @@ export function ClienteAccionesDrawer({
   onVerCreditos,
   onEditarCliente,
   onNuevoCredito,
+  onNuevoCreditoPrendario,
   onPortalClientes,
 }: ClienteAccionesDrawerProps) {
   return (
@@ -153,7 +156,20 @@ export function ClienteAccionesDrawer({
                   onNuevoCredito(id)
                 }}
               >
-                Nuevo crédito para este cliente
+                Nuevo crédito personal
+              </Button>
+
+              <Button
+                size="large"
+                block
+                icon={<GoldOutlined />}
+                onClick={() => {
+                  const id = cliente.personaId
+                  onClose()
+                  onNuevoCreditoPrendario(id)
+                }}
+              >
+                Nuevo crédito prendario
               </Button>
 
               <Button

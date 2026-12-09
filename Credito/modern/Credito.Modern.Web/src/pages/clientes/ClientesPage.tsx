@@ -221,6 +221,7 @@ export function ClientesPage() {
         onVerCreditos={(id) => navigate(`/credito/consulta/persona/${id}`)}
         onEditarCliente={(id) => navigate(`/clientes/editar/${id}`)}
         onNuevoCredito={(id) => navigate(`/credito/nuevo?personaId=${id}`)}
+        onNuevoCreditoPrendario={(id) => navigate(`/credito/prendario/nuevo?personaId=${id}`)}
         onPortalClientes={(c) =>
           setPortalCliente({ personaId: c.personaId, nombre: c.cliente })
         }
