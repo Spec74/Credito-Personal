@@ -17,6 +17,7 @@ import {
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { CLIENTE_CRUZADO_AVISO } from '../../utils/clienteCruzado'
 import { ClientesTableEmpty } from './components/ClientesTableEmpty'
+import { ClienteAccionesDrawer } from './components/ClienteAccionesDrawer'
 import { PortalClienteAccesoModal } from './components/PortalClienteAccesoModal'
 import '../../styles/clientes-module.css'
 
@@ -33,6 +34,7 @@ export function ClientesPage() {
   const [sortField, setSortField] = useState('Cliente')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
   const [portalCliente, setPortalCliente] = useState<{ personaId: number; nombre: string } | null>(null)
+  const [clienteActivo, setClienteActivo] = useState<ClienteListadoRow | null>(null)
 
   useEffect(() => {
     if (buscarFlush != null && buscarFlush === debounced) {
@@ -227,6 +229,8 @@ export function ClientesPage() {
         loading={listado.isLoading}
         onChange={onTableChange}
         onRow={(row) => ({
+          style: { cursor: 'pointer' },
+          onClick: () => setClienteActivo(row),
           onDoubleClick: () => navigate(`/clientes/editar/${row.personaId}`),
         })}
         pagination={{
@@ -240,6 +244,17 @@ export function ClientesPage() {
         locale={{
           emptyText: listado.isLoading ? 'Cargando clientes…' : emptyNode,
         }}
+      />
+
+      <ClienteAccionesDrawer
+        cliente={clienteActivo}
+        onClose={() => setClienteActivo(null)}
+        onVerCreditos={(id) => navigate(`/credito/consulta/persona/${id}`)}
+        onEditarCliente={(id) => navigate(`/clientes/editar/${id}`)}
+        onNuevoCredito={(id) => navigate(`/credito/nuevo?personaId=${id}`)}
+        onPortalClientes={(c) =>
+          setPortalCliente({ personaId: c.personaId, nombre: c.cliente })
+        }
       />
 
       <PortalClienteAccesoModal
