@@ -115,6 +115,7 @@ public static class MenuSpaPathResolver
         (Rx("reportecobrodiario"), "/informes/cobro-diario"),
         (Rx("reportecobrodiariodetalle"), "/informes/cobro-diario-detalle"),
         (Rx("controlcobranza(diaria|diario)?|/cobranzas/control-diario"), "/cobranzas/control-diario"),
+        (Rx("proyeccion(es)?(diarias|diaria)?|/cobranzas/proyecciones"), "/cobranzas/proyecciones"),
     ];
 
     private static readonly Dictionary<string, string> ModuloHubs = new(StringComparer.OrdinalIgnoreCase)
@@ -202,6 +203,9 @@ public static class MenuSpaPathResolver
             || label.Contains("controlcobranza", StringComparison.Ordinal)
             || label.Contains("control diario", StringComparison.Ordinal))
             return "/cobranzas/control-diario";
+
+        if (label.Contains("proyeccion", StringComparison.Ordinal))
+            return "/cobranzas/proyecciones";
 
         if (label.Contains("cobranza", StringComparison.Ordinal))
             return "/reportes/cobranza";

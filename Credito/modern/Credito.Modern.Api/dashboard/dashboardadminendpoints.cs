@@ -29,7 +29,19 @@ internal static class DashboardAdminEndpoints
                         return oficinaProblem;
                     }
 
-                    var oficinaId = SesionOficina.OficinaLectura(info!, sedeId, allowRed: false) ?? info!.OficinaId;
+                    var esAdmin = CreditoAuthorizationPolicies.HasAdministrador(
+                        httpContext.User.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value));
+                    if (!esAdmin && sedeId is >= 1 && sedeId.Value != info!.OficinaId)
+                    {
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status403Forbidden,
+                            title: "Prohibido",
+                            detail: "Solo puede consultar el tablero gerencial de su propia oficina.");
+                    }
+
+                    var oficinaId = esAdmin
+                        ? (SesionOficina.OficinaLectura(info!, sedeId, allowRed: false) ?? info!.OficinaId)
+                        : info!.OficinaId;
 
                     var log = loggerFactory.CreateLogger("DashboardAdmin");
                     try
@@ -45,9 +57,9 @@ internal static class DashboardAdminEndpoints
                     }
                 })
             .WithName("DashboardAdmin")
-            .WithSummary("Tablero gerencial de la oficina del JWT (paridad Dashboard/Admin).")
+            .WithSummary("Tablero gerencial de la oficina del JWT (Admin o Encargado de sede).")
             .WithTags("dashboard")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolAdministrador)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador)
             .Produces<DashboardAdminDto>(StatusCodes.Status200OK, "application/json")
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
@@ -72,7 +84,19 @@ internal static class DashboardAdminEndpoints
                         return oficinaProblem;
                     }
 
-                    var oficinaId = SesionOficina.OficinaLectura(info!, sedeId, allowRed: false) ?? info!.OficinaId;
+                    var esAdmin = CreditoAuthorizationPolicies.HasAdministrador(
+                        httpContext.User.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value));
+                    if (!esAdmin && sedeId is >= 1 && sedeId.Value != info!.OficinaId)
+                    {
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status403Forbidden,
+                            title: "Prohibido",
+                            detail: "Solo puede consultar el tablero gerencial de su propia oficina.");
+                    }
+
+                    var oficinaId = esAdmin
+                        ? (SesionOficina.OficinaLectura(info!, sedeId, allowRed: false) ?? info!.OficinaId)
+                        : info!.OficinaId;
 
                     var log = loggerFactory.CreateLogger("DashboardAdmin");
                     try
@@ -88,9 +112,9 @@ internal static class DashboardAdminEndpoints
                     }
                 })
             .WithName("DashboardAdminShell")
-            .WithSummary("KPIs del tablero gerencial (carga rápida; cartera en detalle).")
+            .WithSummary("KPIs del tablero gerencial (carga rápida; Admin o Encargado de sede).")
             .WithTags("dashboard")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolAdministrador)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador)
             .Produces<DashboardAdminShellDto>(StatusCodes.Status200OK, "application/json")
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
@@ -115,7 +139,19 @@ internal static class DashboardAdminEndpoints
                         return oficinaProblem;
                     }
 
-                    var oficinaId = SesionOficina.OficinaLectura(info!, sedeId, allowRed: false) ?? info!.OficinaId;
+                    var esAdmin = CreditoAuthorizationPolicies.HasAdministrador(
+                        httpContext.User.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value));
+                    if (!esAdmin && sedeId is >= 1 && sedeId.Value != info!.OficinaId)
+                    {
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status403Forbidden,
+                            title: "Prohibido",
+                            detail: "Solo puede consultar el tablero gerencial de su propia oficina.");
+                    }
+
+                    var oficinaId = esAdmin
+                        ? (SesionOficina.OficinaLectura(info!, sedeId, allowRed: false) ?? info!.OficinaId)
+                        : info!.OficinaId;
 
                     var log = loggerFactory.CreateLogger("DashboardAdmin");
                     try
@@ -131,9 +167,9 @@ internal static class DashboardAdminEndpoints
                     }
                 })
             .WithName("DashboardAdminDetalle")
-            .WithSummary("Cartera, flujo, históricos y analistas del tablero gerencial.")
+            .WithSummary("Cartera, flujo, históricos y analistas del tablero gerencial (Admin o Encargado de sede).")
             .WithTags("dashboard")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolAdministrador)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador)
             .Produces<DashboardAdminDetalleDto>(StatusCodes.Status200OK, "application/json")
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
@@ -278,9 +314,21 @@ internal static class DashboardAdminEndpoints
                         return oficinaProblem;
                     }
 
-                    // Central sin sedeId = red completa; sucursal / sede elegida = una oficina.
-                    var oficinaFiltro = SesionOficina.OficinaLectura(info!, sedeId, allowRed: true);
-                    var alcanceRed = info!.EsCentral && oficinaFiltro is null;
+                    var esAdmin = CreditoAuthorizationPolicies.HasAdministrador(
+                        httpContext.User.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value));
+                    if (!esAdmin && sedeId is >= 1 && sedeId.Value != info!.OficinaId)
+                    {
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status403Forbidden,
+                            title: "Prohibido",
+                            detail: "Solo puede consultar el mapa de clientes de su propia oficina.");
+                    }
+
+                    // Admin en Central sin sedeId = red completa; Encargado o sede elegida = una oficina.
+                    var oficinaFiltro = esAdmin
+                        ? SesionOficina.OficinaLectura(info!, sedeId, allowRed: true)
+                        : info!.OficinaId;
+                    var alcanceRed = esAdmin && info!.EsCentral && oficinaFiltro is null;
 
                     var log = loggerFactory.CreateLogger("DashboardAdminMapaClientes");
                     try
@@ -296,9 +344,9 @@ internal static class DashboardAdminEndpoints
                     }
                 })
             .WithName("DashboardAdminMapaClientes")
-            .WithSummary("Mapa de clientes DES por distrito (Central=red o sede; sucursal=JWT).")
+            .WithSummary("Mapa de clientes DES por distrito (Admin Central=red o sede; Encargado/sucursal=JWT).")
             .WithTags("dashboard")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolAdministrador)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador)
             .Produces<DashboardMapaClientesDto>(StatusCodes.Status200OK, "application/json")
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)

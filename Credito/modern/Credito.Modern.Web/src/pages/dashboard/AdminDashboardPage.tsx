@@ -28,6 +28,7 @@ import { DashboardVariacion } from '../../components/dashboard/DashboardVariacio
 import { CredixDataTable, CredixPage } from '../../components/credix'
 import { useAuth } from '../../auth/useAuth'
 import { useEsCentral } from '../../hooks/useEsCentral'
+import { esCreditoAdministrador } from '../../utils/creditoOperacionPermisos'
 import { formatMoney } from '../../utils/formatMoney'
 import { formatMesEs } from '../../utils/formatMesEs'
 import { buildDashboardDecisions } from '../../utils/dashboardDecisionStrip'
@@ -45,14 +46,15 @@ const queryOpts = {
 export function AdminDashboardPage() {
   const { session } = useAuth()
   const { esCentral, oficinas, oficinaSesionId } = useEsCentral()
+  const alcanceRed = esCentral && esCreditoAdministrador(session?.roles ?? [])
   const [params, setParams] = useSearchParams()
   const [buscar, setBuscar] = useState('')
-  /** Central: sin sedeId = Tablero Red; con sedeId = tablero de esa oficina. */
+  /** Solo Administrador en Central: sin sedeId = Tablero Red; con sedeId = tablero de esa oficina. */
   const sedeId = useMemo(() => {
-    if (!esCentral) return undefined
+    if (!alcanceRed) return undefined
     const raw = Number(params.get('sedeId') ?? '')
     return Number.isFinite(raw) && raw > 0 ? raw : undefined
-  }, [esCentral, params])
+  }, [alcanceRed, params])
   const setSedeId = (next: number | undefined) => {
     const nextParams = new URLSearchParams(params)
     if (next != null && next > 0) {
@@ -62,9 +64,9 @@ export function AdminDashboardPage() {
     }
     setParams(nextParams, { replace: true })
   }
-  const modoRed = esCentral && sedeId == null
+  const modoRed = alcanceRed && sedeId == null
   const oficinaKey = session?.oficinaId
-  const sedeQuery = esCentral ? sedeId : undefined
+  const sedeQuery = alcanceRed ? sedeId : undefined
   const sedeSeleccionada = sedeId
     ? oficinas.find((o) => o.oficinaId === sedeId)
     : undefined
@@ -73,7 +75,7 @@ export function AdminDashboardPage() {
     ? `Sede consultada: ${sedeSeleccionada.denominacion || `Sede ${sedeId}`}`
     : `Oficina: ${oficinaSesion?.denominacion || shellNombreFallback(oficinaSesionId)}`
 
-  const sedeSelect = esCentral ? (
+  const sedeSelect = alcanceRed ? (
     <Select
       placeholder="Toda la red"
       style={{ minWidth: 240 }}

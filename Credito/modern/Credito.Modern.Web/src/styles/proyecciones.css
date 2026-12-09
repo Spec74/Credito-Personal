@@ -1,0 +1,230 @@
+/* Proyecciones diarias — estándar claro/oscuro WCAG AA (tokens CrediX) */
+
+.proyecciones-page {
+  min-width: 0;
+}
+
+.proy-filter-field {
+  flex: 1 1 180px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.proy-filter-field .ant-picker,
+.proy-filter-field .ant-select {
+  width: 100% !important;
+}
+
+.proy-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.proy-kpi {
+  border: 1px solid var(--credix-border);
+  background: var(--credix-surface);
+  border-radius: var(--credix-radius, 8px);
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.proy-kpi-label {
+  display: block;
+  font-size: 12px;
+  color: var(--credix-text-muted);
+  margin-bottom: 4px;
+}
+
+.proy-kpi-value {
+  display: block;
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+  font-weight: 700;
+  color: var(--credix-text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.proy-kpi-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--credix-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.proy-reg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.proy-mb {
+  margin-bottom: 12px;
+}
+
+.proy-table-wrap {
+  overflow: auto;
+  max-width: 100%;
+  border: 1px solid var(--credix-border);
+  border-radius: var(--credix-radius, 8px);
+  background: var(--credix-surface);
+}
+
+.proy-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  min-width: 720px;
+  font-size: 13px;
+}
+
+.proy-table th,
+.proy-table td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--credix-border);
+  vertical-align: middle;
+  color: var(--credix-text);
+  white-space: nowrap;
+  text-align: left;
+}
+
+.proy-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--credix-table-head, var(--credix-surface-elevated, var(--credix-surface-muted)));
+  color: var(--credix-text);
+  font-weight: 600;
+}
+
+.proy-table tbody tr:hover td {
+  background: var(--credix-row-hover, var(--credix-surface-muted));
+}
+
+.proy-row-clickable {
+  cursor: pointer;
+}
+
+.proy-table tfoot td {
+  background: var(--credix-surface-elevated, var(--credix-surface-muted));
+  font-weight: 700;
+  border-top: 2px solid var(--credix-border);
+  border-bottom: none;
+}
+
+.proy-col-num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.proy-col-center {
+  text-align: center !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.proy-analista-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.25;
+}
+
+.proy-analista-login {
+  font-size: 11.5px;
+}
+
+.proy-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+.proy-badge--cumple {
+  background: var(--credix-success-bg);
+  color: var(--credix-success);
+  border-color: color-mix(in srgb, var(--credix-success) 48%, transparent);
+}
+
+.proy-badge--parcial {
+  background: var(--credix-warning-bg);
+  color: var(--credix-warning);
+  border-color: color-mix(in srgb, var(--credix-warning) 52%, transparent);
+}
+
+.proy-badge--nocumple {
+  background: var(--credix-danger-bg);
+  color: var(--credix-danger);
+  border-color: color-mix(in srgb, var(--credix-danger) 50%, transparent);
+}
+
+.proy-badge--sinmeta {
+  background: color-mix(in srgb, var(--credix-text-muted) 14%, transparent);
+  color: var(--credix-text-secondary, var(--credix-text-muted));
+  border-color: color-mix(in srgb, var(--credix-text-muted) 45%, transparent);
+}
+
+:root[data-theme='dark'] .proy-badge--cumple {
+  background: color-mix(in srgb, var(--credix-success) 20%, var(--credix-surface));
+  color: #86efac;
+  border-color: color-mix(in srgb, var(--credix-success) 55%, transparent);
+}
+
+:root[data-theme='dark'] .proy-badge--parcial {
+  background: color-mix(in srgb, var(--credix-warning) 20%, var(--credix-surface));
+  color: #fde68a;
+  border-color: color-mix(in srgb, var(--credix-warning) 55%, transparent);
+}
+
+:root[data-theme='dark'] .proy-badge--nocumple {
+  background: color-mix(in srgb, var(--credix-danger) 22%, var(--credix-surface));
+  color: #fca5a5;
+  border-color: color-mix(in srgb, var(--credix-danger) 58%, transparent);
+}
+
+.proy-num-input {
+  width: 112px !important;
+}
+
+.proy-num-input-sm {
+  width: 78px !important;
+}
+
+.proy-obs-box {
+  margin-top: 14px;
+}
+
+.proy-obs-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--credix-text);
+  margin-bottom: 6px;
+}
+
+.proy-legend {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--credix-text-muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .proy-filter-field {
+    flex: 1 1 100%;
+  }
+
+  .proy-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

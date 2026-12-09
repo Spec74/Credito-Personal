@@ -67,9 +67,14 @@ describe('dashboard analista en inicio', () => {
 })
 
 describe('dashboard admin en inicio', () => {
-  it('muestra el tablero gerencial al admin salvo mapa o tablero personal', () => {
+  it('muestra el tablero gerencial al admin y al encargado de sede salvo mapa o tablero personal', () => {
     expect(debeMostrarDashboardAdmin(['ADMINISTRADOR'])).toBe(true)
     expect(debeMostrarDashboardAdmin(['ADMIN'])).toBe(true)
+    expect(debeMostrarDashboardAdmin(['ENCARGADO'])).toBe(true)
+    expect(debeMostrarDashboardAdmin(['ENCARGADO', 'ANALISTA'])).toBe(true)
+    expect(debeMostrarDashboardAdmin(['ENCARGADO', 'ANALISTA'], 'analista')).toBe(false)
+    expect(debeMostrarDashboardAnalista(['ENCARGADO', 'ANALISTA'])).toBe(false)
+    expect(debeMostrarDashboardAnalista(['ENCARGADO', 'ANALISTA'], 'analista')).toBe(true)
     expect(debeMostrarDashboardAdmin(['ADMINISTRADOR'], 'modulos')).toBe(false)
     expect(debeMostrarDashboardAdmin(['ADMINISTRADOR', 'ANALISTA'], 'analista')).toBe(false)
     expect(debeMostrarDashboardAdmin(['ADMINISTRADOR', 'ANALISTA'])).toBe(true)

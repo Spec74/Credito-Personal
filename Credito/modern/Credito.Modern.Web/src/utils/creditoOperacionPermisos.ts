@@ -56,20 +56,20 @@ export function esCreditoOperador(roles: string[]): boolean {
   )
 }
 
-/** Inicio operativo: el analista ve su tablero; el admin conserva el hub de accesos. */
+/** Inicio operativo: el analista ve su tablero; admin y encargado priorizan el tablero gerencial de oficina. */
 export function debeMostrarDashboardAnalista(roles: string[], vista?: string | null): boolean {
   if (!esCreditoAnalista(roles)) {
     return false
   }
-  if (esCreditoAdministrador(roles)) {
+  if (esCreditoAdministrador(roles) || esCreditoEncargado(roles)) {
     return vista === 'analista'
   }
   return true
 }
 
-/** Inicio gerencial: el administrador ve el tablero de oficina; ?vista=modulos abre el hub. */
+/** Inicio gerencial: administrador o encargado de sede ven el tablero gerencial; ?vista=modulos abre el hub. */
 export function debeMostrarDashboardAdmin(roles: string[], vista?: string | null): boolean {
-  if (!esCreditoAdministrador(roles)) {
+  if (!esCreditoAdministrador(roles) && !esCreditoEncargado(roles)) {
     return false
   }
   return vista !== 'modulos' && vista !== 'analista'
