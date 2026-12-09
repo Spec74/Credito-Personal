@@ -37,6 +37,7 @@ export function ClienteAccionesDrawer({
       onClose={onClose}
       title={cliente?.cliente ?? 'Detalle del cliente'}
       width={420}
+      maskClosable
     >
       {cliente ? (
         <Space direction="vertical" size={16} style={{ width: '100%' }}>

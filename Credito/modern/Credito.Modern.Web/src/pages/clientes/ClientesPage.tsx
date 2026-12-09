@@ -1,8 +1,8 @@
 ﻿import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { MobileOutlined, PlusOutlined } from '@ant-design/icons'
-import { Alert, Button, Space, Tooltip } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
+import { Alert, Button } from 'antd'
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table'
 import type { SorterResult } from 'antd/es/table/interface'
 import { listarClientes, type ClienteListadoRow } from '../../api/clientes'
@@ -82,39 +82,8 @@ export function ClientesPage() {
       { title: 'Email', dataIndex: 'email', ellipsis: true, sorter: true },
       { title: 'Móvil', dataIndex: 'celular', width: 110, sorter: true },
       { title: 'Dirección', dataIndex: 'direccion', ellipsis: true, sorter: true },
-      {
-        title: '',
-        key: 'acc',
-        width: 146,
-        fixed: 'right',
-        render: (_, row) => (
-          <Space size={6}>
-            <Tooltip title="Acceso Portal de Clientes (PWA)">
-              <Button
-                size="small"
-                icon={<MobileOutlined />}
-                aria-label={`Portal de clientes para ${row.cliente}`}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setPortalCliente({ personaId: row.personaId, nombre: row.cliente })
-                }}
-              />
-            </Tooltip>
-            <Button
-              size="small"
-              type="primary"
-              onClick={(e) => {
-                e.stopPropagation()
-                navigate(`/clientes/editar/${row.personaId}`)
-              }}
-            >
-              Editar
-            </Button>
-          </Space>
-        ),
-      },
     ],
-    [navigate],
+    [],
   )
 
   const onTableChange = (
