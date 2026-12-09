@@ -194,7 +194,6 @@ internal static class PortalClienteEndpoints
                     int creditoId,
                     IPortalClienteAuthService auth,
                     IPortalClienteReadService read,
-                    IRptPlanPagosReadService planPagos,
                     ILoggerFactory loggerFactory,
                     IHostEnvironment env,
                     CancellationToken ct) =>
@@ -209,13 +208,16 @@ internal static class PortalClienteEndpoints
                     var log = loggerFactory.CreateLogger("PortalClientePdf");
                     try
                     {
-                        var pertenece = await read.PerteneceCreditoAClienteAsync(personaId, creditoId, ct)
+                        var detalle = await read.ObtenerDetalleCreditoAsync(personaId, creditoId, ct)
                             .ConfigureAwait(false);
-                        if (!pertenece) return NotFound("Crédito no encontrado para tu cuenta.");
+                        if (detalle is null) return NotFound("Crédito no encontrado para tu cuenta.");
+                        if (detalle.Cuotas.Count == 0) return NotFound("Este crédito aún no tiene un cronograma generado.");
 
-                        var cuotas = await planPagos.ListarAsync(creditoId, ct).ConfigureAwait(false);
-                        if (cuotas.Count == 0) return NotFound("Este crédito aún no tiene un cronograma generado.");
-                        var bytes = RptPlanPagosFichaPdfDocument.Build(creditoId, cuotas);
+                        var perfil = await auth.ObtenerPerfilAsync(personaId, ct).ConfigureAwait(false);
+                        var bytes = PortalClienteCronogramaPdfDocument.Build(
+                            detalle,
+                            perfil?.NombreCompleto ?? "Cliente",
+                            perfil?.Dni ?? "");
                         return TypedResults.File(bytes, "application/pdf", $"cronograma-credito-{creditoId}.pdf");
                     }
                     catch (Exception ex) when (ex is SqlException or DbException)
@@ -235,7 +237,6 @@ internal static class PortalClienteEndpoints
                     int creditoId,
                     IPortalClienteAuthService auth,
                     IPortalClienteReadService read,
-                    IRptEstadoCreditoReadService estadoCredito,
                     ILoggerFactory loggerFactory,
                     IHostEnvironment env,
                     CancellationToken ct) =>
@@ -250,14 +251,15 @@ internal static class PortalClienteEndpoints
                     var log = loggerFactory.CreateLogger("PortalClientePdf");
                     try
                     {
-                        var pertenece = await read.PerteneceCreditoAClienteAsync(personaId, creditoId, ct)
+                        var detalle = await read.ObtenerDetalleCreditoAsync(personaId, creditoId, ct)
                             .ConfigureAwait(false);
-                        if (!pertenece) return NotFound("Crédito no encontrado para tu cuenta.");
+                        if (detalle is null) return NotFound("Crédito no encontrado para tu cuenta.");
 
-                        var informe = await estadoCredito.ObtenerAsync(creditoId, ct).ConfigureAwait(false);
-                        if (informe is null) return NotFound("No se pudo generar el estado de cuenta.");
-
-                        var bytes = RptEstadoCreditoFichaPdfDocument.Build(informe);
+                        var perfil = await auth.ObtenerPerfilAsync(personaId, ct).ConfigureAwait(false);
+                        var bytes = PortalClienteEstadoCuentaPdfDocument.Build(
+                            detalle,
+                            perfil?.NombreCompleto ?? "Cliente",
+                            perfil?.Dni ?? "");
                         return TypedResults.File(bytes, "application/pdf", $"estado-cuenta-{creditoId}.pdf");
                     }
                     catch (Exception ex) when (ex is SqlException or DbException)

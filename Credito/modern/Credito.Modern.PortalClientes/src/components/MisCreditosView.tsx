@@ -68,9 +68,25 @@ export function MisCreditosView({
 
       {filtrados.length === 0 ? (
         <div className="pc-card pc-empty">
-          {filtro === 'ACTIVOS'
-            ? 'No tienes créditos activos en este momento.'
-            : 'No tienes créditos cancelados registrados.'}
+          <p className="pc-empty-title">
+            {filtro === 'ACTIVOS'
+              ? 'No tienes créditos activos en este momento.'
+              : 'Aún no tienes créditos cancelados registrados.'}
+          </p>
+          <p className="pc-empty-sub">
+            {filtro === 'ACTIVOS' && data.creditosCancelados > 0
+              ? 'Puedes revisar tus créditos anteriores en la pestaña Cancelados.'
+              : 'Cuando tengas un crédito vigente aparecerá aquí automáticamente.'}
+          </p>
+          {filtro === 'ACTIVOS' && data.creditosCancelados > 0 ? (
+            <button
+              type="button"
+              className="pc-btn pc-btn-secondary"
+              onClick={() => setFiltro('CANCELADOS')}
+            >
+              Ver créditos cancelados ({data.creditosCancelados})
+            </button>
+          ) : null}
         </div>
       ) : (
         filtrados.map((c) => (

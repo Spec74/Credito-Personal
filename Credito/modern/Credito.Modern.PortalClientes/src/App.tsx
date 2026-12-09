@@ -14,6 +14,17 @@ import { MisCreditosView } from './components/MisCreditosView'
 import { CreditoDetalleView } from './components/CreditoDetalleView'
 
 const STORAGE_KEY = 'crediconfiable_portal_session'
+const THEME_KEY = 'crediconfiable_portal_theme'
+
+function loadTheme(): 'light' | 'dark' {
+  try {
+    const saved = localStorage.getItem(THEME_KEY)
+    if (saved === 'dark' || saved === 'light') return saved
+  } catch {
+    // ignore storage errors
+  }
+  return 'light'
+}
 
 interface StoredSession {
   token: string
@@ -36,6 +47,7 @@ function loadSession(): StoredSession | null {
 
 export function App() {
   const [session, setSession] = useState<StoredSession | null>(() => loadSession())
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => loadTheme())
   const [showChangePwd, setShowChangePwd] = useState(false)
   const [creditosData, setCreditosData] = useState<PortalMisCreditosResponse | null>(null)
   const [detalle, setDetalle] = useState<PortalCreditoDetalle | null>(null)
@@ -43,6 +55,17 @@ export function App() {
   const [loadingDetalle, setLoadingDetalle] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem(THEME_KEY, theme)
+    } catch {
+      // ignore
+    }
+  }, [theme])
+
+  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
 
   useEffect(() => {
     const onPrompt = (e: Event) => {
@@ -130,7 +153,7 @@ export function App() {
   }
 
   if (!session) {
-    return <LoginView onSuccess={handleLogin} />
+    return <LoginView onSuccess={handleLogin} theme={theme} onToggleTheme={toggleTheme} />
   }
 
   const obligatorio = session.cliente.debeCambiarClave
@@ -140,13 +163,29 @@ export function App() {
       <header className="pc-topbar">
         <div className="pc-topbar-inner">
           <div className="pc-brand">
-            <img src="/icon.svg" alt="CrediConfiable" className="pc-brand-logo" />
-            <div>
-              <div className="pc-brand-title">CrediConfiable</div>
+            <div className="pc-topbar-logo-plate">
+              <img
+                src="/brand/credix.png"
+                srcSet="/brand/credix.png 1x, /brand/credix-3x.png 3x"
+                alt="Inversiones CrediConfiable"
+                className="pc-topbar-logo-img"
+                width={108}
+                height={43}
+              />
+            </div>
+            <div className="pc-brand-meta">
               <div className="pc-brand-sub">Portal de Clientes</div>
             </div>
           </div>
           <div className="pc-topbar-actions">
+            <button
+              type="button"
+              className="pc-btn-ghost"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            >
+              {theme === 'dark' ? 'Claro' : 'Oscuro'}
+            </button>
             {!obligatorio ? (
               <button
                 type="button"
