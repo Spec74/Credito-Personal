@@ -1,0 +1,15 @@
+# Cloudflare Workers + Assets (mismo patron que Credito.Modern.Web).
+# Build: npm run build -> dist/
+# Deploy: npx wrangler deploy
+# Nombre debe coincidir con el proyecto creado en Cloudflare (credito-portal-clientes).
+#
+# SPA: not_found_handling sirve index.html en rutas no encontradas.
+# No incluir public/_redirects: con Workers Assets provoca error 100324 (loop).
+# VITE_API_BASE_URL es variable de BUILD (Settings > Builds), no runtime.
+
+name = "credito-portal-clientes"
+compatibility_date = "2026-11-24"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
