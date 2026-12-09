@@ -123,8 +123,10 @@ public sealed class SaldosCajaDiarioReadService(IOptions<SqlDatabaseOptions> opt
         const string from = """
             FROM CREDITO.CajaDiario AS cd
             INNER JOIN CREDITO.Caja AS c ON c.CajaId = cd.CajaId
+            INNER JOIN CREDITO.Boveda AS b ON b.BovedaId = @BovedaId
             INNER JOIN MAESTRO.Usuario AS u ON u.UsuarioId = cd.UsuarioAsignadoId
-            WHERE EXISTS (
+            WHERE c.OficinaId = b.OficinaId
+              AND EXISTS (
                       SELECT 1
                       FROM CREDITO.BovedaMov AS bm
                       WHERE bm.CajaDiarioId = cd.CajaDiarioId

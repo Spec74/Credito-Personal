@@ -102,7 +102,7 @@ internal static class BovedaConsultaAccess
             .ConfigureAwait(false);
     }
 
-    private static bool PuedeConsultarRed(ClaimsPrincipal user)
+    internal static bool PuedeConsultarRed(ClaimsPrincipal user)
     {
         var roles = user.FindAll(ClaimTypes.Role).Select(static c => c.Value);
         return CreditoAuthorizationPolicies.HasAdministrador(roles);

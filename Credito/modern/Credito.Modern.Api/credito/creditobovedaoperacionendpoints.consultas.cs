@@ -229,6 +229,11 @@ internal static partial class CreditoBovedaOperacionEndpoints
                         var rows = await bovedaOficina
                             .ListarPosicionRedAsync(ct)
                             .ConfigureAwait(false);
+                        if (!BovedaConsultaAccess.PuedeConsultarRed(httpContext.User))
+                        {
+                            rows = rows.Where(r => r.OficinaId == oficinaId).ToList();
+                        }
+
                         return TypedResults.Ok(rows.ToList());
                     }
                     catch (InvalidOperationException ex)
