@@ -1,9 +1,11 @@
-import { Alert, Button, Input, InputNumber, Space, Switch, Tag, Tooltip, Typography } from 'antd'
+import { useEffect, useMemo, useState } from 'react'
+import { Alert, Button, Input, InputNumber, Pagination, Space, Switch, Tag, Tooltip, Typography } from 'antd'
 import {
   CopyOutlined,
   InfoCircleOutlined,
   LockOutlined,
   SaveOutlined,
+  SearchOutlined,
   UnlockOutlined,
 } from '@ant-design/icons'
 import type { ProyeccionDiariaResponse } from '../../../api/proyecciones'
@@ -52,6 +54,31 @@ export function ProyeccionesRegistroView({
   onSave,
   onConfirmToggleEstado,
 }: ProyeccionesRegistroViewProps) {
+  const [busqueda, setBusqueda] = useState('')
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
+
+  const filasFiltradas = useMemo(() => {
+    const q = busqueda.trim().toLowerCase()
+    if (!q) return draft
+    return draft.filter(
+      (r) =>
+        r.analista.toLowerCase().includes(q) ||
+        r.nombreUsuario.toLowerCase().includes(q),
+    )
+  }, [draft, busqueda])
+
+  useEffect(() => {
+    setPage(1)
+  }, [busqueda, data.oficinaTitulo, data.fecha])
+
+  const totalPages = Math.max(1, Math.ceil(filasFiltradas.length / pageSize))
+  const currentPage = Math.min(page, totalPages)
+  const filasPagina = useMemo(
+    () => filasFiltradas.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [filasFiltradas, currentPage, pageSize],
+  )
+
   if (alcanceRed && !oficinaEfectiva) {
     return (
       <Alert
@@ -139,67 +166,91 @@ export function ProyeccionesRegistroView({
         />
       ) : null}
 
+      <div className="proy-search-bar">
+        <Input
+          allowClear
+          prefix={<SearchOutlined />}
+          placeholder="Buscar analista por nombre o usuario…"
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+          className="proy-search-input"
+        />
+        <Text type="secondary" className="proy-search-count">
+          Mostrando {filasFiltradas.length} de {draft.length} analista(s)
+        </Text>
+      </div>
+
       <div className="proy-table-wrap">
-        <table className="proy-table">
+        <table className={`proy-table${verOpcionales ? ' proy-table--wide' : ''}`}>
           <thead>
-            <tr>
-              <th>Analista</th>
-              <th className="proy-col-num">Meta S/</th>
-              <th className="proy-col-num">Meta op.</th>
-              {verOpcionales ? (
-                <>
-                  <th className="proy-col-num">
-                    <Tooltip title="Monto proyectado de recuperación de clientes vencidos">
+            {verOpcionales ? (
+              <>
+                <tr>
+                  <th rowSpan={2} className="proy-col-sticky">
+                    Analista
+                  </th>
+                  <th colSpan={2} className="proy-col-center proy-th-group">
+                    Meta diaria
+                  </th>
+                  <th colSpan={2} className="proy-col-center proy-th-group">
+                    <Tooltip title="Recuperación proyectada de clientes vencidos">
                       <span>
-                        Vencidos Recup. S/ <InfoCircleOutlined />
+                        Vencidos <InfoCircleOutlined />
                       </span>
                     </Tooltip>
                   </th>
-                  <th className="proy-col-num">
-                    <Tooltip title="Cantidad de clientes vencidos a recuperar">
-                      <span>Vencidos # cli.</span>
-                    </Tooltip>
-                  </th>
-                  <th className="proy-col-num">
+                  <th colSpan={2} className="proy-col-center proy-th-group">
                     <Tooltip title="Clientes inactivos (sin crédito vigente) que retoman">
                       <span>
-                        Retomantes # cli. <InfoCircleOutlined />
+                        Retomantes <InfoCircleOutlined />
                       </span>
                     </Tooltip>
                   </th>
-                  <th className="proy-col-num">
-                    <Tooltip title="Monto de crédito que solicitan los clientes retomantes">
-                      <span>Retomantes Solic. S/</span>
-                    </Tooltip>
-                  </th>
-                  <th className="proy-col-num">
-                    <Tooltip title="Cantidad de clientes nuevos proyectados">
+                  <th colSpan={2} className="proy-col-center proy-th-group">
+                    <Tooltip title="Clientes nuevos proyectados para el día">
                       <span>
-                        Nuevos # cli. <InfoCircleOutlined />
+                        Nuevos <InfoCircleOutlined />
                       </span>
                     </Tooltip>
                   </th>
-                  <th className="proy-col-num">
-                    <Tooltip title="Monto de crédito que solicitan los clientes nuevos">
-                      <span>Nuevos Solic. S/</span>
-                    </Tooltip>
+                  <th rowSpan={2} className="proy-col-obs">
+                    Observación
                   </th>
-                  <th>Observación</th>
-                </>
-              ) : null}
-            </tr>
+                </tr>
+                <tr>
+                  <th className="proy-col-num">Monto S/</th>
+                  <th className="proy-col-num">Op.</th>
+                  <th className="proy-col-num">Recup. S/</th>
+                  <th className="proy-col-num">Clientes</th>
+                  <th className="proy-col-num">Clientes</th>
+                  <th className="proy-col-num">Solic. S/</th>
+                  <th className="proy-col-num">Clientes</th>
+                  <th className="proy-col-num">Solic. S/</th>
+                </tr>
+              </>
+            ) : (
+              <tr>
+                <th className="proy-col-sticky">Analista</th>
+                <th className="proy-col-num">Meta S/</th>
+                <th className="proy-col-num">Meta op.</th>
+              </tr>
+            )}
           </thead>
           <tbody>
-            {draft.length === 0 ? (
+            {filasPagina.length === 0 ? (
               <tr>
                 <td colSpan={verOpcionales ? 10 : 3} className="proy-col-center">
-                  <Text type="secondary">No se encontraron analistas activos para esta sede.</Text>
+                  <Text type="secondary">
+                    {draft.length === 0
+                      ? 'No se encontraron analistas activos para esta sede.'
+                      : 'Ningún analista coincide con la búsqueda.'}
+                  </Text>
                 </td>
               </tr>
             ) : (
-              draft.map((row) => (
+              filasPagina.map((row) => (
                 <tr key={row.usuarioId}>
-                  <td>
+                  <td className="proy-col-sticky">
                     <div className="proy-analista-cell">
                       <strong>{row.analista}</strong>
                       <Text type="secondary" className="proy-analista-login">
@@ -328,7 +379,7 @@ export function ProyeccionesRegistroView({
           </tbody>
           <tfoot>
             <tr>
-              <td>TOTAL SEDE</td>
+              <td className="proy-col-sticky">TOTAL SEDE</td>
               <td className="proy-col-num">{formatMoney(totales.metaMonto)}</td>
               <td className="proy-col-num">{totales.metaOperaciones}</td>
               {verOpcionales ? (
@@ -346,6 +397,24 @@ export function ProyeccionesRegistroView({
           </tfoot>
         </table>
       </div>
+
+      {filasFiltradas.length > 0 ? (
+        <div className="proy-pagination-bar">
+          <Pagination
+            size="small"
+            current={currentPage}
+            pageSize={pageSize}
+            total={filasFiltradas.length}
+            showSizeChanger
+            pageSizeOptions={['10', '20', '50']}
+            showTotal={(total, range) => `${range[0]}-${range[1]} de ${total} analistas`}
+            onChange={(p, ps) => {
+              setPage(p)
+              setPageSize(ps)
+            }}
+          />
+        </div>
+      ) : null}
 
       <div className="proy-obs-box">
         <label htmlFor="proy-obs-brechas" className="proy-obs-label">

@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Alert, Button, Tag, Tooltip, Typography } from 'antd'
-import { EyeOutlined, LockOutlined } from '@ant-design/icons'
+import { useEffect, useMemo, useState } from 'react'
+import { Alert, Button, Input, Pagination, Select, Tag, Tooltip, Typography } from 'antd'
+import { EyeOutlined, LockOutlined, SearchOutlined } from '@ant-design/icons'
 import type {
   ProyeccionAnalistaEvaluado,
   ProyeccionDiariaResponse,
@@ -28,7 +28,35 @@ export function ProyeccionesCumplimientoView({
   onSelectOficina,
 }: ProyeccionesCumplimientoViewProps) {
   const [drawerAnalista, setDrawerAnalista] = useState<ProyeccionAnalistaEvaluado | null>(null)
+  const [busqueda, setBusqueda] = useState('')
+  const [filtroResultado, setFiltroResultado] = useState<string>('TODOS')
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   const { kpis } = data
+
+  const filasFiltradas = useMemo(() => {
+    const q = busqueda.trim().toLowerCase()
+    return data.filas.filter((row) => {
+      if (filtroResultado !== 'TODOS' && row.resultado !== filtroResultado) return false
+      if (!q) return true
+      return (
+        row.analista.toLowerCase().includes(q) ||
+        row.nombreUsuario.toLowerCase().includes(q) ||
+        row.oficina.toLowerCase().includes(q)
+      )
+    })
+  }, [data.filas, busqueda, filtroResultado])
+
+  useEffect(() => {
+    setPage(1)
+  }, [busqueda, filtroResultado, data.oficinaTitulo, data.fecha])
+
+  const totalPages = Math.max(1, Math.ceil(filasFiltradas.length / pageSize))
+  const currentPage = Math.min(page, totalPages)
+  const filasPagina = useMemo(
+    () => filasFiltradas.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [filasFiltradas, currentPage, pageSize],
+  )
 
   return (
     <>
@@ -124,6 +152,32 @@ export function ProyeccionesCumplimientoView({
         title={`Detalle por analista · ${data.oficinaTitulo}`}
         extra={<Text type="secondary">Meta diaria frente a créditos aprobados | {data.fecha}</Text>}
       >
+        <div className="proy-search-bar">
+          <Input
+            allowClear
+            prefix={<SearchOutlined />}
+            placeholder="Buscar por analista, usuario u oficina…"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            className="proy-search-input"
+          />
+          <Select
+            value={filtroResultado}
+            onChange={setFiltroResultado}
+            className="proy-result-select"
+            options={[
+              { value: 'TODOS', label: 'Todos los resultados' },
+              { value: 'CUMPLE', label: 'Cumple' },
+              { value: 'PARCIAL', label: 'Parcial' },
+              { value: 'NO_CUMPLE', label: 'No cumple' },
+              { value: 'SIN_META', label: 'Sin meta' },
+            ]}
+          />
+          <Text type="secondary" className="proy-search-count">
+            {filasFiltradas.length} de {data.filas.length} analista(s)
+          </Text>
+        </div>
+
         <div className="proy-table-wrap">
           <table className="proy-table">
             <thead>
@@ -141,14 +195,18 @@ export function ProyeccionesCumplimientoView({
               </tr>
             </thead>
             <tbody>
-              {data.filas.length === 0 ? (
+              {filasPagina.length === 0 ? (
                 <tr>
                   <td colSpan={mostrarColOficina ? 10 : 9} className="proy-col-center">
-                    <Text type="secondary">No hay analistas ni aprobaciones registradas para este filtro.</Text>
+                    <Text type="secondary">
+                      {data.filas.length === 0
+                        ? 'No hay analistas ni aprobaciones registradas para este filtro.'
+                        : 'Ningún analista coincide con la búsqueda.'}
+                    </Text>
                   </td>
                 </tr>
               ) : (
-                data.filas.map((row) => (
+                filasPagina.map((row) => (
                   <tr key={`${row.oficinaId}-${row.usuarioId}`}>
                     {mostrarColOficina ? <td>{row.oficina}</td> : null}
                     <td>
@@ -201,6 +259,23 @@ export function ProyeccionesCumplimientoView({
             </tfoot>
           </table>
         </div>
+        {filasFiltradas.length > 0 ? (
+          <div className="proy-pagination-bar">
+            <Pagination
+              size="small"
+              current={currentPage}
+              pageSize={pageSize}
+              total={filasFiltradas.length}
+              showSizeChanger
+              pageSizeOptions={['10', '20', '50']}
+              showTotal={(total, range) => `${range[0]}-${range[1]} de ${total} analistas`}
+              onChange={(p, ps) => {
+                setPage(p)
+                setPageSize(ps)
+              }}
+            />
+          </div>
+        ) : null}
         <p className="proy-legend">
           <strong>CUMPLE:</strong> alcanza ambas metas. <strong>PARCIAL:</strong> alcanza una meta.{' '}
           <strong>NO CUMPLE:</strong> no alcanza ninguna. <strong>SIN META:</strong> no se calcula porcentaje.
@@ -217,6 +292,7 @@ export function ProyeccionesCumplimientoView({
             : 'Créditos aprobados'
         }
         width={680}
+        maskClosable
       >
         {drawerAnalista ? (
           <>
