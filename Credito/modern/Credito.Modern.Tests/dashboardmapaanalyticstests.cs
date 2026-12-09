@@ -54,4 +54,52 @@ public sealed class DashboardMapaAnalyticsTests
         Assert.Contains("500", text, StringComparison.Ordinal);
         Assert.Contains("800", text, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void ResolveDistritoCoords_prioriza_gps_cliente()
+    {
+        var coords = DashboardMapaAnalytics.ResolveDistritoCoords(
+            "AYACUCHO",
+            latGps: -13.2,
+            lngGps: -74.3,
+            oficinaLat: -13.15,
+            oficinaLng: -74.22,
+            distritoId: 1,
+            oficinaId: 1);
+        Assert.NotNull(coords);
+        Assert.Equal(-13.2, coords.Value.Lat, 5);
+        Assert.Equal(-74.3, coords.Value.Lng, 5);
+    }
+
+    [Fact]
+    public void ResolveDistritoCoords_usa_catalogo_si_no_hay_gps()
+    {
+        var coords = DashboardMapaAnalytics.ResolveDistritoCoords(
+            "San Juan Bautista",
+            latGps: null,
+            lngGps: null,
+            oficinaLat: -13.15,
+            oficinaLng: -74.22,
+            distritoId: 2,
+            oficinaId: 1);
+        Assert.NotNull(coords);
+        Assert.InRange(coords.Value.Lat, -13.17, -13.16);
+        Assert.InRange(coords.Value.Lng, -74.22, -74.21);
+    }
+
+    [Fact]
+    public void ResolveDistritoCoords_offset_sede_si_sin_catalogo()
+    {
+        var coords = DashboardMapaAnalytics.ResolveDistritoCoords(
+            "Sin distrito",
+            latGps: null,
+            lngGps: null,
+            oficinaLat: -13.15,
+            oficinaLng: -74.22,
+            distritoId: 99,
+            oficinaId: 1);
+        Assert.NotNull(coords);
+        Assert.InRange(Math.Abs(coords.Value.Lat - (-13.15)), 0.001, 0.02);
+        Assert.InRange(Math.Abs(coords.Value.Lng - (-74.22)), 0.001, 0.02);
+    }
 }

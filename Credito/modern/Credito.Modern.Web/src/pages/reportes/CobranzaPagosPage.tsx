@@ -10,7 +10,7 @@ import {
 } from '../../api/cobranzaPagos'
 import type { CobranzaPagosRow } from '../../api/cobranzaPagos'
 import { fetchOficinas } from '../../api/oficinas'
-import { fetchUsuariosReporteGestores } from '../../api/usuariosAdmin'
+import { useGestoresSedeCatalogo } from '../../hooks/useGestoresSedeCatalogo'
 import { useAuth } from '../../auth/useAuth'
 import { ApiError } from '../../api/errors'
 import { CredixDataTable, CredixInformePage } from '../../components/credix'
@@ -77,10 +77,7 @@ export function CobranzaPagosPage() {
       ? session.oficinaId
       : undefined
 
-  const gestores = useQuery({
-    queryKey: ['usuarios-gestores-reporte', 'legacy', oficinaCombo ?? 'sesion'],
-    queryFn: () => fetchUsuariosReporteGestores(oficinaCombo),
-  })
+  const gestores = useGestoresSedeCatalogo(oficinaCombo)
 
   const oficinas = useQuery({
     queryKey: ['oficinas', 'cobranza'],

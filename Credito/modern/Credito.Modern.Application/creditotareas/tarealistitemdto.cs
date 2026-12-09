@@ -7,6 +7,7 @@ public sealed record TareaListItemDto(
     string ClienteDni,
     string ClienteNombre,
     decimal MontoCredito,
+    int UsuarioId,
     string NombreUsuario,
     DateTime FechaCreacion,
     DateTime? FechaCompletada,

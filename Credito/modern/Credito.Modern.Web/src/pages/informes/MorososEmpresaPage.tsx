@@ -32,6 +32,7 @@ import {
 } from '../../components/credix'
 import { useAuth } from '../../auth/useAuth'
 import { useEsCentral } from '../../hooks/useEsCentral'
+import { GestorSelect } from '../../components/reportes/ReporteFiltrosMaestros'
 import { formatMoney } from '../../utils/formatMoney'
 import '../../styles/morosos-empresa.css'
 
@@ -120,6 +121,12 @@ export function MorososEmpresaPage() {
     ? oficinas.find((o) => o.oficinaId === oficinaFiltro)
     : undefined
   const oficinaConsulta = esCentral ? oficinaFiltro : undefined
+  // Encargado: su sede. Central: sede elegida (si no, alcance sesión del API).
+  const oficinaGestoresId = esCentral
+    ? oficinaFiltro
+    : session?.oficinaId != null && session.oficinaId >= 1
+      ? session.oficinaId
+      : undefined
 
   const dataQuery = useQuery({
     queryKey: [
@@ -168,17 +175,6 @@ export function MorososEmpresaPage() {
   })
 
   const filas = dataQuery.data?.filas ?? []
-
-  const gestoresOptions = useMemo(() => {
-    const map = new Map<number, string>()
-    for (const f of filas) {
-      if (f.gestorId == null || f.gestorId < 1) continue
-      if (!map.has(f.gestorId)) map.set(f.gestorId, etiquetaGestor(f))
-    }
-    return [...map.entries()]
-      .sort((a, b) => a[1].localeCompare(b[1], 'es'))
-      .map(([value, label]) => ({ value, label }))
-  }, [filas])
 
   const baseFiltrada = useMemo(() => {
     const q = buscarDeferred.trim().toUpperCase()
@@ -386,7 +382,13 @@ export function MorososEmpresaPage() {
     <CredixPage
       className="morosos-empresa-page"
       title="Morosidad empresarial"
-      subtitle={esCentral && !sedeSeleccionada ? 'Toda la red' : undefined}
+      subtitle={
+        esCentral && !sedeSeleccionada
+          ? 'Toda la red'
+          : sedeSeleccionada?.denominacion?.trim()
+            || session?.oficinaDenominacion?.trim()
+            || undefined
+      }
       breadcrumb={breadcrumb}
       actions={
         <Space wrap className="morosos-page-actions">
@@ -550,19 +552,17 @@ export function MorososEmpresaPage() {
               aria-label="Filtrar por sede"
             />
           ) : null}
-          <Select
-            allowClear
-            showSearch
+          <GestorSelect
             className="morosos-filter-select"
-            optionFilterProp="label"
-            options={gestoresOptions}
+            allowAll
+            oficinaId={oficinaGestoresId}
             value={gestorIdFiltro}
             onChange={(v) => {
               setGestorIdFiltro(v)
               setPagina(1)
             }}
             placeholder="Todos los analistas"
-            aria-label="Filtrar por analista"
+            size="middle"
           />
           <Select
             className="morosos-filter-select morosos-filter-orden"

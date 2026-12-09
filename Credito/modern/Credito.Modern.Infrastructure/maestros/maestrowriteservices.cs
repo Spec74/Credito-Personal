@@ -381,6 +381,173 @@ public sealed class OficinaWriteService(IOptions<SqlDatabaseOptions> options) : 
             : new MaestroOperacionResponse(false, null, "Oficina no encontrada.");
     }
 
+    public async Task<MaestroOperacionResponse> EliminarAsync(int oficinaId, CancellationToken ct = default)
+    {
+        Ensure();
+        if (oficinaId < 1)
+        {
+            return new MaestroOperacionResponse(false, null, "Oficina inválida.");
+        }
+
+        await using var c = new SqlConnection(_cs);
+        await c.OpenAsync(ct).ConfigureAwait(false);
+        await using var tx = (SqlTransaction)await c.BeginTransactionAsync(ct).ConfigureAwait(false);
+        try
+        {
+            var indPrincipal = await c.ExecuteScalarAsync<bool?>(
+                new CommandDefinition(
+                    """
+                    SELECT o.IndPrincipal
+                    FROM MAESTRO.Oficina AS o
+                    WHERE o.OficinaId = @OficinaId;
+                    """,
+                    new { OficinaId = oficinaId },
+                    transaction: tx,
+                    cancellationToken: ct)).ConfigureAwait(false);
+
+            if (indPrincipal is null)
+            {
+                await tx.RollbackAsync(ct).ConfigureAwait(false);
+                return new MaestroOperacionResponse(false, null, "Oficina no encontrada.");
+            }
+
+            if (indPrincipal.Value)
+            {
+                await tx.RollbackAsync(ct).ConfigureAwait(false);
+                return new MaestroOperacionResponse(
+                    false,
+                    null,
+                    "No se puede eliminar la oficina principal. Desactívela si ya no opera.");
+            }
+
+            async Task<int> CountAsync(string sql) =>
+                await c.ExecuteScalarAsync<int>(
+                    new CommandDefinition(
+                        sql,
+                        new { OficinaId = oficinaId },
+                        transaction: tx,
+                        cancellationToken: ct)).ConfigureAwait(false);
+
+            if (await CountAsync(
+                    "SELECT COUNT(1) FROM MAESTRO.UsuarioOficina WHERE OficinaId = @OficinaId;")
+                .ConfigureAwait(false) > 0)
+            {
+                await tx.RollbackAsync(ct).ConfigureAwait(false);
+                return new MaestroOperacionResponse(
+                    false,
+                    null,
+                    "No se puede eliminar: la oficina tiene usuarios asignados. Quite las sedes primero.");
+            }
+
+            if (await CountAsync("SELECT COUNT(1) FROM CREDITO.Caja WHERE OficinaId = @OficinaId;")
+                    .ConfigureAwait(false) > 0)
+            {
+                await tx.RollbackAsync(ct).ConfigureAwait(false);
+                return new MaestroOperacionResponse(
+                    false,
+                    null,
+                    "No se puede eliminar: la oficina tiene cajas. Elimine o reasigne las cajas primero.");
+            }
+
+            if (await CountAsync("SELECT COUNT(1) FROM CREDITO.Credito WHERE OficinaId = @OficinaId;")
+                    .ConfigureAwait(false) > 0)
+            {
+                await tx.RollbackAsync(ct).ConfigureAwait(false);
+                return new MaestroOperacionResponse(
+                    false,
+                    null,
+                    "No se puede eliminar: la oficina tiene créditos registrados.");
+            }
+
+            if (await CountAsync("SELECT COUNT(1) FROM ALMACEN.Almacen WHERE OficinaId = @OficinaId;")
+                    .ConfigureAwait(false) > 0)
+            {
+                await tx.RollbackAsync(ct).ConfigureAwait(false);
+                return new MaestroOperacionResponse(
+                    false,
+                    null,
+                    "No se puede eliminar: la oficina tiene almacenes.");
+            }
+
+            if (await CountAsync("SELECT COUNT(1) FROM VENTAS.OrdenVenta WHERE OficinaId = @OficinaId;")
+                    .ConfigureAwait(false) > 0)
+            {
+                await tx.RollbackAsync(ct).ConfigureAwait(false);
+                return new MaestroOperacionResponse(
+                    false,
+                    null,
+                    "No se puede eliminar: la oficina tiene órdenes de venta.");
+            }
+
+            var bovedaBloqueada = await CountAsync(
+                    """
+                    SELECT COUNT(1)
+                    FROM CREDITO.Boveda AS b
+                    WHERE b.OficinaId = @OficinaId
+                      AND (
+                          ISNULL(b.Entradas, 0) <> 0
+                          OR ISNULL(b.Salidas, 0) <> 0
+                          OR ISNULL(b.SaldoFinal, 0) <> 0
+                          OR EXISTS (
+                              SELECT 1 FROM CREDITO.BovedaMov AS m WHERE m.BovedaId = b.BovedaId)
+                          OR EXISTS (
+                              SELECT 1 FROM CREDITO.BovedaMovTemp AS t
+                              WHERE t.BovedaInicioId = b.BovedaId OR t.BovedaDestinoId = b.BovedaId)
+                      );
+                    """)
+                .ConfigureAwait(false);
+            if (bovedaBloqueada > 0)
+            {
+                await tx.RollbackAsync(ct).ConfigureAwait(false);
+                return new MaestroOperacionResponse(
+                    false,
+                    null,
+                    "No se puede eliminar: la bóveda de la oficina ya tiene movimientos o saldo.");
+            }
+
+            // Satélites vacíos creados al alta (bóveda / medios / roles huérfanos).
+            // Medios: primero soltar auto-FK ParentOficinaMedioPagoId para no bloquear el DELETE.
+            await c.ExecuteAsync(
+                new CommandDefinition(
+                    """
+                    DELETE FROM MAESTRO.UsuarioRol WHERE OficinaId = @OficinaId;
+
+                    UPDATE CREDITO.OficinaMedioPago
+                    SET ParentOficinaMedioPagoId = NULL
+                    WHERE OficinaId = @OficinaId
+                      AND ParentOficinaMedioPagoId IS NOT NULL;
+
+                    DELETE FROM CREDITO.OficinaMedioPago WHERE OficinaId = @OficinaId;
+
+                    DELETE btr
+                    FROM CREDITO.BovedaTemporalResponsable AS btr
+                    INNER JOIN CREDITO.Boveda AS b ON b.BovedaId = btr.BovedaId
+                    WHERE b.OficinaId = @OficinaId;
+
+                    DELETE bc
+                    FROM CREDITO.BovedaCuenta AS bc
+                    INNER JOIN CREDITO.Boveda AS b ON b.BovedaId = bc.BovedaId
+                    WHERE b.OficinaId = @OficinaId;
+
+                    DELETE FROM CREDITO.Boveda WHERE OficinaId = @OficinaId;
+
+                    DELETE FROM MAESTRO.Oficina WHERE OficinaId = @OficinaId;
+                    """,
+                    new { OficinaId = oficinaId },
+                    transaction: tx,
+                    commandTimeout: 60,
+                    cancellationToken: ct)).ConfigureAwait(false);
+
+            await tx.CommitAsync(ct).ConfigureAwait(false);
+            return new MaestroOperacionResponse(true, oficinaId, null);
+        }
+        catch
+        {
+            await tx.RollbackAsync(ct).ConfigureAwait(false);
+            throw;
+        }
+    }
+
     private static async Task<bool> OficinaUsuarioAsignadoNullableAsync(
         SqlConnection c,
         SqlTransaction tx,

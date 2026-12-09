@@ -52,6 +52,13 @@ public class CajaMaestroEndpointTests : IClassFixture<CreditoModernWebApplicatio
     }
 
     [Fact]
+    public async Task Eliminar_caja_sin_jwt_devuelve_401()
+    {
+        var response = await _client.PostAsync("/api/v1/cajas/1/eliminar", null);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Guardar_caja_analista_devuelve_403()
     {
         var token = await DevTokenAsync(["ANALISTA"]);
@@ -78,6 +85,18 @@ public class CajaMaestroEndpointTests : IClassFixture<CreditoModernWebApplicatio
     {
         var token = await DevTokenAsync(["ANALISTA"]);
         using var req = new HttpRequestMessage(HttpMethod.Post, "/api/v1/cajas/1/activar");
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var response = await _client.SendAsync(req);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Eliminar_caja_analista_devuelve_403()
+    {
+        var token = await DevTokenAsync(["ANALISTA"]);
+        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/v1/cajas/1/eliminar");
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
         var response = await _client.SendAsync(req);

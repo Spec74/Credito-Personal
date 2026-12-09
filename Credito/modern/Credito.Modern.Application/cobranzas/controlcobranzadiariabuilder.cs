@@ -242,7 +242,8 @@ public static class ControlCobranzaDiariaBuilder
             Iso(corte),
             Iso(fechaIni),
             Iso(fechaFin),
-            generadoEn.ToOffset(TimeSpan.FromHours(-5)).ToString("yyyy-MM-dd'T'HH:mm:ssxxx", CultureInfo.InvariantCulture),
+            // zzz = offset con colon (ISO). "xxx" no es especificador en .NET y salía literal → Invalid Date en SPA.
+            generadoEn.ToOffset(TimeSpan.FromHours(-5)).ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture),
             esCentral,
             oficinaSesionId,
             oficinaFiltro,

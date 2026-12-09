@@ -32,6 +32,28 @@ public sealed class CajaMaestroReadService(IOptions<SqlDatabaseOptions> options)
                 c.Denominacion LIKE '%' + @Buscar + '%'
                 OR o.Denominacion LIKE '%' + @Buscar + '%'
                 OR ISNULL(p.NombreCompleto, N'') LIKE '%' + @Buscar + '%'
+                OR ISNULL(p.ApePaterno, N'') LIKE '%' + @Buscar + '%'
+                OR ISNULL(p.ApeMaterno, N'') LIKE '%' + @Buscar + '%'
+                OR ISNULL(p.Nombre, N'') LIKE '%' + @Buscar + '%'
+                OR ISNULL(u.NombreUsuario, N'') LIKE '%' + @Buscar + '%'
+                OR CAST(c.CajaId AS nvarchar(20)) = @Buscar
+                OR CAST(c.OficinaId AS nvarchar(20)) = @Buscar
+                OR (
+                    LOWER(@Buscar) IN (N'abierta', N'abierto', N'si', N'sí')
+                    AND c.IndAbierto = CAST(1 AS bit)
+                )
+                OR (
+                    LOWER(@Buscar) IN (N'cerrada', N'cerrado', N'no')
+                    AND c.IndAbierto = CAST(0 AS bit)
+                )
+                OR (
+                    LOWER(@Buscar) IN (N'activo', N'activa')
+                    AND c.Estado = CAST(1 AS bit)
+                )
+                OR (
+                    LOWER(@Buscar) IN (N'inactivo', N'inactiva')
+                    AND c.Estado = CAST(0 AS bit)
+                )
               )
               """;
 
@@ -55,7 +77,14 @@ public sealed class CajaMaestroReadService(IOptions<SqlDatabaseOptions> options)
                    c.CajeroId,
                    p.NombreCompleto AS CajeroNombre,
                    c.Estado,
-                   c.IndAbierto
+                   c.IndAbierto,
+                   CAST(CASE
+                       WHEN c.IndAbierto = CAST(1 AS bit) THEN 0
+                       WHEN EXISTS (
+                           SELECT 1 FROM CREDITO.CajaDiario AS d
+                           WHERE d.CajaId = c.CajaId) THEN 0
+                       ELSE 1
+                   END AS bit) AS PuedeEliminar
             FROM CREDITO.Caja AS c
             INNER JOIN MAESTRO.Oficina AS o ON o.OficinaId = c.OficinaId
             LEFT JOIN MAESTRO.Usuario AS u ON u.UsuarioId = c.CajeroId

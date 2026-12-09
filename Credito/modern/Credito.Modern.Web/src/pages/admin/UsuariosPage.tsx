@@ -159,7 +159,9 @@ export function UsuariosPage() {
       setDrawerOpen(false)
       void queryClient.invalidateQueries({ queryKey: ['usuarios-gestion'] })
       void queryClient.invalidateQueries({ queryKey: ['usuario-detalle'] })
+      void queryClient.invalidateQueries({ queryKey: ['usuarios-roles-catalogo'] })
       void queryClient.invalidateQueries({ queryKey: ['usuario-roles'] })
+      void queryClient.invalidateQueries({ queryKey: ['caja-gestores'] })
     },
     onError: (e: unknown) =>
       message.error(e instanceof ApiError ? e.message : 'Error al guardar'),
@@ -324,10 +326,10 @@ export function UsuariosPage() {
     if (!drawerOpen || usuarioId < 1) return
     const rows = rolesCatalogoQuery.data
     if (!rows?.length) return
-    form.setFieldValue(
-      'rolIds',
-      rows.filter((r) => r.asignado).map((r) => r.rolId),
-    )
+    const assigned = rows.filter((r) => r.asignado).map((r) => r.rolId)
+    // No vaciar la selección al cambiar de sede en el catálogo (sede sin roles asignados).
+    if (assigned.length < 1) return
+    form.setFieldValue('rolIds', assigned)
   }, [drawerOpen, usuarioId, rolesCatalogoQuery.data, form])
 
   const aplicarClaveGenerada = () => {
@@ -355,28 +357,51 @@ export function UsuariosPage() {
     setDrawerOpen(true)
   }
 
+  const oficinasOptions = useMemo(
+    () =>
+      (oficinasQuery.data ?? [])
+        .filter((o) => o.estado !== false && o.oficinaId >= 1)
+        .map((o) => ({
+          value: o.oficinaId,
+          label: o.denominacion ?? `Oficina ${o.oficinaId}`,
+        })),
+    [oficinasQuery.data],
+  )
+  const oficinasActivasIds = useMemo(
+    () => new Set(oficinasOptions.map((o) => o.value)),
+    [oficinasOptions],
+  )
+
   const guardarTodo = () => {
     void form.validateFields().then((v) => {
       const rolIds = ((v.rolIds as number[]) ?? []).filter((id) => id >= 1)
-      const oficinaIds = alcanceRed
+      if (alcanceRed && (oficinasQuery.isLoading || !oficinasQuery.isSuccess)) {
+        message.warning('Espere a que carguen las oficinas activas')
+        return
+      }
+      const oficinaIdsRaw = alcanceRed
         ? (((v.oficinaIds as number[]) ?? []).filter((id) => id >= 1))
         : rolIds.length > 0 && oficinaSesionId >= 1
           ? [oficinaSesionId]
           : []
-      const esNuevo = usuarioId < 1
-      if (!esNuevo && rolIds.length < 1) {
+      const oficinaIds = alcanceRed
+        ? oficinaIdsRaw.filter((id) => oficinasActivasIds.has(id))
+        : oficinaIdsRaw
+      if (alcanceRed && oficinaIdsRaw.some((id) => !oficinasActivasIds.has(id))) {
+        message.warning('Hay oficinas inválidas o inactivas en la selección. Revise y vuelva a guardar.')
+        return
+      }
+      if (rolIds.length < 1) {
         message.warning('Seleccione al menos un rol')
         return
       }
-      if (!esNuevo && alcanceRed && oficinaIds.length < 1) {
-        message.warning('Seleccione al menos una oficina')
+      if (alcanceRed && oficinaIds.length < 1) {
+        message.warning('Seleccione al menos una oficina activa')
         return
       }
-      if (esNuevo && (oficinaIds.length < 1 || rolIds.length < 1)) {
-        message.info(
-          'Se guardará la identidad. Sin sede y rol el usuario no podrá iniciar sesión; asígnelos después.',
-          6,
-        )
+      if (!alcanceRed && oficinaIds.length < 1) {
+        message.warning('No hay oficina de sesión válida para asignar al usuario')
+        return
       }
       const claveNueva = ((v.claveUsuario as string) ?? '').trim()
       const nombreUsuario = String(v.nombreUsuario ?? '').trim()
@@ -486,10 +511,6 @@ export function UsuariosPage() {
     },
   }
 
-  const oficinasOptions = (oficinasQuery.data ?? []).map((o) => ({
-    value: o.oficinaId,
-    label: o.denominacion ?? `Oficina ${o.oficinaId}`,
-  }))
   const rolesOptions = useMemo(() => {
     const catalog = rolesCatalogoQuery.data ?? []
     const canonicos = filterRolesParaAsignacion(catalog)
@@ -526,8 +547,8 @@ export function UsuariosPage() {
         <Space wrap>
           <Input.Search
             allowClear
-            placeholder="Buscar nombre de usuario"
-            style={{ width: '100%', maxWidth: 280 }}
+            placeholder="Buscar: usuario, nombre, DNI, celular, sede…"
+            style={{ width: '100%', maxWidth: 360 }}
             value={buscar}
             onChange={(e) => {
               setBuscar(e.target.value)
@@ -722,11 +743,9 @@ export function UsuariosPage() {
               <Form.Item
                 name="oficinaIds"
                 label="Oficinas"
-                rules={
-                  usuarioId < 1
-                    ? []
-                    : [{ required: true, type: 'array', min: 1, message: 'Seleccione al menos una oficina' }]
-                }
+                rules={[
+                  { required: true, type: 'array', min: 1, message: 'Seleccione al menos una oficina activa' },
+                ]}
               >
                 <Select
                   mode="multiple"
@@ -801,6 +820,10 @@ export function UsuariosPage() {
         dataSource={usuariosQuery.data?.rows ?? []}
         loading={usuariosQuery.isLoading}
         pagination={pagination}
+        onRow={(row) => ({
+          onDoubleClick: () => openEdit(row),
+          style: { cursor: 'pointer' },
+        })}
         locale={{
           emptyText: usuariosQuery.isError
             ? 'Error al listar usuarios.'

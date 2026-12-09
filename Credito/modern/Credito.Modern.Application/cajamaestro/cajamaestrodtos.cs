@@ -17,7 +17,9 @@ public sealed record CajaGestionListItemDto(
     int? CajeroId,
     string? CajeroNombre,
     bool Estado,
-    bool IndAbierto);
+    bool IndAbierto,
+    /// <summary>True si no está abierta y no tiene diarios (se puede borrar del maestro).</summary>
+    bool PuedeEliminar = false);
 
 public sealed record CajaGestionPageDto(
     int Page,

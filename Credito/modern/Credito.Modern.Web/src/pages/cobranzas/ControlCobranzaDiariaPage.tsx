@@ -18,6 +18,7 @@ import {
   CredixPage,
   CredixPanel,
 } from '../../components/credix'
+import { GestorSelect } from '../../components/reportes/ReporteFiltrosMaestros'
 import { useEsCentral } from '../../hooks/useEsCentral'
 import { formatMoney } from '../../utils/formatMoney'
 import { ControlCobranzaAlertasPanel } from './ControlCobranzaAlertasPanel'
@@ -86,6 +87,13 @@ export function ControlCobranzaDiariaPage() {
 
   const fechaCorteIso = fechaCorte.format('YYYY-MM-DD')
   const fechaIniIso = fechaCorte.subtract(ventana - 1, 'day').format('YYYY-MM-DD')
+  const alcanceRed = permisos.data?.alcanceRed === true && esCentral
+  // Encargado: siempre su sede. Central: sede elegida o toda la red (sin filtro).
+  const oficinaGestoresId = alcanceRed
+    ? oficinaId
+    : permisos.data?.oficinaId != null && permisos.data.oficinaId >= 1
+      ? permisos.data.oficinaId
+      : undefined
 
   const dataQuery = useQuery({
     queryKey: [
@@ -108,23 +116,6 @@ export function ControlCobranzaDiariaPage() {
     enabled: permisos.data?.puedeConsultar === true,
   })
 
-  const gestores = useMemo(() => {
-    const map = new Map<number, string>()
-    for (const f of dataQuery.data?.filas ?? []) {
-      if (f.gestorId >= 1) {
-        map.set(f.gestorId, f.gestor?.trim() || `Usuario ${f.gestorId}`)
-      }
-    }
-    for (const a of dataQuery.data?.porAnalista ?? []) {
-      if (a.gestorId >= 1) {
-        map.set(a.gestorId, a.gestor?.trim() || `Usuario ${a.gestorId}`)
-      }
-    }
-    return [...map.entries()]
-      .map(([value, label]) => ({ value, label }))
-      .sort((a, b) => a.label.localeCompare(b.label, 'es'))
-  }, [dataQuery.data])
-
   const filasFiltradas = useMemo(() => {
     const rows = dataQuery.data?.filas ?? []
     const corte = dataQuery.data?.fechaCorte ?? fechaCorteIso
@@ -137,7 +128,6 @@ export function ControlCobranzaDiariaPage() {
   }, [dataQuery.data, filtroEstado, buscarDeferred, fechaCorteIso])
 
   const kpis = dataQuery.data?.kpis
-  const alcanceRed = permisos.data?.alcanceRed === true && esCentral
 
   if (permisos.isLoading) {
     return (
@@ -226,12 +216,14 @@ export function ControlCobranzaDiariaPage() {
           </div>
         ) : null}
         <div className="ccd-filter-field">
-          <Select
-            allowClear
-            placeholder="Todos los analistas"
+          <GestorSelect
+            allowAll
+            oficinaId={oficinaGestoresId}
             value={gestorId}
-            options={gestores}
             onChange={setGestorId}
+            placeholder="Todos los analistas"
+            size="middle"
+            disabled={permisos.data?.puedeConsultar !== true}
           />
         </div>
         <div className="ccd-filter-field">
@@ -255,6 +247,16 @@ export function ControlCobranzaDiariaPage() {
               ? dataQuery.error.message
               : 'Error al consultar créditos diarios.'
           }
+        />
+      ) : null}
+
+      {!dataQuery.isLoading && !dataQuery.isError && (dataQuery.data?.kpis.creditos ?? 0) < 1 ? (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 12 }}
+          message="Sin créditos diarios en el rango"
+          description="Este módulo solo incluye créditos DES con forma de pago diaria (FormaPago=D) y cuotas con vencimiento en la ventana. Los analistas del filtro ya se cargan desde usuarios de la sede; los KPIs en cero indican que no hay cartera diaria en esas fechas."
         />
       ) : null}
 

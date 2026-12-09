@@ -87,10 +87,11 @@ public class TareaReporteBuilderTests
             dni,
             nombre,
             1000m,
-            "analista",
-            DateTime.UtcNow,
-            null,
-            "PEN",
-            0,
-            0);
+            UsuarioId: 1,
+            NombreUsuario: "analista",
+            FechaCreacion: DateTime.UtcNow,
+            FechaCompletada: null,
+            Estado: "PEN",
+            TotalSubtareas: 0,
+            SubtareasCompletadas: 0);
 }

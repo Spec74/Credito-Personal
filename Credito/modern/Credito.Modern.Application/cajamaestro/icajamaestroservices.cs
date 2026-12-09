@@ -41,4 +41,11 @@ public interface ICajaMaestroWriteService
         int oficinaSesion,
         bool esCentral,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Elimina la caja del maestro solo si no está abierta y no tiene historial de diarios.</summary>
+    Task<MaestroOperacionResponse> EliminarAsync(
+        int cajaId,
+        int oficinaSesion,
+        bool esCentral,
+        CancellationToken cancellationToken = default);
 }

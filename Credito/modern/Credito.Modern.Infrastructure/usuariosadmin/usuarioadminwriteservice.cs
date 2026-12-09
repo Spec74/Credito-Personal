@@ -318,7 +318,23 @@ public sealed class UsuarioAdminWriteService(IOptions<SqlDatabaseOptions> option
                 .ConfigureAwait(false);
             if (activo)
             {
+                // Desactivar membresía en esta sede: quitar roles y desanclar cajero/responsable
+                // para que EnsureFromEvidence no la vuelva a recrear.
                 await QuitarRolesSedeAsync(c, tx, usuarioId, scope.OficinaId, ct).ConfigureAwait(false);
+                var otras = await c.QueryAsync<int>(
+                    new CommandDefinition(
+                        """
+                        SELECT OficinaId
+                        FROM MAESTRO.UsuarioOficina
+                        WHERE UsuarioId = @UsuarioId
+                          AND OficinaId <> @OficinaId
+                          AND Estado = CAST(1 AS bit);
+                        """,
+                        new { UsuarioId = usuarioId, scope.OficinaId },
+                        transaction: tx,
+                        cancellationToken: ct)).ConfigureAwait(false);
+                await DetacharEvidenciaSedesQuitadasAsync(c, tx, usuarioId, otras.ToArray(), ct)
+                    .ConfigureAwait(false);
             }
 
             await tx.CommitAsync(ct).ConfigureAwait(false);
@@ -435,48 +451,40 @@ public sealed class UsuarioAdminWriteService(IOptions<SqlDatabaseOptions> option
                 if (!queda)
                 {
                     await QuitarRolesSedeAsync(c, tx, usuarioId, scope.OficinaId, ct).ConfigureAwait(false);
+                    // Mantener solo otras sedes (si las hay): desanclar cajero/responsable de esta.
+                    var otras = await c.QueryAsync<int>(
+                        new CommandDefinition(
+                            """
+                            SELECT OficinaId
+                            FROM MAESTRO.UsuarioOficina
+                            WHERE UsuarioId = @UsuarioId
+                              AND OficinaId <> @OficinaId
+                              AND Estado = CAST(1 AS bit);
+                            """,
+                            new { UsuarioId = usuarioId, scope.OficinaId },
+                            transaction: tx,
+                            cancellationToken: ct)).ConfigureAwait(false);
+                    await DetacharEvidenciaSedesQuitadasAsync(
+                            c, tx, usuarioId, otras.ToArray(), ct)
+                        .ConfigureAwait(false);
                 }
 
                 await tx.CommitAsync(ct).ConfigureAwait(false);
                 return new MaestroOperacionResponse(true, usuarioId, null);
             }
 
-            await c.ExecuteAsync(
-                new CommandDefinition(
-                    "DELETE FROM MAESTRO.UsuarioOficina WHERE UsuarioId = @UsuarioId;",
-                    new { UsuarioId = usuarioId },
-                    transaction: tx,
-                    cancellationToken: ct)).ConfigureAwait(false);
-
-            foreach (var oficinaId in oficinaIds.Where(id => id >= 1).Distinct())
+            var oficinasKeep = oficinaIds.Where(id => id >= 1).Distinct().ToArray();
+            var oficinasErr = await ValidarOficinasActivasAsync(c, tx, oficinasKeep, ct)
+                .ConfigureAwait(false);
+            if (oficinasErr is not null)
             {
-                await c.ExecuteAsync(
-                    new CommandDefinition(
-                        """
-                        INSERT INTO MAESTRO.UsuarioOficina (UsuarioId, OficinaId, Estado)
-                        VALUES (@UsuarioId, @OficinaId, CAST(1 AS bit));
-                        """,
-                        new { UsuarioId = usuarioId, OficinaId = oficinaId },
-                        transaction: tx,
-                        cancellationToken: ct)).ConfigureAwait(false);
+                await tx.RollbackAsync(ct).ConfigureAwait(false);
+                return new MaestroOperacionResponse(false, null, oficinasErr);
             }
 
-            await c.ExecuteAsync(
-                new CommandDefinition(
-                    """
-                    DELETE ur
-                    FROM MAESTRO.UsuarioRol AS ur
-                    WHERE ur.UsuarioId = @UsuarioId
-                      AND NOT EXISTS (
-                          SELECT 1
-                          FROM MAESTRO.UsuarioOficina AS uo
-                          WHERE uo.UsuarioId = ur.UsuarioId
-                            AND uo.OficinaId = ur.OficinaId
-                            AND uo.Estado = CAST(1 AS bit));
-                    """,
-                    new { UsuarioId = usuarioId },
-                    transaction: tx,
-                    cancellationToken: ct)).ConfigureAwait(false);
+            // Misma ruta que Guardar → AplicarAsignacion (evitar divergencia).
+            await ReemplazarOficinasCentralAsync(c, tx, usuarioId, oficinasKeep, ct)
+                .ConfigureAwait(false);
 
             await tx.CommitAsync(ct).ConfigureAwait(false);
             return new MaestroOperacionResponse(true, usuarioId, null);
@@ -701,6 +709,13 @@ public sealed class UsuarioAdminWriteService(IOptions<SqlDatabaseOptions> option
                 return null;
             }
 
+            var oficinasErr = await ValidarOficinasActivasAsync(c, tx, oficinas, ct)
+                .ConfigureAwait(false);
+            if (oficinasErr is not null)
+            {
+                return oficinasErr;
+            }
+
             await ReemplazarOficinasCentralAsync(c, tx, usuarioId, oficinas, ct).ConfigureAwait(false);
         }
         else
@@ -755,6 +770,11 @@ public sealed class UsuarioAdminWriteService(IOptions<SqlDatabaseOptions> option
                     cancellationToken: ct)).ConfigureAwait(false);
         }
 
+        // Evita que EnsureFromEvidence (Caja.CajeroId / Oficina.UsuarioAsignadoId)
+        // vuelva a recrear sedes que el admin acaba de quitar.
+        await DetacharEvidenciaSedesQuitadasAsync(c, tx, usuarioId, oficinaIds, ct)
+            .ConfigureAwait(false);
+
         await c.ExecuteAsync(
             new CommandDefinition(
                 """
@@ -771,6 +791,89 @@ public sealed class UsuarioAdminWriteService(IOptions<SqlDatabaseOptions> option
                 new { UsuarioId = usuarioId },
                 transaction: tx,
                 cancellationToken: ct)).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Limpia cajero/responsable en sedes que ya no están en <paramref name="oficinaIdsKeep"/>.
+    /// Evita que el bootstrap por evidencia vuelva a recrear esas sedes.
+    /// </summary>
+    private static async Task DetacharEvidenciaSedesQuitadasAsync(
+        SqlConnection c,
+        SqlTransaction tx,
+        int usuarioId,
+        int[] oficinaIdsKeep,
+        CancellationToken ct)
+    {
+        var keep = oficinaIdsKeep.Where(id => id >= 1).Distinct().ToArray();
+        if (keep.Length == 0)
+        {
+            await c.ExecuteAsync(
+                new CommandDefinition(
+                    """
+                    UPDATE CREDITO.Caja
+                    SET CajeroId = NULL
+                    WHERE CajeroId = @UsuarioId;
+
+                    UPDATE MAESTRO.Oficina
+                    SET UsuarioAsignadoId = NULL
+                    WHERE UsuarioAsignadoId = @UsuarioId;
+                    """,
+                    new { UsuarioId = usuarioId },
+                    transaction: tx,
+                    cancellationToken: ct)).ConfigureAwait(false);
+            return;
+        }
+
+        await c.ExecuteAsync(
+            new CommandDefinition(
+                """
+                UPDATE CREDITO.Caja
+                SET CajeroId = NULL
+                WHERE CajeroId = @UsuarioId
+                  AND OficinaId NOT IN @KeepOficinas;
+
+                UPDATE MAESTRO.Oficina
+                SET UsuarioAsignadoId = NULL
+                WHERE UsuarioAsignadoId = @UsuarioId
+                  AND OficinaId NOT IN @KeepOficinas;
+                """,
+                new { UsuarioId = usuarioId, KeepOficinas = keep },
+                transaction: tx,
+                cancellationToken: ct)).ConfigureAwait(false);
+    }
+
+    private static async Task<string?> ValidarOficinasActivasAsync(
+        SqlConnection c,
+        SqlTransaction tx,
+        int[] oficinaIds,
+        CancellationToken ct)
+    {
+        var ids = oficinaIds.Where(id => id >= 1).Distinct().ToArray();
+        if (ids.Length < 1)
+        {
+            return "Seleccione al menos una oficina activa.";
+        }
+
+        var activas = await c.QueryAsync<int>(
+            new CommandDefinition(
+                """
+                SELECT o.OficinaId
+                FROM MAESTRO.Oficina AS o
+                WHERE o.OficinaId IN @Ids
+                  AND o.Estado = CAST(1 AS bit);
+                """,
+                new { Ids = ids },
+                transaction: tx,
+                cancellationToken: ct)).ConfigureAwait(false);
+
+        var set = activas.ToHashSet();
+        if (set.Count == ids.Length)
+        {
+            return null;
+        }
+
+        var faltan = ids.Where(id => !set.Contains(id)).ToArray();
+        return $"Oficina(s) inválida(s) o inactiva(s): {string.Join(", ", faltan)}.";
     }
 
     private static async Task ReemplazarRolesSedeAsync(

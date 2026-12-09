@@ -81,6 +81,11 @@ SELECT CASE
   WHEN OBJECT_ID(N'CREDITO.usp_RecalcularCajaDiario', N'P') IS NULL THEN 0
   WHEN OBJECT_DEFINITION(OBJECT_ID(N'CREDITO.usp_RecalcularCajaDiario'))
     LIKE N'%ROUND(%2)%' THEN 1
+  -- Script 2026-11-06 usa CAST(... AS DECIMAL(16, 2)) en lugar de ROUND(..., 2).
+  WHEN OBJECT_DEFINITION(OBJECT_ID(N'CREDITO.usp_RecalcularCajaDiario'))
+    LIKE N'%DECIMAL(16, 2)%'
+    OR OBJECT_DEFINITION(OBJECT_ID(N'CREDITO.usp_RecalcularCajaDiario'))
+    LIKE N'%DECIMAL(16,2)%' THEN 1
   ELSE 0 END
 "@ },
     @{ Name = 'CentralRiesgoPorSede'; Sql = @"

@@ -3,12 +3,13 @@ import { Link, useLocation } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Button, Checkbox, Form, Input, Select, Space, Switch, Tag } from 'antd'
 import { message } from '../../components/credix/credixMessage'
-import { EditOutlined, PlusOutlined } from '@ant-design/icons'
+import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table'
 import { fetchOficinas } from '../../api/oficinas'
 import { useEsCentral } from '../../hooks/useEsCentral'
 import {
   activarCaja,
+  eliminarCaja,
   fetchCajaGestores,
   fetchCajasGestion,
   guardarCaja,
@@ -83,6 +84,21 @@ export function CajaMaestroPage() {
       message.error(e instanceof ApiError ? e.message : 'Error'),
   })
 
+  const eliminar = useMutation({
+    mutationFn: eliminarCaja,
+    onSuccess: (res) => {
+      if (!res.success) {
+        message.error(res.mensaje ?? 'No se pudo eliminar')
+        return
+      }
+      message.success('Caja eliminada')
+      void queryClient.invalidateQueries({ queryKey: ['cajas-gestion'] })
+      void queryClient.invalidateQueries({ queryKey: ['cajas-para-asignar'] })
+    },
+    onError: (e: unknown) =>
+      message.error(e instanceof ApiError ? e.message : 'Error al eliminar'),
+  })
+
   const openCreate = () => {
     setEditing(null)
     form.setFieldsValue({
@@ -140,7 +156,7 @@ export function CajaMaestroPage() {
       {
         title: 'Acciones',
         key: 'acc',
-        width: 200,
+        width: 280,
         fixed: 'right',
         render: (_, row) => (
           <Space wrap size="small">
@@ -161,11 +177,31 @@ export function CajaMaestroPage() {
             >
               {row.estado ? 'Desactivar' : 'Activar'}
             </Button>
+            {row.puedeEliminar ? (
+              <Button
+                size="small"
+                danger
+                icon={<DeleteOutlined />}
+                loading={eliminar.isPending}
+                onClick={() =>
+                  credixConfirm({
+                    title: '¿Eliminar caja definitivamente?',
+                    content:
+                      'Solo disponible porque la caja no está abierta y no tiene diarios. Esta acción no se puede deshacer.',
+                    okText: 'Eliminar',
+                    okButtonProps: { danger: true },
+                    onOk: () => eliminar.mutateAsync(row.cajaId),
+                  })
+                }
+              >
+                Eliminar
+              </Button>
+            ) : null}
           </Space>
         ),
       },
     ],
-    [activar, openEdit],
+    [activar, eliminar, openEdit],
   )
 
   const cajasRows = cajasQuery.data?.rows ?? []
@@ -211,7 +247,7 @@ export function CajaMaestroPage() {
             setBuscar(v)
             setPage(1)
           }}
-          placeholder="Caja, gestor u oficina"
+          placeholder="Buscar: caja, id, gestor, usuario, oficina, abierta…"
           hint="Doble clic para editar."
           hintShort="Doble clic para editar."
           totalCount={totalRecords}

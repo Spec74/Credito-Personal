@@ -18,6 +18,8 @@ export interface CajaGestionRow {
   cajeroNombre: string | null
   estado: boolean
   indAbierto: boolean
+  /** Solo true si no está abierta y no tiene diarios. */
+  puedeEliminar?: boolean
 }
 
 export interface CajaGestionPage {
@@ -63,4 +65,8 @@ export function guardarCaja(body: {
 
 export function activarCaja(cajaId: number): Promise<MaestroOperacionResponse> {
   return postJson(`/cajas/${cajaId}/activar`, {})
+}
+
+export function eliminarCaja(cajaId: number): Promise<MaestroOperacionResponse> {
+  return postJson(`/cajas/${cajaId}/eliminar`, {})
 }

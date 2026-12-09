@@ -368,6 +368,36 @@ internal static class MaestroEndpoints
             .WithTags("maestros")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolAdministrador)
             .Produces<MaestroOperacionResponse>();
+
+        app.MapPost(
+                "/api/v1/oficinas/{oficinaId:int}/eliminar",
+                async Task<Results<Ok<MaestroOperacionResponse>, ProblemHttpResult>> (
+                    int oficinaId,
+                    IOficinaWriteService write,
+                    ILoggerFactory loggerFactory,
+                    IHostEnvironment env,
+                    CancellationToken ct) =>
+                {
+                    if (oficinaId < 1)
+                    {
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status400BadRequest,
+                            title: "Solicitud inválida",
+                            detail: "oficinaId debe ser >= 1.");
+                    }
+
+                    return await MaestroWriteAsync(
+                        loggerFactory,
+                        env,
+                        "EliminarOficina",
+                        ct,
+                        token => write.EliminarAsync(oficinaId, token)).ConfigureAwait(false);
+                })
+            .WithName("EliminarOficina")
+            .WithSummary("Elimina la oficina solo si no tiene usuarios, cajas ni operación ligada.")
+            .WithTags("maestros")
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolAdministrador)
+            .Produces<MaestroOperacionResponse>();
     }
 
     private static void MapAlmacen(WebApplication app)

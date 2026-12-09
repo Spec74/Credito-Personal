@@ -47,6 +47,8 @@ export interface OficinaGestionRow {
   estado: boolean
   latitud?: number | null
   longitud?: number | null
+  /** Solo true si no tiene usuarios, cajas ni operación ligada. */
+  puedeEliminar?: boolean
 }
 
 export interface AlmacenGestionRow {
@@ -153,6 +155,10 @@ export function guardarOficina(body: {
 
 export function activarOficina(oficinaId: number): Promise<MaestroOperacionResponse> {
   return postJson(`/oficinas/${oficinaId}/activar`, {})
+}
+
+export function eliminarOficina(oficinaId: number): Promise<MaestroOperacionResponse> {
+  return postJson(`/oficinas/${oficinaId}/eliminar`, {})
 }
 
 export function fetchAlmacenesGestion(

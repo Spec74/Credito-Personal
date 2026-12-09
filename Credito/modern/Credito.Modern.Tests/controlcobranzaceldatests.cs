@@ -111,6 +111,8 @@ public class ControlCobranzaCeldaTests
             DateTimeOffset.Parse("2026-12-05T15:00:00-05:00"));
 
         Assert.Equal(ControlCobranzaCelda.CodigoRojo, res.Filas[0].Celdas[0].Estado);
+        Assert.DoesNotContain("xxx", res.GeneradoEn, StringComparison.Ordinal);
+        Assert.True(DateTimeOffset.TryParse(res.GeneradoEn, out _), $"GeneradoEn inválido: {res.GeneradoEn}");
     }
 
     [Fact]

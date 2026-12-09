@@ -94,3 +94,7 @@
 - [ ] Hub sin `OficinaSelect` repetido por tarjeta.
 - [ ] Cambiar fechas de «Reporte créditos» no mueve «Intereses y mora».
 - [ ] Usuario con rol `REPORTE` entra al hub si el menú lo concede.
+
+## Extensión operativa (2026-12-08)
+
+El mismo contrato P0 aplica fuera del hub: **Tareas**, **Control cobranza diaria** y **Morosos empresa** usan `GestorSelect` / `useGestoresSedeCatalogo` (misma `queryKey` + `reporte-gestores`). No se admite combo armado solo desde filas del listado.

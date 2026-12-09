@@ -10,7 +10,7 @@ import {
   ReloadOutlined,
   SearchOutlined,
 } from '@ant-design/icons'
-import { Alert, Button, Input, Progress, Segmented, Select, Space, Tag, Typography } from 'antd'
+import { Alert, Button, Input, Progress, Segmented, Space, Tag, Typography } from 'antd'
 import { message } from '../../components/credix/credixMessage'
 import type { ColumnsType } from 'antd/es/table'
 import { downloadRptCreditoTareaPdf } from '../../api/creditoPlanes'
@@ -32,9 +32,14 @@ import {
   credixConfirm,
   type CredixStatItem,
 } from '../../components/credix'
+import { GestorSelect } from '../../components/reportes/ReporteFiltrosMaestros'
+import { useAuth } from '../../auth/useAuth'
 import { creditoStaleTime } from '../../utils/creditoQueryOptions'
 import { formatMoney } from '../../utils/formatMoney'
-import { filtraTareasPorBusqueda } from '../../utils/tareaListSearch'
+import {
+  filtraTareasPorAnalista,
+  filtraTareasPorBusqueda,
+} from '../../utils/tareaListSearch'
 import '../../styles/credito-tareas.css'
 
 const { Text } = Typography
@@ -47,9 +52,10 @@ function errMsg(e: unknown): string {
 
 export function TareasPage() {
   const queryClient = useQueryClient()
+  const { session } = useAuth()
   const [filtro, setFiltro] = useState<FiltroEstado>('PEN')
   const [buscarTarea, setBuscarTarea] = useState('')
-  const [analista, setAnalista] = useState<string>('')
+  const [analistaId, setAnalistaId] = useState<number | undefined>(undefined)
   const [editorOpen, setEditorOpen] = useState(false)
   const [editId, setEditId] = useState(0)
 
@@ -80,24 +86,10 @@ export function TareasPage() {
   const puedeEditar = permisos.data?.puedeEditar ?? false
   const rows = useMemo(() => listQuery.data ?? [], [listQuery.data])
 
-  const analistas = useMemo(() => {
-    const set = new Set<string>()
-    for (const r of rows) {
-      if (r.nombreUsuario?.trim()) {
-        set.add(r.nombreUsuario.trim())
-      }
-    }
-    return [...set].sort((a, b) => a.localeCompare(b, 'es'))
-  }, [rows])
-
   const filasFiltradas = useMemo(() => {
-    let f = rows
-    if (analista) {
-      f = f.filter((r) => r.nombreUsuario === analista)
-    }
-    f = filtraTareasPorBusqueda(f, buscarTarea)
-    return f
-  }, [rows, analista, buscarTarea])
+    const porAnalista = filtraTareasPorAnalista(rows, analistaId)
+    return filtraTareasPorBusqueda(porAnalista, buscarTarea)
+  }, [rows, analistaId, buscarTarea])
 
   const stats: CredixStatItem[] = useMemo(() => {
     const pen = rows.filter((r) => r.estado === 'PEN').length
@@ -286,14 +278,14 @@ export function TareasPage() {
                 onChange={(e) => setBuscarTarea(e.target.value)}
               />
             </div>
-            <Select
+            <GestorSelect
               className="credito-tareas-toolbar__analista"
               size="large"
-              allowClear
+              allowAll
+              oficinaId={session?.oficinaId}
+              value={analistaId}
+              onChange={setAnalistaId}
               placeholder="Analista: todos"
-              value={analista || undefined}
-              onChange={(v) => setAnalista(v ?? '')}
-              options={analistas.map((a) => ({ value: a, label: a }))}
             />
             <Segmented<FiltroEstado>
               className="credito-tareas-toolbar__filtros"

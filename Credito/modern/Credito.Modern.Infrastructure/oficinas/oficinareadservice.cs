@@ -64,10 +64,51 @@ public sealed class OficinaReadService(IOptions<SqlDatabaseOptions> options) : I
                    o.IndPrincipal,
                    o.Estado,
                    o.Latitud,
-                   o.Longitud
+                   o.Longitud,
+                   CAST(CASE
+                       WHEN o.IndPrincipal = CAST(1 AS bit) THEN 0
+                       WHEN EXISTS (
+                           SELECT 1 FROM MAESTRO.UsuarioOficina AS uo
+                           WHERE uo.OficinaId = o.OficinaId) THEN 0
+                       WHEN EXISTS (
+                           SELECT 1 FROM CREDITO.Caja AS c
+                           WHERE c.OficinaId = o.OficinaId) THEN 0
+                       WHEN EXISTS (
+                           SELECT 1 FROM CREDITO.Credito AS cr
+                           WHERE cr.OficinaId = o.OficinaId) THEN 0
+                       WHEN EXISTS (
+                           SELECT 1 FROM ALMACEN.Almacen AS a
+                           WHERE a.OficinaId = o.OficinaId) THEN 0
+                       WHEN EXISTS (
+                           SELECT 1 FROM VENTAS.OrdenVenta AS ov
+                           WHERE ov.OficinaId = o.OficinaId) THEN 0
+                       WHEN EXISTS (
+                           SELECT 1
+                           FROM CREDITO.Boveda AS b
+                           WHERE b.OficinaId = o.OficinaId
+                             AND (
+                                 ISNULL(b.Entradas, 0) <> 0
+                                 OR ISNULL(b.Salidas, 0) <> 0
+                                 OR ISNULL(b.SaldoFinal, 0) <> 0
+                                 OR EXISTS (
+                                     SELECT 1 FROM CREDITO.BovedaMov AS m
+                                     WHERE m.BovedaId = b.BovedaId)
+                                 OR EXISTS (
+                                     SELECT 1 FROM CREDITO.BovedaMovTemp AS t
+                                     WHERE t.BovedaInicioId = b.BovedaId
+                                        OR t.BovedaDestinoId = b.BovedaId)
+                             )) THEN 0
+                       ELSE 1
+                   END AS bit) AS PuedeEliminar
             FROM MAESTRO.Oficina AS o
             WHERE (@IncluirInactivos = 1 OR o.Estado = CAST(1 AS bit))
-              AND (@Buscar IS NULL OR o.Denominacion LIKE @Buscar OR o.Descripcion LIKE @Buscar)
+              AND (
+                  @Buscar IS NULL
+                  OR o.Denominacion LIKE @Buscar
+                  OR ISNULL(o.Descripcion, N'') LIKE @Buscar
+                  OR ISNULL(o.Telefono, N'') LIKE @Buscar
+                  OR CAST(o.OficinaId AS nvarchar(20)) LIKE @Buscar
+              )
             ORDER BY o.Denominacion;
             """;
 

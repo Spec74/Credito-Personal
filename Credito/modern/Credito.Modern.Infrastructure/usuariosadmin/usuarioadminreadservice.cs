@@ -68,7 +68,29 @@ public sealed class UsuarioAdminReadService(IOptions<SqlDatabaseOptions> options
             : acotarSede
                 ? "AND u.Estado = CAST(1 AS bit) AND uo.Estado = CAST(1 AS bit)"
                 : "AND u.Estado = CAST(1 AS bit)";
-        var buscarFilter = term is null ? "" : "AND u.NombreUsuario LIKE '%' + @Buscar + '%'";
+        // Búsqueda robusta: login, nombres, DNI, celular, email y texto de sedes.
+        var buscarFilter = term is null
+            ? ""
+            : """
+              AND (
+                   u.NombreUsuario LIKE '%' + @Buscar + '%'
+                   OR p.NombreCompleto LIKE '%' + @Buscar + '%'
+                   OR p.ApePaterno LIKE '%' + @Buscar + '%'
+                   OR p.ApeMaterno LIKE '%' + @Buscar + '%'
+                   OR p.Nombre LIKE '%' + @Buscar + '%'
+                   OR p.NumeroDocumento LIKE '%' + @Buscar + '%'
+                   OR ISNULL(p.Celular1, N'') LIKE '%' + @Buscar + '%'
+                   OR ISNULL(p.EmailPersonal, N'') LIKE '%' + @Buscar + '%'
+                   OR CAST(u.UsuarioId AS nvarchar(20)) = @Buscar
+                   OR EXISTS (
+                       SELECT 1
+                       FROM MAESTRO.UsuarioOficina AS xb
+                       INNER JOIN MAESTRO.Oficina AS ob ON ob.OficinaId = xb.OficinaId
+                       WHERE xb.UsuarioId = u.UsuarioId
+                         AND xb.Estado = CAST(1 AS bit)
+                         AND ob.Denominacion LIKE '%' + @Buscar + '%')
+                  )
+              """;
         var sedeJoin = acotarSede
             ? """
               INNER JOIN MAESTRO.UsuarioOficina AS uo

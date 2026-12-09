@@ -21,3 +21,12 @@ export function filtraTareasPorBusqueda<
     return tokens.every((tok) => blob.includes(tok))
   })
 }
+
+/** Filtro por analista canónico (`usuarioId`), no por login derivado del listado. */
+export function filtraTareasPorAnalista<T extends { usuarioId: number }>(
+  rows: T[],
+  analistaId?: number | null,
+): T[] {
+  if (analistaId == null || analistaId < 1) return rows
+  return rows.filter((r) => r.usuarioId === analistaId)
+}

@@ -53,7 +53,9 @@ public sealed record OficinaAdminListItemDto(
     bool IndPrincipal,
     bool Estado,
     decimal? Latitud = null,
-    decimal? Longitud = null);
+    decimal? Longitud = null,
+    /// <summary>True solo si no hay usuarios, cajas ni operación ligada (seguro borrar).</summary>
+    bool PuedeEliminar = false);
 
 public sealed record AlmacenAdminListItemDto(
     int AlmacenId,

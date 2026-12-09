@@ -32,12 +32,14 @@ public sealed partial class DashboardAdminReadService
             TieneGps bit NOT NULL,
             Lat float NULL,
             Lng float NULL,
+            OficinaLat float NULL,
+            OficinaLng float NULL,
             Nombre nvarchar(200) NOT NULL
         );
 
         INSERT INTO #MapaCreditos (
             CreditoId, PersonaId, OficinaId, Oficina, DistritoId, Distrito, Provincia,
-            TieneGps, Lat, Lng, Nombre)
+            TieneGps, Lat, Lng, OficinaLat, OficinaLng, Nombre)
         SELECT
             c.CreditoId,
             c.PersonaId,
@@ -58,6 +60,14 @@ public sealed partial class DashboardAdminReadService
                 WHEN cl.Latitud IS NOT NULL AND cl.Longitud IS NOT NULL
                      AND cl.Latitud <> 0 AND cl.Longitud <> 0
                 THEN CAST(cl.Longitud AS float) END,
+            CASE
+                WHEN o.Latitud IS NOT NULL AND o.Longitud IS NOT NULL
+                     AND o.Latitud <> 0 AND o.Longitud <> 0
+                THEN CAST(o.Latitud AS float) END,
+            CASE
+                WHEN o.Latitud IS NOT NULL AND o.Longitud IS NOT NULL
+                     AND o.Latitud <> 0 AND o.Longitud <> 0
+                THEN CAST(o.Longitud AS float) END,
             ISNULL(NULLIF(LTRIM(RTRIM(p.NombreCompleto)), ''), N'Cliente')
         FROM CREDITO.Credito AS c
         INNER JOIN MAESTRO.Persona AS p ON p.PersonaId = c.PersonaId
@@ -80,6 +90,8 @@ public sealed partial class DashboardAdminReadService
             TieneGps bit NOT NULL,
             Lat float NULL,
             Lng float NULL,
+            OficinaLat float NULL,
+            OficinaLng float NULL,
             Nombre nvarchar(200) NOT NULL,
             Saldo decimal(18, 2) NOT NULL,
             EnMora bit NOT NULL
@@ -87,7 +99,7 @@ public sealed partial class DashboardAdminReadService
 
         INSERT INTO #MapaSaldos (
             CreditoId, PersonaId, OficinaId, Oficina, DistritoId, Distrito, Provincia,
-            TieneGps, Lat, Lng, Nombre, Saldo, EnMora)
+            TieneGps, Lat, Lng, OficinaLat, OficinaLng, Nombre, Saldo, EnMora)
         SELECT
             cr.CreditoId,
             cr.PersonaId,
@@ -99,6 +111,8 @@ public sealed partial class DashboardAdminReadService
             cr.TieneGps,
             cr.Lat,
             cr.Lng,
+            cr.OficinaLat,
+            cr.OficinaLng,
             cr.Nombre,
             ISNULL(pen.Saldo, 0),
             CAST(ISNULL(pen.EnMora, 0) AS bit)
@@ -143,7 +157,9 @@ public sealed partial class DashboardAdminReadService
             CAST(ISNULL(SUM(Saldo), 0) AS decimal(18, 2)) AS SaldoCartera,
             CAST(ISNULL(SUM(CASE WHEN EnMora = 1 THEN Saldo ELSE 0 END), 0) AS decimal(18, 2)) AS SaldoMora,
             AVG(CASE WHEN TieneGps = 1 THEN Lat END) AS Lat,
-            AVG(CASE WHEN TieneGps = 1 THEN Lng END) AS Lng
+            AVG(CASE WHEN TieneGps = 1 THEN Lng END) AS Lng,
+            MAX(OficinaLat) AS OficinaLat,
+            MAX(OficinaLng) AS OficinaLng
         FROM #MapaSaldos
         GROUP BY
             DistritoId,
@@ -206,7 +222,7 @@ public sealed partial class DashboardAdminReadService
         bool alcanceRed,
         CancellationToken cancellationToken = default)
     {
-        var cacheKey = $"dash:mapa-clientes:v3:{(oficinaId?.ToString() ?? "red")}";
+        var cacheKey = $"dash:mapa-clientes:v4:{(oficinaId?.ToString() ?? "red")}";
         if (cache.TryGetValue(cacheKey, out DashboardMapaClientesDto? cached) && cached is not null)
         {
             return cached;
@@ -245,6 +261,14 @@ public sealed partial class DashboardAdminReadService
             {
                 var share = DashboardMapaAnalytics.Pct(r.Clientes, baseShare);
                 var pctMoraDist = DashboardMapaAnalytics.Pct(r.SaldoMora, r.SaldoCartera);
+                var coords = DashboardMapaAnalytics.ResolveDistritoCoords(
+                    r.Distrito,
+                    r.Lat,
+                    r.Lng,
+                    r.OficinaLat,
+                    r.OficinaLng,
+                    r.DistritoId,
+                    r.OficinaId);
                 return new DashboardMapaDistritoDto(
                     r.DistritoId,
                     r.Distrito,
@@ -259,8 +283,8 @@ public sealed partial class DashboardAdminReadService
                     pctMoraDist,
                     share,
                     DashboardMapaAnalytics.NivelRiesgo(pctMoraDist, share),
-                    r.Lat,
-                    r.Lng);
+                    coords?.Lat,
+                    coords?.Lng);
             })
             .ToList();
 
@@ -357,6 +381,8 @@ public sealed partial class DashboardAdminReadService
         public decimal SaldoMora { get; init; }
         public double? Lat { get; init; }
         public double? Lng { get; init; }
+        public double? OficinaLat { get; init; }
+        public double? OficinaLng { get; init; }
     }
 
     private sealed class PuntoMapaRow

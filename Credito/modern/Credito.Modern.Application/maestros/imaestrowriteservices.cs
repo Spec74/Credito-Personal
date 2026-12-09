@@ -27,6 +27,9 @@ public interface IOficinaWriteService
         CancellationToken ct = default);
 
     Task<MaestroOperacionResponse> ActivarAsync(int oficinaId, CancellationToken ct = default);
+
+    /// <summary>Borra la sede solo si está sin usuarios, cajas ni operación ligada.</summary>
+    Task<MaestroOperacionResponse> EliminarAsync(int oficinaId, CancellationToken ct = default);
 }
 
 public interface IAlmacenWriteService

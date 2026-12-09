@@ -5,14 +5,14 @@ namespace Credito.Modern.Infrastructure.UsuariosAdmin;
 
 /// <summary>
 /// Fuente de verdad de membresía sede: <c>MAESTRO.UsuarioOficina</c>.
-/// Idempotente: recrea filas faltantes a partir de roles, cajero de caja o
-/// <c>Oficina.UsuarioAsignadoId</c> (mismo rol que <see cref="MediosPago.OficinaMedioPagoSeedSql"/>).
+/// Bootstrap idempotente solo para usuarios huérfanos (sin ninguna sede).
+/// No recrea sedes quitadas a propósito por el admin (p. ej. vía Caja.CajeroId).
 /// </summary>
 internal static class UsuarioOficinaVinculoSql
 {
     /// <summary>
-    /// Completa vínculos ausentes. <paramref name="oficinaId"/> ≥ 1 limita a una sede;
-    /// <c>null</c> procesa todas.
+    /// Completa vínculos ausentes solo si el usuario no tiene ninguna fila en UsuarioOficina.
+    /// <paramref name="oficinaId"/> ≥ 1 limita a una sede; <c>null</c> procesa todas.
     /// </summary>
     internal static Task EnsureFromEvidenceAsync(
         IDbConnection connection,
@@ -72,12 +72,15 @@ internal static class UsuarioOficinaVinculoSql
     }
 
     private const string SqlEnsureFromEvidence = """
+        /* Solo usuarios sin ninguna sede (migración unisucursal / huérfanos). */
         INSERT INTO MAESTRO.UsuarioOficina (UsuarioId, OficinaId, Estado)
         SELECT DISTINCT ur.UsuarioId, ur.OficinaId, CAST(1 AS bit)
         FROM MAESTRO.UsuarioRol AS ur
         INNER JOIN MAESTRO.Usuario AS u ON u.UsuarioId = ur.UsuarioId
         WHERE ur.OficinaId >= 1
           AND (@OficinaId IS NULL OR ur.OficinaId = @OficinaId)
+          AND NOT EXISTS (
+              SELECT 1 FROM MAESTRO.UsuarioOficina AS uo0 WHERE uo0.UsuarioId = ur.UsuarioId)
           AND NOT EXISTS (
               SELECT 1
               FROM MAESTRO.UsuarioOficina AS uo
@@ -91,6 +94,8 @@ internal static class UsuarioOficinaVinculoSql
         WHERE c.CajeroId >= 1
           AND c.OficinaId >= 1
           AND (@OficinaId IS NULL OR c.OficinaId = @OficinaId)
+          AND NOT EXISTS (
+              SELECT 1 FROM MAESTRO.UsuarioOficina AS uo0 WHERE uo0.UsuarioId = c.CajeroId)
           AND NOT EXISTS (
               SELECT 1
               FROM MAESTRO.UsuarioOficina AS uo
@@ -106,32 +111,11 @@ internal static class UsuarioOficinaVinculoSql
           AND o.OficinaId >= 1
           AND (@OficinaId IS NULL OR o.OficinaId = @OficinaId)
           AND NOT EXISTS (
+              SELECT 1 FROM MAESTRO.UsuarioOficina AS uo0 WHERE uo0.UsuarioId = o.UsuarioAsignadoId)
+          AND NOT EXISTS (
               SELECT 1
               FROM MAESTRO.UsuarioOficina AS uo
               WHERE uo.UsuarioId = o.UsuarioAsignadoId
                 AND uo.OficinaId = o.OficinaId);
-
-        UPDATE uo
-        SET uo.Estado = CAST(1 AS bit)
-        FROM MAESTRO.UsuarioOficina AS uo
-        WHERE uo.Estado = CAST(0 AS bit)
-          AND (@OficinaId IS NULL OR uo.OficinaId = @OficinaId)
-          AND (
-                EXISTS (
-                    SELECT 1
-                    FROM MAESTRO.UsuarioRol AS ur
-                    WHERE ur.UsuarioId = uo.UsuarioId
-                      AND ur.OficinaId = uo.OficinaId)
-                OR EXISTS (
-                    SELECT 1
-                    FROM CREDITO.Caja AS c
-                    WHERE c.CajeroId = uo.UsuarioId
-                      AND c.OficinaId = uo.OficinaId)
-                OR EXISTS (
-                    SELECT 1
-                    FROM MAESTRO.Oficina AS o
-                    WHERE o.UsuarioAsignadoId = uo.UsuarioId
-                      AND o.OficinaId = uo.OficinaId)
-              );
         """;
 }

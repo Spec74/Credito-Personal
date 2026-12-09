@@ -156,6 +156,16 @@ export function DashboardClientesDistritoMap({
           <span>{r.insight}</span>
         </div>
 
+        {r.conGps < 1 ? (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 12 }}
+            message="Sin GPS de clientes en ficha"
+            description="Los círculos muestran cartera por distrito (centroide/sede). Complete lat/lng en clientes para ver puntos individuales y afinar ubicaciones."
+          />
+        ) : null}
+
         <div className="dash-mapa-clientes__layout">
           <MapCanvas data={data} height={height} capa={capa} />
           <aside className="dash-mapa-clientes__side">
@@ -222,9 +232,9 @@ function Legend() {
         </li>
       </ul>
       <p className="dash-mapa-clientes__legend-hint">
-        Tamaño = clientes del distrito×sede. Color = mora/concentración. Distritos sin GPS
-        aparecen en el ranking pero no como círculo. Mora = misma regla del tablero (cuota PEN
-        vencida).
+        Tamaño = clientes del distrito. Color = mora/concentración. Si no hay GPS de cliente, el
+        círculo se ancla al centroide del distrito o a la sede. Los puntos individuales requieren
+        lat/lng en la ficha. Mora = misma regla del tablero (cuota PEN vencida).
       </p>
     </div>
   )
@@ -273,10 +283,11 @@ function MapCanvas({
     })
     mapRef.current = map
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    // OSM directo (sin API key). CARTO basemaps.cartocdn ahora exige apikey.
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map)
 
     const bounds = L.latLngBounds([])

@@ -112,7 +112,8 @@ internal static class MorosidadEndpoints
                     }
                 })
             .WithName("MorosidadEmpresa")
-            .WithSummary("Paridad MorosidadController.Obtener → CREDITO.usp_MorosidadEmpresa.")
+            .WithSummary(
+                "Paridad MorosidadController.Obtener → CREDITO.usp_MorosidadEmpresa. ADMIN (red) o ENCARGADO (sede).")
             .WithTags("morosidad")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
             .Produces<MorosidadEmpresaResponse>()

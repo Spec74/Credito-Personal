@@ -54,6 +54,21 @@ public class MorosidadEndpointTests : IClassFixture<CreditoModernWebApplicationF
     }
 
     [Fact]
+    public async Task Permisos_encargado_puede_consultar()
+    {
+        if (Ci()) return;
+
+        var token = await DevTokenAsync(usuarioId: 18, roles: ["ENCARGADO"]);
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/api/v1/morosidad/permisos");
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var res = await _client.SendAsync(req);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+
+        using var doc = await JsonDocument.ParseAsync(await res.Content.ReadAsStreamAsync());
+        Assert.True(doc.RootElement.GetProperty("puedeConsultar").GetBoolean());
+    }
+
+    [Fact]
     public async Task Permisos_usuario_consulta_configurado_puede_consultar()
     {
         if (Ci()) return;

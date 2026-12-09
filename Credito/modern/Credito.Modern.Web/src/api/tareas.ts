@@ -6,6 +6,8 @@ export interface TareaListItem {
   clienteDni: string
   clienteNombre: string
   montoCredito: number
+  /** Analista dueño del crédito (`UsuarioRegId`) — filtro canónico. */
+  usuarioId: number
   nombreUsuario: string
   fechaCreacion: string
   fechaCompletada: string | null

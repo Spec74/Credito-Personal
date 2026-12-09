@@ -38,6 +38,7 @@ public sealed class TareasReadService(IOptions<SqlDatabaseOptions> options) : IT
                     p.NumeroDocumento AS ClienteDni,
                     p.NombreCompleto AS ClienteNombre,
                     c.MontoCredito,
+                    c.UsuarioRegId AS UsuarioId,
                     u.NombreUsuario,
                     t.FechaCreacion,
                     t.FechaCompletada,

@@ -3,11 +3,12 @@ import { Link, useLocation } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button, Checkbox, Input, Space, Tag } from 'antd'
 import { message } from '../../components/credix/credixMessage'
-import { EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
+import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { fetchCajaGestores } from '../../api/cajaMaestro'
 import {
   activarOficina,
+  eliminarOficina,
   fetchOficinasGestion,
   type OficinaGestionRow,
 } from '../../api/maestrosCrud'
@@ -60,6 +61,21 @@ export function OficinasPage() {
     },
     onError: (e: unknown) =>
       message.error(e instanceof ApiError ? e.message : 'Error'),
+  })
+
+  const eliminar = useMutation({
+    mutationFn: eliminarOficina,
+    onSuccess: (res) => {
+      if (!res.success) {
+        message.error(res.mensaje ?? 'No se pudo eliminar')
+        return
+      }
+      message.success('Oficina eliminada')
+      void queryClient.invalidateQueries({ queryKey: ['oficinas-gestion'] })
+      void queryClient.invalidateQueries({ queryKey: ['oficinas'] })
+    },
+    onError: (e: unknown) =>
+      message.error(e instanceof ApiError ? e.message : 'Error al eliminar'),
   })
 
   const rows = useMemo(() => query.data ?? [], [query.data])
@@ -124,7 +140,7 @@ export function OficinasPage() {
     {
       title: 'Acciones',
       key: 'acc',
-      width: 200,
+      width: 280,
       render: (_, row) => (
         <Space wrap size="small">
           <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(row)}>
@@ -142,6 +158,26 @@ export function OficinasPage() {
           >
             {row.estado ? 'Desactivar' : 'Activar'}
           </Button>
+          {row.puedeEliminar ? (
+            <Button
+              size="small"
+              danger
+              icon={<DeleteOutlined />}
+              loading={eliminar.isPending}
+              onClick={() =>
+                credixConfirm({
+                  title: '¿Eliminar oficina definitivamente?',
+                  content:
+                    'Solo disponible porque no tiene usuarios ni cajas ni operación ligada. Esta acción no se puede deshacer.',
+                  okText: 'Eliminar',
+                  okButtonProps: { danger: true },
+                  onOk: () => eliminar.mutateAsync(row.oficinaId),
+                })
+              }
+            >
+              Eliminar
+            </Button>
+          ) : null}
         </Space>
       ),
     },
@@ -178,8 +214,8 @@ export function OficinasPage() {
         <Space wrap>
           <Input.Search
             allowClear
-            placeholder="Buscar denominación"
-            style={{ width: 260 }}
+            placeholder="Buscar: nombre, descripción, teléfono, id…"
+            style={{ width: 320 }}
             value={buscar}
             onChange={(e) => setBuscar(e.target.value)}
             onSearch={() => void query.refetch()}
@@ -218,6 +254,10 @@ export function OficinasPage() {
         loading={query.isLoading}
         pagination={{ pageSize: 20, showTotal: (t) => `${t} oficina(s)` }}
         scroll={{ x: 1100 }}
+        onRow={(row) => ({
+          onDoubleClick: () => openEdit(row),
+          style: { cursor: 'pointer' },
+        })}
         locale={{ emptyText: 'No hay oficinas' }}
       />
     </CredixCrudPage>

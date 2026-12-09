@@ -3,10 +3,8 @@ import { Form, Select } from 'antd'
 import type { DefaultOptionType } from 'antd/es/select'
 import { fetchOficinas } from '../../api/oficinas'
 import { normalizeSearchText } from '../../utils/normalizeSearch'
-import {
-  fetchUsuariosGestion,
-  fetchUsuariosReporteGestores,
-} from '../../api/usuariosAdmin'
+import { fetchUsuariosGestion } from '../../api/usuariosAdmin'
+import { useGestoresSedeCatalogo } from '../../hooks/useGestoresSedeCatalogo'
 
 export function OficinaSelect({
   value,
@@ -42,23 +40,36 @@ export function OficinaSelect({
   )
 }
 
+/**
+ * Combo canónico de analista/gestor (SSD-07).
+ * Por defecto usa el catálogo de sede (`reporte-gestores`); no construir opciones desde filas.
+ */
 export function GestorSelect({
   value,
   onChange,
   allowAll,
-  legacyList,
+  legacyList = true,
   oficinaId,
   size = 'small',
+  className,
+  placeholder,
+  disabled,
   onEnter,
   onGestorResolved,
 }: {
   value?: number
   onChange?: (v: number | undefined) => void
   allowAll?: boolean
-  /** Lista completa de usuarios activos (paridad CobranzaPagos.cshtml / UsuarioBL.Listar). */
+  /**
+   * `true` (default): `GET /usuarios/reporte-gestores` — estándar operativo e informes.
+   * `false`: listado gestión paginado (casos admin puntuales).
+   */
   legacyList?: boolean
   oficinaId?: number
   size?: 'small' | 'middle' | 'large'
+  className?: string
+  placeholder?: string
+  disabled?: boolean
   /** Enter en el buscador del combo (confirmar búsqueda). */
   onEnter?: () => void
   /** Tras elegir un gestor concreto (id > 0). */
@@ -77,14 +88,7 @@ export function GestorSelect({
       }),
     enabled: !legacyList,
   })
-  const usuariosLegacy = useQuery({
-    queryKey: ['usuarios-gestores-reporte', 'legacy', sedeKey],
-    queryFn: () =>
-      fetchUsuariosReporteGestores(
-        oficinaId != null && oficinaId >= 1 ? oficinaId : undefined,
-      ),
-    enabled: legacyList === true,
-  })
+  const usuariosLegacy = useGestoresSedeCatalogo(oficinaId, legacyList === true)
   const usuarios = legacyList ? usuariosLegacy : usuariosGestion
   const rows = legacyList
     ? (usuariosLegacy.data ?? [])
@@ -116,17 +120,26 @@ export function GestorSelect({
 
   return (
     <Select
+      className={className}
       size={size}
+      disabled={disabled}
       showSearch
       allowClear={allowAll}
       autoClearSearchValue
       optionFilterProp="label"
       filterOption={filterGestor}
-      loading={usuarios.isLoading}
+      loading={usuarios.isLoading || usuarios.isFetching}
       options={options}
       value={selectValue}
       onChange={commit}
       onSelect={commit}
+      notFoundContent={
+        usuarios.isLoading || usuarios.isFetching
+          ? 'Cargando…'
+          : usuarios.isError
+            ? 'No se pudo cargar analistas'
+            : 'Sin analistas en la sede'
+      }
       onInputKeyDown={(e) => {
         if (e.key === 'Enter') {
           e.preventDefault()
@@ -134,7 +147,10 @@ export function GestorSelect({
         }
       }}
       style={{ width: '100%' }}
-      placeholder={allowAll ? 'Buscar o elegir gestor…' : 'Buscar gestor…'}
+      placeholder={
+        placeholder ??
+        (allowAll ? 'Buscar o elegir gestor…' : 'Buscar gestor…')
+      }
     />
   )
 }

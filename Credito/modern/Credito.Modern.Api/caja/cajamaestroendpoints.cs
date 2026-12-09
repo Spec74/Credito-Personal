@@ -289,6 +289,55 @@ internal static class CajaMaestroEndpoints
             .WithTags("caja")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador)
             .Produces<MaestroOperacionResponse>();
+
+        app.MapPost(
+                "/api/v1/cajas/{cajaId:int}/eliminar",
+                async Task<Results<Ok<MaestroOperacionResponse>, ProblemHttpResult>> (
+                    HttpContext httpContext,
+                    int cajaId,
+                    ICajaMaestroWriteService write,
+                    IOficinaReadService oficinas,
+                    ILoggerFactory loggerFactory,
+                    IHostEnvironment env,
+                    CancellationToken ct) =>
+                {
+                    if (cajaId < 1)
+                    {
+                        return TypedResults.Problem(
+                            statusCode: StatusCodes.Status400BadRequest,
+                            title: "Solicitud inválida",
+                            detail: "cajaId debe ser >= 1.");
+                    }
+
+                    var (info, oficinaProblem) = await SesionOficina
+                        .ResolverAsync(httpContext, oficinas, sedeId: null, ct)
+                        .ConfigureAwait(false);
+                    if (oficinaProblem is not null)
+                    {
+                        return oficinaProblem;
+                    }
+
+                    var roles = httpContext.User.FindAll(System.Security.Claims.ClaimTypes.Role)
+                        .Select(static c => c.Value);
+                    var alcanceRed = info!.EsCentral
+                        && CreditoAuthorizationPolicies.HasAdministrador(roles);
+
+                    return await WriteAsync(
+                        loggerFactory,
+                        env,
+                        "EliminarCaja",
+                        ct,
+                        token => write.EliminarAsync(
+                            cajaId,
+                            info.OficinaId,
+                            alcanceRed,
+                            token)).ConfigureAwait(false);
+                })
+            .WithName("EliminarCaja")
+            .WithSummary("Elimina caja del maestro solo si no está abierta y no tiene diarios.")
+            .WithTags("caja")
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolEncargadoOAdministrador)
+            .Produces<MaestroOperacionResponse>();
     }
 
     private static ProblemHttpResult ReadError(ILogger log, IHostEnvironment env, Exception ex)

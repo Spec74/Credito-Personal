@@ -1,19 +1,24 @@
 namespace Credito.Modern.Application.CreditoPlanes;
 
 /// <summary>
-/// ACL Morosos empresa: rol ADMINISTRADOR + override opcional por UsuarioId (transición legacy).
+/// ACL Morosos empresa: ADMINISTRADOR (red) + ENCARGADO (su sede) + override opcional por UsuarioId.
 /// </summary>
 public sealed class MorosidadOptions
 {
     public const string SectionName = "Morosidad";
 
-    /// <summary>Extra / transición: usuarios concretos con consulta aunque no sean admin.</summary>
+    /// <summary>Extra / transición: usuarios concretos con consulta aunque no tengan rol.</summary>
     public int[] UsuarioConsultaIds { get; set; } = [];
 
     /// <summary>
-    /// Si true (default), ADMIN/ADMINISTRADOR consultan por rol.
+    /// Si true (default), ADMIN/ADMINISTRADOR consultan por rol (toda la red en Central).
     /// </summary>
     public bool PermitirAdministradores { get; set; } = true;
+
+    /// <summary>
+    /// Si true (default), ENCARGADO consulta morosos de su sede (paridad menú REPORTES → MOROSOS).
+    /// </summary>
+    public bool PermitirEncargados { get; set; } = true;
 }
 
 public sealed class MorosidadEmpresaItemDto

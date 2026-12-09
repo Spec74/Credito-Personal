@@ -55,4 +55,86 @@ public static class DashboardMapaAnalytics
         denominador > 0
             ? Math.Round(numerador / denominador * 100m, decimals, MidpointRounding.AwayFromZero)
             : 0m;
+
+    /// <summary>
+    /// Posición del círculo de distrito: GPS promedio de clientes → centroide de catálogo
+    /// (Ayacucho/Huanta/…) → sede con offset determinista (evita apilar círculos).
+    /// </summary>
+    public static (double Lat, double Lng)? ResolveDistritoCoords(
+        string? distrito,
+        double? latGps,
+        double? lngGps,
+        double? oficinaLat,
+        double? oficinaLng,
+        int? distritoId,
+        int oficinaId)
+    {
+        if (IsValid(latGps, lngGps))
+        {
+            return (latGps!.Value, lngGps!.Value);
+        }
+
+        var key = Normalize(distrito);
+        if (key.Length > 0 && CatalogoCentroides.TryGetValue(key, out var centro))
+        {
+            return centro;
+        }
+
+        if (!IsValid(oficinaLat, oficinaLng))
+        {
+            return null;
+        }
+
+        // Offset ~300–900 m alrededor de la sede para que varios distritos sin GPS se distingan.
+        var seed = unchecked((distritoId ?? 0) * 397) ^ (oficinaId * 17) ^ key.GetHashCode(StringComparison.Ordinal);
+        var angle = (seed & 0xFFFF) / 65535.0 * Math.PI * 2;
+        var radius = 0.003 + ((seed >> 16) & 0xFF) / 255.0 * 0.006;
+        return (
+            oficinaLat!.Value + Math.Sin(angle) * radius,
+            oficinaLng!.Value + Math.Cos(angle) * radius);
+    }
+
+    private static bool IsValid(double? lat, double? lng) =>
+        lat is not null and not 0
+        && lng is not null and not 0
+        && double.IsFinite(lat.Value)
+        && double.IsFinite(lng.Value);
+
+    private static string Normalize(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return string.Empty;
+        }
+
+        var s = value.Trim().ToUpperInvariant();
+        return s
+            .Replace("Á", "A", StringComparison.Ordinal)
+            .Replace("É", "E", StringComparison.Ordinal)
+            .Replace("Í", "I", StringComparison.Ordinal)
+            .Replace("Ó", "O", StringComparison.Ordinal)
+            .Replace("Ú", "U", StringComparison.Ordinal)
+            .Replace("Ñ", "N", StringComparison.Ordinal);
+    }
+
+    /// <summary>Centroides aproximados de distritos operativos (Ayacucho / Huanta / VRAEM).</summary>
+    private static readonly Dictionary<string, (double Lat, double Lng)> CatalogoCentroides =
+        new(StringComparer.Ordinal)
+        {
+            ["AYACUCHO"] = (-13.1631, -74.2236),
+            ["HUAMANGA"] = (-13.1631, -74.2236),
+            ["SAN JUAN BAUTISTA"] = (-13.1669, -74.2165),
+            ["CARMEN ALTO"] = (-13.1785, -74.2248),
+            ["JESUS NAZARENO"] = (-13.1502, -74.2198),
+            ["ANDRES AVELINO CACERES DORREGARAY"] = (-13.1405, -74.2088),
+            ["PACAYCASA"] = (-13.0540, -74.1350),
+            ["CHIARA"] = (-13.2850, -74.2100),
+            ["ACOCRO"] = (-13.1600, -74.0500),
+            ["SOCOS"] = (-13.2200, -74.2800),
+            ["HUANTA"] = (-12.9399, -74.2480),
+            ["LURICOCHA"] = (-12.9100, -74.2700),
+            ["PICHARI"] = (-12.3977, -73.8355),
+            ["KIMBIRI"] = (-12.6200, -73.7900),
+            ["SANTA ROSA"] = (-12.4500, -73.9000),
+        };
 }
