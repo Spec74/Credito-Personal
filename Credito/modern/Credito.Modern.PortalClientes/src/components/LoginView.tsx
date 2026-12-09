@@ -61,8 +61,8 @@ export function LoginView({ onSuccess, theme, onToggleTheme }: LoginViewProps) {
           </div>
           <h2>Consulta tu crédito cuando quieras</h2>
           <p className="pc-auth-lead">
-            Revisa tus cuotas, fechas de pago y descarga tu cronograma oficial desde tu celular o
-            computadora.
+            Revisa tus cuotas, fechas de pago y el historial completo de tus créditos desde tu
+            celular o computadora.
           </p>
           <ul className="pc-auth-benefits">
             <li>
@@ -72,7 +72,7 @@ export function LoginView({ onSuccess, theme, onToggleTheme }: LoginViewProps) {
               <strong>Próxima cuota:</strong> revisa el monto exacto y la fecha de vencimiento.
             </li>
             <li>
-              <strong>Documentos PDF:</strong> descarga tu cronograma y estado de cuenta.
+              <strong>Historial claro:</strong> consulta tus pagos realizados y créditos anteriores.
             </li>
           </ul>
         </aside>

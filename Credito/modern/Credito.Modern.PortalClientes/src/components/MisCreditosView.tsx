@@ -53,7 +53,7 @@ export function MisCreditosView({
           className={`pc-tab ${filtro === 'ACTIVOS' ? 'pc-tab--active' : ''}`}
           onClick={() => setFiltro('ACTIVOS')}
         >
-          Activos ({data.creditosActivos})
+          Créditos activos ({data.creditosActivos})
         </button>
         <button
           type="button"
@@ -62,7 +62,7 @@ export function MisCreditosView({
           className={`pc-tab ${filtro === 'CANCELADOS' ? 'pc-tab--active' : ''}`}
           onClick={() => setFiltro('CANCELADOS')}
         >
-          Cancelados ({data.creditosCancelados})
+          Créditos cancelados ({data.creditosCancelados})
         </button>
       </div>
 

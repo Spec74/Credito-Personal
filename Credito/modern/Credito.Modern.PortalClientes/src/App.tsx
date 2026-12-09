@@ -229,7 +229,6 @@ export function App() {
           <div className="pc-card pc-empty">Cargando cronograma y pagos…</div>
         ) : detalle ? (
           <CreditoDetalleView
-            token={session.token}
             detalle={detalle}
             onBack={() => setDetalle(null)}
           />

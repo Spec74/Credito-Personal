@@ -1,9 +1,5 @@
 import { useState } from 'react'
-import {
-  descargarPdfPortal,
-  PortalApiError,
-  type PortalCreditoDetalle,
-} from '../api/portalApi'
+import type { PortalCreditoDetalle } from '../api/portalApi'
 import {
   cuotaEstadoMeta,
   formatFechaCorta,
@@ -12,33 +8,21 @@ import {
 } from '../utils/format'
 
 interface CreditoDetalleViewProps {
-  token: string
   detalle: PortalCreditoDetalle
   onBack: () => void
 }
 
 type DetalleTab = 'CRONOGRAMA' | 'PAGOS'
 
-export function CreditoDetalleView({ token, detalle, onBack }: CreditoDetalleViewProps) {
+export function CreditoDetalleView({ detalle, onBack }: CreditoDetalleViewProps) {
   const [tab, setTab] = useState<DetalleTab>('CRONOGRAMA')
-  const [downloading, setDownloading] = useState<'plan-pagos' | 'estado-credito' | null>(null)
-  const [pdfError, setPdfError] = useState<string | null>(null)
 
   const { resumen } = detalle
   const sit = situacionMeta(resumen.situacion)
   const prox = resumen.proximaCuota
-
-  const descargar = async (tipo: 'plan-pagos' | 'estado-credito') => {
-    setDownloading(tipo)
-    setPdfError(null)
-    try {
-      await descargarPdfPortal(token, resumen.creditoId, tipo)
-    } catch (err) {
-      setPdfError(err instanceof PortalApiError ? err.message : 'No se pudo descargar el PDF.')
-    } finally {
-      setDownloading(null)
-    }
-  }
+  const mostrarDireccion =
+    Boolean(detalle.oficinaDireccion) &&
+    detalle.oficinaDireccion!.trim().toUpperCase() !== resumen.oficina.trim().toUpperCase()
 
   return (
     <>
@@ -113,31 +97,6 @@ export function CreditoDetalleView({ token, detalle, onBack }: CreditoDetalleVie
             <div className="pc-next-val">{formatSoles(prox.saldoPorPagar)}</div>
           </div>
         ) : null}
-
-        {pdfError ? (
-          <div className="pc-alert pc-alert--error" style={{ marginTop: 12, marginBottom: 0 }}>
-            {pdfError}
-          </div>
-        ) : null}
-
-        <div className="pc-actions-row">
-          <button
-            type="button"
-            className="pc-btn pc-btn-secondary"
-            disabled={downloading !== null}
-            onClick={() => void descargar('plan-pagos')}
-          >
-            {downloading === 'plan-pagos' ? 'Generando…' : 'Descargar cronograma PDF'}
-          </button>
-          <button
-            type="button"
-            className="pc-btn pc-btn-outline"
-            disabled={downloading !== null}
-            onClick={() => void descargar('estado-credito')}
-          >
-            {downloading === 'estado-credito' ? 'Generando…' : 'Estado de cuenta PDF'}
-          </button>
-        </div>
       </section>
 
       <div className="pc-tabs" role="tablist">
@@ -239,8 +198,10 @@ export function CreditoDetalleView({ token, detalle, onBack }: CreditoDetalleVie
 
       <section className="pc-card pc-office-box" style={{ marginTop: 12 }}>
         <strong>Oficina asignada:</strong> {resumen.oficina}
-        {detalle.oficinaDireccion ? ` · ${detalle.oficinaDireccion}` : ''}
-        {detalle.oficinaTelefono ? ` · Tel. ${detalle.oficinaTelefono}` : ''}
+        {mostrarDireccion ? ` · ${detalle.oficinaDireccion}` : ''}
+        {detalle.oficinaTelefono && detalle.oficinaTelefono.trim().length >= 6
+          ? ` · Tel. ${detalle.oficinaTelefono}`
+          : ''}
         {resumen.analista ? (
           <div>
             <strong>Asesor de créditos:</strong> {resumen.analista}
