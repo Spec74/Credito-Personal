@@ -398,10 +398,8 @@ internal static class PortalClienteEndpoints
 
     private static bool TryStaffUsuarioId(HttpContext ctx, out int usuarioId, out ProblemHttpResult? err)
     {
-        usuarioId = 0;
         err = null;
-        var raw = ctx.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ctx.User.FindFirstValue("sub");
-        if (!int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out usuarioId) || usuarioId < 1)
+        if (!MenuIdentity.TryGetUsuarioIdFromJwt(ctx.User, out usuarioId))
         {
             err = Unauthorized("Sesión de usuario inválida.");
             return false;

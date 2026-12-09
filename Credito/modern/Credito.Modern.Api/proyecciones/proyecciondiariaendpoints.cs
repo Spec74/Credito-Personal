@@ -394,9 +394,7 @@ internal static class ProyeccionDiariaEndpoints
         usuarioId = 0;
         roles = [];
         problem = null;
-        var uidStr = httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)
-                     ?? httpContext.User.FindFirstValue("sub");
-        if (!int.TryParse(uidStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out usuarioId) || usuarioId < 1)
+        if (!MenuIdentity.TryGetUsuarioIdFromJwt(httpContext.User, out usuarioId))
         {
             problem = TypedResults.Problem(
                 statusCode: StatusCodes.Status401Unauthorized,
