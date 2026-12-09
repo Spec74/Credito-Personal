@@ -1,7 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Alert, Button, Input, Select, Skeleton, Space, Tooltip, Typography } from 'antd'
+import { Alert, Button, Input, Pagination, Select, Skeleton, Space, Tooltip, Typography } from 'antd'
 import { ReloadOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
 import {
@@ -21,6 +21,7 @@ import {
 import { GestorSelect } from '../../components/reportes/ReporteFiltrosMaestros'
 import { useEsCentral } from '../../hooks/useEsCentral'
 import { formatMoney } from '../../utils/formatMoney'
+import { normalizeSearchText } from '../../utils/normalizeSearch'
 import { ControlCobranzaAlertasPanel } from './ControlCobranzaAlertasPanel'
 import '../../styles/control-cobranza-diaria.css'
 
@@ -77,7 +78,9 @@ export function ControlCobranzaDiariaPage() {
   const [gestorId, setGestorId] = useState<number | undefined>(undefined)
   const [filtroEstado, setFiltroEstado] = useState<ControlCobranzaFiltroEstado>('TODOS')
   const [buscar, setBuscar] = useState('')
-  const buscarDeferred = useDeferredValue(buscar.trim().toLowerCase())
+  const buscarDeferred = useDeferredValue(normalizeSearchText(buscar))
+  const [pagina, setPagina] = useState(1)
+  const [pageSize, setPageSize] = useState(25)
 
   const permisos = useQuery({
     queryKey: ['control-cobranza-permisos'],
@@ -119,13 +122,25 @@ export function ControlCobranzaDiariaPage() {
   const filasFiltradas = useMemo(() => {
     const rows = dataQuery.data?.filas ?? []
     const corte = dataQuery.data?.fechaCorte ?? fechaCorteIso
+    const tokens = buscarDeferred ? buscarDeferred.split(/\s+/).filter(Boolean) : []
     return rows.filter((f) => {
       if (!filaCoincideFiltro(f, filtroEstado, corte)) return false
-      if (!buscarDeferred) return true
-      const blob = `${f.cliente} ${f.documento ?? ''} ${f.creditoId} ${f.gestor ?? ''}`.toLowerCase()
-      return blob.includes(buscarDeferred)
+      if (tokens.length === 0) return true
+      const blob = normalizeSearchText(
+        `${f.cliente} ${f.documento ?? ''} ${f.creditoId} ${f.gestor ?? ''}`,
+      )
+      return tokens.every((t) => blob.includes(t))
     })
   }, [dataQuery.data, filtroEstado, buscarDeferred, fechaCorteIso])
+
+  const totalPaginas = Math.max(1, Math.ceil(filasFiltradas.length / pageSize))
+  const paginaSegura = Math.min(pagina, totalPaginas)
+  const filasPaginadas = useMemo(() => {
+    const ini = (paginaSegura - 1) * pageSize
+    return filasFiltradas.slice(ini, ini + pageSize)
+  }, [filasFiltradas, paginaSegura, pageSize])
+
+  const hayFiltroTabla = filtroEstado !== 'TODOS' || buscar.trim().length > 0
 
   const kpis = dataQuery.data?.kpis
 
@@ -229,9 +244,12 @@ export function ControlCobranzaDiariaPage() {
         <div className="ccd-filter-field">
           <Input.Search
             allowClear
-            placeholder="Cliente, DNI o crédito"
+            placeholder="Cliente, DNI, nº crédito o analista"
             value={buscar}
-            onChange={(e) => setBuscar(e.target.value)}
+            onChange={(e) => {
+              setBuscar(e.target.value)
+              setPagina(1)
+            }}
           />
         </div>
       </CredixFilterBar>
@@ -283,7 +301,10 @@ export function ControlCobranzaDiariaPage() {
             key={`${filtro}-${idx}`}
             type="button"
             className={`ccd-kpi${filtroEstado === filtro && idx < 4 ? ' is-active' : ''}`}
-            onClick={() => setFiltroEstado(filtro)}
+            onClick={() => {
+              setFiltroEstado(filtro)
+              setPagina(1)
+            }}
           >
             <span className="ccd-kpi__label">{label}</span>
             <span className="ccd-kpi__value">{dataQuery.isLoading ? '…' : (value ?? '—')}</span>
@@ -293,7 +314,10 @@ export function ControlCobranzaDiariaPage() {
         <button
           type="button"
           className={`ccd-kpi${filtroEstado === 'RACHA_3' ? ' is-active' : ''}`}
-          onClick={() => setFiltroEstado('RACHA_3')}
+          onClick={() => {
+            setFiltroEstado('RACHA_3')
+            setPagina(1)
+          }}
         >
           <span className="ccd-kpi__label">Incumpl. 3+ días</span>
           <span className="ccd-kpi__value">
@@ -306,35 +330,39 @@ export function ControlCobranzaDiariaPage() {
       {(dataQuery.data?.porAnalista?.length ?? 0) > 0 ? (
         <CredixPanel title="Resumen por analista" style={{ marginBottom: 12 }}>
           <div className="ccd-matrix-wrap">
-            <table className="ccd-matrix">
+            <table className="ccd-matrix ccd-table--summary">
               <thead>
                 <tr>
-                  <th>Analista</th>
-                  <th>Program.</th>
-                  <th>Cubiertos</th>
-                  <th>Parciales</th>
-                  <th>Sin pago</th>
-                  <th>Efectividad</th>
+                  <th className="ccd-col-left">Analista</th>
+                  <th className="ccd-col-num">Program.</th>
+                  <th className="ccd-col-num">Cubiertos</th>
+                  <th className="ccd-col-num">Parciales</th>
+                  <th className="ccd-col-num">Sin pago</th>
+                  <th className="ccd-col-num">Efectividad</th>
                 </tr>
               </thead>
               <tbody>
                 {dataQuery.data!.porAnalista.map((a) => (
                   <tr key={a.gestorId}>
-                    <td>
+                    <td className="ccd-col-left">
                       <button
                         type="button"
-                        className="ant-btn ant-btn-link"
-                        style={{ padding: 0 }}
-                        onClick={() => setGestorId(a.gestorId)}
+                        className="ccd-link-btn"
+                        onClick={() => {
+                          setGestorId(a.gestorId)
+                          setPagina(1)
+                        }}
                       >
                         {a.gestor || `Usuario ${a.gestorId}`}
                       </button>
                     </td>
-                    <td>{a.programados}</td>
-                    <td>{a.cubiertos}</td>
-                    <td>{a.parciales}</td>
-                    <td>{a.sinPago}</td>
-                    <td>{a.efectividadPct != null ? `${a.efectividadPct}%` : 'N/A'}</td>
+                    <td className="ccd-col-num">{a.programados}</td>
+                    <td className="ccd-col-num">{a.cubiertos}</td>
+                    <td className="ccd-col-num">{a.parciales}</td>
+                    <td className="ccd-col-num">{a.sinPago}</td>
+                    <td className="ccd-col-num">
+                      {a.efectividadPct != null ? `${a.efectividadPct}%` : 'N/A'}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -357,9 +385,23 @@ export function ControlCobranzaDiariaPage() {
       <CredixPanel
         title="Matriz de cartera"
         extra={
-          <Text type="secondary">
-            {filasFiltradas.length} crédito(s) · orden riesgo (racha / atraso)
-          </Text>
+          <Space size={8} wrap>
+            <Text type="secondary">
+              {filasFiltradas.length} crédito(s) · orden riesgo (racha / atraso)
+            </Text>
+            {hayFiltroTabla ? (
+              <Button
+                size="small"
+                onClick={() => {
+                  setFiltroEstado('TODOS')
+                  setBuscar('')
+                  setPagina(1)
+                }}
+              >
+                Limpiar filtros
+              </Button>
+            ) : null}
+          </Space>
         }
       >
         {dataQuery.isLoading ? (
@@ -373,26 +415,29 @@ export function ControlCobranzaDiariaPage() {
             <table className="ccd-matrix">
               <thead>
                 <tr>
-                  <th className="ccd-sticky-left">Cliente / crédito</th>
-                  <th>Cuota</th>
+                  <th className="ccd-sticky-left ccd-col-left">Cliente / crédito</th>
+                  <th className="ccd-col-num">Cuota</th>
                   {(dataQuery.data?.columnas ?? []).map((col) => (
-                    <th key={col.fecha} title={col.fecha}>
+                    <th key={col.fecha} className="ccd-col-center" title={col.fecha}>
                       {col.diaSemana}
-                      <div style={{ fontWeight: 400, opacity: 0.7 }}>
+                      <div className="ccd-col-date">
                         {dayjs(col.fecha).format('DD/MM')}
                       </div>
                     </th>
                   ))}
-                  <th>Atraso</th>
-                  <th>Racha</th>
+                  <th className="ccd-col-num">Atraso</th>
+                  <th className="ccd-col-center">Racha</th>
                 </tr>
               </thead>
               <tbody>
-                {filasFiltradas.map((f) => (
+                {filasPaginadas.map((f) => (
                   <tr key={f.creditoId}>
-                    <td className="ccd-sticky-left">
+                    <td className="ccd-sticky-left ccd-col-left">
                       <div>
-                        <Link to={`/credito/consulta?creditoId=${f.creditoId}&personaId=${f.personaId}`}>
+                        <Link
+                          className="ccd-client-link"
+                          to={`/credito/consulta?creditoId=${f.creditoId}&personaId=${f.personaId}`}
+                        >
                           {f.cliente}
                         </Link>
                       </div>
@@ -402,22 +447,41 @@ export function ControlCobranzaDiariaPage() {
                         {f.gestor ? ` · ${f.gestor}` : ''}
                       </Text>
                     </td>
-                    <td>{formatMoney(f.cuotaReferencia)}</td>
+                    <td className="ccd-col-num">{formatMoney(f.cuotaReferencia)}</td>
                     {f.celdas.map((c) => (
-                      <td key={`${f.creditoId}-${c.fecha}`}>
+                      <td key={`${f.creditoId}-${c.fecha}`} className="ccd-col-center">
                         <Tooltip title={tipCelda(c)}>
                           <span className={claseCelda(c.estado)}>{textoCelda(c)}</span>
                         </Tooltip>
                       </td>
                     ))}
-                    <td>{formatMoney(f.atrasoAcumulado)}</td>
-                    <td>
+                    <td className="ccd-col-num">{formatMoney(f.atrasoAcumulado)}</td>
+                    <td className="ccd-col-center ccd-col-racha">
                       {f.rachaSinPago}/{f.rachaIncumplimiento}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="ccd-pagination">
+            <Pagination
+              current={paginaSegura}
+              pageSize={pageSize}
+              total={filasFiltradas.length}
+              showSizeChanger
+              pageSizeOptions={['15', '25', '50', '100']}
+              showTotal={(total, range) =>
+                `Mostrando ${range[0]}–${range[1]} de ${total} créditos`
+              }
+              onChange={(p, size) => {
+                setPagina(p)
+                if (size !== pageSize) {
+                  setPageSize(size)
+                  setPagina(1)
+                }
+              }}
+            />
           </div>
           </>
         )}

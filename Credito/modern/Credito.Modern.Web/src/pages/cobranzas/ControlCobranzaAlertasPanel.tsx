@@ -248,26 +248,29 @@ export function ControlCobranzaAlertasPanel({
             <p className="ccd-scroll-hint">En móvil las alertas se muestran como tarjetas.</p>
             <div className="ccd-alertas-desktop">
               <div className="ccd-matrix-wrap">
-                <table className="ccd-matrix">
+                <table className="ccd-matrix ccd-table--alerts">
                   <thead>
                     <tr>
-                      <th>Prioridad</th>
-                      <th>Cliente / crédito</th>
-                      <th>Tipo</th>
-                      <th>Racha</th>
-                      <th>Atraso</th>
-                      <th>Estado</th>
-                      <th>Compromiso</th>
-                      <th></th>
+                      <th className="ccd-col-center">Prioridad</th>
+                      <th className="ccd-col-left">Cliente / crédito</th>
+                      <th className="ccd-col-left">Tipo</th>
+                      <th className="ccd-col-center">Racha</th>
+                      <th className="ccd-col-num">Atraso</th>
+                      <th className="ccd-col-center">Estado</th>
+                      <th className="ccd-col-center">Compromiso</th>
+                      <th className="ccd-col-center">Acción</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filas.map((a) => (
                       <tr key={a.cobranzaAlertaId}>
-                        <td>{tagPrioridad(a.prioridad)}</td>
-                        <td>
+                        <td className="ccd-col-center">{tagPrioridad(a.prioridad)}</td>
+                        <td className="ccd-col-left">
                           <div>
-                            <Link to={`/credito/consulta?creditoId=${a.creditoId}&personaId=${a.personaId}`}>
+                            <Link
+                              className="ccd-client-link"
+                              to={`/credito/consulta?creditoId=${a.creditoId}&personaId=${a.personaId}`}
+                            >
                               {a.cliente}
                             </Link>
                           </div>
@@ -277,20 +280,20 @@ export function ControlCobranzaAlertasPanel({
                             {a.gestionesCount > 0 ? ` · ${a.gestionesCount} gest.` : ''}
                           </Text>
                         </td>
-                        <td>{labelTipo(a.tipo)}</td>
-                        <td>
+                        <td className="ccd-col-left">{labelTipo(a.tipo)}</td>
+                        <td className="ccd-col-center ccd-col-racha">
                           <Tooltip title="Sin pago / Incumplimiento">
                             {a.rachaSinPago}/{a.rachaIncumplimiento}
                           </Tooltip>
                         </td>
-                        <td>{formatMoney(a.atrasoAcumulado)}</td>
-                        <td>{tagEstado(a.estado)}</td>
-                        <td>
+                        <td className="ccd-col-num">{formatMoney(a.atrasoAcumulado)}</td>
+                        <td className="ccd-col-center">{tagEstado(a.estado)}</td>
+                        <td className="ccd-col-center">
                           {a.fechaCompromiso
                             ? dayjs(a.fechaCompromiso).format('DD/MM/YYYY')
                             : '—'}
                         </td>
-                        <td>
+                        <td className="ccd-col-center">
                           <Button size="small" type="link" onClick={() => openGestion(a)}>
                             Gestionar
                           </Button>
@@ -434,8 +437,23 @@ export function ControlCobranzaAlertasPanel({
               <Form.Item name="fechaCompromiso" label="Fecha compromiso">
                 <CredixDatePicker format="DD/MM/YYYY" />
               </Form.Item>
-              <Form.Item name="evidenciaUrl" label="Evidencia (URL opcional)">
-                <Input maxLength={500} placeholder="https://…" inputMode="url" />
+              <Form.Item
+                name="evidenciaUrl"
+                label="Evidencia (URL opcional)"
+                extra="Enlace a foto de visita, captura WhatsApp o voucher en Drive/OneDrive. Déjelo vacío si no aplica."
+                rules={[
+                  {
+                    validator: (_, val?: string) => {
+                      const v = (val ?? '').trim()
+                      if (!v) return Promise.resolve()
+                      return /^https?:\/\/.+/i.test(v)
+                        ? Promise.resolve()
+                        : Promise.reject(new Error('Debe empezar con http:// o https://'))
+                    },
+                  },
+                ]}
+              >
+                <Input maxLength={500} placeholder="https://drive.google.com/…" inputMode="url" />
               </Form.Item>
             </Form>
 
@@ -455,6 +473,19 @@ export function ControlCobranzaAlertasPanel({
                       <Text type="secondary" style={{ fontSize: 11 }}>
                         Compromiso {dayjs(g.fechaCompromiso).format('DD/MM/YYYY')}
                       </Text>
+                    ) : null}
+                    {g.evidenciaUrl && /^https?:\/\//i.test(g.evidenciaUrl) ? (
+                      <div>
+                        <a
+                          className="ccd-client-link"
+                          href={g.evidenciaUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ fontSize: 12 }}
+                        >
+                          Ver evidencia adjunta
+                        </a>
+                      </div>
                     ) : null}
                   </div>
                 ))

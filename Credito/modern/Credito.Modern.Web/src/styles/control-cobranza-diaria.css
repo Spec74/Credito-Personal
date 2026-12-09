@@ -102,14 +102,75 @@
   border-bottom: 1px solid var(--credix-border);
   white-space: nowrap;
   vertical-align: middle;
+  color: var(--credix-text);
+}
+
+.ccd-matrix tbody tr:hover td {
+  background: var(--credix-row-hover, var(--credix-surface-muted));
+}
+
+.ccd-matrix tbody tr:hover .ccd-sticky-left {
+  background: var(--credix-row-hover, var(--credix-surface-muted));
 }
 
 .ccd-matrix thead th {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--credix-surface-elevated, var(--credix-surface-muted));
+  background: var(--credix-table-head, var(--credix-surface-elevated, var(--credix-surface-muted)));
   color: var(--credix-text);
+  font-weight: 600;
+}
+
+.ccd-col-left {
+  text-align: left;
+}
+
+.ccd-col-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ccd-col-center {
+  text-align: center;
+}
+
+.ccd-col-racha {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.ccd-col-date {
+  font-weight: 400;
+  color: var(--credix-text-muted);
+  font-size: 11px;
+}
+
+.ccd-client-link {
+  color: var(--credix-ink-brand);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ccd-client-link:hover {
+  text-decoration: underline;
+}
+
+.ccd-link-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  margin: 0;
+  color: var(--credix-ink-brand);
+  font-weight: 600;
+  font-size: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ccd-link-btn:hover {
+  text-decoration: underline;
 }
 
 .ccd-matrix .ccd-sticky-left {
@@ -117,7 +178,8 @@
   left: 0;
   z-index: 1;
   background: var(--credix-surface);
-  max-width: min(220px, 52vw);
+  max-width: min(240px, 54vw);
+  border-right: 1px solid var(--credix-border);
 }
 
 .ccd-matrix .ccd-sticky-left > div,
@@ -128,65 +190,110 @@
 
 .ccd-matrix thead .ccd-sticky-left {
   z-index: 3;
+  background: var(--credix-table-head, var(--credix-surface-elevated, var(--credix-surface-muted)));
 }
 
+/* Celdas semánticas WCAG AA (claro y oscuro): notorias por tono+borde, sin saturación agresiva */
 .ccd-cell {
   display: inline-flex;
-  min-width: 44px;
-  min-height: var(--credix-touch-min, 40px);
+  min-width: 46px;
+  min-height: var(--credix-touch-min, 36px);
   height: auto;
-  padding: 0 6px;
+  padding: 0 7px;
   align-items: center;
   justify-content: center;
   border-radius: 6px;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  border: 1px solid transparent;
+  line-height: 1.2;
 }
 
 .ccd-cell--verde {
-  background: color-mix(in srgb, var(--credix-success) 22%, transparent);
+  background: var(--credix-success-bg);
   color: var(--credix-success);
+  border-color: color-mix(in srgb, var(--credix-success) 48%, transparent);
 }
 
 .ccd-cell--azul {
-  background: color-mix(in srgb, var(--credix-info) 22%, transparent);
+  background: var(--credix-info-bg);
   color: var(--credix-info);
+  border-color: color-mix(in srgb, var(--credix-info) 48%, transparent);
 }
 
 .ccd-cell--amarillo {
-  background: color-mix(in srgb, var(--credix-warning) 22%, transparent);
+  background: var(--credix-warning-bg);
   color: var(--credix-warning);
+  border-color: color-mix(in srgb, var(--credix-warning) 52%, transparent);
 }
 
 .ccd-cell--rojo {
-  background: color-mix(in srgb, var(--credix-danger) 22%, transparent);
+  background: var(--credix-danger-bg);
   color: var(--credix-danger);
+  border-color: color-mix(in srgb, var(--credix-danger) 50%, transparent);
 }
 
 .ccd-cell--pendiente {
   background: color-mix(in srgb, var(--credix-text-muted) 14%, transparent);
-  color: var(--credix-text-muted);
-  border: 1px dashed color-mix(in srgb, var(--credix-text-muted) 45%, transparent);
+  color: var(--credix-text-secondary, var(--credix-text));
+  border: 1px dashed color-mix(in srgb, var(--credix-text-muted) 60%, transparent);
 }
 
 .ccd-cell--gris {
   background: transparent;
-  color: color-mix(in srgb, var(--credix-text-muted) 70%, transparent);
+  color: color-mix(in srgb, var(--credix-text-muted) 65%, transparent);
+}
+
+:root[data-theme='dark'] .ccd-cell--verde {
+  background: color-mix(in srgb, var(--credix-success) 20%, var(--credix-surface));
+  color: #86efac;
+  border-color: color-mix(in srgb, var(--credix-success) 55%, transparent);
+}
+
+:root[data-theme='dark'] .ccd-cell--azul {
+  background: color-mix(in srgb, #60a5fa 22%, var(--credix-surface));
+  color: #93c5fd;
+  border-color: color-mix(in srgb, #60a5fa 55%, transparent);
+}
+
+:root[data-theme='dark'] .ccd-cell--amarillo {
+  background: color-mix(in srgb, var(--credix-warning) 20%, var(--credix-surface));
+  color: #fde68a;
+  border-color: color-mix(in srgb, var(--credix-warning) 55%, transparent);
+}
+
+:root[data-theme='dark'] .ccd-cell--rojo {
+  background: color-mix(in srgb, var(--credix-danger) 22%, var(--credix-surface));
+  color: #fca5a5;
+  border-color: color-mix(in srgb, var(--credix-danger) 58%, transparent);
+}
+
+.ccd-pagination {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
 }
 
 .ccd-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 14px;
+  gap: 10px 16px;
   margin: 8px 0 12px;
   font-size: 12px;
-  color: var(--credix-text-muted);
+  color: var(--credix-text-secondary, var(--credix-text-muted));
 }
 
 .ccd-legend span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.ccd-legend .ccd-cell {
+  min-width: 18px;
+  min-height: 18px;
+  padding: 0;
+  border-radius: 4px;
 }
 
 .ccd-panel-tools {
