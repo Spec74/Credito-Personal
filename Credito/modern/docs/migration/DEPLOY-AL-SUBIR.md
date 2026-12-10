@@ -82,6 +82,40 @@ Detalle y comandos `sqlcmd`: [deploy/sql/README-2026-11-08-AZURE.md](../../deplo
 | 14 | `2026-11-28-purgar-roles-legacy.sql` | **Borra** del catálogo: CAJA CENTRAL, APROBADOR 1/2, VENDEDOR, PROMOTOR, ALMACEN, CAJERO, ADMIN, GESTOR (+ UsuarioRol/RolMenu). Deja solo canónicos |
 | 15 | `2026-11-28-drop-tarjeta-punto-det.sql` | DROP `VENTAS.TarjetaPuntoDet` (detalle huérfano; conserva `TarjetaPunto`) |
 
+### Post 2026-12-02 — scripts ordenados (diciembre)
+
+| Orden | Script (`deploy/sql/`) | Qué asegura |
+|-------|------------------------|-------------|
+| 1 | `2026-12-02-usuario-huella.sql` | Tablas WebAuthn (`MAESTRO.UsuarioHuella`, `UsuarioHuellaReto`) |
+| 2 | `2026-12-02-usp-morosidad-empresa-credito-id.sql` | `CreditoId` en `usp_MorosidadEmpresa` (salto directo a consulta) |
+| 3 | `2026-12-02-menu-morosos-cierre-gerencial.sql` | Menú Morosos y Cierre gerencial bajo REPORTES |
+| 4 | `2026-12-05-cobranza-alerta-fase2.sql` | Alertas y seguimiento cobranza fase 2 |
+| 5 | `2026-12-05-menu-control-cobranza-diaria.sql` | Menú Control de cobranza diaria |
+| 6 | `2026-12-08-menu-control-cobranza-ruta.sql` | Ruta canónica Control de cobranza |
+| 7 | `2026-12-08-menu-cobranza-vs-control.sql` | Separación menú Cobranza vs Control |
+| 8 | `2026-12-08-prendario-remate-indivisible.sql` | Regla de remate indivisible en prendario |
+| 9 | `2026-12-08-medios-pago-oficina-aislada.sql` | Limpia medios huérfanos por oficina (desactiva si tienen saldo, no borra ledger) |
+| 10 | `2026-12-09-proyecciones-diarias.sql` | Tablas y menú del módulo Proyecciones diarias |
+| 11 | `2026-12-09-portal-clientes.sql` | Tabla `CREDITO.ClientePortalAcceso` (PWA Portal de Clientes) |
+| 12 | `2026-12-09-auditoria-boveda-cajas-oficinas.sql` | **Solo lectura:** valida cuadre bóveda/cajas por oficina y asientos `MIGRACION%GERENTE%` |
+
+### Portal de Clientes PWA (`Credito.Modern.PortalClientes`)
+
+- Deploy en Cloudflare Workers + Assets (`wrangler.toml`, `name = "credito-portal-clientes"`, `[assets] directory = "./dist"`, `not_found_handling = "single-page-application"`).
+- Configurar `VITE_API_BASE_URL` y `NODE_VERSION=22` como **Build variables** (no Runtime variables).
+- Agregar el origen del portal a `BrowserCors__AllowedOrigins__N` en Azure App Service (sin `/` final).
+
+### Apertura limpia Día 1 (corte desde backup legacy cerrado)
+
+Acuerdo confirmado con gerencia (2026-12-09): los saldos digitales heredados del legacy no reflejan cuentas reales; solo el efectivo de cabecera de bóveda es real (`S/ 112,503.00` al cierre 09/12). Al restaurar el backup de producción:
+
+1. **No tocar producción legacy** ni borrar (`DELETE`) medios de `MAESTRO.ValorTabla` ni historial (`BovedaMov`, bóvedas cerradas).
+2. Aplicar scripts de migración del moderno (`OficinaMedioPago`, billeteras Central, Proyecciones, Portal Clientes).
+3. En la bóveda abierta de Central (`IndCierre = 0, IndTemporal = 0`): limpiar filas digitales ficticias en `CREDITO.BovedaCuenta` y dejar únicamente `TipoPagoId = 1 (EFECTIVO)` igual al efectivo real confirmado (`SaldoInicial = SaldoFinal`).
+4. Mantener variantes legacy `6, 7, 8` como `OBSOLETO` y activar solo el catálogo moderno en `CREDITO.OficinaMedioPago`.
+5. Dejar bóvedas abiertas de Huanta y Pichari en `S/ 0.00` (listas para fondeo Central → sucursal) o con efectivo físico contado.
+6. Correr `2026-12-09-auditoria-boveda-cajas-oficinas.sql` y verificar `Diferencia = 0.00` en las 3 sedes.
+
 Gate opcional: `deploy/scripts/smoke-db-gate.ps1` (ROUND 2 en cierre/recalcular y filtro de sede en central de riesgos).
 
 ## WhatsApp Cloud API (Meta → Azure)

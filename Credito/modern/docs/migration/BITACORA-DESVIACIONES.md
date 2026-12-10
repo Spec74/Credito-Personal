@@ -4,6 +4,25 @@ Registro de cada punto donde el sistema moderno se aparta del comportamiento del
 con el motivo. Existe para que cualquier diferencia de resultado frente al sistema viejo tenga
 una respuesta documentada en lugar de una discusión.
 
+### 2026-12-09 — Bóveda por oficina y apertura limpia Día 1
+
+**Qué hay:** `boveda-red-posicion` filtra a la oficina JWT salvo `ADMINISTRADOR` en Central (`BovedaConsultaAccess.PuedeConsultarRed`); `saldos-caja-diario-boveda` exige `c.OficinaId = b.OficinaId`. Script de auditoría solo lectura `2026-12-09-auditoria-boveda-cajas-oficinas.sql`. Para el corte desde legacy cerrado, gerencia confirmó que solo el efectivo de cabecera es real (`S/ 112,503.00` al 09/12): en Día 1 se limpian saldos digitales ficticios en `BovedaCuenta` de la bóveda abierta, se conserva intacto el historial y se marcan `6–8` como `OBSOLETO`.
+
+**Qué no hay:** no se borran medios ni movimientos históricos; no se hacen egresos "OTROS" en producción legacy.
+
+**Por qué:** evitar fugas entre oficinas en consultas de bóveda/cajas y arrancar el moderno con `SumaMedios = SaldoFinal` (`Diferencia = 0.00`) sin perder trazabilidad.
+
+### 2026-12-09 — Portal de Clientes PWA, Proyecciones diarias y Clientes drawer
+
+**Qué hay:**
+- **Portal de Clientes (`Credito.Modern.PortalClientes`):** PWA independiente (Cloudflare Workers + Assets) con JWT aislado (`portal_typ=cliente`), provisión de clave temporal de 6 dígitos desde Clientes y cambio obligatorio al primer ingreso; vista de créditos activos/cancelados, cronograma e historial de pagos con branding CrediConfiable (sin botones de descarga PDF por decisión operativa).
+- **Proyecciones diarias:** módulo por sede para registro diario por analista y medición de cumplimiento en la tarde (buscador, paginación 10/20/50, columnas agrupadas y responsive); `ENCARGADO` de sede accede a su dashboard gerencial y a proyecciones de su oficina; `ADMINISTRADOR` en Central ve toda la red.
+- **Clientes:** clic en fila abre drawer lateral de acciones rápidas (`maskClosable`) con Ver créditos, Ver/editar, Nuevo crédito personal, Nuevo crédito prendario y Acceso Portal de Clientes; se retiró la columna redundante de acciones.
+
+**Qué no hay:** acceso de clientes al JWT de personal ni exposición de formatos internos con firmas.
+
+**Por qué:** separar seguridad del portal público, dar seguimiento diario a analistas por sede y agilizar la navegación de Clientes en PC y móvil.
+
 ### 2026-12-02 — Onboarding contextual, consulta crédito y login autofill
 
 **Qué hay:** guía SSD-20 con **15 tips** en 5 grupos (navegación, crédito, caja, clientes, informes); un tip por visita; checklist en `?` y Apariencia. Consulta `/credito/consulta` sin capas legacy (toolbar plana, resumen liviano, plan con acento lateral, ficha cliente colapsada). Buscador dock Credix (sticky solo móvil). Login: marco estable con autofill Chrome (sin “sin formato” hasta el clic; padding icono↔texto).

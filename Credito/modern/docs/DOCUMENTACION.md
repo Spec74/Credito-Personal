@@ -1,7 +1,7 @@
 # Documentación de Credito.Modern
 
-**Estado del paquete documental as-built:** **100% escrito y navegable** (2026-12-02) · rama `Eber-migracion`.  
-Índice + mapa + arquitectura + guía de código + SSD 00–20 + migraciones de dominio + API overview + inventario de rutas + piloto Azure básico.
+**Estado del paquete documental as-built:** **100% escrito y navegable** (2026-12-09) · rama `Eber-migracion`.  
+Índice + mapa + arquitectura + guía de código + SSD 00–20 + migraciones de dominio + API overview + inventario de rutas + piloto Azure básico + Portal de Clientes PWA + Proyecciones diarias.
 
 **Gobierno multi-sucursal:** capacidad × alcance × menú — `ENCARGADO` = encargado de sede; `ADMINISTRADOR` + Central = administrador de red (R/W red, cierre/morosos por rol); `CAJA` = cajero; `APROBADOR` unificado. Sin `ADMIN_RED`/`ADMIN_SEDE`. Menú = `RolMenu` (Admin → Roles + plantillas). SQL: `2026-11-26-roles-aprobador-gerente-sede.sql`, `2026-11-28-rolmenu-encargado-gerente-sede.sql`. Ver [MANUAL-USUARIO-POR-ROL.md](MANUAL-USUARIO-POR-ROL.md), [SSD-08](ssd/SSD-08-admin.md).
 
@@ -11,7 +11,7 @@
 - Cutover preprod (SSD-00 §7 abierto) = ops humano; veredicto en [DEUDA-TECNICA.md](DEUDA-TECNICA.md).
 
 **Hecho 2026-11-23:** Piloto Azure B1 + SQL Basic + API **contenedor** (Tesseract/OCR) + Vercel → `api-credito-ocr`; semilla BD; ApiPerú vía `ApiPeru__Token`. Detalle: [AZURE-PILOTO-BASIC.md](AZURE-PILOTO-BASIC.md).  
-**Prep 2026-11-24:** SPA Cloudflare Pages — [CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md).  
+**Hecho 2026-12-09:** SPA ERP (`credito-personal`) y Portal de Clientes PWA (`credito-portal-clientes`, `Credito.Modern.PortalClientes`) en Cloudflare Workers + Assets; módulo Proyecciones diarias + tablero gerencial para `ENCARGADO` de sede; aislamiento por oficina en `boveda-red-posicion` y `saldos-caja-diario-boveda`. Detalle deploy: [migration/DEPLOY-AL-SUBIR.md](migration/DEPLOY-AL-SUBIR.md) · [CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md).  
 Una base `CREDITO`; sucursal = `OficinaId`. Tablero Red: SSD-01.
 
 Este es el **índice único** para informática, negocio y auditoría.
