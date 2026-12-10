@@ -53,7 +53,7 @@ GROUP BY c.OficinaId, o.Denominacion
 ORDER BY c.OficinaId;
 
 PRINT '=== 4. ASIENTOS DE MIGRACION DE MEDIOS (BOVEDA PRINCIPAL) ===';
-SELECT bm.BovedaMovId,
+SELECT bm.MovimientoBovedaId,
        bm.BovedaId,
        bm.FechaReg,
        bm.CodOperacion,
@@ -62,4 +62,4 @@ SELECT bm.BovedaMovId,
        bm.Glosa
 FROM CREDITO.BovedaMov AS bm
 WHERE bm.Glosa LIKE '%MIGRACION%GERENTE%'
-ORDER BY bm.BovedaMovId;
+ORDER BY bm.MovimientoBovedaId;
