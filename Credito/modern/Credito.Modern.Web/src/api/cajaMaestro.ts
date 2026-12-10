@@ -40,12 +40,14 @@ export function fetchCajasGestion(params: {
   page?: number
   pageSize?: number
   incluirInactivos?: boolean
+  sedeId?: number
 }): Promise<CajaGestionPage> {
   const q = new URLSearchParams()
   q.set('page', String(params.page ?? 1))
   q.set('pageSize', String(params.pageSize ?? 25))
   if (params.incluirInactivos) q.set('incluirInactivos', 'true')
   if (params.buscar?.trim()) q.set('buscar', params.buscar.trim())
+  if (params.sedeId && params.sedeId >= 1) q.set('sedeId', String(params.sedeId))
   return apiFetch(`/cajas/gestion?${q}`)
 }
 

@@ -6,6 +6,7 @@ import { message } from '../../components/credix/credixMessage'
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table'
 import { fetchOficinas } from '../../api/oficinas'
+import { useAuth } from '../../auth/useAuth'
 import { useEsCentral } from '../../hooks/useEsCentral'
 import {
   activarCaja,
@@ -31,6 +32,7 @@ export function CajaMaestroPage() {
   const [buscar, setBuscar] = useState('')
   const buscarDebounced = useDebouncedValue(buscar.trim(), 400)
   const [incluirInactivos, setIncluirInactivos] = useState(true)
+  const [verRed, setVerRed] = useState(false)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(15)
   const [modalOpen, setModalOpen] = useState(false)
@@ -38,19 +40,24 @@ export function CajaMaestroPage() {
   const [form] = Form.useForm()
   const queryClient = useQueryClient()
 
+  const { session } = useAuth()
   const { esCentral, oficinaSesionId, oficinas } = useEsCentral()
+  const esAdmin = (session?.roles ?? []).some((r) => r.trim().toUpperCase() === 'ADMINISTRADOR')
+  const puedeVerRed = esCentral && esAdmin
+  const sedeIdFiltro = puedeVerRed && verRed ? undefined : oficinaSesionId
   const oficinasQuery = useQuery({ queryKey: ['oficinas'], queryFn: fetchOficinas })
   const gestoresQuery = useQuery({ queryKey: ['caja-gestores'], queryFn: fetchCajaGestores })
   const oficinasOpciones = esCentral ? oficinas : oficinas.filter((o) => o.oficinaId === oficinaSesionId)
 
   const cajasQuery = useQuery({
-    queryKey: ['cajas-gestion', buscarDebounced, page, pageSize, incluirInactivos],
+    queryKey: ['cajas-gestion', buscarDebounced, page, pageSize, incluirInactivos, sedeIdFiltro ?? 'red'],
     queryFn: () =>
       fetchCajasGestion({
         buscar: buscarDebounced,
         page,
         pageSize,
         incluirInactivos,
+        sedeId: sedeIdFiltro,
       }),
   })
 
@@ -264,6 +271,17 @@ export function CajaMaestroPage() {
               >
                 Incluir inactivas
               </Checkbox>
+              {puedeVerRed ? (
+                <Checkbox
+                  checked={verRed}
+                  onChange={(e) => {
+                    setVerRed(e.target.checked)
+                    setPage(1)
+                  }}
+                >
+                  Ver toda la red
+                </Checkbox>
+              ) : null}
               <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
                 Nueva caja
               </Button>
