@@ -26,7 +26,13 @@ import {
   ReloadOutlined,
   UnlockOutlined,
 } from '@ant-design/icons'
-import { AsientosTab, ConciliacionTab, GastosTab, ReporteTributarioTab } from './ContabilidadFase2Tabs'
+import {
+  AsientosTab,
+  ConciliacionTab,
+  EstadosFinancierosTab,
+  GastosTab,
+  ReporteTributarioTab,
+} from './ContabilidadFase2Tabs'
 import dayjs, { type Dayjs } from 'dayjs'
 import {
   cerrarContabilidadPeriodo,
@@ -515,6 +521,11 @@ export function ContabilidadPage() {
               key: 'tributario',
               label: 'Reporte tributario',
               children: <ReporteTributarioTab periodo={periodo} sedeEfectiva={sedeEfectiva} />,
+            },
+            {
+              key: 'estados-financieros',
+              label: 'Estados financieros',
+              children: <EstadosFinancierosTab periodo={periodo} sedeEfectiva={sedeEfectiva} />,
             },
             {
               key: 'cierres',

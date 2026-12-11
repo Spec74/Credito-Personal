@@ -352,3 +352,42 @@ export function fetchContabilidadTributario(periodo: string, sedeId?: number): P
   if (sedeId && sedeId >= 1) q.set('sedeId', String(sedeId))
   return apiFetch(`/contabilidad/tributario?${q}`)
 }
+
+// ---- Fase 3 ----
+
+export interface ContabilidadBalanceCuenta {
+  cuentaCodigo: string
+  denominacion: string
+  tipoCuenta: string
+  naturaleza: string
+  debePeriodo: number
+  haberPeriodo: number
+  saldoDeudor: number
+  saldoAcreedor: number
+}
+
+export interface ContabilidadEstadosFinancieros {
+  periodo: string
+  oficinaId: number | null
+  alcanceLabel: string
+  balanceComprobacion: ContabilidadBalanceCuenta[]
+  totalDebe: number
+  totalHaber: number
+  totalSaldoDeudor: number
+  totalSaldoAcreedor: number
+  ingresosFinancieros: number
+  ingresosMoratoriosYOtros: number
+  totalIngresos: number
+  totalGastosOperativos: number
+  resultadoNetoPeriodo: number
+  margenNetoPorcentaje: number
+}
+
+export function fetchContabilidadEstadosFinancieros(
+  periodo: string,
+  sedeId?: number,
+): Promise<ContabilidadEstadosFinancieros> {
+  const q = new URLSearchParams({ periodo })
+  if (sedeId && sedeId >= 1) q.set('sedeId', String(sedeId))
+  return apiFetch(`/contabilidad/estados-financieros?${q}`)
+}

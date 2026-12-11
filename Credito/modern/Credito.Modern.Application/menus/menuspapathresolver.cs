@@ -116,6 +116,7 @@ public static class MenuSpaPathResolver
         (Rx("reportecobrodiariodetalle"), "/informes/cobro-diario-detalle"),
         (Rx("controlcobranza(diaria|diario)?|/cobranzas/control-diario"), "/cobranzas/control-diario"),
         (Rx("proyeccion(es)?(diarias|diaria)?|/cobranzas/proyecciones"), "/cobranzas/proyecciones"),
+        (Rx("contabilidad|/contabilidad"), "/contabilidad"),
     ];
 
     private static readonly Dictionary<string, string> ModuloHubs = new(StringComparer.OrdinalIgnoreCase)

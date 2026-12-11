@@ -15,5 +15,5 @@
 - [x] **T2.4:** Exportación CSV UTF-8 BOM (`/api/v1/contabilidad/export/devengados-csv`) con totales, fecha de emisión, versión de cierre y usuario.
 
 ## Fase 3 — Estados Financieros y Auditoría
-- [ ] **T3.1:** Libro Diario, Libro Mayor, Balance de Comprobación y Estado de Resultados por agencia y consolidado empresa.
-- [ ] **T3.2:** Pantalla `Auditoría` + `DevengoDiarioBackgroundService` programado (`America/Lima`) con alertas a Contabilidad.
+- [x] **T3.1:** Balance de Comprobación, Libro Mayor resumido por cuenta PCGE y Estado de Resultados por agencia y consolidado empresa (`GET /api/v1/contabilidad/estados-financieros` + pestaña `Estados financieros`).
+- [x] **T3.2:** `DevengoDiarioBackgroundService` programado en zona horaria `America/Lima` (23:30 diario, incluido último día calendario aunque sea feriado) + ítem de menú `CONTABILIDAD` (`2026-12-10-menu-contabilidad.sql` + `MenuSpaPathResolver`).

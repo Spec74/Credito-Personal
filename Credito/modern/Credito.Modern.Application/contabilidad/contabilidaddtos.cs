@@ -238,3 +238,31 @@ public sealed record ContabilidadReporteTributarioDto(
     decimal CreditoFiscalIgv,
     decimal SaldoIgvPagarOAplicar,
     int ComprobantesGastoCount);
+
+// ---- Fase 3: Estados Financieros (Balance de Comprobación / Mayor / Estado de Resultados) ----
+
+public sealed record ContabilidadBalanceCuentaDto(
+    string CuentaCodigo,
+    string Denominacion,
+    string TipoCuenta,
+    string Naturaleza,
+    decimal DebePeriodo,
+    decimal HaberPeriodo,
+    decimal SaldoDeudor,
+    decimal SaldoAcreedor);
+
+public sealed record ContabilidadEstadosFinancierosDto(
+    string Periodo,
+    int? OficinaId,
+    string AlcanceLabel,
+    IReadOnlyList<ContabilidadBalanceCuentaDto> BalanceComprobacion,
+    decimal TotalDebe,
+    decimal TotalHaber,
+    decimal TotalSaldoDeudor,
+    decimal TotalSaldoAcreedor,
+    decimal IngresosFinancieros,
+    decimal IngresosMoratoriosYOtros,
+    decimal TotalIngresos,
+    decimal TotalGastosOperativos,
+    decimal ResultadoNetoPeriodo,
+    decimal MargenNetoPorcentaje);

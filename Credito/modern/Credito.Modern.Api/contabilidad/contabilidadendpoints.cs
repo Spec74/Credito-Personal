@@ -318,6 +318,21 @@ public static class ContabilidadEndpoints
             return TypedResults.Ok(dto);
         });
 
+        group.MapGet("/estados-financieros", async Task<Results<Ok<ContabilidadEstadosFinancierosDto>, ProblemHttpResult>> (
+            string periodo,
+            int? sedeId,
+            HttpContext httpContext,
+            IContabilidadService contabilidad,
+            IOficinaReadService oficinas,
+            CancellationToken ct) =>
+        {
+            var (oficinaFiltro, problem) = await ResolverAlcanceLecturaAsync(httpContext, oficinas, sedeId, ct).ConfigureAwait(false);
+            if (problem is not null) return problem;
+
+            var dto = await contabilidad.ObtenerEstadosFinancierosAsync(periodo, oficinaFiltro, ct).ConfigureAwait(false);
+            return TypedResults.Ok(dto);
+        });
+
         group.MapGet("/export/devengados-csv", async Task<IResult> (
             string periodo,
             int? sedeId,

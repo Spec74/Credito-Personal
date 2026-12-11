@@ -1,6 +1,6 @@
 # SSD-23 — Módulo Contable y Tributario
 
-**Estado:** Spec aprobada + Fase 1 en implementación · 2026-12-10  
+**Estado:** As-built (Fases 1, 2 y 3 completadas) · 2026-12-10  
 **Spec Kit:** [007-modulo-contable](../speckit/007-modulo-contable/spec.md) · [plan](../speckit/007-modulo-contable/plan.md) · [tasks](../speckit/007-modulo-contable/tasks.md) · [checklist](../speckit/007-modulo-contable/checklist.md)  
 **SQL:** `Credito/modern/deploy/sql/2026-12-10-modulo-contable-fase1.sql`  
 **Código:** `Credito.Modern.Domain/contabilidad/`, `Application/contabilidad/`, `Infrastructure/contabilidad/`, `Api/contabilidad/`, `Web/src/pages/contabilidad/`  

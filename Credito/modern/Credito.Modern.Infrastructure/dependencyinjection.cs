@@ -314,6 +314,7 @@ public static class DependencyInjection
         services.AddScoped<IPortalClienteAuthService, PortalClienteAuthService>();
         services.AddScoped<IPortalClienteReadService, PortalClienteReadService>();
         services.AddScoped<IContabilidadService, ContabilidadService>();
+        services.AddHostedService<DevengoDiarioBackgroundService>();
         services.AddHttpClient(NominatimGeoSearchService.HttpClientName, client =>
         {
             client.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");

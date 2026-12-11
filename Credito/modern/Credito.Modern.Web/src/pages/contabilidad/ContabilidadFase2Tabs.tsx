@@ -24,12 +24,14 @@ import dayjs from 'dayjs'
 import {
   fetchContabilidadAsientos,
   fetchContabilidadConciliacion,
+  fetchContabilidadEstadosFinancieros,
   fetchContabilidadGastos,
   fetchContabilidadTributario,
   generarAsientosPeriodo,
   registrarContabilidadGasto,
   type ContabilidadAsiento,
   type ContabilidadAsientoDetalle,
+  type ContabilidadBalanceCuenta,
   type ContabilidadGasto,
 } from '../../api/contabilidad'
 
@@ -403,6 +405,75 @@ export function ReporteTributarioTab({ periodo, sedeEfectiva }: Pick<Props, 'per
           </Card>
         </Col>
       </Row>
+    </Space>
+  )
+}
+
+export function EstadosFinancierosTab({ periodo, sedeEfectiva }: Pick<Props, 'periodo' | 'sedeEfectiva'>) {
+  const query = useQuery({
+    queryKey: ['conta-estados-fin', periodo, sedeEfectiva ?? 'red'],
+    queryFn: () => fetchContabilidadEstadosFinancieros(periodo, sedeEfectiva),
+  })
+  const e = query.data
+  if (!e) return null
+
+  return (
+    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+      <Card size="small" title={`Estado de Resultados del periodo ${e.periodo} (${e.alcanceLabel})`}>
+        <Descriptions column={2} size="small" bordered>
+          <Descriptions.Item label="Ingresos financieros (intereses devengados)">
+            {fmtSoles(e.ingresosFinancieros)}
+          </Descriptions.Item>
+          <Descriptions.Item label="Ingresos moratorios y otros">
+            {fmtSoles(e.ingresosMoratoriosYOtros)}
+          </Descriptions.Item>
+          <Descriptions.Item label="Total ingresos">{fmtSoles(e.totalIngresos)}</Descriptions.Item>
+          <Descriptions.Item label="(-) Gastos operativos">{fmtSoles(e.totalGastosOperativos)}</Descriptions.Item>
+          <Descriptions.Item label="Resultado neto del periodo">
+            <strong>{fmtSoles(e.resultadoNetoPeriodo)}</strong>
+          </Descriptions.Item>
+          <Descriptions.Item label="Margen neto">
+            <Tag color={e.resultadoNetoPeriodo >= 0 ? 'green' : 'red'}>{e.margenNetoPorcentaje.toFixed(2)}%</Tag>
+          </Descriptions.Item>
+        </Descriptions>
+      </Card>
+
+      <Card size="small" title="Balance de Comprobación / Libro Mayor resumido por cuenta PCGE">
+        <Table<ContabilidadBalanceCuenta>
+          rowKey="cuentaCodigo"
+          size="small"
+          pagination={false}
+          dataSource={e.balanceComprobacion}
+          columns={[
+            { title: 'Cuenta', dataIndex: 'cuentaCodigo', width: 95 },
+            { title: 'Denominación', dataIndex: 'denominacion' },
+            { title: 'Tipo', dataIndex: 'tipoCuenta', width: 105, render: (v: string) => <Tag>{v}</Tag> },
+            { title: 'Debe', dataIndex: 'debePeriodo', align: 'right', render: fmtSoles },
+            { title: 'Haber', dataIndex: 'haberPeriodo', align: 'right', render: fmtSoles },
+            { title: 'Saldo deudor', dataIndex: 'saldoDeudor', align: 'right', render: fmtSoles },
+            { title: 'Saldo acreedor', dataIndex: 'saldoAcreedor', align: 'right', render: fmtSoles },
+          ]}
+          summary={() => (
+            <Table.Summary.Row>
+              <Table.Summary.Cell index={0} colSpan={3}>
+                <strong>TOTALES</strong>
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={3} align="right">
+                <strong>{fmtSoles(e.totalDebe)}</strong>
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={4} align="right">
+                <strong>{fmtSoles(e.totalHaber)}</strong>
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={5} align="right">
+                <strong>{fmtSoles(e.totalSaldoDeudor)}</strong>
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={6} align="right">
+                <strong>{fmtSoles(e.totalSaldoAcreedor)}</strong>
+              </Table.Summary.Cell>
+            </Table.Summary.Row>
+          )}
+        />
+      </Card>
     </Space>
   )
 }

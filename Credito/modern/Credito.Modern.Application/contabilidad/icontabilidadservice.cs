@@ -84,4 +84,10 @@ public interface IContabilidadService
         string periodo,
         int? oficinaId,
         CancellationToken ct = default);
+
+    // Fase 3
+    Task<ContabilidadEstadosFinancierosDto> ObtenerEstadosFinancierosAsync(
+        string periodo,
+        int? oficinaId,
+        CancellationToken ct = default);
 }
