@@ -36,6 +36,7 @@ import {
 import dayjs, { type Dayjs } from 'dayjs'
 import {
   cerrarContabilidadPeriodo,
+  downloadContabilidadDevengadosCsv,
   ejecutarContabilidadPeriodo,
   fetchContabilidadBitacora,
   fetchContabilidadCierres,
@@ -439,11 +440,13 @@ export function ContabilidadPage() {
                     <Button
                       icon={<DownloadOutlined />}
                       onClick={() => {
-                        const base = import.meta.env.VITE_API_BASE_URL || '/api/v1'
-                        const q = new URLSearchParams({ periodo })
-                        if (sedeEfectiva) q.set('sedeId', String(sedeEfectiva))
-                        if (productoId) q.set('productoId', String(productoId))
-                        window.open(`${base}/contabilidad/export/devengados-csv?${q}`, '_blank', 'noopener')
+                        void downloadContabilidadDevengadosCsv({
+                          periodo,
+                          sedeId: sedeEfectiva,
+                          productoId,
+                        }).catch((err: unknown) => {
+                          message.error(err instanceof Error ? err.message : 'No se pudo exportar el CSV.')
+                        })
                       }}
                     >
                       Exportar CSV

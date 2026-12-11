@@ -17,28 +17,6 @@ public sealed partial class ContabilidadService
         await using var cn = new SqlConnection(_cs);
         await cn.OpenAsync(ct).ConfigureAwait(false);
 
-        const string sql = """
-            SELECT
-                pc.CuentaCodigo,
-                pc.Denominacion,
-                pc.TipoCuenta,
-                pc.Naturaleza,
-                ISNULL(SUM(d.Debe), 0) AS DebePeriodo,
-                ISNULL(SUM(d.Haber), 0) AS HaberPeriodo
-            FROM CONTA.PlanCuenta pc
-            LEFT JOIN CONTA.AsientoDetalle d ON d.CuentaCodigo = pc.CuentaCodigo
-            LEFT JOIN CONTA.Asiento a ON a.AsientoId = d.AsientoId
-                AND a.Periodo = @periodo
-                AND a.Estado = 'VIGENTE'
-                AND (@oficinaId IS NULL OR a.OficinaId = @oficinaId)
-            WHERE pc.Estado = 1
-            GROUP BY pc.CuentaCodigo, pc.Denominacion, pc.TipoCuenta, pc.Naturaleza
-            HAVING ISNULL(SUM(CASE WHEN a.AsientoId IS NOT NULL THEN d.Debe ELSE 0 END), 0) > 0
-                OR ISNULL(SUM(CASE WHEN a.AsientoId IS NOT NULL THEN d.Haber ELSE 0 END), 0) > 0
-            ORDER BY pc.CuentaCodigo;
-            """;
-
-        // Filter properly by joining only matching period/office details
         const string sqlClean = """
             SELECT
                 pc.CuentaCodigo,
@@ -60,7 +38,6 @@ public sealed partial class ContabilidadService
             ORDER BY pc.CuentaCodigo;
             """;
 
-        _ = sql;
         var rows = (await cn.QueryAsync<BalanceRawRow>(
             new CommandDefinition(sqlClean, new { periodo, oficinaId }, cancellationToken: ct)).ConfigureAwait(false)).ToList();
 

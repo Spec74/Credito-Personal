@@ -186,7 +186,7 @@ public sealed partial class ContabilidadService(IOptions<SqlDatabaseOptions> opt
     {
         _ = ParsePeriodo(periodo);
         page = Math.Max(1, page);
-        pageSize = Math.Clamp(pageSize, 10, 200);
+        pageSize = Math.Clamp(pageSize, 10, 50000);
         var offset = (page - 1) * pageSize;
         var buscarLike = string.IsNullOrWhiteSpace(buscar) ? null : $"%{buscar.Trim()}%";
 

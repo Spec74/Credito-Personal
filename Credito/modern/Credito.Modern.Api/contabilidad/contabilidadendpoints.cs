@@ -346,7 +346,7 @@ public static class ContabilidadEndpoints
             if (problem is not null) return problem;
 
             var resumen = await contabilidad.ObtenerResumenMensualAsync(periodo, oficinaFiltro, productoId, ct).ConfigureAwait(false);
-            var page = await contabilidad.ListarDetalleCreditosAsync(periodo, oficinaFiltro, productoId, null, null, null, 1, 200, ct).ConfigureAwait(false);
+            var page = await contabilidad.ListarDetalleCreditosAsync(periodo, oficinaFiltro, productoId, null, null, null, 1, 50000, ct).ConfigureAwait(false);
             var usuario = httpContext.User.Identity?.Name ?? $"Usuario #{ObtenerUsuarioId(httpContext)}";
 
             var sb = new System.Text.StringBuilder();
@@ -364,6 +364,13 @@ public static class ContabilidadEndpoints
                     $"{x.InteresCobradoPeriodo:0.00},{x.InteresPorCobrarCierre:0.00},{x.InteresFuturo:0.00}," +
                     $"{x.Mora:0.00},{x.Ajustes:0.00},{x.Estado}");
             }
+
+            sb.AppendLine(
+                $"\"TOTALES\",\"{page.Items.Count} creditos\",\"\",\"\",\"\"," +
+                $"{page.Items.Sum(x => x.CapitalInicial):0.00},{page.Items.Sum(x => x.CapitalSaldo):0.00},{page.Items.Sum(x => x.InteresContractual):0.00}," +
+                $"{page.Items.Sum(x => x.DevengoAnterior):0.00},{page.Items.Sum(x => x.DevengoPeriodo):0.00},{page.Items.Sum(x => x.DevengoAcumulado):0.00}," +
+                $"{page.Items.Sum(x => x.InteresCobradoPeriodo):0.00},{page.Items.Sum(x => x.InteresPorCobrarCierre):0.00},{page.Items.Sum(x => x.InteresFuturo):0.00}," +
+                $"{page.Items.Sum(x => x.Mora):0.00},{page.Items.Sum(x => x.Ajustes):0.00},\"\"");
 
             var bytes = System.Text.Encoding.UTF8.GetPreamble().Concat(System.Text.Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
             return Results.File(bytes, "text/csv; charset=utf-8", $"contabilidad-devengados-{periodo}.csv");

@@ -28,6 +28,7 @@ public class MenuSpaPathResolverTests
     [InlineData(null, "CONTROL COBRANZA", "REPORTES", "/cobranzas/control-diario")]
     [InlineData("ProyeccionesDiarias", "PROYECCIONES", "REPORTES", "/cobranzas/proyecciones")]
     [InlineData(null, "PROYECCIONES", "REPORTES", "/cobranzas/proyecciones")]
+    [InlineData("Contabilidad", "CONTABILIDAD", "REPORTES", "/contabilidad")]
     [InlineData(null, "Cobranza", "REPORTES", "/reportes/cobranza")]
     [InlineData("Reporte/Almacen", "ALMACEN", "REPORTES", "/reportes/almacen")]
     [InlineData("Almacen", "ALMACEN", "MANTENIMIENTO", "/maestros/almacenes")]

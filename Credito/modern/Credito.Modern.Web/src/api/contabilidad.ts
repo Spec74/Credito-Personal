@@ -1,4 +1,4 @@
-import { apiFetch } from './client'
+import { apiDownload, apiFetch } from './client'
 
 export interface ContabilidadResumenMensual {
   periodo: string
@@ -390,4 +390,15 @@ export function fetchContabilidadEstadosFinancieros(
   const q = new URLSearchParams({ periodo })
   if (sedeId && sedeId >= 1) q.set('sedeId', String(sedeId))
   return apiFetch(`/contabilidad/estados-financieros?${q}`)
+}
+
+export function downloadContabilidadDevengadosCsv(params: {
+  periodo: string
+  sedeId?: number
+  productoId?: number
+}): Promise<void> {
+  const q = new URLSearchParams({ periodo: params.periodo })
+  if (params.sedeId && params.sedeId >= 1) q.set('sedeId', String(params.sedeId))
+  if (params.productoId && params.productoId >= 1) q.set('productoId', String(params.productoId))
+  return apiDownload(`/contabilidad/export/devengados-csv?${q}`, `contabilidad-devengados-${params.periodo}.csv`)
 }
