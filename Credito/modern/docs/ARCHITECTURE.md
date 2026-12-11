@@ -87,6 +87,7 @@ Se revisaría el modelo físico solo ante otra RUC, 20+ sedes con reportes pesad
 | Refresh | `POST /auth/refresh` + versión de refresh |
 | Escrituras | `CajaCreditoWriteGuards`: JWT oficina = body; crédito/caja de esa oficina |
 | Menú | `MAESTRO.usp_MenuLst` + `MenuSpaPathResolver` → `ruta`; ACL FE por `ruta` / `EXACT_MENU_ROUTES` |
+| Menú (enlace padre-hijo) | Hijo con `MAESTRO.Menu.Referencia` = **`Orden` del padre** (p. ej. REPORTES `30,0`), nunca el `MenuId`. `usp_MenuLst` y `menuTree.tsx` enlazan por Orden; un hijo con `Referencia = MenuId` no se muestra aunque el rol lo tenga en `RolMenu` |
 | Production | `AllowDevToken=false`, sin query de menú, rate limit, cliente acceso |
 
 Detalle auth: [SSD-01](ssd/SSD-01-auth-inicio.md).

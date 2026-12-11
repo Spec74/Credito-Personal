@@ -8,8 +8,9 @@
 SET NOCOUNT ON;
 SET QUOTED_IDENTIFIER ON;
 
-DECLARE @RefReportes int;
-SELECT TOP (1) @RefReportes = MenuId
+-- Referencia de hijo = Orden del PADRE (MAESTRO.usp_MenuLst y menuTree.tsx enlazan por Orden, no por MenuId).
+DECLARE @RefReportes decimal(3, 1);
+SELECT TOP (1) @RefReportes = Orden
 FROM MAESTRO.Menu
 WHERE IndPadre = 1
   AND (
@@ -30,6 +31,7 @@ BEGIN
     BEGIN
         INSERT INTO MAESTRO.Menu (Denominacion, Modulo, Url, Icono, IndPadre, Orden, Referencia)
         VALUES (N'CONTABILIDAD', N'REPORTES', N'Contabilidad', NULL, 0, 30.8, @RefReportes);
+        -- Nota: Orden = 30.8 (hijo de REPORTES, Orden 30.0). Referencia = Orden del padre.
         SET @MenuId = SCOPE_IDENTITY();
     END
     ELSE

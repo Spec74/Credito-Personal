@@ -17,3 +17,4 @@
 ## Fase 3 — Estados Financieros y Auditoría
 - [x] **T3.1:** Balance de Comprobación, Libro Mayor resumido por cuenta PCGE y Estado de Resultados por agencia y consolidado empresa (`GET /api/v1/contabilidad/estados-financieros` + pestaña `Estados financieros`).
 - [x] **T3.2:** `DevengoDiarioBackgroundService` programado en zona horaria `America/Lima` (23:30 diario, incluido último día calendario aunque sea feriado) + ítem de menú `CONTABILIDAD` (`2026-12-10-menu-contabilidad.sql` + `MenuSpaPathResolver`).
+  - **Corrección 2026-12-11:** el hijo debe enlazarse con `Referencia = Orden del padre` (REPORTES `30,0`), no con su `MenuId`. Aplicar `2026-12-11-menu-contabilidad-referencia-fix.sql` en cada ambiente donde ya se ejecutó la versión anterior.
