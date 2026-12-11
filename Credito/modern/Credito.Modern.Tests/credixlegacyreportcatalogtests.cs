@@ -120,14 +120,18 @@ public sealed class CredixLegacyReportCatalogTests
     }
 
     [Fact]
-    public void Clientes_nuevos_alineado_con_observados()
+    public void Clientes_nuevos_excluye_columnas_operativas_inservibles()
     {
-        var cols = CredixLegacyReportCatalog.Get(CredixLegacyReportKey.ClientesNuevosMes).Columns;
-        Assert.DoesNotContain(cols, c => c.CsvName is "OficinaId" or "AgenteId");
+        var def = CredixLegacyReportCatalog.Get(CredixLegacyReportKey.ClientesNuevosMes);
+        var cols = def.Columns;
+        Assert.DoesNotContain(cols, c => c.CsvName is "OficinaId" or "AgenteId" or "Observacion" or "TramiteAdm" or "CentralRiesgo");
+        Assert.Contains(cols, c => c.CsvName == "Agente");
         Assert.Contains(cols, c => c.CsvName == "CreditoId");
         Assert.Contains(cols, c => c.CsvName == "Cliente");
-        Assert.Contains(cols, c => c.CsvName == "TramiteAdm");
-        Assert.DoesNotContain(cols, c => c.CsvName == "CentralRiesgo");
+        Assert.Contains(cols, c => c.CsvName == "MontoCredito");
+        Assert.Contains(cols, c => c.CsvName == "Interes");
+        Assert.NotNull(def.TotalColumns);
+        Assert.Contains("MontoCredito", def.TotalColumns!);
     }
 
     [Fact]

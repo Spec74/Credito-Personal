@@ -217,8 +217,9 @@ public static class CredixLegacyReportCatalog
                 "CRÉDITOS OBSERVADOS",
                 ObservadoCols()),
             [CredixLegacyReportKey.ClientesNuevosMes] = Def(
-                "CLIENTES NUEVOS DEL MES",
-                ClientesNuevosCols()),
+                "CAPTACIÓN DE CLIENTES NUEVOS",
+                ClientesNuevosCols(),
+                totals: ["MontoCredito", "Interes"]),
             [CredixLegacyReportKey.CreditoCondonado] = Def(
                 "CRÉDITOS CONDONADOS",
                 Cols(
@@ -584,7 +585,14 @@ public static class CredixLegacyReportCatalog
                     N("TramiteAdm", "Trámite adm."));
 
     private static CredixLegacyColumnSpec[] ClientesNuevosCols() =>
-        ObservadoCols();
+        Cols(
+            L("Agente", "Agente"),
+            C("CreditoId", "N° créd."),
+            L("Cliente", "Cliente"),
+            C("FechaPrimerPago", "F. 1er pago"),
+            C("FechaVencimiento", "F. vcto"),
+            N("MontoCredito", "Monto crédito"),
+            N("Interes", "Interés"));
 
     private static CredixLegacyColumnSpec[] CreditosActivosCols() =>
         Cols(

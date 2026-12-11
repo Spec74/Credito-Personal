@@ -987,7 +987,7 @@ internal static class CreditoReporteClientesEndpoints
                         var items = await clientesNuevosMes
                             .ListarAsync(inicio, fin, oficinaResolvedNuevosCsv, usuarioResolvedNuevosCsv, ct)
                             .ConfigureAwait(false);
-                        var bytes = RptCreditoObservadoCsvFormatter.ToUtf8BomCsv(items);
+                        var bytes = RptClientesNuevosMesCsvFormatter.ToUtf8BomCsv(items, fin);
                         return TypedResults.File(bytes, "text/csv; charset=utf-8", fileDownloadName: "clientes-nuevos-mes.csv");
                     }
                     catch (InvalidOperationException ex)
@@ -1107,21 +1107,31 @@ internal static class CreditoReporteClientesEndpoints
                         var items = await clientesNuevosMes
                             .ListarAsync(inicio, fin, oficinaResolvedNuevosCsv, usuarioResolvedNuevosCsv, ct)
                             .ConfigureAwait(false);
-                        var csvBytes = RptCreditoObservadoCsvFormatter.ToUtf8BomCsv(items);
-                        var pdfContext = await GestorInformePdfContextBuilder
-                            .BuildClientesNuevosMesAsync(
-                                oficinaResolvedNuevosCsv,
-                                usuarioResolvedNuevosCsv,
-                                inicio,
-                                fin,
-                                usuarios,
-                                oficinas,
-                                ct)
-                            .ConfigureAwait(false);
-                        var bytes = TabularPdfDocument.FromUtf8BomCsv(
-                            "Clientes nuevos del mes",
-                            csvBytes,
-                            context: pdfContext);
+                        var agentesOficina = usuarioResolvedNuevosCsv is null
+                            ? await clientesNuevosMes
+                                .ListarAgentesActivosOficinaAsync(oficinaResolvedNuevosCsv, ct)
+                                .ConfigureAwait(false)
+                            : Array.Empty<AgenteOficinaActivoDto>();
+                        var oficinaNombre = items.FirstOrDefault()?.Oficina;
+                        if (string.IsNullOrWhiteSpace(oficinaNombre))
+                        {
+                            var todasOficinas = await oficinas.GetActivasAsync(ct).ConfigureAwait(false);
+                            oficinaNombre = todasOficinas
+                                .FirstOrDefault(o => o.OficinaId == oficinaResolvedNuevosCsv)?.Denominacion
+                                ?? $"Oficina #{oficinaResolvedNuevosCsv}";
+                        }
+                        string? agenteFiltroNombre = null;
+                        if (usuarioResolvedNuevosCsv is { } uidFiltro)
+                        {
+                            agenteFiltroNombre = items.FirstOrDefault()?.Agente ?? $"Usuario #{uidFiltro}";
+                        }
+                        var bytes = RptClientesNuevosMesPdfDocument.Build(
+                            items,
+                            agentesOficina,
+                            oficinaNombre,
+                            inicio,
+                            fin,
+                            agenteFiltroNombre);
                         return TypedResults.File(bytes, "application/pdf", fileDownloadName: "clientes-nuevos-mes.pdf");
                     }
                     catch (InvalidOperationException ex)

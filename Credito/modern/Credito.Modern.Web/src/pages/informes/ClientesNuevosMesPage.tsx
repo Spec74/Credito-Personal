@@ -1,7 +1,7 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
-import { Alert, Button, Form, InputNumber, Typography } from 'antd'
+import { Alert, Button, Form, InputNumber, Segmented, Space, Switch, Table, Typography } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
@@ -14,10 +14,15 @@ import { ApiError } from '../../api/errors'
 import { useAuth } from '../../auth/useAuth'
 import { InformeExportBar } from '../../components/informes/InformeExportBar'
 import { CredixDataTable, CredixInformePage, CredixRangePicker, type CredixStatItem } from '../../components/credix'
-
 import { GestorSelect, OficinaSelect } from '../../components/reportes/ReporteFiltrosMaestros'
 import { useEsCentral } from '../../hooks/useEsCentral'
-import { buildClientesNuevosMesInformeColumns } from '../../config/clientesNuevosMesInformeColumns'
+import {
+  buildAgenteCaptacionResumenColumns,
+  buildClientesNuevosMesInformeColumns,
+  esCreditoEnCorte,
+  normalizarNombrePersona,
+  type AgenteCaptacionResumenRow,
+} from '../../config/clientesNuevosMesInformeColumns'
 import { reportesCreditoBreadcrumb } from '../../utils/reportesBreadcrumbs'
 import { useInformeStats } from '../../hooks/useInformeStats'
 import type { RptCreditoObservadoRow } from '../../types/api'
@@ -31,14 +36,15 @@ import {
   toClientesNuevosMesParams,
 } from '../../utils/gestorInformeForm'
 
-
-const NUEVOS_COLUMNS = buildClientesNuevosMesInformeColumns()
+const RESUMEN_AGENTE_COLUMNS = buildAgenteCaptacionResumenColumns()
 
 type FormValues = {
   oficinaId: number
   usuarioId?: number
   rango: [Dayjs, Dayjs]
 }
+
+type VistaReporte = 'ambos' | 'resumen' | 'detalle'
 
 function mesCalendarioActual(): [Dayjs, Dayjs] {
   return [dayjs().startOf('month'), dayjs().endOf('month')]
@@ -48,9 +54,12 @@ export function ClientesNuevosMesPage() {
   const { session } = useAuth()
   const [searchParams] = useSearchParams()
   const [form] = Form.useForm<FormValues>()
+  const [vista, setVista] = useState<VistaReporte>('ambos')
+  const [mostrarExcluidos, setMostrarExcluidos] = useState(false)
   const puedeElegirGestor = usePuedeElegirGestorInforme()
   const { esCentral } = useEsCentral()
   const oficinaWatch = Form.useWatch('oficinaId', form)
+  const rangoWatch = Form.useWatch('rango', form)
   const oficinaEfectiva = oficinaWatch ?? session?.oficinaId ?? 0
 
   const defaultValues: FormValues = {
@@ -128,33 +137,100 @@ export function ClientesNuevosMesPage() {
     },
   })
 
-  const filas = useMemo(() => consulta.data ?? [], [consulta.data])
+  const filasTodas = useMemo(() => consulta.data ?? [], [consulta.data])
+  const fechaFinCorteIso = (rangoWatch?.[1] ?? defaultValues.rango[1]).format('YYYY-MM-DD')
+
+  const { filasEnCorte, filasExcluidas } = useMemo(() => {
+    const enCorte: RptCreditoObservadoRow[] = []
+    const excluidas: RptCreditoObservadoRow[] = []
+    for (const row of filasTodas) {
+      if (esCreditoEnCorte(row.fechaPrimerPago, fechaFinCorteIso)) {
+        enCorte.push(row)
+      } else {
+        excluidas.push(row)
+      }
+    }
+    return { filasEnCorte: enCorte, filasExcluidas: excluidas }
+  }, [filasTodas, fechaFinCorteIso])
+
+  const filasDetalle = useMemo(
+    () => (mostrarExcluidos ? filasTodas : filasEnCorte),
+    [mostrarExcluidos, filasTodas, filasEnCorte],
+  )
+
+  const resumenAgentes = useMemo((): AgenteCaptacionResumenRow[] => {
+    const map = new Map<number, { agente: string; clientes: number; monto: number; interes: number }>()
+    for (const r of filasEnCorte) {
+      const prev = map.get(r.agenteId)
+      if (prev) {
+        prev.clientes += 1
+        prev.monto += Number(r.montoCredito || 0)
+        prev.interes += Number(r.interes || 0)
+      } else {
+        map.set(r.agenteId, {
+          agente: normalizarNombrePersona(r.agente),
+          clientes: 1,
+          monto: Number(r.montoCredito || 0),
+          interes: Number(r.interes || 0),
+        })
+      }
+    }
+    const totalMonto = sumMoney(filasEnCorte.map((r) => r.montoCredito))
+    return Array.from(map.entries())
+      .map(([agenteId, info]) => ({
+        agenteId,
+        agente: info.agente,
+        clientes: info.clientes,
+        monto: info.monto,
+        interes: info.interes,
+        participacionPct: totalMonto > 0 ? (info.monto / totalMonto) * 100 : 0,
+      }))
+      .sort((a, b) => b.clientes - a.clientes || b.monto - a.monto || a.agente.localeCompare(b.agente))
+  }, [filasEnCorte])
+
+  const detailColumns = useMemo(
+    () => buildClientesNuevosMesInformeColumns(fechaFinCorteIso),
+    [fechaFinCorteIso],
+  )
+
   const queried = consulta.isSuccess || consulta.isError
-  const exportDisabled = !consulta.isSuccess || filas.length === 0
+  const exportDisabled = !consulta.isSuccess || filasTodas.length === 0
+
+  const totalCapitalCorte = useMemo(
+    () => sumMoney(filasEnCorte.map((r) => r.montoCredito)),
+    [filasEnCorte],
+  )
+  const totalExcluidosCapital = useMemo(
+    () => sumMoney(filasExcluidas.map((r) => r.montoCredito)),
+    [filasExcluidas],
+  )
 
   const statsExtras = useMemo((): CredixStatItem[] => {
-    if (!consulta.isSuccess || filas.length === 0) {
+    if (!consulta.isSuccess || filasTodas.length === 0) {
       return []
     }
-    const total = sumMoney(filas.map((r) => r.montoCredito))
-    return [{ value: formatMoney(total), label: 'Σ monto crédito', tone: 'green' }]
-  }, [consulta.isSuccess, filas])
+    return [
+      { value: String(filasEnCorte.length), label: 'Clientes nuevos (corte)', tone: 'default' },
+      { value: formatMoney(totalCapitalCorte), label: 'Capital colocado', tone: 'green' },
+      { value: String(resumenAgentes.length), label: 'Agentes con colocación', tone: 'default' },
+    ]
+  }, [consulta.isSuccess, filasTodas.length, filasEnCorte.length, totalCapitalCorte, resumenAgentes.length])
 
   const stats = useInformeStats(consulta, oficinaEfectiva, statsExtras)
 
   const gestorId = form.getFieldValue('usuarioId') as number | undefined
-  const rango = form.getFieldValue('rango') as [Dayjs, Dayjs] | undefined
+  const rango = rangoWatch
 
   return (
     <CredixInformePage
-      title="Primeros desembolsos del periodo"
-      subtitle="Clientes con su primer desembolso en el rango de fechas (no es solo «alta de ficha»)"
-      breadcrumb={reportesCreditoBreadcrumb('Primeros desembolsos del periodo')}
+      title="Captación de clientes nuevos"
+      subtitle="Control comercial de clientes nuevos desembolsados en el periodo, agrupado por agente y verificado contra corte de primer pago"
+      breadcrumb={reportesCreditoBreadcrumb('Captación de clientes nuevos')}
       stats={stats}
-      panelTitle="PRIMEROS DESEMBOLSOS"
-      tableResultCount={filas.length}
-      enableTableSearch={queried && filas.length > 0}
-      searchPlaceholder="Buscar por crédito, cliente, agente u observación…"
+      panelTitle="CAPTACIÓN DE CLIENTES NUEVOS"
+      tableResultCount={filasDetalle.length}
+      enableTableSearch={queried && filasDetalle.length > 0 && vista !== 'resumen'}
+      searchPlaceholder="Buscar por crédito, cliente o agente…"
       filters={
         <Form
           form={form}
@@ -166,7 +242,7 @@ export function ClientesNuevosMesPage() {
             <OficinaSelect disabled={!esCentral} size="middle" />
           </Form.Item>
           {puedeElegirGestor ? (
-            <Form.Item name="usuarioId" label="Gestor">
+            <Form.Item name="usuarioId" label="Agente">
               <GestorSelect allowAll legacyList size="middle" />
             </Form.Item>
           ) : (
@@ -176,7 +252,7 @@ export function ClientesNuevosMesPage() {
           )}
           <Form.Item
             name="rango"
-            label="Periodo"
+            label="Corte"
             rules={[
               { required: true, message: 'Indique el periodo' },
               {
@@ -232,28 +308,125 @@ export function ClientesNuevosMesPage() {
       }
     >
       {queried && consulta.isSuccess ? (
-        <Typography.Text type="secondary" className="credix-aprobacion-filtros-aplicados">
-          {rango?.[0] && rango[1]
-            ? `${formatFecha(rango[0].format('YYYY-MM-DD'))} – ${formatFecha(rango[1].format('YYYY-MM-DD'))}`
-            : null}{' '}
-          ·{' '}
-          {oficinaEfectiva === session?.oficinaId && session?.oficinaDenominacion?.trim()
-            ? session.oficinaDenominacion.trim()
-            : oficinaEfectiva > 0
-              ? `Oficina #${oficinaEfectiva}`
-              : 'Oficina'}{' '}
-          · {gestorLabelFromId(gestorId)}
-        </Typography.Text>
+        <Space
+          wrap
+          style={{
+            width: '100%',
+            justifyContent: 'space-between',
+            marginBottom: 12,
+          }}
+        >
+          <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+            {rango?.[0] && rango[1]
+              ? `Corte: ${formatFecha(rango[0].format('YYYY-MM-DD'))} – ${formatFecha(rango[1].format('YYYY-MM-DD'))}`
+              : null}{' '}
+            ·{' '}
+            {oficinaEfectiva === session?.oficinaId && session?.oficinaDenominacion?.trim()
+              ? session.oficinaDenominacion.trim()
+              : oficinaEfectiva > 0
+                ? `Oficina #${oficinaEfectiva}`
+                : 'Oficina'}{' '}
+            · {gestorLabelFromId(gestorId)}
+          </Typography.Text>
+
+          <Space wrap size={12}>
+            {filasExcluidas.length > 0 ? (
+              <Space size={6}>
+                <Switch
+                  size="small"
+                  checked={mostrarExcluidos}
+                  onChange={setMostrarExcluidos}
+                />
+                <Typography.Text style={{ fontSize: 12.5 }}>
+                  Ver inicio posterior ({filasExcluidas.length})
+                </Typography.Text>
+              </Space>
+            ) : null}
+            <Segmented<VistaReporte>
+              size="small"
+              value={vista}
+              onChange={setVista}
+              options={[
+                { label: 'Resumen + Detalle', value: 'ambos' },
+                { label: 'Solo resumen', value: 'resumen' },
+                { label: 'Solo detalle', value: 'detalle' },
+              ]}
+            />
+          </Space>
+        </Space>
       ) : null}
 
-      <CredixDataTable<RptCreditoObservadoRow>
-        rowKey="creditoId"
-        columns={NUEVOS_COLUMNS}
-        dataSource={filas}
-        loading={consulta.isPending}
-        pagination={{ pageSize: 25, showSizeChanger: true, pageSizeOptions: ['10', '25', '50', '100'] }}
-        locale={{ emptyText: 'Pulse Consultar para cargar resultados.' }}
-      />
+      {queried && consulta.isSuccess && filasExcluidas.length > 0 ? (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginBottom: 14, fontSize: 13 }}
+          message={`Excluidos del corte: ${filasExcluidas.length} crédito(s) por ${formatMoney(totalExcluidosCapital)} con primer pago posterior al mes de corte.`}
+        />
+      ) : null}
+
+      {queried && consulta.isSuccess && (vista === 'ambos' || vista === 'resumen') ? (
+        <div style={{ marginBottom: vista === 'ambos' ? 20 : 0 }}>
+          <Typography.Title level={5} style={{ margin: '0 0 8px', fontSize: 14 }}>
+            1. Resumen agrupado por agente (ranking de captación)
+          </Typography.Title>
+          <Table<AgenteCaptacionResumenRow>
+            size="small"
+            bordered
+            rowKey="agenteId"
+            columns={RESUMEN_AGENTE_COLUMNS}
+            dataSource={resumenAgentes}
+            pagination={false}
+            scroll={{ x: 640 }}
+            style={{ fontSize: 13 }}
+            locale={{ emptyText: 'Sin colocaciones en el corte seleccionado.' }}
+            summary={() =>
+              resumenAgentes.length > 0 ? (
+                <Table.Summary fixed>
+                  <Table.Summary.Row style={{ fontWeight: 700, fontSize: 13 }}>
+                    <Table.Summary.Cell index={0} colSpan={2}>
+                      TOTAL AGENCIA
+                    </Table.Summary.Cell>
+                    <Table.Summary.Cell index={2} align="right">
+                      <span style={{ fontVariantNumeric: 'tabular-nums' }}>{filasEnCorte.length}</span>
+                    </Table.Summary.Cell>
+                    <Table.Summary.Cell index={3} align="right">
+                      <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+                        {formatMoney(totalCapitalCorte)}
+                      </span>
+                    </Table.Summary.Cell>
+                    <Table.Summary.Cell index={4} align="right">
+                      100.0%
+                    </Table.Summary.Cell>
+                    <Table.Summary.Cell index={5} align="center">
+                      {resumenAgentes.length} agente(s)
+                    </Table.Summary.Cell>
+                  </Table.Summary.Row>
+                </Table.Summary>
+              ) : null
+            }
+          />
+        </div>
+      ) : null}
+
+      {vista === 'ambos' || vista === 'detalle' ? (
+        <div>
+          {queried && consulta.isSuccess && vista === 'ambos' ? (
+            <Typography.Title level={5} style={{ margin: '0 0 8px', fontSize: 14 }}>
+              2. Detalle verificado de desembolsos ({filasDetalle.length})
+            </Typography.Title>
+          ) : null}
+          <CredixDataTable<RptCreditoObservadoRow>
+            rowKey="creditoId"
+            columns={detailColumns}
+            dataSource={filasDetalle}
+            loading={consulta.isPending}
+            style={{ fontSize: 13 }}
+            pagination={{ pageSize: 25, showSizeChanger: true, pageSizeOptions: ['10', '25', '50', '100'] }}
+            locale={{ emptyText: 'Pulse Consultar para cargar resultados.' }}
+          />
+        </div>
+      ) : null}
     </CredixInformePage>
   )
 }

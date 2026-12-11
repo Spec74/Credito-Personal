@@ -96,8 +96,9 @@ Este archivo es el dump histórico de rutas (referencia). Para entender el siste
 - **Créditos condonados (JWT, política `CreditoUser`):** `GET /api/v1/credito/rpt-credito-condonado?oficinaId=&fechaIni=&fechaFin=` — equivalente a **`CreditoBL.ReporteCreditoCondonado`**; **`usuarioId`** opcional. JSON para **`rptCreditoCondonado.rdlc`**.
 - **Créditos condonados CSV (JWT, política `CreditoUser`):** `GET /api/v1/credito/rpt-credito-condonado-csv?oficinaId=&fechaIni=&fechaFin=` — mismos datos y reglas que **`rpt-credito-condonado`**; **`text/csv; charset=utf-8`**, **`credito-condonado.csv`** (UTF-8 con BOM).
 - **Créditos condonados PDF (JWT):** `GET /api/v1/credito/rpt-credito-condonado-pdf?oficinaId=&fechaIni=&fechaFin=` — mismos datos que CSV; ver política de exportación para el listado completo.
-- **Clientes nuevos del mes (JWT, política `CreditoUser`):** `GET /api/v1/credito/rpt-clientes-nuevos-mes?oficinaId=` — equivalente a **`CreditoBL.ReporteClientesNuevosMes`**; **`fechaIni`/`fechaFin`** opcionales (mes calendario actual si se omiten). Reutiliza el mismo shape que observados.
-- **Clientes nuevos del mes CSV (JWT, política `CreditoUser`):** `GET /api/v1/credito/rpt-clientes-nuevos-mes-csv?oficinaId=` — mismas reglas que **`rpt-clientes-nuevos-mes`**; **`text/csv; charset=utf-8`**, **`clientes-nuevos-mes.csv`** (UTF-8 con BOM; columnas alineadas al DTO compartido con observados).
+- **Captación de clientes nuevos (JWT, política `CreditoUser`):** `GET /api/v1/credito/rpt-clientes-nuevos-mes?oficinaId=&fechaIni=&fechaFin=&usuarioId=` — clientes nuevos desembolsados en el periodo (`CREDITO.Credito` `DES` + `MAESTRO.Cliente.FechaRegistro` en rango estricto `< fechaFin+1`).
+- **Captación de clientes nuevos CSV (JWT, política `CreditoUser`):** `GET /api/v1/credito/rpt-clientes-nuevos-mes-csv?oficinaId=&fechaIni=&fechaFin=&usuarioId=` — `text/csv; charset=utf-8`, `clientes-nuevos-mes.csv` (UTF-8 BOM; sin columnas operativas irrelevantes, clasifica `En corte` vs `Excluido (inicio posterior)` y añade fila `TOTAL EN CORTE`).
+- **Captación de clientes nuevos PDF (JWT, política `CreditoUser`):** `GET /api/v1/credito/rpt-clientes-nuevos-mes-pdf?oficinaId=&fechaIni=&fechaFin=&usuarioId=` — reporte ejecutivo QuestPDF (`RptClientesNuevosMesPdfDocument`) con tipografía uniforme, 3 KPIs, ranking agrupado por agente con semáforo (`Con colocación` / `Sin registro`), aviso de excluidos por inicio posterior y detalle verificado por agente.
 - **Stock anulados (JWT, política `CreditoUser`):** `GET /api/v1/almacen/rpt-stock-anulados` — equivalente a **`ReporteBL.ListarReporteStockAnulados`** (sin filtro de oficina, paridad MVC).
 - **Stock anulados CSV (JWT, política `CreditoUser`):** `GET /api/v1/almacen/rpt-stock-anulados-csv` — mismos datos que **`rpt-stock-anulados`**; **`text/csv; charset=utf-8`**, **`stock-anulados.csv`** (UTF-8 con BOM).
 - **Lista de precios informe (JWT, política `CreditoUser`):** `GET /api/v1/ventas/rpt-lista-precio?marcaId=&indDescuento=&indPuntos=` — equivalente a **`ReporteBL.ListarReporteListaPrecio`**. Distinto de **`GET /api/v1/lista-precios`** (catálogo activo).
@@ -167,8 +168,9 @@ Este archivo es el dump histórico de rutas (referencia). Para entender el siste
 - **Créditos condonados (JWT, política `CreditoUser`):** `GET /api/v1/credito/rpt-credito-condonado?oficinaId=&fechaIni=&fechaFin=` — equivalente a **`CreditoBL.ReporteCreditoCondonado`**; **`usuarioId`** opcional. JSON para **`rptCreditoCondonado.rdlc`**.
 - **Créditos condonados CSV (JWT, política `CreditoUser`):** `GET /api/v1/credito/rpt-credito-condonado-csv?oficinaId=&fechaIni=&fechaFin=` — mismos datos y reglas que **`rpt-credito-condonado`**; **`text/csv; charset=utf-8`**, **`credito-condonado.csv`** (UTF-8 con BOM).
 - **Créditos condonados PDF (JWT):** `GET /api/v1/credito/rpt-credito-condonado-pdf?oficinaId=&fechaIni=&fechaFin=` — mismos datos que CSV; ver política de exportación para el listado completo.
-- **Clientes nuevos del mes (JWT, política `CreditoUser`):** `GET /api/v1/credito/rpt-clientes-nuevos-mes?oficinaId=` — equivalente a **`CreditoBL.ReporteClientesNuevosMes`**; **`fechaIni`/`fechaFin`** opcionales (mes calendario actual si se omiten). Reutiliza el mismo shape que observados.
-- **Clientes nuevos del mes CSV (JWT, política `CreditoUser`):** `GET /api/v1/credito/rpt-clientes-nuevos-mes-csv?oficinaId=` — mismas reglas que **`rpt-clientes-nuevos-mes`**; **`text/csv; charset=utf-8`**, **`clientes-nuevos-mes.csv`** (UTF-8 con BOM; columnas alineadas al DTO compartido con observados).
+- **Captación de clientes nuevos (JWT, política `CreditoUser`):** `GET /api/v1/credito/rpt-clientes-nuevos-mes?oficinaId=&fechaIni=&fechaFin=&usuarioId=` — clientes nuevos desembolsados en el periodo (`CREDITO.Credito` `DES` + `MAESTRO.Cliente.FechaRegistro` en rango estricto `< fechaFin+1`).
+- **Captación de clientes nuevos CSV (JWT, política `CreditoUser`):** `GET /api/v1/credito/rpt-clientes-nuevos-mes-csv?oficinaId=&fechaIni=&fechaFin=&usuarioId=` — `text/csv; charset=utf-8`, `clientes-nuevos-mes.csv` (UTF-8 BOM; sin columnas operativas irrelevantes, clasifica `En corte` vs `Excluido (inicio posterior)` y añade fila `TOTAL EN CORTE`).
+- **Captación de clientes nuevos PDF (JWT, política `CreditoUser`):** `GET /api/v1/credito/rpt-clientes-nuevos-mes-pdf?oficinaId=&fechaIni=&fechaFin=&usuarioId=` — reporte ejecutivo QuestPDF (`RptClientesNuevosMesPdfDocument`) con tipografía uniforme, 3 KPIs, ranking agrupado por agente con semáforo (`Con colocación` / `Sin registro`), aviso de excluidos por inicio posterior y detalle verificado por agente.
 - **Stock anulados (JWT, política `CreditoUser`):** `GET /api/v1/almacen/rpt-stock-anulados` — equivalente a **`ReporteBL.ListarReporteStockAnulados`** (sin filtro de oficina, paridad MVC).
 - **Stock anulados CSV (JWT, política `CreditoUser`):** `GET /api/v1/almacen/rpt-stock-anulados-csv` — mismos datos que **`rpt-stock-anulados`**; **`text/csv; charset=utf-8`**, **`stock-anulados.csv`** (UTF-8 con BOM).
 - **Lista de precios informe (JWT, política `CreditoUser`):** `GET /api/v1/ventas/rpt-lista-precio?marcaId=&indDescuento=&indPuntos=` — equivalente a **`ReporteBL.ListarReporteListaPrecio`**. Distinto de **`GET /api/v1/lista-precios`** (catálogo activo).
@@ -349,15 +351,30 @@ Copy-Item deploy\.env.example deploy\.env
 - **Producción:** plantillas `deploy/iis-arr-web.config.example`, `deploy/nginx/production.conf.example`, `deploy/.env.production.example`; validar con `.\deploy\scripts\verify-production-config.ps1`.
 - Si rutas nuevas devuelven **404** tras pull: `docker compose ... up -d --build credito-modern-api`.
 
-## Fase 5 — Interfaz (SPA)
+## Módulo Contable y Tributario (SSD-23)
 
-Migración **backend + SPA** candidata a cierre — [docs/migration/MIGRATION-CLOSURE.md](docs/migration/MIGRATION-CLOSURE.md). La UI moderna consume esta API y conserva puentes RDLC/legacy donde corresponde.
+- **Resumen y devengados (JWT, roles `ADMINISTRADOR`/`CONTADOR`/`AUDITOR`/`REPORTE`/`REPORTEPARCIAL`):**
+  - `GET /api/v1/contabilidad/resumen?periodo=YYYY-MM&oficinaId=&productoId=`
+  - `GET /api/v1/contabilidad/devengados?periodo=YYYY-MM&oficinaId=&productoId=&page=&pageSize=`
+  - `GET /api/v1/contabilidad/cobrados?periodo=YYYY-MM&oficinaId=&productoId=&page=&pageSize=`
+  - `GET /api/v1/contabilidad/export/devengados-csv?periodo=YYYY-MM&oficinaId=&productoId=` (CSV UTF-8 BOM con hasta 50,000 filas y fila `TOTALES`).
+- **Asientos PCGE, conciliación, gastos, tributario y EE.FF.:**
+  - `GET /api/v1/contabilidad/asientos`, `POST /api/v1/contabilidad/asientos/generar` (`Debe = Haber`)
+  - `GET /api/v1/contabilidad/conciliacion`
+  - `GET /api/v1/contabilidad/gastos`, `POST /api/v1/contabilidad/gastos`
+  - `GET /api/v1/contabilidad/tributario` (bases separadas Renta e IGV)
+  - `GET /api/v1/contabilidad/estados-financieros` (Balance de Comprobación + Estado de Resultados)
+- **Cierre mensual y auditoría:**
+  - `POST /api/v1/contabilidad/ejecutar-periodo`, `GET /api/v1/contabilidad/cierres`, `POST /api/v1/contabilidad/cierres/cerrar`, `POST /api/v1/contabilidad/cierres/reabrir`, `GET /api/v1/contabilidad/bitacora`.
+
+## Fase 5 — Interfaz (SPA)
 
 | Documento | Contenido |
 |-----------|-----------|
-| [ESTRUCTURA.md](docs/ESTRUCTURA.md) | Carpetas API / SPA / SQL |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Principios (una BD, JWT, usp_*) |
-| [PHASE-5-OPERATIONS-CUTOVER.md](docs/migration/PHASE-5-OPERATIONS-CUTOVER.md) | Preprod/prod (paralelo) |
+| [DOCUMENTACION.md](DOCUMENTACION.md) | Índice maestro SSOT |
+| [ESTRUCTURA.md](ESTRUCTURA.md) | Carpetas API / SPA / SQL |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Principios (una BD, JWT, usp_*) |
+| [SSD-23-modulo-contable-tributario.md](ssd/SSD-23-modulo-contable-tributario.md) | Módulo Contable y Tributario |
 
-**Recomendación:** React + TypeScript + Vite en `Credito.Modern.Web`; `VITE_API_BASE_URL=http://localhost:9080/api/v1` en desarrollo.
+**Stack:** React + TypeScript + Vite + Ant Design (PWA con soporte modo claro/oscuro) en `Credito.Modern.Web` y `Credito.Modern.PortalClientes`.
 
