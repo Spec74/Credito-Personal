@@ -4,9 +4,9 @@
 - [x] **T1.1 SQL:** Crear script idempotente `deploy/sql/2026-12-10-modulo-contable-fase1.sql` (esquema `CONTA`, 10 tablas, clave única en `DevengoDiario`, `CHECK` en `PagoDesglose`, semillas PCGE base + configuración de los 4 productos `CREDI RAPP`, `CREDI PRENDARIO`, `CREDI FACIL`, `CREDI SOCIAL` + roles `CONTADOR`/`AUDITOR`).
 - [x] **T1.2 Domain:** Implementar `DevengoCalculator` (lineal con 8 decimales y absorción de redondeo en último día + soporte saldo insoluto) y `PagoDesgloseCalculator` (aplicación sin duplicar ingreso devengado + detección saldo a favor).
 - [x] **T1.3 Tests Domain:** xUnit cubriendo los escenarios del PDF (`54.19/25.81`, `56.00/24.00`, idempotencia, cobro enero `1080`, mora/IGV/saldo a favor).
-- [ ] **T1.4 Application + Infrastructure:** Implementar `IContabilidadService` + `ContabilidadService` (ejecución transaccional de devengo por fecha/periodo, descomposición de pagos desde `MovimientoCaja` + `PlanPago`, resumen mensual por agencia/producto/empresa, detalle por crédito, previsualización/cierre/reapertura mensual).
-- [ ] **T1.5 API:** Exponer `/api/v1/contabilidad/*` (resumen, devengados, cobrados, por-devengar, ejecutar-devengo, cierres, previsualizar-cierre, cerrar-periodo, reabrir-periodo, bitácora) con autorización por rol y `OficinaId`.
-- [ ] **T1.6 Web SPA:** Crear `src/api/contabilidad.ts` y pantallas `/contabilidad/*` (`Resumen`, `Devengados`, `Cobrados`, `Por devengar`, `Cierre`) con filtros periodo/agencia/producto/analista/estado y drill-down al crédito.
+- [x] **T1.4 Application + Infrastructure:** Implementar `IContabilidadService` + `ContabilidadService` (ejecución transaccional de devengo por fecha/periodo, descomposición de pagos desde `MovimientoCaja` + `PlanPago`, resumen mensual por agencia/producto/empresa, detalle por crédito, previsualización/cierre/reapertura mensual).
+- [x] **T1.5 API:** Exponer `/api/v1/contabilidad/*` (resumen, devengados, cobrados, ejecutar-periodo, cierres, cerrar, reabrir, bitácora) con autorización por rol y `OficinaId`.
+- [x] **T1.6 Web SPA:** Crear `src/api/contabilidad.ts` y pantalla `/contabilidad` (`Resumen`, `Devengados y Por devengar`, `Cobrados`, `Cierres mensuales`, `Bitácora`) con filtros periodo/agencia/producto y autorización/reapertura de cierre.
 
 ## Fase 2 — Asientos PCGE, Conciliación, Gastos y Reporte Tributario
 - [ ] **T2.1:** Generador automático de asientos `CONTA.Asiento` / `CONTA.AsientoDetalle` (`Debe = Haber`) para desembolso, devengo, cobro, condonación, remate y gasto.

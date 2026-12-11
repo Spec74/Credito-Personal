@@ -52,6 +52,7 @@ const INFORMES_ACL_EXCLUSIONS = new Set([
 const EXACT_MENU_ROUTES = new Set([
   '/cobranzas/control-diario',
   '/cobranzas/proyecciones',
+  '/contabilidad',
   '/admin/usuarios',
   '/admin/roles',
   '/mantenimiento/oficinas',

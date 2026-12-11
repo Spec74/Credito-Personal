@@ -140,6 +140,10 @@ export const ProyeccionesPage = lazyNamed(
   () => import('../pages/cobranzas/ProyeccionesPage'),
   'ProyeccionesPage',
 )
+export const ContabilidadPage = lazyNamed(
+  () => import('../pages/contabilidad/ContabilidadPage'),
+  'ContabilidadPage',
+)
 export const ClientesInactivosPage = lazyNamed(
   () => import('../pages/informes/ClientesInactivosPage'),
   'ClientesInactivosPage',
