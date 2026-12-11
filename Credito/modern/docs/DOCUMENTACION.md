@@ -79,52 +79,25 @@ Este es el **índice único** para informática, negocio y auditoría.
 | SSD-20 | Copy claro + onboarding contextual (15 tips) | [SSD-20-contextual-onboarding.md](ssd/SSD-20-contextual-onboarding.md) |
 | SSD-21 | Portal de Clientes PWA (JWT aislado, auto-consulta, PDF) | [SSD-21-portal-clientes.md](ssd/SSD-21-portal-clientes.md) |
 | SSD-22 | Proyecciones diarias, aislamiento bóveda y Go-Live multisucursal (Azure SQL S1) | [SSD-22-proyecciones-y-golive-multisucursal.md](ssd/SSD-22-proyecciones-y-golive-multisucursal.md) |
+| SSD-23 | Módulo Contable y Tributario (devengo diario, PCGE, cierre mensual, Renta/IGV) | [SSD-23-modulo-contable-tributario.md](ssd/SSD-23-modulo-contable-tributario.md) · [007](speckit/007-modulo-contable/spec.md) |
 
 Plantilla: [ssd/SPEC-TEMPLATE.md](ssd/SPEC-TEMPLATE.md).
 
 ---
 
-## 3. Ingeniería por dominio
-
-| Dominio | Documento |
-|---------|-----------|
-| Crédito | [credito_migracion.md](credito_migracion.md) |
-| **Dashboard / inicio** | [dashboard_migracion.md](dashboard_migracion.md) · [SSD-01](ssd/SSD-01-auth-inicio.md) · [COMO-LEER-EL-CODIGO.md](COMO-LEER-EL-CODIGO.md) |
-| Clientes | [clientes_migracion.md](clientes_migracion.md) (GPS ficha + `POST …/ubicacion`) |
-| Caja diario | [caja_diario_migracion.md](caja_diario_migracion.md) (incluye `/caja/cobro` cola + GPS) · [SSD-03](ssd/SSD-03-caja.md) · smoke → [SMOKE-SIGN-OFF § GPS/Cobro](SMOKE-SIGN-OFF.md) |
-| Caja saldos | [caja_saldos_migracion.md](caja_saldos_migracion.md) |
-| Caja chica / verificar | [caja_chica_verificar_migracion.md](caja_chica_verificar_migracion.md) |
-| Bóveda | [boveda_migracion.md](boveda_migracion.md) |
-| **Tickets / comprobantes térmicos** | [tickets_comprobantes.md](tickets_comprobantes.md) (caja · bóveda · caja chica) |
-| UI Credix / módulos | [ui_modernizacion_modulos.md](ui_modernizacion_modulos.md) |
-| Responsive | [responsive-audit.md](responsive-audit.md) · [SSD-15](ssd/SSD-15-movil-shell.md) |
-| Color claro / oscuro + Apariencia | [SSD-19-color-scheme.md](ssd/SSD-19-color-scheme.md) |
-| Onboarding contextual / Aprender CrediX | [SSD-20-contextual-onboarding.md](ssd/SSD-20-contextual-onboarding.md) |
-| Admin / maestros / ventas / almacén | SSD-08…11 (canónicos) + `ui_modernizacion_modulos.md` |
-
----
-
-## 4. Migración strangler
+## 3. Documentos transversales y despliegue
 
 | Tema | Documento |
 |------|-----------|
-| Visión | [migration/STRANGLER-MIGRATION.md](migration/STRANGLER-MIGRATION.md) |
-| Cierre candidato | [migration/MIGRATION-CLOSURE.md](migration/MIGRATION-CLOSURE.md) |
-| Deploy | [migration/DEPLOY-AL-SUBIR.md](migration/DEPLOY-AL-SUBIR.md) |
-| Ops cutover | [migration/PHASE-5-OPERATIONS-CUTOVER.md](migration/PHASE-5-OPERATIONS-CUTOVER.md) |
-| Proxy / MVC auth | [migration/PROXY-AND-MVC-AUTH-BACKLOG.md](migration/PROXY-AND-MVC-AUTH-BACKLOG.md) |
-| Login E2E | [migration/MODERN-E2E-LOGIN-MENU.md](migration/MODERN-E2E-LOGIN-MENU.md) |
-| Password | [migration/PASSWORD-STORAGE-ROADMAP.md](migration/PASSWORD-STORAGE-ROADMAP.md) |
-| Informes cobertura | [migration/CATALOGO-INFORMES-COBERTURA.md](migration/CATALOGO-INFORMES-COBERTURA.md) |
-| Morosos empresariales | [migration/PARIDAD-MOROSIDAD.md](migration/PARIDAD-MOROSIDAD.md) |
-| Prendario | [migration/PARIDAD-PRENDARIO.md](migration/PARIDAD-PRENDARIO.md) |
-| Bitácora | [migration/BITACORA-DESVIACIONES.md](migration/BITACORA-DESVIACIONES.md) |
+| **Tickets / comprobantes térmicos** | [tickets_comprobantes.md](tickets_comprobantes.md) (caja · bóveda · caja chica) |
+| **Deploy (Azure + Cloudflare)** | [migration/DEPLOY-AL-SUBIR.md](migration/DEPLOY-AL-SUBIR.md) · [AZURE-PILOTO-BASIC.md](AZURE-PILOTO-BASIC.md) · [CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md) |
+| **Bitácora de desviaciones financieras** | [migration/BITACORA-DESVIACIONES.md](migration/BITACORA-DESVIACIONES.md) |
 
-Fases UI/proxy históricas: retiradas 2026-10-27 (el mapa vivo es [ESTRUCTURA.md](ESTRUCTURA.md) + [ARCHITECTURE.md](ARCHITECTURE.md) + [DEPLOY-AL-SUBIR.md](migration/DEPLOY-AL-SUBIR.md)). Cutover operativo: [PHASE-5-OPERATIONS-CUTOVER.md](migration/PHASE-5-OPERATIONS-CUTOVER.md).
+*(Las 21 notas tempranas de migración `*_migracion.md` y archivos históricos de `docs/migration/` fueron retirados el 2026-12-10; su contenido canónico vive ahora exclusivamente en `SSD-00…23`, `ARCHITECTURE.md` y `speckit/`.)*
 
 ---
 
-## 5. Manual de usuario por rol
+## 4. Manual de usuario por rol
 
 Capacitación operativa completa (flujos, pantallas, matriz ¿quién hace qué?, FAQ):
 

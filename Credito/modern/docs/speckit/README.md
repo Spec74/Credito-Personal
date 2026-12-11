@@ -18,6 +18,7 @@
 | Feature 004 — alcance sucursal vs Central | [004-alcance-red/spec.md](004-alcance-red/spec.md) · [research](004-alcance-red/research.md) · [plan](004-alcance-red/plan.md) |
 | Feature 005 — lecciones Facturador Smart | [005-facturador-smart/spec.md](005-facturador-smart/spec.md) · [auditoría](005-facturador-smart/audit-modulos.md) · [research](005-facturador-smart/research.md) · [SSD-16](../ssd/SSD-16-facturador-smart.md) |
 | Feature 006 — estructura contemporánea (HTML + chrome) | [006-estructura-contemporanea/spec.md](006-estructura-contemporanea/spec.md) · [SSD-17](../ssd/SSD-17-estructura-contemporanea.md) |
+| Feature 007 — Módulo Contable y Tributario (Gerencia 10/12/2026) | [007-modulo-contable/spec.md](007-modulo-contable/spec.md) · [plan](007-modulo-contable/plan.md) · [tasks](007-modulo-contable/tasks.md) · [checklist](007-modulo-contable/checklist.md) · [SSD-23](../ssd/SSD-23-modulo-contable-tributario.md) |
 | Cómo aprendes el loop | [COMO-APRENDER.md](COMO-APRENDER.md) |
 | SSD catálogo (as-built 00–22) | [../ssd/README.md](../ssd/README.md) · [SSD-13](../ssd/SSD-13-experiencia-operativa.md) · [SSD-14](../ssd/SSD-14-comunicados-agenda.md) · [SSD-15](../ssd/SSD-15-movil-shell.md) · [SSD-16](../ssd/SSD-16-facturador-smart.md) · [SSD-19 color](../ssd/SSD-19-color-scheme.md) · [SSD-21 portal clientes](../ssd/SSD-21-portal-clientes.md) · [SSD-22 proyecciones & go-live](../ssd/SSD-22-proyecciones-y-golive-multisucursal.md) |
 

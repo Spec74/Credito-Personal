@@ -76,7 +76,8 @@ El menú vivo de **oficina 1 (CREDITO)** cubre SSD-01 … SSD-09 y SSD-00. Venta
 | SSD-20 | Copy claro + onboarding contextual (15 tips, 5 grupos) | As-built 2026-12-02 | Guía progresiva / pull revelations | [SSD-20-contextual-onboarding.md](SSD-20-contextual-onboarding.md) |
 | SSD-21 | Portal de Clientes PWA (JWT aislado, auto-consulta, PDF) | As-built 2026-12-09 | `Credito.Modern.PortalClientes` + `CREDITO.ClientePortalAcceso` | [SSD-21-portal-clientes.md](SSD-21-portal-clientes.md) |
 | SSD-22 | Proyecciones diarias, aislamiento bóveda y Go-Live multisucursal | As-built 2026-12-10 | `CREDITO.ProyeccionDiaria`, `Ver toda la red` Cajas, Día 1 Azure SQL S1 | [SSD-22-proyecciones-y-golive-multisucursal.md](SSD-22-proyecciones-y-golive-multisucursal.md) |
-| SSD-00 | Cutover y strangler (Azure SQL Standard S1 2026-12-10) | As-built / Azure S1 importado | `STRANGLER-MIGRATION`, `DEPLOY-AL-SUBIR`, `MIGRATION-CLOSURE` | [SSD-00-cutover.md](SSD-00-cutover.md) |
+| SSD-23 | Módulo Contable y Tributario (devengo diario, PCGE, cierre, Renta/IGV) | Spec + Fase 1 (2026-12-10) | Spec Kit `007-modulo-contable` + esquema `CONTA.*` | [SSD-23-modulo-contable-tributario.md](SSD-23-modulo-contable-tributario.md) |
+| SSD-00 | Cutover y strangler (Azure SQL Standard S1 2026-12-10) | As-built / Azure S1 importado | `DEPLOY-AL-SUBIR.md`, `AZURE-PILOTO-BASIC.md` | [SSD-00-cutover.md](SSD-00-cutover.md) |
 
 ## Qué no hacer
 
