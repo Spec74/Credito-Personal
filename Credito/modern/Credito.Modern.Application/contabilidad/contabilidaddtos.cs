@@ -124,3 +124,117 @@ public sealed record ContabilidadBitacoraRowDto(
     int Incidencias,
     string Estado,
     string? Detalle);
+
+// ---- Fase 2: Asientos PCGE, Conciliación, Gastos y Reporte Tributario ----
+
+public sealed record ContabilidadAsientoDetalleDto(
+    long AsientoDetalleId,
+    int Linea,
+    string CuentaCodigo,
+    string CuentaNombre,
+    int CentroCostoOficinaId,
+    decimal Debe,
+    decimal Haber,
+    string? Referencia);
+
+public sealed record ContabilidadAsientoDto(
+    long AsientoId,
+    int OficinaId,
+    string Agencia,
+    string Periodo,
+    DateTime FechaContable,
+    string Origen,
+    string Glosa,
+    string Moneda,
+    decimal TotalDebe,
+    decimal TotalHaber,
+    string Estado,
+    IReadOnlyList<ContabilidadAsientoDetalleDto> Detalles);
+
+public sealed record ContabilidadGenerarAsientosResultDto(
+    string Periodo,
+    int? OficinaId,
+    int AsientosGenerados,
+    decimal TotalDebe,
+    decimal TotalHaber,
+    string Mensaje);
+
+public sealed record ContabilidadConciliacionDto(
+    string Periodo,
+    int? OficinaId,
+    string AlcanceLabel,
+    decimal CapitalInicial,
+    decimal DesembolsosMes,
+    decimal AmortizacionesMes,
+    decimal CapitalFinal,
+    decimal InteresPorCobrarInicial,
+    decimal InteresDevengadoMes,
+    decimal InteresCobradoMes,
+    decimal InteresPorCobrarFinal,
+    decimal InteresFuturoCierre,
+    decimal AuxiliarCobrosMes,
+    decimal CajaCobrosMes,
+    decimal DiferenciaCobrosCaja,
+    decimal AuxiliarDesembolsosMes,
+    decimal CajaDesembolsosMes,
+    decimal DiferenciaDesembolsosCaja,
+    bool TodoCuadrado);
+
+public sealed record ContabilidadGastoDto(
+    long GastoId,
+    int OficinaId,
+    string Agencia,
+    string Periodo,
+    string ProveedorRuc,
+    string ProveedorNombre,
+    string TipoComprobante,
+    string SerieNumero,
+    DateTime FechaDevengo,
+    DateTime? FechaPago,
+    string CuentaCodigo,
+    decimal BaseImponible,
+    decimal Igv,
+    decimal Total,
+    bool EsDeducibleTributario,
+    string? Sustento,
+    long? AsientoId,
+    string Estado);
+
+public sealed record ContabilidadRegistrarGastoRequest(
+    int OficinaId,
+    string ProveedorRuc,
+    string ProveedorNombre,
+    string TipoComprobante,
+    string SerieNumero,
+    DateOnly FechaDevengo,
+    DateOnly? FechaPago,
+    string CuentaCodigo,
+    decimal BaseImponible,
+    decimal Igv,
+    bool EsDeducibleTributario,
+    string? Sustento,
+    int? CajaChicaId = null);
+
+public sealed record ContabilidadReporteTributarioDto(
+    string Periodo,
+    int? OficinaId,
+    string AlcanceLabel,
+    string RegimenTributario,
+    decimal TasaPagoCuentaRenta,
+    decimal TasaIgv,
+    bool ConfiguracionAprobada,
+    string? AprobadoPor,
+    decimal IngresosFinancierosDevengados,
+    decimal OtrosIngresosGravables,
+    decimal DescuentosYAjustes,
+    decimal BasePagoCuentaRenta,
+    decimal PagoCuentaRentaEstimado,
+    decimal GastosContablesMes,
+    decimal GastosDeduciblesMes,
+    decimal GastosNoDeduciblesMes,
+    decimal OperacionesGravadasIgv,
+    decimal OperacionesNoGravadasIgv,
+    decimal DebitoFiscalIgv,
+    decimal CreditoFiscalIgv,
+    decimal SaldoIgvPagarOAplicar,
+    int ComprobantesGastoCount);

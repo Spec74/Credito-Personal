@@ -208,3 +208,147 @@ export function reabrirContabilidadPeriodo(body: {
 export function fetchContabilidadBitacora(top = 50): Promise<ContabilidadBitacoraRow[]> {
   return apiFetch(`/contabilidad/bitacora?top=${top}`)
 }
+
+// ---- Fase 2 ----
+
+export interface ContabilidadAsientoDetalle {
+  asientoDetalleId: number
+  linea: number
+  cuentaCodigo: string
+  cuentaNombre: string
+  centroCostoOficinaId: number
+  debe: number
+  haber: number
+  referencia: string | null
+}
+
+export interface ContabilidadAsiento {
+  asientoId: number
+  oficinaId: number
+  agencia: string
+  periodo: string
+  fechaContable: string
+  origen: string
+  glosa: string
+  moneda: string
+  totalDebe: number
+  totalHaber: number
+  estado: string
+  detalles: ContabilidadAsientoDetalle[]
+}
+
+export interface ContabilidadConciliacion {
+  periodo: string
+  oficinaId: number | null
+  alcanceLabel: string
+  capitalInicial: number
+  desembolsosMes: number
+  amortizacionesMes: number
+  capitalFinal: number
+  interesPorCobrarInicial: number
+  interesDevengadoMes: number
+  interesCobradoMes: number
+  interesPorCobrarFinal: number
+  interesFuturoCierre: number
+  auxiliarCobrosMes: number
+  cajaCobrosMes: number
+  diferenciaCobrosCaja: number
+  auxiliarDesembolsosMes: number
+  cajaDesembolsosMes: number
+  diferenciaDesembolsosCaja: number
+  todoCuadrado: boolean
+}
+
+export interface ContabilidadGasto {
+  gastoId: number
+  oficinaId: number
+  agencia: string
+  periodo: string
+  proveedorRuc: string
+  proveedorNombre: string
+  tipoComprobante: string
+  serieNumero: string
+  fechaDevengo: string
+  fechaPago: string | null
+  cuentaCodigo: string
+  baseImponible: number
+  igv: number
+  total: number
+  esDeducibleTributario: boolean
+  sustento: string | null
+  asientoId: number | null
+  estado: string
+}
+
+export interface ContabilidadReporteTributario {
+  periodo: string
+  oficinaId: number | null
+  alcanceLabel: string
+  regimenTributario: string
+  tasaPagoCuentaRenta: number
+  tasaIgv: number
+  configuracionAprobada: boolean
+  aprobadoPor: string | null
+  ingresosFinancierosDevengados: number
+  otrosIngresosGravables: number
+  descuentosYAjustes: number
+  basePagoCuentaRenta: number
+  pagoCuentaRentaEstimado: number
+  gastosContablesMes: number
+  gastosDeduciblesMes: number
+  gastosNoDeduciblesMes: number
+  operacionesGravadasIgv: number
+  operacionesNoGravadasIgv: number
+  debitoFiscalIgv: number
+  creditoFiscalIgv: number
+  saldoIgvPagarOAplicar: number
+  comprobantesGastoCount: number
+}
+
+export function generarAsientosPeriodo(body: {
+  periodo: string
+  oficinaId?: number
+}): Promise<{ asientosGenerados: number; mensaje: string }> {
+  return apiFetch('/contabilidad/asientos/generar', { method: 'POST', body: JSON.stringify(body) })
+}
+
+export function fetchContabilidadAsientos(periodo: string, sedeId?: number): Promise<ContabilidadAsiento[]> {
+  const q = new URLSearchParams({ periodo })
+  if (sedeId && sedeId >= 1) q.set('sedeId', String(sedeId))
+  return apiFetch(`/contabilidad/asientos?${q}`)
+}
+
+export function fetchContabilidadConciliacion(periodo: string, sedeId?: number): Promise<ContabilidadConciliacion> {
+  const q = new URLSearchParams({ periodo })
+  if (sedeId && sedeId >= 1) q.set('sedeId', String(sedeId))
+  return apiFetch(`/contabilidad/conciliacion?${q}`)
+}
+
+export function fetchContabilidadGastos(periodo: string, sedeId?: number): Promise<ContabilidadGasto[]> {
+  const q = new URLSearchParams({ periodo })
+  if (sedeId && sedeId >= 1) q.set('sedeId', String(sedeId))
+  return apiFetch(`/contabilidad/gastos?${q}`)
+}
+
+export function registrarContabilidadGasto(body: {
+  oficinaId: number
+  proveedorRuc: string
+  proveedorNombre: string
+  tipoComprobante: string
+  serieNumero: string
+  fechaDevengo: string
+  fechaPago?: string | null
+  cuentaCodigo: string
+  baseImponible: number
+  igv: number
+  esDeducibleTributario: boolean
+  sustento?: string
+}): Promise<ContabilidadGasto> {
+  return apiFetch('/contabilidad/gastos', { method: 'POST', body: JSON.stringify(body) })
+}
+
+export function fetchContabilidadTributario(periodo: string, sedeId?: number): Promise<ContabilidadReporteTributario> {
+  const q = new URLSearchParams({ periodo })
+  if (sedeId && sedeId >= 1) q.set('sedeId', String(sedeId))
+  return apiFetch(`/contabilidad/tributario?${q}`)
+}

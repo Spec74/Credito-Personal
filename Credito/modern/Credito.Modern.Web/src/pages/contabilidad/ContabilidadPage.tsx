@@ -20,11 +20,13 @@ import {
 } from 'antd'
 import {
   CheckCircleOutlined,
+  DownloadOutlined,
   LockOutlined,
   PlayCircleOutlined,
   ReloadOutlined,
   UnlockOutlined,
 } from '@ant-design/icons'
+import { AsientosTab, ConciliacionTab, GastosTab, ReporteTributarioTab } from './ContabilidadFase2Tabs'
 import dayjs, { type Dayjs } from 'dayjs'
 import {
   cerrarContabilidadPeriodo,
@@ -418,15 +420,29 @@ export function ContabilidadPage() {
               label: 'Devengados y Por devengar (por crédito)',
               children: (
                 <>
-                  <Input.Search
-                    placeholder="Buscar por ID crédito, cliente o agencia..."
-                    style={{ maxWidth: 360, marginBottom: 12 }}
-                    allowClear
-                    onSearch={(v) => {
-                      setBuscar(v)
-                      setPageDev(1)
-                    }}
-                  />
+                  <Space wrap style={{ marginBottom: 12 }}>
+                    <Input.Search
+                      placeholder="Buscar por ID crédito, cliente o agencia..."
+                      style={{ width: 340 }}
+                      allowClear
+                      onSearch={(v) => {
+                        setBuscar(v)
+                        setPageDev(1)
+                      }}
+                    />
+                    <Button
+                      icon={<DownloadOutlined />}
+                      onClick={() => {
+                        const base = import.meta.env.VITE_API_BASE_URL || '/api/v1'
+                        const q = new URLSearchParams({ periodo })
+                        if (sedeEfectiva) q.set('sedeId', String(sedeEfectiva))
+                        if (productoId) q.set('productoId', String(productoId))
+                        window.open(`${base}/contabilidad/export/devengados-csv?${q}`, '_blank', 'noopener')
+                      }}
+                    >
+                      Exportar CSV
+                    </Button>
+                  </Space>
                   <Table<ContabilidadCreditoDetalleRow>
                     rowKey="creditoId"
                     size="small"
@@ -463,6 +479,42 @@ export function ContabilidadPage() {
                   }}
                 />
               ),
+            },
+            {
+              key: 'asientos',
+              label: 'Asientos PCGE',
+              children: (
+                <AsientosTab
+                  periodo={periodo}
+                  sedeEfectiva={sedeEfectiva}
+                  oficinaSesionId={oficinaSesionId}
+                  puedeOperar={puedeOperar}
+                  estaCerrado={estaCerrado}
+                />
+              ),
+            },
+            {
+              key: 'conciliacion',
+              label: 'Conciliación',
+              children: <ConciliacionTab periodo={periodo} sedeEfectiva={sedeEfectiva} />,
+            },
+            {
+              key: 'gastos',
+              label: 'Gastos',
+              children: (
+                <GastosTab
+                  periodo={periodo}
+                  sedeEfectiva={sedeEfectiva}
+                  oficinaSesionId={oficinaSesionId}
+                  puedeOperar={puedeOperar}
+                  estaCerrado={estaCerrado}
+                />
+              ),
+            },
+            {
+              key: 'tributario',
+              label: 'Reporte tributario',
+              children: <ReporteTributarioTab periodo={periodo} sedeEfectiva={sedeEfectiva} />,
             },
             {
               key: 'cierres',

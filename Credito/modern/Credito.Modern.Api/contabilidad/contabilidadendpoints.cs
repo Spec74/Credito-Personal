@@ -202,6 +202,158 @@ public static class ContabilidadEndpoints
             return TypedResults.Ok(rows);
         });
 
+        // ---- Fase 2: Asientos PCGE, Conciliación, Gastos, Tributario y Export CSV ----
+
+        group.MapPost("/asientos/generar", async Task<Results<Ok<ContabilidadGenerarAsientosResultDto>, ProblemHttpResult>> (
+            ContabilidadEjecutarProcesoRequest request,
+            HttpContext httpContext,
+            IContabilidadService contabilidad,
+            IOficinaReadService oficinas,
+            CancellationToken ct) =>
+        {
+            if (!PuedeOperarContabilidad(httpContext))
+            {
+                return TypedResults.Problem(detail: "Solo ADMINISTRADOR o CONTADOR pueden generar asientos.", statusCode: StatusCodes.Status403Forbidden);
+            }
+
+            var (oficinaFiltro, problem) = await ResolverAlcanceLecturaAsync(httpContext, oficinas, request.OficinaId, ct).ConfigureAwait(false);
+            if (problem is not null) return problem;
+
+            try
+            {
+                var res = await contabilidad.GenerarAsientosPeriodoAsync(request.Periodo, oficinaFiltro, ObtenerUsuarioId(httpContext), ct)
+                    .ConfigureAwait(false);
+                return TypedResults.Ok(res);
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return TypedResults.Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            }
+        });
+
+        group.MapGet("/asientos", async Task<Results<Ok<IReadOnlyList<ContabilidadAsientoDto>>, ProblemHttpResult>> (
+            string periodo,
+            int? sedeId,
+            HttpContext httpContext,
+            IContabilidadService contabilidad,
+            IOficinaReadService oficinas,
+            CancellationToken ct) =>
+        {
+            var (oficinaFiltro, problem) = await ResolverAlcanceLecturaAsync(httpContext, oficinas, sedeId, ct).ConfigureAwait(false);
+            if (problem is not null) return problem;
+
+            var list = await contabilidad.ListarAsientosAsync(periodo, oficinaFiltro, ct).ConfigureAwait(false);
+            return TypedResults.Ok(list);
+        });
+
+        group.MapGet("/conciliacion", async Task<Results<Ok<ContabilidadConciliacionDto>, ProblemHttpResult>> (
+            string periodo,
+            int? sedeId,
+            HttpContext httpContext,
+            IContabilidadService contabilidad,
+            IOficinaReadService oficinas,
+            CancellationToken ct) =>
+        {
+            var (oficinaFiltro, problem) = await ResolverAlcanceLecturaAsync(httpContext, oficinas, sedeId, ct).ConfigureAwait(false);
+            if (problem is not null) return problem;
+
+            var dto = await contabilidad.ObtenerConciliacionAsync(periodo, oficinaFiltro, ct).ConfigureAwait(false);
+            return TypedResults.Ok(dto);
+        });
+
+        group.MapGet("/gastos", async Task<Results<Ok<IReadOnlyList<ContabilidadGastoDto>>, ProblemHttpResult>> (
+            string periodo,
+            int? sedeId,
+            HttpContext httpContext,
+            IContabilidadService contabilidad,
+            IOficinaReadService oficinas,
+            CancellationToken ct) =>
+        {
+            var (oficinaFiltro, problem) = await ResolverAlcanceLecturaAsync(httpContext, oficinas, sedeId, ct).ConfigureAwait(false);
+            if (problem is not null) return problem;
+
+            var list = await contabilidad.ListarGastosAsync(periodo, oficinaFiltro, ct).ConfigureAwait(false);
+            return TypedResults.Ok(list);
+        });
+
+        group.MapPost("/gastos", async Task<Results<Ok<ContabilidadGastoDto>, ProblemHttpResult>> (
+            ContabilidadRegistrarGastoRequest request,
+            HttpContext httpContext,
+            IContabilidadService contabilidad,
+            IOficinaReadService oficinas,
+            CancellationToken ct) =>
+        {
+            if (!PuedeOperarContabilidad(httpContext))
+            {
+                return TypedResults.Problem(detail: "Solo ADMINISTRADOR o CONTADOR pueden registrar gastos.", statusCode: StatusCodes.Status403Forbidden);
+            }
+
+            var (oficinaFiltro, problem) = await ResolverAlcanceLecturaAsync(httpContext, oficinas, request.OficinaId, ct).ConfigureAwait(false);
+            if (problem is not null) return problem;
+
+            var reqEf = request with { OficinaId = oficinaFiltro ?? request.OficinaId };
+            try
+            {
+                var created = await contabilidad.RegistrarGastoAsync(reqEf, ObtenerUsuarioId(httpContext), ct).ConfigureAwait(false);
+                return TypedResults.Ok(created);
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return TypedResults.Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            }
+        });
+
+        group.MapGet("/tributario", async Task<Results<Ok<ContabilidadReporteTributarioDto>, ProblemHttpResult>> (
+            string periodo,
+            int? sedeId,
+            HttpContext httpContext,
+            IContabilidadService contabilidad,
+            IOficinaReadService oficinas,
+            CancellationToken ct) =>
+        {
+            var (oficinaFiltro, problem) = await ResolverAlcanceLecturaAsync(httpContext, oficinas, sedeId, ct).ConfigureAwait(false);
+            if (problem is not null) return problem;
+
+            var dto = await contabilidad.ObtenerReporteTributarioAsync(periodo, oficinaFiltro, ct).ConfigureAwait(false);
+            return TypedResults.Ok(dto);
+        });
+
+        group.MapGet("/export/devengados-csv", async Task<IResult> (
+            string periodo,
+            int? sedeId,
+            int? productoId,
+            HttpContext httpContext,
+            IContabilidadService contabilidad,
+            IOficinaReadService oficinas,
+            CancellationToken ct) =>
+        {
+            var (oficinaFiltro, problem) = await ResolverAlcanceLecturaAsync(httpContext, oficinas, sedeId, ct).ConfigureAwait(false);
+            if (problem is not null) return problem;
+
+            var resumen = await contabilidad.ObtenerResumenMensualAsync(periodo, oficinaFiltro, productoId, ct).ConfigureAwait(false);
+            var page = await contabilidad.ListarDetalleCreditosAsync(periodo, oficinaFiltro, productoId, null, null, null, 1, 200, ct).ConfigureAwait(false);
+            var usuario = httpContext.User.Identity?.Name ?? $"Usuario #{ObtenerUsuarioId(httpContext)}";
+
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"\"Inversiones CrediConfiable S.A.C. — Detalle Contable de Devengos\"");
+            sb.AppendLine($"\"Periodo: {periodo}\",\"Alcance: {resumen.AlcanceLabel}\",\"Cierre: {resumen.EstadoCierre} v{resumen.VersionCierre}\",\"Emitido: {DateTime.UtcNow.AddHours(-5):yyyy-MM-dd HH:mm} America/Lima\",\"Usuario: {usuario}\"");
+            sb.AppendLine("CreditoId,Cliente,Agencia,Analista,Producto,CapitalInicial,CapitalSaldo,InteresContractual,DevengoAnterior,DevengoPeriodo,DevengoAcumulado,InteresCobradoPeriodo,InteresPorCobrarCierre,InteresFuturo,Mora,Ajustes,Estado");
+            foreach (var x in page.Items)
+            {
+                var cli = x.Cliente.Replace("\"", "\"\"");
+                var age = x.Agencia.Replace("\"", "\"\"");
+                sb.AppendLine(
+                    $"{x.CreditoId},\"{cli}\",\"{age}\",\"{x.Analista}\",\"{x.Producto}\"," +
+                    $"{x.CapitalInicial:0.00},{x.CapitalSaldo:0.00},{x.InteresContractual:0.00}," +
+                    $"{x.DevengoAnterior:0.00},{x.DevengoPeriodo:0.00},{x.DevengoAcumulado:0.00}," +
+                    $"{x.InteresCobradoPeriodo:0.00},{x.InteresPorCobrarCierre:0.00},{x.InteresFuturo:0.00}," +
+                    $"{x.Mora:0.00},{x.Ajustes:0.00},{x.Estado}");
+            }
+
+            var bytes = System.Text.Encoding.UTF8.GetPreamble().Concat(System.Text.Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+            return Results.File(bytes, "text/csv; charset=utf-8", $"contabilidad-devengados-{periodo}.csv");
+        });
+
         return app;
     }
 

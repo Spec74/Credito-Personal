@@ -52,4 +52,36 @@ public interface IContabilidadService
     Task<IReadOnlyList<ContabilidadBitacoraRowDto>> ListarBitacoraAsync(
         int top,
         CancellationToken ct = default);
+
+    // Fase 2
+    Task<ContabilidadGenerarAsientosResultDto> GenerarAsientosPeriodoAsync(
+        string periodo,
+        int? oficinaId,
+        int usuarioId,
+        CancellationToken ct = default);
+
+    Task<IReadOnlyList<ContabilidadAsientoDto>> ListarAsientosAsync(
+        string periodo,
+        int? oficinaId,
+        CancellationToken ct = default);
+
+    Task<ContabilidadConciliacionDto> ObtenerConciliacionAsync(
+        string periodo,
+        int? oficinaId,
+        CancellationToken ct = default);
+
+    Task<IReadOnlyList<ContabilidadGastoDto>> ListarGastosAsync(
+        string periodo,
+        int? oficinaId,
+        CancellationToken ct = default);
+
+    Task<ContabilidadGastoDto> RegistrarGastoAsync(
+        ContabilidadRegistrarGastoRequest request,
+        int usuarioId,
+        CancellationToken ct = default);
+
+    Task<ContabilidadReporteTributarioDto> ObtenerReporteTributarioAsync(
+        string periodo,
+        int? oficinaId,
+        CancellationToken ct = default);
 }

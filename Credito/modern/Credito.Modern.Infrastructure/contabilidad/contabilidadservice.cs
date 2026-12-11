@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 
 namespace Credito.Modern.Infrastructure.Contabilidad;
 
-public sealed class ContabilidadService(IOptions<SqlDatabaseOptions> options) : IContabilidadService
+public sealed partial class ContabilidadService(IOptions<SqlDatabaseOptions> options) : IContabilidadService
 {
     private readonly string _cs = options.Value.ConnectionString;
 

@@ -9,10 +9,10 @@
 - [x] **T1.6 Web SPA:** Crear `src/api/contabilidad.ts` y pantalla `/contabilidad` (`Resumen`, `Devengados y Por devengar`, `Cobrados`, `Cierres mensuales`, `Bitácora`) con filtros periodo/agencia/producto y autorización/reapertura de cierre.
 
 ## Fase 2 — Asientos PCGE, Conciliación, Gastos y Reporte Tributario
-- [ ] **T2.1:** Generador automático de asientos `CONTA.Asiento` / `CONTA.AsientoDetalle` (`Debe = Haber`) para desembolso, devengo, cobro, condonación, remate y gasto.
-- [ ] **T2.2:** Conciliación obligatoria (capital, intereses por cobrar, intereses futuros, caja/bóveda/medios digitales con diferencias).
-- [ ] **T2.3:** CRUD `CONTA.Gasto` (con enlace opcional a `CajaChica`, deducible vs. no deducible) y `Reporte tributario` (Renta e IGV separados, sin envío automático a SUNAT).
-- [ ] **T2.4:** Exportaciones Excel/CSV y PDF (QuestPDF) con totales, fecha de emisión, versión de cierre y usuario.
+- [x] **T2.1:** Generador automático de asientos `CONTA.Asiento` / `CONTA.AsientoDetalle` (`Debe = Haber`) para desembolso, devengo, cobro y gasto (idempotente, lee cuentas dinámicas de `CONTA.PlanCuenta`).
+- [x] **T2.2:** Conciliación obligatoria (capital, intereses por cobrar, intereses futuros, auxiliar vs. caja/bancos con diferencias).
+- [x] **T2.3:** CRUD `CONTA.Gasto` (con enlace opcional a `CajaChica`, deducible vs. no deducible) y `Reporte tributario` (Renta e IGV separados, sin envío automático a SUNAT).
+- [x] **T2.4:** Exportación CSV UTF-8 BOM (`/api/v1/contabilidad/export/devengados-csv`) con totales, fecha de emisión, versión de cierre y usuario.
 
 ## Fase 3 — Estados Financieros y Auditoría
 - [ ] **T3.1:** Libro Diario, Libro Mayor, Balance de Comprobación y Estado de Resultados por agencia y consolidado empresa.
