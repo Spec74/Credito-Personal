@@ -67,7 +67,7 @@ public sealed class TipoPagoRulesTests
     }
 
     [Fact]
-    public void RequireParInteroficina_MismoMedioOFamilia()
+    public void RequireParInteroficina_CualquierMedioValidoPorSede()
     {
         Assert.Null(
             TipoPagoRules.RequireParInteroficina(
@@ -75,6 +75,18 @@ public sealed class TipoPagoRulesTests
                 TipoPagoRules.Efectivo,
                 origenEsCentral: true,
                 destinoEsCentral: false));
+        Assert.Null(
+            TipoPagoRules.RequireParInteroficina(
+                TipoPagoRules.Efectivo,
+                TipoPagoRules.Yape,
+                origenEsCentral: true,
+                destinoEsCentral: false));
+        Assert.Null(
+            TipoPagoRules.RequireParInteroficina(
+                TipoPagoRules.Yape,
+                TipoPagoRules.Efectivo,
+                origenEsCentral: false,
+                destinoEsCentral: true));
         Assert.Null(
             TipoPagoRules.RequireParInteroficina(
                 TipoPagoRules.YapeGerente,
@@ -87,7 +99,7 @@ public sealed class TipoPagoRulesTests
                 TipoPagoRules.YapeRene,
                 origenEsCentral: false,
                 destinoEsCentral: true));
-        Assert.NotNull(
+        Assert.Null(
             TipoPagoRules.RequireParInteroficina(
                 TipoPagoRules.YapeGerente,
                 Bcp,

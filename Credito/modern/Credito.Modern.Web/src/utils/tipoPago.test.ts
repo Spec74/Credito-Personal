@@ -71,11 +71,15 @@ describe('tipoPago multisucursal', () => {
     expect(mapFondeoDestino(9)).toBe(9)
   })
 
-  it('par interoficina: mismo id o familia; sugestión editable', () => {
-    expect(esParInteroficinaCompatible(TIPO_PAGO_EFECTIVO, TIPO_PAGO_EFECTIVO)).toBe(true)
-    expect(esParInteroficinaCompatible(TIPO_PAGO_YAPE_GERENTE, TIPO_PAGO_YAPE)).toBe(true)
-    expect(esParInteroficinaCompatible(TIPO_PAGO_YAPE, TIPO_PAGO_YAPE_RENE)).toBe(true)
-    expect(esParInteroficinaCompatible(TIPO_PAGO_YAPE_GERENTE, 4)).toBe(false)
+  it('par interoficina: cualquier medio válido por sede; sugestión editable', () => {
+    expect(esParInteroficinaCompatible(TIPO_PAGO_EFECTIVO, TIPO_PAGO_EFECTIVO, true, false)).toBe(true)
+    expect(esParInteroficinaCompatible(TIPO_PAGO_EFECTIVO, TIPO_PAGO_YAPE, true, false)).toBe(true)
+    expect(esParInteroficinaCompatible(TIPO_PAGO_YAPE, TIPO_PAGO_EFECTIVO, false, true)).toBe(true)
+    expect(esParInteroficinaCompatible(TIPO_PAGO_YAPE_GERENTE, TIPO_PAGO_YAPE, true, false)).toBe(true)
+    expect(esParInteroficinaCompatible(TIPO_PAGO_YAPE, TIPO_PAGO_YAPE_RENE, false, true)).toBe(true)
+    expect(esParInteroficinaCompatible(TIPO_PAGO_YAPE_GERENTE, 4, true, false)).toBe(true)
+    expect(esParInteroficinaCompatible(TIPO_PAGO_YAPE, TIPO_PAGO_YAPE_GERENTE, true, false)).toBe(false)
+    expect(esParInteroficinaCompatible(TIPO_PAGO_YAPE_GERENTE, TIPO_PAGO_YAPE_RENE, true, false)).toBe(false)
     expect(
       sugerirMedioDestinoInteroficina(TIPO_PAGO_YAPE_GERENTE, false, [
         TIPO_PAGO_YAPE,

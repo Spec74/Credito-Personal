@@ -194,7 +194,7 @@ Control de efectivo de la oficina: bóveda local / saldos, asignación de cajas,
 ### Red de efectivo (fondeo / remesa)
 
 - **Central → sucursal (Fondeo):** elija el medio de Central (Yape/Interbank Gerente·René, BCP…). Si sale una billetera, la sucursal recibe el **genérico** de esa familia.
-- **Sucursal → Central (A Central):** elija a qué medio de **Central** llega (Gerente/René, BCP…). En la sucursal se descuenta el genérico de la misma familia (Yape/Interbank). BCP/Plin/Nación/efectivo viajan 1:1. No hay envíos entre sucursales.
+- **Sucursal → Central (A Central) y Central → Sucursal (Fondeo):** elija libremente el **medio de origen** (activo en su oficina) y el **medio de destino** (activo en la oficina destino), incluso con cruce de medios (por ejemplo, **Efectivo** en Central → **Yape** en sucursal, o **Yape** en sucursal → **Efectivo** / **Yape Gerente** en Central). Central siempre tipa billeteras Gerente/René (no genéricos); no hay envíos directos entre sucursales.
 
 ### Flujo típico — fin de día
 

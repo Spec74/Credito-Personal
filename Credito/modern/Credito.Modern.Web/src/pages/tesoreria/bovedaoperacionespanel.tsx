@@ -366,19 +366,14 @@ export function BovedaOperacionesPanel({
     }
   }, [needsDestinos, tipoPagoOptionsOrigenRed, fondeoForm])
 
-  // Al cambiar origen o catálogo destino: sugerir par compatible (editable).
+  // Al cambiar destino u opciones: si no hay destino elegido o ya no existe en el catálogo, sugerir uno válido.
   useEffect(() => {
     if (!needsDestinos || tipoPagoOptionsDestinoRed.length === 0) return
     const origen = Number(fondeoForm.getFieldValue('tipoPagoOrigenId'))
     if (!Number.isFinite(origen) || origen < 1) return
     const actual = Number(fondeoForm.getFieldValue('tipoPagoDestinoId'))
     const allowed = tipoPagoOptionsDestinoRed.map((o) => o.value)
-    if (
-      Number.isFinite(actual) &&
-      actual > 0 &&
-      allowed.includes(actual) &&
-      esParInteroficinaCompatible(origen, actual)
-    ) {
+    if (Number.isFinite(actual) && actual > 0 && allowed.includes(actual)) {
       return
     }
     const sugerido = sugerirMedioDestinoInteroficina(
@@ -576,9 +571,9 @@ export function BovedaOperacionesPanel({
       message.error('Seleccione medio de origen y de destino.')
       return
     }
-    if (!esParInteroficinaCompatible(debitoId, creditoId)) {
+    if (!esParInteroficinaCompatible(debitoId, creditoId, esCentral, destinoEsCentral)) {
       message.error(
-        'Origen y destino deben ser el mismo medio o de la misma familia (Yape/Interbank).',
+        'El medio de origen o destino no está permitido para la oficina seleccionada.',
       )
       return
     }

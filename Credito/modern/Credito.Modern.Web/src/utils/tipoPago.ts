@@ -148,20 +148,23 @@ export function mapRemesaOrigen(tipoPagoDestinoCentral: number): number {
 }
 
 /**
- * Par interoficina con tipado explícito: mismo id o misma familia Yape/Interbank.
- * Paridad TipoPagoRules.RequireParInteroficina (sin mensajes).
+ * Par interoficina con tipado explícito: permite cualquier medio válido de la sede origen
+ * hacia cualquier medio válido de la sede destino (p. ej. Efectivo Central → Yape sucursal).
+ * Paridad TipoPagoRules.RequireParInteroficina.
  */
 export function esParInteroficinaCompatible(
   tipoPagoOrigenId: number,
   tipoPagoDestinoId: number,
+  origenEsCentral?: boolean,
+  destinoEsCentral?: boolean,
 ): boolean {
   const o = Number(tipoPagoOrigenId)
   const d = Number(tipoPagoDestinoId)
   if (!Number.isFinite(o) || !Number.isFinite(d) || o < 1 || d < 1) return false
-  if (o === d) return true
-  if (esTipoPagoYapeFamilia(o) && esTipoPagoYapeFamilia(d)) return true
-  if (esTipoPagoInterbankFamilia(o) && esTipoPagoInterbankFamilia(d)) return true
-  return false
+  if (esTipoPagoSedeObsoleto(o) || esTipoPagoSedeObsoleto(d)) return false
+  if (origenEsCentral !== undefined && !esTipoPagoCobroPermitido(o, origenEsCentral)) return false
+  if (destinoEsCentral !== undefined && !esTipoPagoCobroPermitido(d, destinoEsCentral)) return false
+  return true
 }
 
 /**

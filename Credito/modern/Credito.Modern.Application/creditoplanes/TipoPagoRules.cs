@@ -105,8 +105,9 @@ public static class TipoPagoRules
         MapFamiliaGenerica(tipoPagoDestinoCentral);
 
     /// <summary>
-    /// Par interoficina con tipado explícito: cada lado respeta catálogo de sede.
-    /// Compatibles: mismo id, o misma familia Yape/Interbank (billetera↔genérico).
+    /// Par interoficina con tipado explícito: cada lado respeta el catálogo de su sede.
+    /// Permite cualquier combinación válida de medios activos entre origen y destino
+    /// (p. ej. Efectivo en Central → Yape en sucursal, o Yape en sucursal → Efectivo en Central).
     /// </summary>
     public static string? RequireParInteroficina(
         int tipoPagoOrigenId,
@@ -124,16 +125,7 @@ public static class TipoPagoRules
         if (destinoErr is not null)
             return destinoErr;
 
-        if (tipoPagoOrigenId == tipoPagoDestinoId)
-            return null;
-
-        if (IsYapeFamily(tipoPagoOrigenId) && IsYapeFamily(tipoPagoDestinoId))
-            return null;
-
-        if (IsInterbankFamily(tipoPagoOrigenId) && IsInterbankFamily(tipoPagoDestinoId))
-            return null;
-
-        return $"{destinoField}: el medio destino debe ser el mismo o de la misma familia (Yape/Interbank) que el origen.";
+        return null;
     }
 
     /// <summary>Sugerencia de destino al tipar origen (no bloquea otra elección compatible).</summary>

@@ -35,6 +35,7 @@ export function FondearSucursalesPage() {
   const queryClient = useQueryClient()
   const [montos, setMontos] = useState<Record<number, number>>({})
   const [tipoPagoId, setTipoPagoId] = useState(1)
+  const [destinoTipoPagoId, setDestinoTipoPagoId] = useState<number>(1)
 
   const origen = useQuery({
     queryKey: ['boveda-abierta', oficinaId],
@@ -50,14 +51,23 @@ export function FondearSucursalesPage() {
     retry: false,
   })
 
+  const filas = useMemo(() => destinos.data ?? [], [destinos.data])
+  const primeraSucursalId = filas[0]?.oficinaId ?? 0
+
   const { options: tipoPagoOptions, isLoading: mediosLoading } =
     useMediosPagoOperativos(oficinaId, {
       esCentral,
       enabled: oficinaId > 0,
     })
 
+  const { options: destinoMedioOptions, isLoading: mediosDestinoLoading } =
+    useMediosPagoOperativos(primeraSucursalId, {
+      esCentral: false,
+      enabled: primeraSucursalId > 0,
+    })
+
   const origenMedioId = tipoPagoId > 0 ? tipoPagoId : 1
-  const destinoMedioId = mapFondeoDestino(origenMedioId)
+  const destinoMedioId = destinoTipoPagoId > 0 ? destinoTipoPagoId : mapFondeoDestino(origenMedioId)
   const bovedaOrigenId = origen.data?.bovedaId ?? 0
 
   const saldoOrigen = useQuery({
@@ -69,8 +79,6 @@ export function FondearSucursalesPage() {
   const disponibleOrigen =
     saldoOrigen.data?.disponibleBoveda ?? saldoOrigen.data?.disponible ?? null
 
-  const filas = useMemo(() => destinos.data ?? [], [destinos.data])
-
   const enviar = useMutation({
     mutationFn: (row: BovedaDestinoTransferencia) => {
       const monto = montos[row.oficinaId] ?? 0
@@ -78,8 +86,8 @@ export function FondearSucursalesPage() {
       if (!origen.data?.bovedaId) throw new Error('No hay bóveda abierta en esta oficina')
       const destino = resolverBovedaDestinoPorSede(filas, row.oficinaId)
       if (!destino) throw new Error('No hay bóveda abierta en la sede destino')
-      if (!esParInteroficinaCompatible(origenMedioId, destinoMedioId)) {
-        throw new Error('Medio origen/destino incompatibles.')
+      if (!esParInteroficinaCompatible(origenMedioId, destinoMedioId, true, false)) {
+        throw new Error('El medio de origen o destino no está permitido para la oficina.')
       }
       if (disponibleOrigen == null) {
         throw new Error('No se pudo verificar el saldo del medio de origen.')
@@ -140,7 +148,7 @@ export function FondearSucursalesPage() {
       officeLabel: session?.oficinaDenominacion
         ? `${session.oficinaDenominacion} → ${row.oficina}`
         : row.oficina,
-      consequence: `Sale ${nombreOrigen} desde Central y la sucursal acredita ${nombreDestino}. Para elegir destino distinto use Bóveda → Fondeo.`,
+      consequence: `Sale ${nombreOrigen} desde Central y la sucursal acredita ${nombreDestino}.`,
       okText: 'Fondear',
       onOk: async () => {
         await enviar.mutateAsync(row)
@@ -209,36 +217,64 @@ export function FondearSucursalesPage() {
         <Alert type="warning" showIcon message="No hay bóveda abierta en esta sede." />
       ) : null}
 
-      <div style={{ maxWidth: 360, marginBottom: 12 }}>
-        <label htmlFor="fondeo-medio">Medio origen (Central)</label>
-        <Select
-          id="fondeo-medio"
-          style={{ width: '100%', marginTop: 4 }}
-          value={tipoPagoId}
-          loading={mediosLoading}
-          options={tipoPagoOptions}
-          optionFilterProp="label"
-          showSearch
-          optionRender={tipoPagoOptionRender}
-          popupRender={tipoPagoPopupRender}
-          popupClassName="medio-marca-dropdown"
-          onChange={(v) => setTipoPagoId(Number(v) || 1)}
-        />
-        <p style={{ margin: '6px 0 0', fontSize: 12, color: '#6b7280' }}>
-          Destino en sucursal:{' '}
-          <strong>{medioNombrePorItemId(destinoMedioId) ?? `#${destinoMedioId}`}</strong>
-          {disponibleOrigen != null ? (
-            <>
-              {' '}
-              · disponible S/ {formatMoney(disponibleOrigen)}
-            </>
-          ) : saldoOrigen.isLoading ? (
-            <> · consultando saldo…</>
-          ) : null}
-          . Para tipar origen y destino por sede use{' '}
-          <Link to="/tesoreria/boveda">Bóveda → Fondeo</Link>.
-        </p>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 340px))',
+          gap: 12,
+          marginBottom: 12,
+        }}
+      >
+        <div>
+          <label htmlFor="fondeo-medio">Medio origen (Central)</label>
+          <Select
+            id="fondeo-medio"
+            style={{ width: '100%', marginTop: 4 }}
+            value={tipoPagoId}
+            loading={mediosLoading}
+            options={tipoPagoOptions}
+            optionFilterProp="label"
+            showSearch
+            optionRender={tipoPagoOptionRender}
+            popupRender={tipoPagoPopupRender}
+            popupClassName="medio-marca-dropdown"
+            onChange={(v) => {
+              const nextOrigen = Number(v) || 1
+              setTipoPagoId(nextOrigen)
+              setDestinoTipoPagoId(mapFondeoDestino(nextOrigen))
+            }}
+          />
+        </div>
+        <div>
+          <label htmlFor="fondeo-medio-destino">Medio destino (sucursal)</label>
+          <Select
+            id="fondeo-medio-destino"
+            style={{ width: '100%', marginTop: 4 }}
+            value={destinoMedioId}
+            loading={mediosDestinoLoading}
+            options={destinoMedioOptions}
+            optionFilterProp="label"
+            showSearch
+            optionRender={tipoPagoOptionRender}
+            popupRender={tipoPagoPopupRender}
+            popupClassName="medio-marca-dropdown"
+            onChange={(v) => setDestinoTipoPagoId(Number(v) || 1)}
+          />
+        </div>
       </div>
+      <p style={{ margin: '0 0 12px', fontSize: 12.5, opacity: 0.8 }}>
+        Sale{' '}
+        <strong>{medioNombrePorItemId(origenMedioId) ?? `#${origenMedioId}`}</strong> → acredita{' '}
+        <strong>{medioNombrePorItemId(destinoMedioId) ?? `#${destinoMedioId}`}</strong>
+        {disponibleOrigen != null ? (
+          <>
+            {' '}
+            · disponible en Central: <strong>S/ {formatMoney(disponibleOrigen)}</strong>
+          </>
+        ) : saldoOrigen.isLoading ? (
+          <> · consultando saldo…</>
+        ) : null}
+      </p>
 
       <CredixDataTable<BovedaDestinoTransferencia>
         rowKey="oficinaId"

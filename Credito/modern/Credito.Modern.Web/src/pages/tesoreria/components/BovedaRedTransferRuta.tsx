@@ -1,7 +1,11 @@
 import { Alert, Spin, Typography } from 'antd'
 import { formatMoney } from '../../../utils/formatMoney'
 import { moneyGreater } from '../../../utils/money'
-import { medioNombrePorItemId } from '../../../utils/tipoPago'
+import {
+  esTipoPagoInterbankFamilia,
+  esTipoPagoYapeFamilia,
+  medioNombrePorItemId,
+} from '../../../utils/tipoPago'
 import { TipoPagoOptionLabel } from './TipoPagoBrand'
 
 const { Text } = Typography
@@ -37,7 +41,12 @@ export function BovedaRedTransferRuta({
     montoNum != null &&
     montoNum > 0 &&
     moneyGreater(montoNum, disponibleBoveda)
-  const familiaCruzada = tipoPagoDebitoId !== tipoPagoCreditoId
+  const mediosDistintos = tipoPagoDebitoId !== tipoPagoCreditoId
+  const mismaFamiliaBilletera =
+    mediosDistintos &&
+    ((esTipoPagoYapeFamilia(tipoPagoDebitoId) && esTipoPagoYapeFamilia(tipoPagoCreditoId)) ||
+      (esTipoPagoInterbankFamilia(tipoPagoDebitoId) &&
+        esTipoPagoInterbankFamilia(tipoPagoCreditoId)))
   const hayCajaPendiente =
     pendienteCaja != null && Number.isFinite(pendienteCaja) && moneyGreater(pendienteCaja, 0)
   const hayLegadoFamilia =
@@ -104,11 +113,13 @@ export function BovedaRedTransferRuta({
         </div>
       </div>
 
-      {familiaCruzada ? (
+      {mediosDistintos ? (
         <Text type="secondary" className="boveda-red-ruta__hint">
-          {modo === 'remesa'
-            ? 'Sede: genérico de familia → Central: billetera elegida.'
-            : 'Central: billetera → sucursal: genérico de familia.'}
+          {mismaFamiliaBilletera
+            ? modo === 'remesa'
+              ? 'Sede: genérico de familia → Central: billetera elegida.'
+              : 'Central: billetera → sucursal: genérico de familia.'
+            : `Cruce de medios: sale ${nombreDebito} y acredita ${nombreCredito}.`}
         </Text>
       ) : null}
 

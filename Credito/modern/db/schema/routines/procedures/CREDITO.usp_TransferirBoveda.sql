@@ -44,13 +44,13 @@ BEGIN
         IF @BovedaInicioId IS NULL OR @BovedaDestinoId IS NULL
             OR @BovedaInicioId < 1 OR @BovedaDestinoId < 1
         BEGIN
-            RAISERROR(N'Origen y destino de bÃ³veda son obligatorios.', 16, 1);
+            RAISERROR(N'Origen y destino de bóveda son obligatorios.', 16, 1);
             RETURN;
         END
 
         IF @BovedaInicioId = @BovedaDestinoId
         BEGIN
-            RAISERROR(N'La bÃ³veda de origen y destino no pueden ser la misma.', 16, 1);
+            RAISERROR(N'La bóveda de origen y destino no pueden ser la misma.', 16, 1);
             RETURN;
         END
 
@@ -133,7 +133,7 @@ BEGIN
                 ELSE
                 BEGIN
                     RAISERROR(
-                        N'Yape/Interbank Gerente y RenÃ© solo aplican en fondeo Centralâ†’sucursal o remesa sucursalâ†’Central.',
+                        N'Yape/Interbank Gerente y René solo aplican en fondeo Central→sucursal o remesa sucursal→Central.',
                         16, 1);
                     RETURN;
                 END
@@ -142,69 +142,50 @@ BEGIN
                  AND @OrigenEsCentral = CAST(1 AS bit)
             BEGIN
                 RAISERROR(
-                    N'En Central use Yape/Interbank Gerente o RenÃ© (el genÃ©rico es el total de red).',
+                    N'En Central use Yape/Interbank Gerente o René (el genérico es el total de red).',
                     16, 1);
                 RETURN;
             END
         END
         ELSE
         BEGIN
-            -- Dual: billeteras solo en el lado Central; genÃ©ricos 2/3 no debitan desde Central.
+            -- Dual: cada extremo respeta las reglas de su sede (billeteras 10-13 solo en Central; genéricos 2/3 no en Central).
+            -- Se permite combinar cualquier medio activo de origen con cualquier medio activo de destino (ej. Efectivo -> Yape).
             IF @TipoPagoOrigenId IN (10, 11, 12, 13) AND @OrigenEsCentral = CAST(0 AS bit)
             BEGIN
-                RAISERROR(N'Yape/Interbank Gerente y RenÃ© solo debitan desde Central.', 16, 1);
+                RAISERROR(N'Yape/Interbank Gerente y René solo debitan desde Central.', 16, 1);
                 RETURN;
             END
             IF @TipoPagoDestinoId IN (10, 11, 12, 13) AND @DestinoEsCentral = CAST(0 AS bit)
             BEGIN
-                RAISERROR(N'Yape/Interbank Gerente y RenÃ© solo acreditan en Central.', 16, 1);
+                RAISERROR(N'Yape/Interbank Gerente y René solo acreditan en Central.', 16, 1);
                 RETURN;
             END
             IF @TipoPagoOrigenId IN (2, 3) AND @OrigenEsCentral = CAST(1 AS bit)
             BEGIN
                 RAISERROR(
-                    N'En Central use Yape/Interbank Gerente o RenÃ© (el genÃ©rico es el total de red).',
+                    N'En Central use Yape/Interbank Gerente o René (el genérico es el total de red).',
                     16, 1);
                 RETURN;
             END
             IF @TipoPagoDestinoId IN (2, 3) AND @DestinoEsCentral = CAST(1 AS bit)
             BEGIN
                 RAISERROR(
-                    N'En Central acredite Yape/Interbank Gerente o RenÃ© (no el genÃ©rico).',
+                    N'En Central acredite Yape/Interbank Gerente o René (no el genérico).',
                     16, 1);
                 RETURN;
-            END
-
-            -- Par dual: mismo id, o misma familia Yape (2/10/11) / Interbank (3/12/13).
-            IF @TipoPagoOrigenId <> @TipoPagoDestinoId
-            BEGIN
-                DECLARE @FamOrigen INT = CASE
-                    WHEN @TipoPagoOrigenId IN (2, 10, 11) THEN 2
-                    WHEN @TipoPagoOrigenId IN (3, 12, 13) THEN 3
-                    ELSE @TipoPagoOrigenId END;
-                DECLARE @FamDestino INT = CASE
-                    WHEN @TipoPagoDestinoId IN (2, 10, 11) THEN 2
-                    WHEN @TipoPagoDestinoId IN (3, 12, 13) THEN 3
-                    ELSE @TipoPagoDestinoId END;
-                IF @FamOrigen <> @FamDestino
-                BEGIN
-                    RAISERROR(
-                        N'Origen y destino deben ser el mismo medio o de la misma familia (Yape/Interbank).',
-                        16, 1);
-                    RETURN;
-                END
             END
         END
 
         IF NOT EXISTS (SELECT 1 FROM CREDITO.Boveda WHERE BovedaId = @BovedaInicioId AND IndCierre = 0)
         BEGIN
-            RAISERROR(N'La bÃ³veda de origen no estÃ¡ abierta.', 16, 1);
+            RAISERROR(N'La bóveda de origen no está abierta.', 16, 1);
             RETURN;
         END
 
         IF NOT EXISTS (SELECT 1 FROM CREDITO.Boveda WHERE BovedaId = @BovedaDestinoId AND IndCierre = 0)
         BEGIN
-            RAISERROR(N'La bÃ³veda de destino no estÃ¡ abierta.', 16, 1);
+            RAISERROR(N'La bóveda de destino no está abierta.', 16, 1);
             RETURN;
         END
 
