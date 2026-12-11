@@ -10,6 +10,7 @@ CREATE TABLE [CREDITO].[Tarea] (
 );
 
 -- Indices
+--   INDEX IX_Tarea_CreditoId (NONCLUSTERED): [CreditoId]
 --   PRIMARY KEY PK__Tarea__5CD839916C1DA624 (CLUSTERED): [TareaId]
 
 -- Claves foraneas

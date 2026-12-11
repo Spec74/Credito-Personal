@@ -1,10 +1,14 @@
 
+
+/* ---- CREDITO.usp_PagarCuotaPagoLibre ---- */
+
+
 /*
 
 EXEC CREDITO.[usp_PagarCuotaPagoLibre] 18380,55557,3.96,8
 
 */
-CREATE PROC [CREDITO].[usp_PagarCuotaPagoLibre]
+CREATE   PROC [CREDITO].[usp_PagarCuotaPagoLibre]
 @CajaDiarioId INT ,
 @CreditoId INT,
 @ImporteRecibido DECIMAL(16,2) = 0,

@@ -1,4 +1,4 @@
-﻿
+
 CREATE   PROCEDURE CREDITO.usp_GuardarMetaGerencialDefinitiva
     @Periodo DATE,
     @UsuarioId INT,
@@ -53,4 +53,3 @@ BEGIN
     FROM CREDITO.MetaGerencialAnalista
     WHERE Periodo=@Periodo AND UsuarioId=@UsuarioId;
 END;
-

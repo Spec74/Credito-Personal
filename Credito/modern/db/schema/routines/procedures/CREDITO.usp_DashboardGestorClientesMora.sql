@@ -1,4 +1,4 @@
-﻿
+
 /*
     Versión compatible con el diseñador de Entity Framework 6.
     No utiliza tablas temporales, por lo que EF puede descubrir el
@@ -175,4 +175,3 @@ BEGIN
         C.SaldoMora DESC,
         P.NombreCompleto;
 END
-

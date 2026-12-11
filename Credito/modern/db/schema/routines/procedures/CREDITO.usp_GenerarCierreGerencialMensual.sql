@@ -1,4 +1,4 @@
-﻿
+
 CREATE   PROCEDURE CREDITO.usp_GenerarCierreGerencialMensual
     @Periodo DATE,
     @OficinaId INT,
@@ -128,4 +128,3 @@ BEGIN
         THROW;
     END CATCH;
 END;
-

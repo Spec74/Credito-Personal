@@ -5,14 +5,17 @@ Regenerar tras cada entrega de base de datos y revisar el `git diff`.
 
 | Tipo | Cantidad |
 | --- | --- |
-| Tablas | 70 |
-| SQL_SCALAR_FUNCTION | 7 |
-| SQL_STORED_PROCEDURE | 118 |
+| Tablas | 93 |
+| SQL_INLINE_TABLE_VALUED_FUNCTION | 5 |
+| SQL_SCALAR_FUNCTION | 8 |
+| SQL_STORED_PROCEDURE | 123 |
 | SQL_TABLE_VALUED_FUNCTION | 1 |
+| SQL_TRIGGER | 1 |
 
 ## Esquemas
 
 - `ALMACEN`: 12 tablas
-- `CREDITO`: 29 tablas
-- `MAESTRO`: 23 tablas
-- `VENTAS`: 6 tablas
+- `CONTA`: 10 tablas
+- `CREDITO`: 41 tablas
+- `MAESTRO`: 25 tablas
+- `VENTAS`: 5 tablas

@@ -1,4 +1,4 @@
-﻿
+
 /* Consulta unificada: historico congelado o avance vivo del mes actual. */
 CREATE   PROCEDURE CREDITO.usp_ObtenerAvanceMetasGerenciales
     @Periodo DATE=NULL,
@@ -200,4 +200,3 @@ BEGIN
            @Ahora AS FechaCalculo,CAST(1 AS BIT) AS AvanceNoOficial,D.ClientesNuevosMes
     FROM Datos D ORDER BY D.Orden;
 END;
-

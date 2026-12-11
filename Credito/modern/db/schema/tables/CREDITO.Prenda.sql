@@ -11,7 +11,7 @@ CREATE TABLE [CREDITO].[Prenda] (
     [ValorTasacion] decimal(18,2) NOT NULL,
     [Observaciones] nvarchar(max) NULL,
     [FotoPath] nvarchar(500) NULL,
-    [Estado] nvarchar(50) NOT NULL DEFAULT ('EN CUSTODIA'),
+    [Estado] nvarchar(50) NOT NULL DEFAULT (N'EN CUSTODIA'),
     [FechaRegistro] datetime NOT NULL DEFAULT (getdate()),
     [CodigoInterno] nvarchar(50) NULL,
     [UsuarioRegId] int NULL,

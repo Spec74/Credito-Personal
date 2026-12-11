@@ -26,7 +26,6 @@ BEGIN
             1, 1, NULL, @CreditoId, @UsuarioId, GETDATE(), @TipoPagoId
         );
 
-        -- SCOPE_IDENTITY evita capturar el identity de un trigger, a diferencia de @@IDENTITY.
         SET @MovimientoCajaId = CAST(SCOPE_IDENTITY() AS INT);
 
         UPDATE [CREDITO].[CreditoMora]

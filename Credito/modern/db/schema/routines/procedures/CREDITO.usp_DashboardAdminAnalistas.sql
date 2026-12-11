@@ -1,4 +1,4 @@
-﻿
+
 
 CREATE PROCEDURE [CREDITO].[usp_DashboardAdminAnalistas]
 (
@@ -687,4 +687,3 @@ BEGIN
         A.NombreCompleto ASC;
 
 END;
-

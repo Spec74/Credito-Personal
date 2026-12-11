@@ -9,6 +9,7 @@ CREATE TABLE [CREDITO].[Subtarea] (
 );
 
 -- Indices
+--   INDEX IX_Subtarea_TareaId (NONCLUSTERED): [TareaId]
 --   PRIMARY KEY PK__Subtarea__B98E0AEE61544400 (CLUSTERED): [SubtareaId]
 
 -- Claves foraneas

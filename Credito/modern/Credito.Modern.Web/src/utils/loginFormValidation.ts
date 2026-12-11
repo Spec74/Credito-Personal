@@ -10,6 +10,7 @@ export type LoginFieldErrors = {
   oficinaId?: string
 }
 
+// eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u001F\u007F]/
 
 export function sanitizeLoginUsername(raw: string): string {

@@ -12,6 +12,7 @@ CREATE TABLE [CREDITO].[CreditoMora] (
 );
 
 -- Indices
+--   INDEX IX_CreditoMora_CreditoId (NONCLUSTERED): [CreditoId]
 --   PRIMARY KEY PK__CreditoM__946224AA1A76816E (CLUSTERED): [CreditoMoraId]
 
 -- Claves foraneas

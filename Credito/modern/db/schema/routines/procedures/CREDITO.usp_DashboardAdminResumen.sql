@@ -1,4 +1,4 @@
-﻿
+
 
 CREATE   PROCEDURE [CREDITO].[usp_DashboardAdminResumen]
 (
@@ -839,4 +839,3 @@ BEGIN
             AS FechaConsulta;
 
 END;
-

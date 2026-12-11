@@ -21,6 +21,7 @@ CREATE TABLE [MAESTRO].[Cliente] (
 );
 
 -- Indices
+--   INDEX IX_Cliente_PersonaId (NONCLUSTERED): [PersonaId]
 --   PRIMARY KEY PK__Cliente__71ABD0877929BC6D (CLUSTERED): [ClienteId]
 
 -- Claves foraneas

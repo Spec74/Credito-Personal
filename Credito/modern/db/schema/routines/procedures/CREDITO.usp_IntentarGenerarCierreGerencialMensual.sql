@@ -1,4 +1,4 @@
-﻿
+
 /* Llamado seguro desde el cierre de boveda. */
 CREATE   PROCEDURE CREDITO.usp_IntentarGenerarCierreGerencialMensual
     @OficinaId INT,
@@ -21,4 +21,3 @@ BEGIN
             @Periodo=@PeriodoAnterior,@OficinaId=@OficinaId,
             @UsuarioCierreId=@UsuarioCierreId;
 END;
-

@@ -1,4 +1,4 @@
-﻿
+
 CREATE   PROCEDURE [CREDITO].[usp_DashboardAdminHistorico]
 (
     @FechaCorte DATE = NULL,
@@ -209,4 +209,3 @@ BEGIN
     ORDER BY
         F.Fecha;
 END;
-

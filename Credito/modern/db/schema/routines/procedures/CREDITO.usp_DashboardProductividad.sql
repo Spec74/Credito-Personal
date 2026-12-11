@@ -1,4 +1,4 @@
-﻿
+
 CREATE PROCEDURE [CREDITO].[usp_DashboardProductividad]
 (
     @UsuarioId INT,
@@ -53,4 +53,3 @@ BEGIN
     ORDER BY D.Fecha
     OPTION (MAXRECURSION 30);
 END
-

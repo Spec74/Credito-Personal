@@ -1,6 +1,10 @@
 
+
+/* ---- CREDITO.usp_RptCreditoRentabilidad ---- */
+
+
 -- CREDITO.usp_RptCreditoRentabilidad 1,'20200301','20200330'
-CREATE OR ALTER PROC [CREDITO].[usp_RptCreditoRentabilidad]
+CREATE   PROC [CREDITO].[usp_RptCreditoRentabilidad]
 @OficnaId INT = NULL,
 @FechaIni DATE ,
 @FechaFin DATE,

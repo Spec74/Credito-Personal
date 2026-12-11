@@ -1,4 +1,4 @@
-﻿
+
 CREATE   PROCEDURE [CREDITO].[usp_DashboardAdminHistoricoMensual]
 (
     @FechaCorte DATE = NULL,
@@ -246,4 +246,3 @@ BEGIN
     ORDER BY
         ME.FechaMes;
 END;
-

@@ -1,4 +1,5 @@
-CREATE OR ALTER PROC [CREDITO].[usp_PrendarioRenovar]
+
+CREATE   PROC [CREDITO].[usp_PrendarioRenovar]
     @CreditoId INT,
     @OficinaId INT,
     @CajaDiarioId INT,
@@ -57,6 +58,7 @@ BEGIN
     DECLARE @PersonaId INT;
     DECLARE @Fecha DATETIME = dbo.ufnFecha();
     DECLARE @MovimientoCajaId INT;
+    DECLARE @NuevaRemate DATE;
 
     SELECT @Interes = ISNULL(SUM(pp.Interes), 0)
     FROM CREDITO.PlanPago AS pp
@@ -88,9 +90,6 @@ BEGIN
         EXEC CREDITO.usp_RecalcularCajaDiario @CajaDiarioId = @CajaDiarioId;
     END;
 
-    -- Calcular remate con el vencimiento actual. Si se prorroga antes, un FechaRemate
-    -- nulo usa el vencimiento nuevo y suma @Dias otra vez (vence+30+@Dias).
-    DECLARE @NuevaRemate DATE;
     SELECT @NuevaRemate = DATEADD(
         DAY,
         @Dias,

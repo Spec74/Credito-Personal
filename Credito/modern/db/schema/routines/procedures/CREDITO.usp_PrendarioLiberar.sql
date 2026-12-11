@@ -1,4 +1,5 @@
-CREATE OR ALTER PROC [CREDITO].[usp_PrendarioLiberar]
+
+CREATE   PROC [CREDITO].[usp_PrendarioLiberar]
     @CreditoId INT,
     @OficinaId INT,
     @CajaDiarioId INT,
@@ -14,7 +15,7 @@ BEGIN
        OR @CajaDiarioId IS NULL OR @CajaDiarioId < 1
        OR @UsuarioId IS NULL OR @UsuarioId < 1
     BEGIN
-        RAISERROR(N'Datos de liberación incompletos.', 16, 1);
+        RAISERROR(N'Datos de liberaci�n incompletos.', 16, 1);
         RETURN;
     END;
 
@@ -31,7 +32,7 @@ BEGIN
           AND (c.EsPrendario = CAST(1 AS bit) OR c.ProductoId = 2)
     )
     BEGIN
-        RAISERROR(N'Crédito prendario no encontrado en la sede.', 16, 1);
+        RAISERROR(N'Cr�dito prendario no encontrado en la sede.', 16, 1);
         RETURN;
     END;
 
@@ -45,7 +46,7 @@ BEGIN
           AND cd.FechaFinOperacion IS NULL
     )
     BEGIN
-        RAISERROR(N'La caja no está abierta en esta sede.', 16, 1);
+        RAISERROR(N'La caja no est� abierta en esta sede.', 16, 1);
         RETURN;
     END;
 
@@ -120,7 +121,7 @@ BEGIN
           AND pp.Estado = N'PEN'
     )
     BEGIN
-        RAISERROR(N'Quedan cuotas pendientes. No se liberó la prenda.', 16, 1);
+        RAISERROR(N'Quedan cuotas pendientes. No se liber� la prenda.', 16, 1);
         RETURN;
     END;
 

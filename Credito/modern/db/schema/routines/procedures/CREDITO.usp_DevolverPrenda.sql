@@ -1,4 +1,5 @@
-CREATE OR ALTER PROC [CREDITO].[usp_DevolverPrenda]
+
+CREATE   PROC [CREDITO].[usp_DevolverPrenda]
     @PrendaId BIGINT,
     @UsuarioId INT,
     @OficinaId INT

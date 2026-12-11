@@ -8,6 +8,7 @@ CREATE TABLE [CREDITO].[BovedaCuenta] (
 );
 
 -- Indices
+--   INDEX IX_BovedaCuenta_BovedaId (NONCLUSTERED): [BovedaId]
 --   PRIMARY KEY PK__BovedaCu__5C0D65AB339CF883 (CLUSTERED): [BovedaCuentaId]
 
 -- Claves foraneas

@@ -14,7 +14,10 @@ CREATE TABLE [CREDITO].[Boveda] (
 );
 
 -- Indices
+--   INDEX IX_Boveda_OficinaId (NONCLUSTERED): [OficinaId]
 --   PRIMARY KEY PK__Boveda__A7FEF717027E1C7D (CLUSTERED): [BovedaId]
+--   UNIQUE UX_Boveda_Oficina_PrincipalAbierta (NONCLUSTERED): [OficinaId]
+--   UNIQUE UX_Boveda_TemporalAbierta_Oficina (NONCLUSTERED): [OficinaId]
 
 -- Claves foraneas
 --   FK__Boveda__OficinaI__046664EF : ([OficinaId]) -> [MAESTRO].[Oficina] ([OficinaId])

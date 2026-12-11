@@ -10,6 +10,7 @@ CREATE TABLE [CREDITO].[CentralRiesgo] (
 );
 
 -- Indices
+--   INDEX IX_CentralRiesgo_CreditoId (NONCLUSTERED): [CreditoId]
 --   PRIMARY KEY PK__CentralR__C59D72C748BC35D3 (CLUSTERED): [Anio], [Mes], [CreditoId]
 
 -- Claves foraneas

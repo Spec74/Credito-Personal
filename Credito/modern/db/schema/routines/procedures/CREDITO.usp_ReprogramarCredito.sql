@@ -1,5 +1,6 @@
 
-CREATE OR ALTER PROC [CREDITO].[usp_ReprogramarCredito]
+/* ---- CREDITO.usp_ReprogramarCredito ---- */
+CREATE   PROC [CREDITO].[usp_ReprogramarCredito]
 @CreditoId INT,
 @UsuarioId INT
 AS

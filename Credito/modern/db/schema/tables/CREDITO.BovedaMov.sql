@@ -15,6 +15,8 @@ CREATE TABLE [CREDITO].[BovedaMov] (
 );
 
 -- Indices
+--   INDEX IX_BovedaMov_BovedaId (NONCLUSTERED): [BovedaId], [Estado] INCLUDE ([Importe], [IndEntrada], [FechaReg])
+--   INDEX IX_BovedaMov_CajaDiarioId (NONCLUSTERED): [CajaDiarioId]
 --   PRIMARY KEY PK_MovimientoBoveda (CLUSTERED): [MovimientoBovedaId]
 
 -- Claves foraneas

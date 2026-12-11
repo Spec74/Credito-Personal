@@ -1,5 +1,4 @@
 -- Tabla: [MAESTRO].[UsuarioHuellaReto]
--- Fuente: deploy/sql/2026-12-02-usuario-huella.sql (reto WebAuthn de un solo uso)
 
 CREATE TABLE [MAESTRO].[UsuarioHuellaReto] (
     [CeremonyId] varchar(32) NOT NULL,
@@ -8,9 +7,9 @@ CREATE TABLE [MAESTRO].[UsuarioHuellaReto] (
     [CredentialId] varbinary(1024) NULL,
     [UsuarioId] int NOT NULL,
     [OficinaId] int NOT NULL,
-    [Expira] datetime2 NOT NULL
+    [Expira] datetime2(7) NOT NULL
 );
 
 -- Indices
+--   INDEX IX_UsuarioHuellaReto_Expira (NONCLUSTERED): [Expira]
 --   PRIMARY KEY PK_UsuarioHuellaReto (CLUSTERED): [CeremonyId]
---   INDEX IX_UsuarioHuellaReto_Expira: [Expira]

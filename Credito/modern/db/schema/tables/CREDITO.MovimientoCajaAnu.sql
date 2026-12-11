@@ -9,6 +9,7 @@ CREATE TABLE [CREDITO].[MovimientoCajaAnu] (
 );
 
 -- Indices
+--   INDEX IX_MovimientoCajaAnu_MovimientoCajaId (NONCLUSTERED): [MovimientoCajaId]
 --   PRIMARY KEY PK__Movimien__E2AB2E7E4FBD9286 (CLUSTERED): [MovimientoCajaAnuId]
 
 -- Claves foraneas

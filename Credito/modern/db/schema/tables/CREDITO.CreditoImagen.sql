@@ -7,6 +7,7 @@ CREATE TABLE [CREDITO].[CreditoImagen] (
 );
 
 -- Indices
+--   INDEX IX_CreditoImagen_CreditoId (NONCLUSTERED): [CreditoId]
 --   PRIMARY KEY PK__CreditoI__3214EC074098E894 (CLUSTERED): [Id]
 
 -- Claves foraneas

@@ -1,5 +1,9 @@
 
-CREATE PROC [CREDITO].[usp_CompletarImpagos]
+
+/* ---- CREDITO.usp_CompletarImpagos ---- */
+
+
+CREATE   PROC [CREDITO].[usp_CompletarImpagos]
     @CajaDiarioId INT 
 AS
 BEGIN

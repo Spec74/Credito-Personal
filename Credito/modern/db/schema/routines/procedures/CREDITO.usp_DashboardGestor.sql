@@ -1,4 +1,4 @@
-﻿
+
 CREATE PROCEDURE [CREDITO].[usp_DashboardGestor]
 (
     @UsuarioId INT,
@@ -271,4 +271,3 @@ BEGIN
         @PorVencerSemana AS PorVencerSemana,
         @Hoy AS FechaConsulta;
 END
-

@@ -1,4 +1,8 @@
 
+
+/* ---- CREDITO.usp_PagarCuotasCancelacion ---- */
+
+
 /*
 SELECT * FROM CREDITO.PlanPago WHERE CreditoId=16
 EXEC [CREDITO].[usp_PagarCuotasCancelacion] 2,16,3,'20140311'
@@ -6,7 +10,7 @@ SELECT * FROM CREDITO.PlanPago WHERE CreditoId=13
 SELECT * FROM CREDITO.CreditoPago
 
 */
-CREATE PROC [CREDITO].[usp_PagarCuotasCancelacion]
+CREATE   PROC [CREDITO].[usp_PagarCuotasCancelacion]
 @CajaDiarioId INT ,
 @CreditoId INT,
 @UsuarioId INT,

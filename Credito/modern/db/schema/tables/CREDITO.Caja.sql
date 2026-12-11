@@ -14,6 +14,7 @@ CREATE TABLE [CREDITO].[Caja] (
 );
 
 -- Indices
+--   INDEX IX_Caja_OficinaId (NONCLUSTERED): [OficinaId]
 --   PRIMARY KEY PK__Caja__A74F87070742D19A (CLUSTERED): [CajaId]
 
 -- Claves foraneas

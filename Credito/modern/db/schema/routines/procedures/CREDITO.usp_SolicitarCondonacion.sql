@@ -1,4 +1,5 @@
-CREATE PROC [CREDITO].[usp_SolicitarCondonacion]
+
+CREATE   PROC [CREDITO].[usp_SolicitarCondonacion]
     @CajaDiarioId INT,
     @CreditoId INT,
     @MoraCondonacion DECIMAL(15, 2)

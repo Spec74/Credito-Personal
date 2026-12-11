@@ -1,4 +1,4 @@
-﻿
+
 /* El formulario de BRIGIDA: base heredada y ventana de edicion dias 1 al 5. */
 CREATE   PROCEDURE CREDITO.usp_ListarMetasGerencialesDefinitivas
     @Periodo DATE
@@ -59,4 +59,3 @@ BEGIN
     LEFT JOIN Anterior A ON A.UsuarioId=M.UsuarioId
     ORDER BY M.Orden;
 END;
-

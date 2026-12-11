@@ -1,12 +1,5 @@
--- Morosidad empresarial (modulo /morosidad).
--- Aplicar en Azure SQL Database (base CREDITO) antes de usar el informe.
--- CREATE OR ALTER: sirve si el procedimiento aun no existe.
 
-SET ANSI_NULLS ON;
-SET QUOTED_IDENTIFIER ON;
-GO
-
-CREATE OR ALTER PROCEDURE [CREDITO].[usp_MorosidadEmpresa]
+CREATE   PROCEDURE [CREDITO].[usp_MorosidadEmpresa]
 (
     @Tipo        VARCHAR(30) = NULL,
     @OficinaId   INT = NULL,
@@ -266,8 +259,8 @@ BEGIN
         CAST
         (
             CASE C.CodigoClasificacion
-                WHEN 'NUNCA_PAGO' THEN 'Nunca pagó'
-                WHEN 'DEJO_PAGAR' THEN 'Dejó de pagar'
+                WHEN 'NUNCA_PAGO' THEN 'Nunca pagÃ³'
+                WHEN 'DEJO_PAGAR' THEN 'DejÃ³ de pagar'
                 ELSE 'Paga con atraso'
             END
             AS VARCHAR(30)
@@ -299,4 +292,3 @@ BEGIN
         C.SaldoMora DESC,
         P.NombreCompleto;
 END
-GO

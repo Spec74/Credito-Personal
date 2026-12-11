@@ -1,4 +1,6 @@
-CREATE OR ALTER PROC [CREDITO].[usp_PrendarioActualizarFicha]
+
+
+CREATE   PROC [CREDITO].[usp_PrendarioActualizarFicha]
     @PrendaId BIGINT,
     @OficinaId INT,
     @UsuarioId INT,

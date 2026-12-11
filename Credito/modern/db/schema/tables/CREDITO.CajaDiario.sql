@@ -22,6 +22,8 @@ CREATE TABLE [CREDITO].[CajaDiario] (
 );
 
 -- Indices
+--   INDEX IX_CajaDiario_Caja_IndCierre (NONCLUSTERED): [CajaId], [IndCierre] INCLUDE ([TransBoveda], [UsuarioAsignadoId], [FechaIniOperacion])
+--   INDEX IX_CajaDiario_UsuarioAsignadoId (NONCLUSTERED): [UsuarioAsignadoId] INCLUDE ([IndCierre], [CajaId])
 --   PRIMARY KEY PK__CajaDiar__A7FC1B240C0786B7 (CLUSTERED): [CajaDiarioId]
 
 -- Claves foraneas

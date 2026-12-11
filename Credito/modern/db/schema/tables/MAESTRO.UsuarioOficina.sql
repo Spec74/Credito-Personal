@@ -8,6 +8,7 @@ CREATE TABLE [MAESTRO].[UsuarioOficina] (
 );
 
 -- Indices
+--   INDEX IX_UsuarioOficina_Usuario_Oficina (NONCLUSTERED): [UsuarioId], [OficinaId]
 --   PRIMARY KEY PK__UsuarioO__EF670E7473A5ED41 (CLUSTERED): [UsuarioOficinaId]
 
 -- Claves foraneas

@@ -13,6 +13,7 @@ CREATE TABLE [CREDITO].[Cargo] (
 );
 
 -- Indices
+--   INDEX IX_Cargo_CreditoId (NONCLUSTERED): [CreditoId]
 --   PRIMARY KEY PK__Cargo__B4E665CD0EAEE938 (CLUSTERED): [CargoId]
 
 -- Claves foraneas

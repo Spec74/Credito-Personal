@@ -10,6 +10,8 @@ CREATE TABLE [CREDITO].[CuentaxCobrar] (
 );
 
 -- Indices
+--   INDEX IX_CuentaxCobrar_CreditoId (NONCLUSTERED): [CreditoId] INCLUDE ([Estado], [Monto])
+--   INDEX IX_CuentaxCobrar_MovimientoCajaId (NONCLUSTERED): [MovimientoCajaId]
 --   PRIMARY KEY PK__Cuentasx__D5EF24B3377BF4A1 (CLUSTERED): [CuentaxCobrarId]
 
 -- Claves foraneas

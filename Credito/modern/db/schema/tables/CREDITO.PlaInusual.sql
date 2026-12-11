@@ -12,5 +12,9 @@ CREATE TABLE [CREDITO].[PlaInusual] (
 );
 
 -- Indices
+--   INDEX IX_PlaInusual_CreditoId (NONCLUSTERED): [CreditoId]
+--   INDEX IX_PlaInusual_Oficina_Fecha (NONCLUSTERED): [OficinaId], [FechaReg] DESC
 --   PRIMARY KEY PK_PlaInusual (CLUSTERED): [PlaInusualId]
---   INDEX IX_PlaInusual_Oficina_Fecha (NONCLUSTERED): [OficinaId], [FechaReg]
+
+-- Claves foraneas
+--   FK_PlaInusual_Credito : ([CreditoId]) -> [CREDITO].[Credito] ([CreditoId])

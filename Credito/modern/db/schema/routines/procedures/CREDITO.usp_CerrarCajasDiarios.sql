@@ -1,7 +1,5 @@
--- EXEC CREDITO.usp_CerrarCajasDiarios @UsuarioCierreId, @OficinaId
--- Destino: bóveda de @OficinaId (multisucursal). Importe a 2 decimales.
 
-CREATE OR ALTER PROC [CREDITO].[usp_CerrarCajasDiarios]
+CREATE   PROC [CREDITO].[usp_CerrarCajasDiarios]
     @UsuarioCierreId INT,
     @OficinaId INT = 1,
     @Sobrante DECIMAL(15, 2) = 0
@@ -29,7 +27,7 @@ BEGIN
     );
     IF @Principales > 1
     BEGIN
-        RAISERROR(N'Hay más de una bóveda principal abierta en la oficina.', 16, 1);
+        RAISERROR(N'Hay mÃ¡s de una bÃ³veda principal abierta en la oficina.', 16, 1);
         RETURN;
     END
 
@@ -59,7 +57,7 @@ BEGIN
     IF @BovedaId IS NULL
     BEGIN
         RAISERROR(
-            N'No se pueden cerrar las cajas: no existe una bóveda activa abierta en la oficina.',
+            N'No se pueden cerrar las cajas: no existe una bÃ³veda activa abierta en la oficina.',
             16,
             1
         );

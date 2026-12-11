@@ -1,4 +1,4 @@
-﻿
+
 
 CREATE   PROCEDURE [CREDITO].[usp_DashboardAdminFlujoCaja]
 (
@@ -206,4 +206,3 @@ BEGIN
         M.Operacion ASC;
 
 END;
-

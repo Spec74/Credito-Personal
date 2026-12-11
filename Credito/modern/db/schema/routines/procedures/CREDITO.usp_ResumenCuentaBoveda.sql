@@ -1,5 +1,5 @@
 
-CREATE OR ALTER PROC [CREDITO].[usp_ResumenCuentaBoveda]
+CREATE   PROC [CREDITO].[usp_ResumenCuentaBoveda]
 @BovedaId INT
 AS
 

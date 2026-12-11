@@ -1,6 +1,5 @@
-﻿
---Exec CREDITO.usp_RptSaldosCajaResumenTipoCuenta @OficinaId=1
-CREATE OR ALTER PROC [CREDITO].[usp_RptSaldosCajaResumenTipoCuenta]
+
+CREATE   PROC [CREDITO].[usp_RptSaldosCajaResumenTipoCuenta]
 @OficinaId INT
 AS
 
@@ -10,7 +9,6 @@ BEGIN
     RETURN;
 END
 
--- Saldo inicial efectivo solo de la oficina (no de toda la red).
 DECLARE @SaldoInicial DECIMAL(15,2) = ISNULL((
     SELECT SUM(CD.SaldoInicial)
     FROM CREDITO.CajaDiario CD
@@ -18,7 +16,6 @@ DECLARE @SaldoInicial DECIMAL(15,2) = ISNULL((
     WHERE CD.TransBoveda = 0
       AND C.OficinaId = @OficinaId
 ), 0);
-
 
 ;WITH SALDOINICIAL AS(
 	SELECT

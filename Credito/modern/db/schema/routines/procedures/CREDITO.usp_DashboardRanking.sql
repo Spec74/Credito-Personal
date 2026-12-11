@@ -1,4 +1,4 @@
-﻿
+
 
 CREATE   PROC [CREDITO].[usp_DashboardRanking]
 (
@@ -101,4 +101,3 @@ BEGIN
         NombreCompleto;
 
 END
-

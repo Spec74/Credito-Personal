@@ -1,4 +1,4 @@
-﻿
+
 CREATE   PROCEDURE CREDITO.usp_ObtenerAvanceMetasGerenciales
     @Periodo DATE = NULL,
     @OficinaId INT = 1
@@ -92,4 +92,3 @@ BEGIN
         ON A.UsuarioId = B.UsuarioId
     ORDER BY B.Orden;
 END;
-

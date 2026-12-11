@@ -1,14 +1,5 @@
--- Informe de movimientos de una sesión de bóveda.
--- Agente / UsuarioReg = quien registró (BovedaMov.UsuarioRegId).
--- AgenteCaja = responsable de caja diaria vinculada (si hay).
--- Idempotente (CREATE OR ALTER).
 
-SET NOCOUNT ON;
-SET ANSI_NULLS ON;
-SET QUOTED_IDENTIFIER ON;
-GO
-
-CREATE OR ALTER PROCEDURE [CREDITO].[usp_RptMovimientoBoveda]
+CREATE   PROCEDURE [CREDITO].[usp_RptMovimientoBoveda]
     @BovedaId INT = NULL
 AS
 BEGIN
@@ -33,11 +24,11 @@ BEGIN
         CASE WHEN M.IndEntrada = 1 THEN M.Importe ELSE NULL END AS Entrada,
         CASE WHEN M.IndEntrada = 0 THEN M.Importe ELSE NULL END AS Salida,
         VT.Denominacion AS TipoPago,
-        /* Quien registró el asiento (fondeo, remesa, ingreso, TRE, etc.). */
+        /* Quien registrÃ³ el asiento (fondeo, remesa, ingreso, TRE, etc.). */
         ISNULL(PReg.NombreCompleto, N'') AS UsuarioReg,
         /* Cajero de la caja diaria vinculada (si el mov. viene de caja). */
         ISNULL(PCaja.NombreCompleto, N'') AS AgenteCaja,
-        /* Columna legacy «Agente»: prioriza quien registró; si no, cajero. */
+        /* Columna legacy Â«AgenteÂ»: prioriza quien registrÃ³; si no, cajero. */
         COALESCE(
             NULLIF(LTRIM(RTRIM(PReg.NombreCompleto)), N''),
             NULLIF(LTRIM(RTRIM(PCaja.NombreCompleto)), N''),
@@ -54,4 +45,3 @@ BEGIN
       AND M.BovedaId = @BovedaId
     ORDER BY M.FechaReg, M.MovimientoBovedaId;
 END
-GO

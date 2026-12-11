@@ -1,4 +1,5 @@
 
+
 /*
 
 exec Credito.usp_CentralRiesgoGenerar 1,2016,8
@@ -7,7 +8,7 @@ Cache y lectura por sede: (Anio, Mes, OficinaId).
 No congela el mes de toda la red con la primera sede que genera.
 
 */
-CREATE OR ALTER PROC [CREDITO].[usp_CentralRiesgoGenerar]
+CREATE   PROC [CREDITO].[usp_CentralRiesgoGenerar]
 @OficinaId INT,
 @Anio INT,
 @Mes INT,

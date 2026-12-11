@@ -1,4 +1,8 @@
-CREATE OR ALTER PROC [CREDITO].[usp_RematarPrenda]
+-- Remate prendario: garantÃ­a indivisible (todos los bienes EN CUSTODIA del crÃ©dito).
+-- Alinea mensaje de error y retorna BienesRematados.
+-- Fuente canÃ³nica: db/schema/routines/procedures/CREDITO.usp_RematarPrenda.sql
+
+CREATE   PROC [CREDITO].[usp_RematarPrenda]
     @PrendaId BIGINT,
     @OficinaId INT,
     @UsuarioId INT
@@ -39,7 +43,7 @@ BEGIN
 
     IF @CreditoId IS NULL
     BEGIN
-        RAISERROR(N'Solo se rematan bienes en custodia de un crédito en cola de remate (vencimiento + 30 d.). La garantía es indivisible: se rematan todos los bienes del crédito.', 16, 1);
+        RAISERROR(N'Solo se rematan bienes en custodia de un crÃ©dito en cola de remate (vencimiento + 30 d.). La garantÃ­a es indivisible: se rematan todos los bienes del crÃ©dito.', 16, 1);
         RETURN;
     END;
 
@@ -50,7 +54,7 @@ BEGIN
           AND FechaRemateEjecutado IS NOT NULL
     )
     BEGIN
-        RAISERROR(N'Este crédito ya fue rematado.', 16, 1);
+        RAISERROR(N'Este crÃ©dito ya fue rematado.', 16, 1);
         RETURN;
     END;
 
@@ -62,7 +66,7 @@ BEGIN
 
     IF @AlmacenId IS NULL
     BEGIN
-        RAISERROR(N'La sede no tiene almacén activo. Cree el almacén antes de rematar.', 16, 1);
+        RAISERROR(N'La sede no tiene almacÃ©n activo. Cree el almacÃ©n antes de rematar.', 16, 1);
         RETURN;
     END;
 
@@ -78,7 +82,7 @@ BEGIN
     IF @TipoId IS NULL
     BEGIN
         INSERT INTO ALMACEN.TipoArticulo (Denominacion, Descripcion, Estado)
-        VALUES (N'GENERAL', N'Remate / catálogo automático', 1);
+        VALUES (N'GENERAL', N'Remate / catÃ¡logo automÃ¡tico', 1);
         SET @TipoId = CONVERT(INT, SCOPE_IDENTITY());
     END;
 
@@ -139,7 +143,7 @@ BEGIN
         VALUES (
             @ModeloId, @TipoId, @CodArticulo,
             LEFT(@Descripcion, 200),
-            LEFT(CONCAT(N'Remate crédito ', @CreditoId, N' prenda ', @CurPrendaId), 250),
+            LEFT(CONCAT(N'Remate crÃ©dito ', @CreditoId, N' prenda ', @CurPrendaId), 250),
             @FotoPath, 0, 0, 1);
 
         SET @ArticuloId = CONVERT(INT, SCOPE_IDENTITY());

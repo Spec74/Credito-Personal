@@ -1,4 +1,4 @@
-﻿
+
 CREATE   PROC [CREDITO].[usp_DashboardTopAnterior]
 (
     @OficinaId INT
@@ -62,4 +62,3 @@ BEGIN
     WHERE ISNULL(C.TotalCobrado, 0) > 0
     ORDER BY TotalCobrado DESC, A.NombreCompleto;
 END
-

@@ -38,13 +38,17 @@ CREATE TABLE [CREDITO].[Credito] (
     [MontoTasacion] decimal(18,2) NULL,
     [NumeroContratoPrendario] nvarchar(50) NULL,
     [FechaRemate] date NULL,
-    [FechaRemateEjecutado] datetime NULL,
-    [PrendaId] bigint NULL
+    [PrendaId] bigint NULL,
+    [FechaRemateEjecutado] datetime NULL
 );
 
 -- Indices
+--   INDEX IX_Credito_DashboardGestor (NONCLUSTERED): [UsuarioRegId], [OficinaId], [FechaDesembolso] INCLUDE ([Estado], [PersonaId], [FechaVencimiento], [MontoDesembolso], [IndIrrecuperable])
 --   INDEX IX_Credito_EsPrendario (NONCLUSTERED): [EsPrendario]
 --   INDEX IX_Credito_Estado_Ofi_Usuario (NONCLUSTERED): [Estado], [OficinaId], [UsuarioRegId] INCLUDE ([PersonaId], [MontoCredito], [Interes], [FechaPrimerPago], [FechaVencimiento], [FormaPago])
+--   INDEX IX_Credito_Oficina_FechaDesembolso (NONCLUSTERED): [OficinaId], [FechaDesembolso] INCLUDE ([PersonaId], [MontoDesembolso], [MontoCredito], [FechaReg])
+--   INDEX IX_Credito_PersonaId (NONCLUSTERED): [PersonaId] INCLUDE ([Estado], [OficinaId])
+--   INDEX IX_Credito_PersonaId_Estado_Portal (NONCLUSTERED): [PersonaId], [Estado] INCLUDE ([OficinaId], [CreditoId], [MontoCredito], [NumeroCuotas], [FechaAprobacion], [FechaDesembolso], [FechaPrimerPago], [FechaVencimiento], [UsuarioRegId])
 --   PRIMARY KEY PK__Credito__4FE406DD6FA05233 (CLUSTERED): [CreditoId]
 
 -- Claves foraneas

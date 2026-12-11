@@ -1,4 +1,5 @@
-﻿CREATE OR ALTER PROC [MAESTRO].[usp_BandejaNotificaciones]
+
+CREATE   PROC [MAESTRO].[usp_BandejaNotificaciones]
     @OficinaId int,
     @UsuarioId int
 AS

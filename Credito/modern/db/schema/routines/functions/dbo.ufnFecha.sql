@@ -1,13 +1,9 @@
 
-/*
-  Hora civil de Perú (America/Lima / SA Pacific Standard Time).
-  No depende del huso del servidor SQL (Azure UTC, on-prem, etc.).
-  SELECT dbo.ufnFecha()
-*/
-CREATE OR ALTER FUNCTION [dbo].[ufnFecha]()
+CREATE   FUNCTION [dbo].[ufnFecha]()
 RETURNS DATETIME
 AS
 BEGIN
+    -- UTC â†’ hora civil PerÃº (sin DST). No usar GETDATE()+N.
     RETURN CONVERT(
         DATETIME,
         (SYSUTCDATETIME() AT TIME ZONE N'UTC') AT TIME ZONE N'SA Pacific Standard Time'

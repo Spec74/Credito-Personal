@@ -1,25 +1,30 @@
 
-
-CREATE PROCEDURE [CREDITO].[usp_RecalcularCajaDiario](@CajaDiarioId INT)
-
+CREATE   PROCEDURE [CREDITO].[usp_RecalcularCajaDiario](@CajaDiarioId INT)
 AS
-DECLARE @Entradas DECIMAL(16,2), @Salidas DECIMAL(16,2)
+BEGIN
+    SET NOCOUNT ON;
 
-BEGIN 
+    DECLARE @Entradas DECIMAL(16, 2);
+    DECLARE @Salidas DECIMAL(16, 2);
 
-	
+    SELECT @Entradas = SUM(ImportePago)
+    FROM CREDITO.MovimientoCaja
+    WHERE CajaDiarioId = @CajaDiarioId
+      AND Estado = 1
+      AND IndEntrada = 1;
 
-	SELECT @entradas=SUM(ImportePago) 
-	FROM CREDITO.MovimientoCaja
-	WHERE CajaDiarioId=@CajaDiarioId AND Estado=1 AND IndEntrada=1
+    SELECT @Salidas = SUM(ImportePago)
+    FROM CREDITO.MovimientoCaja
+    WHERE CajaDiarioId = @CajaDiarioId
+      AND Estado = 1
+      AND IndEntrada = 0;
 
-	SELECT @salidas=SUM(ImportePago) 
-	FROM CREDITO.MovimientoCaja
-	WHERE CajaDiarioId=@CajaDiarioId AND Estado=1 AND IndEntrada=0
-
-	UPDATE CREDITO.CajaDiario 
-	SET Entradas=ISNULL(@entradas,0) , Salidas = ISNULL(@salidas,0) , 
-		SaldoFinal = CAST(SaldoInicial + ISNULL(@entradas,0) - ISNULL(@salidas,0) AS DECIMAL(16,2))
-	WHERE CajaDiarioId=@CajaDiarioId
-	
+    UPDATE CREDITO.CajaDiario
+    SET Entradas = ISNULL(@Entradas, 0),
+        Salidas = ISNULL(@Salidas, 0),
+        SaldoFinal = CAST(
+            SaldoInicial + ISNULL(@Entradas, 0) - ISNULL(@Salidas, 0)
+            AS DECIMAL(16, 2)
+        )
+    WHERE CajaDiarioId = @CajaDiarioId;
 END

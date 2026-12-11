@@ -1,4 +1,4 @@
-﻿
+
 
 
 
@@ -296,4 +296,3 @@ BEGIN
     LEFT JOIN MAESTRO.Ocupacion O
         ON CL.ActividadEconId = O.OcupacionId;
 END;
-

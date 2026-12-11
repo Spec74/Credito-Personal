@@ -372,7 +372,7 @@ export function LoginPage() {
       if (!el) continue
       el.classList.remove('is-autofilled')
       void el.offsetHeight
-      let autofilled = false
+      let autofilled: boolean
       try {
         autofilled = el.matches(':autofill')
       } catch {
@@ -389,9 +389,8 @@ export function LoginPage() {
     }
   }, [resolved])
 
-  const phrase = useMemo(
+  const [phrase] = useState(
     () => BUSINESS_QUOTES[Math.floor(Math.random() * BUSINESS_QUOTES.length)]!,
-    [],
   )
 
   const oficinasQuery = useQuery({

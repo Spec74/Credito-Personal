@@ -8,7 +8,6 @@ BEGIN
 
     DECLARE @FechaActual DATE = dbo.ufnFecha();
 
-    -- Estructura identica a la que devuelve usp_CuotasPendientes.
     DECLARE @tCuotasPendientes TABLE(
         Id INT IDENTITY(1,1), PlanPagoId INT, Glosa VARCHAR(MAX), FechaVencimiento DATE,
         Amortizacion DECIMAL(16,2), Interes DECIMAL(16,2), GastosAdm DECIMAL(16,2),
@@ -16,7 +15,6 @@ BEGIN
         Descuento DECIMAL(16,2), Cargo DECIMAL(16,2), PagoLibre DECIMAL(16,2), PagoCuota DECIMAL(16,2)
     );
 
-    -- El calculo de atraso y mora lo hace el core, no se replica aqui.
     INSERT INTO @tCuotasPendientes
     EXEC CREDITO.usp_CuotasPendientes @CreditoId, @FechaActual;
 
@@ -30,7 +28,6 @@ BEGIN
         FROM @tCuotasPendientes
         WHERE FechaVencimiento = @FechaVencimiento;
 
-        -- Evita duplicar la mora pendiente del mismo credito.
         IF @MontoMora > 0 AND NOT EXISTS (SELECT 1 FROM [CREDITO].[CreditoMora] WHERE CreditoId = @CreditoId AND MovimientoCajaId IS NULL)
         BEGIN
             INSERT INTO [CREDITO].[CreditoMora] (

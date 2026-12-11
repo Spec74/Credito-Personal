@@ -1,5 +1,6 @@
-CREATE PROC CREDITO.[usp_SolicitudCredito_Del]
-@CreditoId INT=0
+
+CREATE   PROC CREDITO.[usp_SolicitudCredito_Del]
+    @CreditoId INT = 0
 AS
 BEGIN
     SET NOCOUNT ON;

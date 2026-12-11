@@ -1,4 +1,8 @@
 
+
+/* ---- CREDITO.usp_PagarCuotas ---- */
+
+
 /*
 UPDATE CREDITO.PlanPago SET Estado='PEN', MovimientoCajaId=NULL,FechaPagoCuota=NULL, DiasAtrazo=0,Mora=0,PagoCuota=0
 WHERE PlanPagoId IN(2)
@@ -11,7 +15,7 @@ SELECT * FROM CREDITO.MovimientoCaja
 SELECT * FROM VENTAS.OrdenVenta
 
 */
-CREATE OR ALTER PROC [CREDITO].[usp_PagarCuotas]
+CREATE   PROC [CREDITO].[usp_PagarCuotas]
 @CajaDiarioId INT ,
 @CreditoId INT,
 @ListaPlanPagoId VARCHAR(MAX),
@@ -207,4 +211,3 @@ SET		Estado='PAG', FechaPagado=@FechaActual, UsuarioModId=@UsuarioId, FechaMod=@
 WHERE	CreditoId=@CreditoId AND
 		NOT EXISTS(SELECT 1 FROM CREDITO.PlanPago WHERE CreditoId= @CreditoId AND Estado='PEN')
 SELECT @MovimientoCajaId
-
