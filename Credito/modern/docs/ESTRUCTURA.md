@@ -1,7 +1,7 @@
 # Estructura del código — Credito.Modern
 
 **Para:** informática / ingeniero de despliegue  
-**Fecha:** 2026-11-18 · rama `Eber-migracion`  
+**Fecha:** 2026-12-10 · rama `Eber-migracion`  
 **Índice general:** [DOCUMENTACION.md](DOCUMENTACION.md) · **Arquitectura (principios):** [ARCHITECTURE.md](ARCHITECTURE.md) · **Cómo se conecta:** [COMO-LEER-EL-CODIGO.md](COMO-LEER-EL-CODIGO.md)
 
 Este archivo describe **dónde está cada cosa en el árbol**, no la historia de la migración.
@@ -21,9 +21,9 @@ D:\Ebers\GitHub\
 └── _wt-PrendarioLegacy\        ← Worktree local. No está en Git. No desplegar.
 ```
 
-CI (`Eber-migracion` → Azure): `dotnet publish Credito.Modern.Api` desde `Credito/modern`.  
-SPA (Vercel / Cloudflare Pages): root `Credito/modern/Credito.Modern.Web`.  
-Base: una sola `CREDITO` (Azure SQL o SQL Server). Sucursal = `OficinaId` en el JWT, no otro servidor.
+CI (`Eber-migracion` → Azure): `dotnet publish Credito.Modern.Api` (contenedor GHCR `api-credito-ocr`) desde `Credito/modern`.  
+Frontends (Cloudflare Workers + Assets): ERP en `Credito/modern/Credito.Modern.Web` (`credito-personal`) y Portal de Clientes PWA en `Credito/modern/Credito.Modern.PortalClientes` (`credito-portal-clientes`).  
+Base: una sola `CREDITO` (**Azure SQL Standard S1**, 20 DTU). Sucursal = `OficinaId` en el JWT (`1` Central, `4` Huanta, `5` Pichari), no otro servidor.
 
 ---
 
@@ -71,6 +71,8 @@ No hay referencia de proyecto a `ITB.VENDIX.*`.
 | `credito/*endpoints*.cs` | Partials por dominio (bóveda, caja diario, reportes cartera) — ver [DEUDA-TECNICA.md](DEUDA-TECNICA.md) |
 | `intranet/` | Comunicados, agenda |
 | `pla/` | PLA / UIF |
+| `proyecciones/` | Proyecciones diarias de cobranza y colocación ([SSD-22](ssd/SSD-22-proyecciones-y-golive-multisucursal.md)) |
+| `portalclientes/` | Auth JWT aislado y consultas de clientes ([SSD-21](ssd/SSD-21-portal-clientes.md)) |
 | `reportes/` | Catálogo de export + PDF tabular (QuestPDF) |
 | `hosting/` | CORS, rate limit, headers, health, OTel |
 | `Integraciones/` | Webhook WhatsApp |

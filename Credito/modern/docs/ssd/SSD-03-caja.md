@@ -21,6 +21,7 @@ Operación de efectivo del día: cobrar, desembolsar, arqueo, cierre, caja chica
 **Entra**
 
 - `/caja/diario`, `/caja/chica`, `/caja/saldos`, `/caja/asignar`, `/caja/verificar-pagos`, `/caja/maestro` (`/mantenimiento/cajas`)
+- En `/mantenimiento/cajas` (2026-12-09): filtrado por oficina de sesión por defecto (`sedeId = oficinaSesionId`) y check **`Ver toda la red`** visible únicamente para `ADMINISTRADOR` en Central (`GET /api/v1/cajas/gestion?sedeId=...`).
 - `/caja/cobro` — Cobro campo del gestor (cola Cartera / Por enviar / Enviados, offline, GPS). Alias legacy `/caja/cobro-bloque` → redirect
 - Mora postergada al cobrar; solicitar condonación desde diario (bandeja en SSD-02)
 - Tickets PDF de movimiento cuando el SP devuelve `MovimientoCajaId` (Arqueo, Movimientos, Cobro Enviados, Consulta crédito). Campos: oficina, usuario, **medio tipado**, cliente, glosa, desglose CUO / E·S — ver [tickets_comprobantes.md](../tickets_comprobantes.md)

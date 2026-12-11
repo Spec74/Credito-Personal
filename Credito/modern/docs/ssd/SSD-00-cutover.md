@@ -84,6 +84,7 @@ Checklist vivo: `deploy/scripts/preprod-cutover-checklist.ps1` (Corte A API+prox
 - [x] Contenedor API recreado: `Auth__MigracionClavePerezosa=true` (alineado al YAML).
 - [x] Piloto Azure App Service + Vercel (2026-09-23): login real + smoke JWT (evidencia de despliegue cloud; distinto del checklist preprod corporativo abajo).
 - [x] Azure SQL 2026-10-23: `2026-10-23-smoke-cierre.sql` = USP rechazo, prenda, mora, clave 256, PlaInusual, IxCalientes=11, FK Pla trusted. Scripts `2026-10-21-pla-uif.sql` + `2026-10-23-indices-caminos-calientes.sql` + `2026-10-23-rechazar-solicitud-hijos.sql` aplicados.
+- [x] Azure SQL **Standard S1 (20 DTU)** + corte Día 1 (2026-12-10): 41 scripts de migración aplicados en respaldo real + `2026-12-09-apertura-limpia-dia1-boveda.sql` + `2026-12-09-reasignar-cartera-vigente-por-sede.sql` (Central `1`, Huanta `4`, Pichari `5`; inactiva `3` con `0` vigentes), exportado en `.bacpac` e importado en `sql-credito-basic.database.windows.net` (plan Standard S1). Frontends ERP y Portal de Clientes en Cloudflare Workers + Assets ([SSD-21](SSD-21-portal-clientes.md), [SSD-22](SSD-22-proyecciones-y-golive-multisucursal.md)).
 
 ### Ejecución preprod / cutover corporativo (operativo — no bloquea cierre documental)
 

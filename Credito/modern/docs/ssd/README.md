@@ -74,7 +74,9 @@ El menú vivo de **oficina 1 (CREDITO)** cubre SSD-01 … SSD-09 y SSD-00. Venta
 | SSD-18 | Flujos de cada módulo + alcance red | As-built | Diagramas mermaid | [SSD-18-flujos-modulos.md](SSD-18-flujos-modulos.md) |
 | SSD-19 | Esquema de color (claro / oscuro) | As-built | Tokens `--credix-*` + Ant dark | [SSD-19-color-scheme.md](SSD-19-color-scheme.md) |
 | SSD-20 | Copy claro + onboarding contextual (15 tips, 5 grupos) | As-built 2026-12-02 | Guía progresiva / pull revelations | [SSD-20-contextual-onboarding.md](SSD-20-contextual-onboarding.md) |
-| SSD-00 | Cutover y strangler | Parcial (corte no ejecutado) | `STRANGLER-MIGRATION`, `DEPLOY-AL-SUBIR`, `MIGRATION-CLOSURE` | [SSD-00-cutover.md](SSD-00-cutover.md) |
+| SSD-21 | Portal de Clientes PWA (JWT aislado, auto-consulta, PDF) | As-built 2026-12-09 | `Credito.Modern.PortalClientes` + `CREDITO.ClientePortalAcceso` | [SSD-21-portal-clientes.md](SSD-21-portal-clientes.md) |
+| SSD-22 | Proyecciones diarias, aislamiento bóveda y Go-Live multisucursal | As-built 2026-12-10 | `CREDITO.ProyeccionDiaria`, `Ver toda la red` Cajas, Día 1 Azure SQL S1 | [SSD-22-proyecciones-y-golive-multisucursal.md](SSD-22-proyecciones-y-golive-multisucursal.md) |
+| SSD-00 | Cutover y strangler (Azure SQL Standard S1 2026-12-10) | As-built / Azure S1 importado | `STRANGLER-MIGRATION`, `DEPLOY-AL-SUBIR`, `MIGRATION-CLOSURE` | [SSD-00-cutover.md](SSD-00-cutover.md) |
 
 ## Qué no hacer
 
@@ -91,12 +93,17 @@ en `docs/speckit/` (constitución → spec → plan → tasks). Primer cambio:
 
 - [SSD-13 experiencia operativa](SSD-13-experiencia-operativa.md) · [001-experiencia-operativa](../speckit/001-experiencia-operativa/spec.md) · [CONSTITUTION-UX](../speckit/CONSTITUTION-UX.md)
 
-## Estado documental (hasta 2026-11-23)
+## Estado documental (hasta 2026-12-10 — Single Source of Truth)
 
-**Paquete as-built: 100% escrito y navegable** (SSD-00…19 + índices). Ver [DOCUMENTACION.md](../DOCUMENTACION.md).
+**Paquete as-built: 100% escrito y navegable** (SSD-00…22 + Spec Kit + Arquitectura + Índices). Ver [DOCUMENTACION.md](../DOCUMENTACION.md).
 
-Eso **no** implica cutover operativo al 100%: las casillas SSD §7 `[ ]` son evidencia de smoke (no huecos de prosa). Estado vivo en [DEUDA-TECNICA.md](../DEUDA-TECNICA.md).
+**Política SSOT (Única Fuente de Verdad):**
+- **As-built vigente:** `docs/ssd/SSD-00…22` + `docs/ARCHITECTURE.md` + `docs/DOCUMENTACION.md`.
+- **Nuevos cambios (SDD):** [GitHub Spec Kit](../speckit/README.md) (`docs/speckit/NNN-<feature>/` → `spec.md`, `plan.md`, `tasks.md`, `checklist.md`) y al cerrarse se promueve al SSD correspondiente.
+- **Desviaciones financieras:** exclusivamente en [BITACORA-DESVIACIONES.md](../migration/BITACORA-DESVIACIONES.md).
 
-**Cerrado 2026-11-23 (piloto Azure básico):** B1 + SQL Basic + API contenedor OCR (`api-credito-ocr`) + Vercel — [AZURE-PILOTO-BASIC.md](../AZURE-PILOTO-BASIC.md). Quedan archivos >1500 líneas (backlog) y cutover preprod SSD-00 §7 abierto.
+**Cerrado 2026-12-10 (producción Azure + Cloudflare):**
+- Base de datos `CREDITO` migrada con 41 scripts + apertura limpia Día 1 + reasignación de cartera vigente por sede activa (`1` Central, `4` Huanta, `5` Pichari) e importada vía `.bacpac` en **Azure SQL Standard S1 (20 DTU)**.
+- API contenedor OCR (`api-credito-ocr`) en Azure App Service B1 Linux + dos PWAs en **Cloudflare Workers + Assets** (`credito-personal` ERP y `credito-portal-clientes` Portal de Clientes). Ver [AZURE-PILOTO-BASIC.md](../AZURE-PILOTO-BASIC.md).
 
-Incluye: SSD-00…19, [DOCUMENTACION.md](../DOCUMENTACION.md), [ARCHITECTURE.md](../ARCHITECTURE.md), [tickets_comprobantes.md](../tickets_comprobantes.md), [responsive-audit.md](../responsive-audit.md), [GLOSARIO.md](../GLOSARIO.md), [AMBIENTES.md](../AMBIENTES.md), [API-OVERVIEW.md](../API-OVERVIEW.md), [TEST-STRATEGY.md](../TEST-STRATEGY.md), [OPS.md](../OPS.md).
+Incluye: SSD-00…22, [DOCUMENTACION.md](../DOCUMENTACION.md), [ARCHITECTURE.md](../ARCHITECTURE.md), [tickets_comprobantes.md](../tickets_comprobantes.md), [responsive-audit.md](../responsive-audit.md), [GLOSARIO.md](../GLOSARIO.md), [AMBIENTES.md](../AMBIENTES.md), [API-OVERVIEW.md](../API-OVERVIEW.md), [TEST-STRATEGY.md](../TEST-STRATEGY.md), [OPS.md](../OPS.md).

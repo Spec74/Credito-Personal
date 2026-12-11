@@ -1,41 +1,36 @@
 # Arquitectura — Credito.Modern
 
-**Estado:** as-built · 2026-11-18  
+**Estado:** as-built (Fuente Única de Verdad) · 2026-12-10  
 **Audiencia:** informática / desarrollo  
-**Mapa de carpetas:** [ESTRUCTURA.md](ESTRUCTURA.md) · **Cómo se conecta el código:** [COMO-LEER-EL-CODIGO.md](COMO-LEER-EL-CODIGO.md) · **Specs:** [ssd/README.md](ssd/README.md) · índice: [DOCUMENTACION.md](DOCUMENTACION.md)
+**Mapa de carpetas:** [ESTRUCTURA.md](ESTRUCTURA.md) · **Cómo se conecta el código:** [COMO-LEER-EL-CODIGO.md](COMO-LEER-EL-CODIGO.md) · **Specs (SSOT / Spec Kit):** [ssd/README.md](ssd/README.md) · [speckit/README.md](speckit/README.md) · índice: [DOCUMENTACION.md](DOCUMENTACION.md)
 
 ---
 
 ## 1. Vista general
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│  Usuario (navegador)                                        │
-│  Credito.Modern.Web  (React + Vite + Ant Design)            │
-│  base /app/  · JWT en memoria/storage                       │
-└───────────────┬─────────────────────────────▲───────────────┘
-                │ HTTPS /api/v1/*               │ (opcional RDLC)
-                ▼                               │
-┌───────────────────────────────┐   ┌──────────┴──────────────┐
-│  Proxy strangler (nginx/IIS)  │   │  MVC legado Credito/Web │
-│  /api/v1,/health → API        │   │  hasta cutover firmado  │
-│  /app/ → SPA                  │   └─────────────────────────┘
-│  resto → MVC                  │
-└───────────────┬───────────────┘
-                ▼
-┌─────────────────────────────────────────────────────────────┐
-│  Credito.Modern.Api  (.NET 10 Minimal APIs + JWT)           │
-│  Policies: CreditoUser, roles MAESTRO                       │
-└───────────────┬─────────────────────────────────────────────┘
-                │
-    ┌───────────┼───────────┬────────────────┐
-    ▼           ▼           ▼                ▼
- Application  Infra      Domain         SQL Server CREDITO
- Validation   Dapper     (contratos)    usp_* / tablas
- services     SqlClient                 usp_FechaBD
+┌────────────────────────────────────────┐   ┌──────────────────────────────────────────┐
+│  ERP Interno (Cloudflare Workers+Assets)│   │  Portal Clientes PWA (Cloudflare Workers)│
+│  Credito.Modern.Web (React+Vite+AntD)  │   │  Credito.Modern.PortalClientes (mobile)  │
+│  JWT interno (MAESTRO.Usuario)         │   │  JWT aislado (CREDITO.ClientePortalAcceso)│
+└──────────────────┬─────────────────────┘   └────────────────────┬─────────────────────┘
+                   │ HTTPS /api/v1/*                              │ HTTPS /api/v1/portal-clientes/*
+                   └──────────────────────┬───────────────────────┘
+                                          ▼
+┌───────────────────────────────────────────────────────────────────────────────────────┐
+│  Credito.Modern.Api (.NET 10 Minimal APIs + JWT dual aislado + Tesseract OCR)         │
+│  Azure App Service B1 Linux (contenedor GHCR api-credito-ocr) · local Docker :5080    │
+└───────────────┬─────────────────────────┬─────────────────────────┬───────────────────┘
+                ▼                         ▼                         ▼
+          Application               Infrastructure               Domain
+          Validation / DTOs         Dapper / SqlClient           (contratos)
+                                          │
+                                          ▼
+                   Azure SQL Standard S1 (20 DTU, BD CREDITO única)
+                   usp_* / tablas / usp_FechaBD · Oficinas activas: 1, 4, 5
 ```
 
-**Strangler:** el MVC convive hasta smoke + OK de negocio ([SSD-00](ssd/SSD-00-cutover.md)).
+**Convivencia / Cutover:** en local Docker existe proxy strangler (`:9080`) como referencia; en nube el corte de base de datos real se ejecutó vía `.bacpac` el 2026-12-10 en Azure SQL Standard S1 ([SSD-00](ssd/SSD-00-cutover.md), [SSD-22](ssd/SSD-22-proyecciones-y-golive-multisucursal.md)).
 
 ---
 
@@ -46,9 +41,10 @@
 | `Credito.Modern.Domain` | Contratos / valores de dominio mínimos |
 | `Credito.Modern.Application` | Casos de uso, DTOs, **Validation/** |
 | `Credito.Modern.Infrastructure` | Dapper, SQL, integraciones (WhatsApp, etc.) |
-| `Credito.Modern.Api` | Endpoints Minimal API, JWT, ProblemDetails |
-| `Credito.Modern.Web` | SPA |
-| `Credito.Modern.Tests` | Tests de endpoints / contratos |
+| `Credito.Modern.Api` | Endpoints Minimal API, JWT (interno + portal clientes aislado), ProblemDetails |
+| `Credito.Modern.Web` | SPA/PWA ERP interno (React + Vite + Ant Design) |
+| `Credito.Modern.PortalClientes` | PWA independiente mobile-first para consulta de clientes ([SSD-21](ssd/SSD-21-portal-clientes.md)) |
+| `Credito.Modern.Tests` | Tests xUnit de endpoints / contratos |
 
 Dependencias: Api → Application → Domain; Infrastructure implementa Application.
 

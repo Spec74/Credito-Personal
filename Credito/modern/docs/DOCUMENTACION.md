@@ -1,7 +1,7 @@
 # Documentación de Credito.Modern
 
-**Estado del paquete documental as-built:** **100% escrito y navegable** (2026-12-09) · rama `Eber-migracion`.  
-Índice + mapa + arquitectura + guía de código + SSD 00–20 + migraciones de dominio + API overview + inventario de rutas + piloto Azure básico + Portal de Clientes PWA + Proyecciones diarias.
+**Estado del paquete documental as-built (Fuente Única de Verdad / SSOT):** **100% escrito y navegable** (2026-12-10) · rama `Eber-migracion` · estándar SDD: [GitHub Spec Kit](speckit/README.md).  
+Índice + mapa + arquitectura + guía de código + **SSD 00–22** + migraciones de dominio + API overview + inventario de rutas + Azure App Service B1 + **Azure SQL Standard S1** + **Cloudflare Workers + Assets** (ERP + Portal de Clientes PWA) + Proyecciones diarias + Go-Live multisucursal.
 
 **Gobierno multi-sucursal:** capacidad × alcance × menú — `ENCARGADO` = encargado de sede; `ADMINISTRADOR` + Central = administrador de red (R/W red, cierre/morosos por rol); `CAJA` = cajero; `APROBADOR` unificado. Sin `ADMIN_RED`/`ADMIN_SEDE`. Menú = `RolMenu` (Admin → Roles + plantillas). SQL: `2026-11-26-roles-aprobador-gerente-sede.sql`, `2026-11-28-rolmenu-encargado-gerente-sede.sql`. Ver [MANUAL-USUARIO-POR-ROL.md](MANUAL-USUARIO-POR-ROL.md), [SSD-08](ssd/SSD-08-admin.md).
 
@@ -11,7 +11,7 @@
 - Cutover preprod (SSD-00 §7 abierto) = ops humano; veredicto en [DEUDA-TECNICA.md](DEUDA-TECNICA.md).
 
 **Hecho 2026-11-23:** Piloto Azure B1 + SQL Basic + API **contenedor** (Tesseract/OCR) + Vercel → `api-credito-ocr`; semilla BD; ApiPerú vía `ApiPeru__Token`. Detalle: [AZURE-PILOTO-BASIC.md](AZURE-PILOTO-BASIC.md).  
-**Hecho 2026-12-09:** SPA ERP (`credito-personal`) y Portal de Clientes PWA (`credito-portal-clientes`, `Credito.Modern.PortalClientes`) en Cloudflare Workers + Assets; módulo Proyecciones diarias + tablero gerencial para `ENCARGADO` de sede; aislamiento por oficina en `boveda-red-posicion` y `saldos-caja-diario-boveda`. Detalle deploy: [migration/DEPLOY-AL-SUBIR.md](migration/DEPLOY-AL-SUBIR.md) · [CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md).  
+**Hecho 2026-12-09 / 2026-12-10:** SPA ERP (`credito-personal`) y Portal de Clientes PWA (`credito-portal-clientes`, `Credito.Modern.PortalClientes`) en **Cloudflare Workers + Assets**; módulo Proyecciones diarias + tablero gerencial para `ENCARGADO` de sede; aislamiento por oficina en `boveda-red-posicion` y `saldos-caja-diario-boveda`; check `Ver toda la red` en `/mantenimiento/cajas` (solo `ADMINISTRADOR` en Central); apertura limpia Día 1 + reasignación de cartera vigente por sede activa (`1` Central, `4` Huanta, `5` Pichari); migración `.bacpac` a **Azure SQL Standard S1 (20 DTU)**. Detalle deploy: [migration/DEPLOY-AL-SUBIR.md](migration/DEPLOY-AL-SUBIR.md) · [AZURE-PILOTO-BASIC.md](AZURE-PILOTO-BASIC.md) · [CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md).  
 Una base `CREDITO`; sucursal = `OficinaId`. Tablero Red: SSD-01.
 
 Este es el **índice único** para informática, negocio y auditoría.
@@ -77,6 +77,8 @@ Este es el **índice único** para informática, negocio y auditoría.
 | SSD-18 | Flujos de cada módulo + alcance red | [SSD-18-flujos-modulos.md](ssd/SSD-18-flujos-modulos.md) |
 | SSD-19 | Esquema de color (claro / oscuro, WCAG 2.2 AA) + Apariencia | [SSD-19-color-scheme.md](ssd/SSD-19-color-scheme.md) |
 | SSD-20 | Copy claro + onboarding contextual (15 tips) | [SSD-20-contextual-onboarding.md](ssd/SSD-20-contextual-onboarding.md) |
+| SSD-21 | Portal de Clientes PWA (JWT aislado, auto-consulta, PDF) | [SSD-21-portal-clientes.md](ssd/SSD-21-portal-clientes.md) |
+| SSD-22 | Proyecciones diarias, aislamiento bóveda y Go-Live multisucursal (Azure SQL S1) | [SSD-22-proyecciones-y-golive-multisucursal.md](ssd/SSD-22-proyecciones-y-golive-multisucursal.md) |
 
 Plantilla: [ssd/SPEC-TEMPLATE.md](ssd/SPEC-TEMPLATE.md).
 

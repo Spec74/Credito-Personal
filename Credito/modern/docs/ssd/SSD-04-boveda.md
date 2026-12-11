@@ -1,6 +1,6 @@
 # SSD-04 — Tesorería / bóveda
 
-**Estado:** as-built · código completo 2026-11-13 (temporal/retorno/caja chica/analista embudo/auth saldos) · validación 2026-09-27 ([SSD-12](SSD-12-validacion.md)) · **multisucursal 2026-10-16…24** · **red dual-medio + historial admin 2026-11-30**  
+**Estado:** as-built · código completo 2026-11-13 (temporal/retorno/caja chica/analista embudo/auth saldos) · validación 2026-09-27 ([SSD-12](SSD-12-validacion.md)) · **multisucursal 2026-10-16…24** · **red dual-medio + historial admin 2026-11-30** · **aislamiento estricto por oficina + apertura limpia Día 1 (2026-12-09, [SSD-22](SSD-22-proyecciones-y-golive-multisucursal.md))**  
 **Código:** `/tesoreria/boveda`, `/tesoreria/movimiento-boveda` · `/api/v1/credito/*` (bóveda)  
 **Fuente legacy:** `BovedaController`, `Views/Boveda/Index.cshtml`  
 **Doc de ingeniería:** [boveda_migracion.md](../boveda_migracion.md) · [PLAN-MULTISUCURSAL-PRENDARIO.md](../migration/PLAN-MULTISUCURSAL-PRENDARIO.md)

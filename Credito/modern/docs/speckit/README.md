@@ -1,8 +1,13 @@
-# Spec Kit — cambios (Credito.Modern)
+# Spec Kit — Fuente Única de Verdad (SSOT) para cambios (Credito.Modern)
 
-Equivalente a [GitHub Spec Kit](https://github.com/github/spec-kit) **sin instalar el CLI** todavía. Artefactos en Markdown para que informática y el agente implementen en el mismo orden:
+**Estándar SDD adoptado:** [GitHub Spec Kit](https://github.com/github/spec-kit) (Markdown versionado en Git, compatible con `specify` CLI y cualquier agente IA sin lock-in).  
+**Última actualización:** 2026-12-10.
 
-`constitution` → `specify` → `clarify` → `plan` → `checklist` → `tasks` → `analyze` → `implement` → `converge`
+### Jerarquía de Fuente Única de Verdad (SSOT)
+1. **Constitución inmutable:** reglas de negocio/dinero en SQL (`usp_*`, ver [ssd/README.md](../ssd/README.md)) + principios UX ([CONSTITUTION-UX.md](CONSTITUTION-UX.md)).
+2. **Cambios en curso (Spec-Driven Development):** `docs/speckit/NNN-<feature>/` siguiendo el ciclo:
+   `constitution` → `specify` → `clarify` → `plan` → `checklist` → `tasks` → `analyze` → `implement` → `converge`.
+3. **Estado as-built vigente:** una vez implementado un cambio, se consolida en su documento canónico en `docs/ssd/SSD-00…22` y en [ARCHITECTURE.md](../ARCHITECTURE.md). No duplicar especificaciones en archivos sueltos.
 
 | Artefacto | Ruta |
 |-----------|------|
@@ -14,8 +19,8 @@ Equivalente a [GitHub Spec Kit](https://github.com/github/spec-kit) **sin instal
 | Feature 005 — lecciones Facturador Smart | [005-facturador-smart/spec.md](005-facturador-smart/spec.md) · [auditoría](005-facturador-smart/audit-modulos.md) · [research](005-facturador-smart/research.md) · [SSD-16](../ssd/SSD-16-facturador-smart.md) |
 | Feature 006 — estructura contemporánea (HTML + chrome) | [006-estructura-contemporanea/spec.md](006-estructura-contemporanea/spec.md) · [SSD-17](../ssd/SSD-17-estructura-contemporanea.md) |
 | Cómo aprendes el loop | [COMO-APRENDER.md](COMO-APRENDER.md) |
-| SSD catálogo | [../ssd/SSD-13-experiencia-operativa.md](../ssd/SSD-13-experiencia-operativa.md) · [SSD-14](../ssd/SSD-14-comunicados-agenda.md) · [SSD-15](../ssd/SSD-15-movil-shell.md) · [SSD-16](../ssd/SSD-16-facturador-smart.md) · [SSD-19 color](../ssd/SSD-19-color-scheme.md) |
+| SSD catálogo (as-built 00–22) | [../ssd/README.md](../ssd/README.md) · [SSD-13](../ssd/SSD-13-experiencia-operativa.md) · [SSD-14](../ssd/SSD-14-comunicados-agenda.md) · [SSD-15](../ssd/SSD-15-movil-shell.md) · [SSD-16](../ssd/SSD-16-facturador-smart.md) · [SSD-19 color](../ssd/SSD-19-color-scheme.md) · [SSD-21 portal clientes](../ssd/SSD-21-portal-clientes.md) · [SSD-22 proyecciones & go-live](../ssd/SSD-22-proyecciones-y-golive-multisucursal.md) |
 
 As-built (no es change): [../ssd/README.md](../ssd/README.md).
 
-Si más adelante se corre `specify init` en el repo, estos archivos se mapean a `.specify/` / `specs/001-…` sin reescribir el contenido.
+Si más adelante se corre `specify init` en el repo, estos archivos se mapean directamente a `.specify/` / `specs/001-…` sin reescribir el contenido.

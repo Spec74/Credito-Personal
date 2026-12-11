@@ -1,9 +1,9 @@
-# Azure piloto básico (cuenta nueva 2026-11) — as-built
+# Azure producción / piloto (cuenta 2026-11 → corte 2026-12-10) — as-built
 
-**Fecha:** 2026-11-23 · rama `Eber-migracion`  
+**Fecha:** 2026-12-10 · rama `Eber-migracion`  
 **Índice:** [DOCUMENTACION.md](DOCUMENTACION.md) · Deploy: [migration/DEPLOY-AL-SUBIR.md](migration/DEPLOY-AL-SUBIR.md)
 
-Piloto de costo fijo bajo (créditos Azure ~$200). **No** confundir con el piloto anterior `crediconfiable-api` (cuenta vieja).
+Infraestructura cloud vigente de bajo costo fijo (~$200/mes de presupuesto). **No** confundir con el piloto anterior `crediconfiable-api` (cuenta vieja).
 
 ---
 
@@ -13,14 +13,14 @@ Piloto de costo fijo bajo (créditos Azure ~$200). **No** confundir con el pilot
 |---------|----------------|------------|
 | Resource group | `rg-credito-basic` | West Central US (SQL Central US) |
 | SQL Server | `sql-credito-basic.database.windows.net` | — |
-| SQL Database | `CREDITO` | **DTU Basic** (5 DTU, máx. 2 GB) |
+| SQL Database | `CREDITO` | **Standard S1** (20 DTU, máx. 250 GB) — migrado desde Basic 5 DTU el 2026-12-10 vía `.bacpac` |
 | App Service Plan | `ASP-rgcreditobasic-9c0a` | **Basic B1** Linux |
 | API (contenedor) | `api-credito-ocr` | Imagen GHCR con Tesseract |
 | API hostname | `https://api-credito-ocr-eug7aeh6dxcxcyh6.westcentralus-01.azurewebsites.net` | Puerto contenedor **8080** |
 | Imagen | `ghcr.io/spec74/credito-api:basic` | `Dockerfile` en `Credito/modern/` |
-| SPA (actual) | `https://credito-personal.vercel.app` | Vercel; `VITE_API_BASE_URL` → API `/api/v1` |
-| SPA (Cloudflare) | `https://credito-personal.sulcaparedescristian.workers.dev` | [CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md) |
-| Presupuesto | `presupuesto-credito` | Alertas 40% / 100% de US$50 |
+| SPA ERP (Cloudflare) | `https://credito-personal.sulcaparedescristian.workers.dev` | Cloudflare Workers + Assets ([CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md)) |
+| Portal de Clientes PWA | `credito-portal-clientes` (`Credito.Modern.PortalClientes`) | Cloudflare Workers + Assets ([SSD-21](ssd/SSD-21-portal-clientes.md)) |
+| Presupuesto | `presupuesto-credito` | Presupuesto mensual US$200 |
 
 **App Service “código” (`api-credito-basic`)**: solo ZIP; **sin** Tesseract. Sustituido por contenedor para OCR Plin. Preferir borrar el de código cuando el contenedor esté estable.
 
