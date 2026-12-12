@@ -80,19 +80,28 @@ public static class DashboardMapaAnalytics
             return centro;
         }
 
-        if (!IsValid(oficinaLat, oficinaLng))
-        {
-            return null;
-        }
+        var ancla = IsValid(oficinaLat, oficinaLng)
+            ? (Lat: oficinaLat!.Value, Lng: oficinaLng!.Value)
+            : OficinaAncla(oficinaId);
 
-        // Offset ~300–900 m alrededor de la sede para que varios distritos sin GPS se distingan.
+        // Offset ~300–900 m alrededor de la sede (o ancla operativa) para que varios
+        // distritos sin GPS / sin catálogo se distingan y no queden fuera del mapa.
         var seed = unchecked((distritoId ?? 0) * 397) ^ (oficinaId * 17) ^ key.GetHashCode(StringComparison.Ordinal);
         var angle = (seed & 0xFFFF) / 65535.0 * Math.PI * 2;
         var radius = 0.003 + ((seed >> 16) & 0xFF) / 255.0 * 0.006;
         return (
-            oficinaLat!.Value + Math.Sin(angle) * radius,
-            oficinaLng!.Value + Math.Cos(angle) * radius);
+            ancla.Lat + Math.Sin(angle) * radius,
+            ancla.Lng + Math.Cos(angle) * radius);
     }
+
+    /// <summary>Ancla geográfica por sede cuando MAESTRO.Oficina aún no tiene Lat/Lng.</summary>
+    private static (double Lat, double Lng) OficinaAncla(int oficinaId) =>
+        oficinaId switch
+        {
+            4 => (-12.9399, -74.2480),  // Huanta
+            5 => (-12.3977, -73.8355),  // Pichari
+            _ => (-13.15878, -74.22321), // Ayacucho / Central / desconocida
+        };
 
     private static bool IsValid(double? lat, double? lng) =>
         lat is not null and not 0
@@ -136,5 +145,8 @@ public static class DashboardMapaAnalytics
             ["PICHARI"] = (-12.3977, -73.8355),
             ["KIMBIRI"] = (-12.6200, -73.7900),
             ["SANTA ROSA"] = (-12.4500, -73.9000),
+            ["QUINUA"] = (-13.0520, -74.1390),
+            ["IGUAIN"] = (-12.9800, -74.2100),
+            ["AYAHUANCO"] = (-12.6000, -74.3200),
         };
 }

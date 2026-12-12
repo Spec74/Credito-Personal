@@ -173,6 +173,7 @@ export function ejecutarContabilidadPeriodo(body: {
 }): Promise<ContabilidadEjecutarProcesoResult> {
   return apiFetch('/contabilidad/ejecutar-periodo', {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
 }
@@ -190,6 +191,7 @@ export function cerrarContabilidadPeriodo(body: {
 }): Promise<ContabilidadCierreMensual> {
   return apiFetch('/contabilidad/cierres/cerrar', {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
 }
@@ -201,6 +203,7 @@ export function reabrirContabilidadPeriodo(body: {
 }): Promise<ContabilidadCierreMensual> {
   return apiFetch('/contabilidad/cierres/reabrir', {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
 }
@@ -309,7 +312,11 @@ export function generarAsientosPeriodo(body: {
   periodo: string
   oficinaId?: number
 }): Promise<{ asientosGenerados: number; mensaje: string }> {
-  return apiFetch('/contabilidad/asientos/generar', { method: 'POST', body: JSON.stringify(body) })
+  return apiFetch('/contabilidad/asientos/generar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
 }
 
 export function fetchContabilidadAsientos(periodo: string, sedeId?: number): Promise<ContabilidadAsiento[]> {
@@ -344,7 +351,11 @@ export function registrarContabilidadGasto(body: {
   esDeducibleTributario: boolean
   sustento?: string
 }): Promise<ContabilidadGasto> {
-  return apiFetch('/contabilidad/gastos', { method: 'POST', body: JSON.stringify(body) })
+  return apiFetch('/contabilidad/gastos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
 }
 
 export function fetchContabilidadTributario(periodo: string, sedeId?: number): Promise<ContabilidadReporteTributario> {

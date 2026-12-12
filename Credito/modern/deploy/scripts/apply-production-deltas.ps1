@@ -81,7 +81,8 @@ $bloqueC = @(
     '2026-12-10-modulo-contable-fase1.sql',
     '2026-12-10-menu-contabilidad.sql',
     '2026-12-11-menu-contabilidad-referencia-fix.sql',
-    '2026-12-11-usp-transferir-boveda-libre-medio.sql'
+    '2026-12-11-usp-transferir-boveda-libre-medio.sql',
+    '2026-12-11-oficina-coordenadas-mapa.sql'
 )
 
 $scripts = if ($OnlyRecentDec2026) { $bloqueC } else { $bloqueAB + $bloqueC }

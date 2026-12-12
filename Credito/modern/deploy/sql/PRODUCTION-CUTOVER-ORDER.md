@@ -76,6 +76,7 @@ Este manifiesto lista **todos** los scripts SQL idempotentes necesarios para lle
 49. `2026-12-10-menu-contabilidad.sql` — Menú `#49 CONTABILIDAD` bajo `REPORTES` (`Referencia = 30.0`).
 50. `2026-12-11-menu-contabilidad-referencia-fix.sql` — Correctivo idempotente de enlace `CONTABILIDAD → REPORTES`.
 51. `2026-12-11-usp-transferir-boveda-libre-medio.sql` — `CREDITO.usp_TransferirBoveda` permitiendo cualquier par de medios activos entre oficinas (p. ej. Efectivo Central → Yape Huanta).
+52. `2026-12-11-oficina-coordenadas-mapa.sql` — Lat/Lng operativos de sedes (ancla del mapa dashboard mientras no haya GPS de clientes).
 
 ---
 

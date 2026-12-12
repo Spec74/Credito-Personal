@@ -16,6 +16,7 @@ import {
 } from '../../api/dashboard'
 import { ApiError } from '../../api/errors'
 import { DEFAULT_MAP_CENTER } from '../../config/googleMaps'
+import { resolveDistritoMapCoords } from '../../utils/dashboardMapaCentroides'
 import { formatMoney } from '../../utils/formatMoney'
 import './dashboard-clientes-distrito-map.css'
 
@@ -52,13 +53,20 @@ export function DashboardClientesDistritoMap({
   refreshKey = 0,
   height = 420,
 }: Props) {
-  const [capa, setCapa] = useState<Capa>('ambos')
+  const [capa, setCapa] = useState<Capa>('distritos')
   const mapQuery = useQuery({
     queryKey: ['dashboard-admin-mapa-clientes', sedeId ?? 'red', refreshKey],
     queryFn: () => fetchDashboardMapaClientes(sedeId),
     ...queryOpts,
     retry: 1,
   })
+
+  // Si aún no hay GPS de clientes, la capa "Clientes GPS" queda vacía: priorizar distritos.
+  useEffect(() => {
+    if (mapQuery.data && mapQuery.data.resumen.conGps < 1 && capa === 'clientes') {
+      setCapa('distritos')
+    }
+  }, [mapQuery.data, capa])
 
   if (mapQuery.isLoading && !mapQuery.data) {
     return (
@@ -254,11 +262,10 @@ function MapCanvas({
 
   const geoKey = useMemo(() => {
     const d = data.distritos
-      .filter((x) => x.lat != null && x.lng != null)
-      .map(
-        (x) =>
-          `${x.distritoId ?? 'x'}:${x.clientes}:${x.pctMora}:${x.nivelRiesgo}:${x.lat}:${x.lng}`,
-      )
+      .map((x) => {
+        const c = resolveDistritoMapCoords(x)
+        return `${x.distritoId ?? 'x'}:${x.clientes}:${x.pctMora}:${x.nivelRiesgo}:${c.lat}:${c.lng}`
+      })
       .join('|')
     const p = data.puntos
       .slice(0, 60)
@@ -276,10 +283,11 @@ function MapCanvas({
       mapRef.current = null
     }
 
+    // SVG (no Canvas): circleMarker + tooltips más estables en layouts con resize.
     const map = L.map(el, {
       zoomControl: true,
       attributionControl: true,
-      preferCanvas: true,
+      preferCanvas: false,
     })
     mapRef.current = map
 
@@ -296,10 +304,10 @@ function MapCanvas({
 
     if (capa === 'distritos' || capa === 'ambos') {
       for (const d of data.distritos) {
-        if (d.lat == null || d.lng == null || d.lat === 0 || d.lng === 0) continue
+        const { lat, lng } = resolveDistritoMapCoords(d)
         const style = riesgoStyle(d.nivelRiesgo)
         const radius = 12 + Math.round((d.clientes / maxClientes) * 26)
-        const circle = L.circleMarker([d.lat, d.lng], {
+        const circle = L.circleMarker([lat, lng], {
           radius,
           color: style.stroke,
           weight: 2.5,
@@ -313,7 +321,7 @@ function MapCanvas({
           { sticky: true, direction: 'top', opacity: 0.95 },
         )
         circle.addTo(map)
-        bounds.extend([d.lat, d.lng])
+        bounds.extend([lat, lng])
         hasBounds = true
       }
     }

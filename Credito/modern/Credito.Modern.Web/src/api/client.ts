@@ -57,6 +57,15 @@ export async function apiFetch<T>(
   if (!headers.has('Accept')) {
     headers.set('Accept', 'application/json')
   }
+  // POST/PUT/PATCH con body string (JSON): sin Content-Type ASP.NET responde 415.
+  // No forzar en FormData/Blob (el browser define multipart / binario).
+  if (
+    init?.body != null &&
+    typeof init.body === 'string' &&
+    !headers.has('Content-Type')
+  ) {
+    headers.set('Content-Type', 'application/json')
+  }
   const token = getAccessToken()
   if (token) {
     headers.set('Authorization', `Bearer ${token}`)

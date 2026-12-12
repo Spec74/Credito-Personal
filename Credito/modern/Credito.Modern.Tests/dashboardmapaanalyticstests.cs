@@ -99,7 +99,28 @@ public sealed class DashboardMapaAnalyticsTests
             distritoId: 99,
             oficinaId: 1);
         Assert.NotNull(coords);
-        Assert.InRange(Math.Abs(coords.Value.Lat - (-13.15)), 0.001, 0.02);
-        Assert.InRange(Math.Abs(coords.Value.Lng - (-74.22)), 0.001, 0.02);
+        // Offset determinista alrededor de la sede (puede ser casi alineado a un eje).
+        Assert.InRange(coords.Value.Lat, -13.17, -13.13);
+        Assert.InRange(coords.Value.Lng, -74.24, -74.20);
+        Assert.True(
+            Math.Abs(coords.Value.Lat - (-13.15)) > 0
+            || Math.Abs(coords.Value.Lng - (-74.22)) > 0);
+    }
+
+    [Fact]
+    public void ResolveDistritoCoords_ancla_operativa_si_oficina_sin_coordenadas()
+    {
+        var coords = DashboardMapaAnalytics.ResolveDistritoCoords(
+            "Sin distrito",
+            latGps: null,
+            lngGps: null,
+            oficinaLat: null,
+            oficinaLng: null,
+            distritoId: 99,
+            oficinaId: 1);
+        Assert.NotNull(coords);
+        // Ancla Ayacucho ± offset
+        Assert.InRange(coords.Value.Lat, -13.18, -13.13);
+        Assert.InRange(coords.Value.Lng, -74.25, -74.20);
     }
 }
