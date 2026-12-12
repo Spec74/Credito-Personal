@@ -208,6 +208,9 @@ public static class MenuSpaPathResolver
         if (label.Contains("proyeccion", StringComparison.Ordinal))
             return "/cobranzas/proyecciones";
 
+        if (label.Contains("contabilidad", StringComparison.Ordinal))
+            return "/contabilidad";
+
         if (label.Contains("cobranza", StringComparison.Ordinal))
             return "/reportes/cobranza";
 
