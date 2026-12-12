@@ -4,26 +4,19 @@ import { sumMoney } from '../../utils/money'
 
 type Segment = { key: string; label: string; value: number; color: string }
 
-const W = 220
-const H = 200
-const CX = 110
-const CY = 100
-const R = 78
-const R_INNER = 48
+const W = 240
+const H = 220
+const CX = 120
+const CY = 110
+const R = 86
+const R_INNER = 54
 
-/**
- * Paleta de composición (marca Credix, sin naranja; CSS vars = dark-safe):
- * - Sin mora → verde éxito corporativo
- * - Con mora → vino / riesgo medio (no naranja)
- * - Vencido → rojo peligro
- */
 const MIX_COLORS = {
-  sinMora: 'var(--credix-success, #15803d)',
-  conMora: 'var(--credix-mix-mora, #9f1239)',
-  vencido: 'var(--credix-danger, #b91c1c)',
+  sinMora: 'var(--credix-mix-ok, var(--credix-brand, #114885))',
+  conMora: 'var(--credix-mix-mora, var(--credix-warning, #c47a00))',
+  vencido: 'var(--credix-mix-vencido, var(--credix-danger, #b91c1c))',
 } as const
 
-/** Composición de cartera: sin mora / con mora / vencido (donut). */
 export function CarteraMixChart({
   sinMora,
   conMora,
@@ -67,11 +60,12 @@ export function CarteraMixChart({
       return []
     }
     let angle = -Math.PI / 2
+    const gap = segments.length > 1 ? 0.035 : 0
     return segments.map((s) => {
-      const sweep = (s.value / total) * Math.PI * 2
-      const start = angle
-      const end = angle + sweep
-      angle = end
+      const sweep = Math.max(0, (s.value / total) * Math.PI * 2 - gap)
+      const start = angle + gap / 2
+      const end = start + sweep
+      angle += (s.value / total) * Math.PI * 2
       return {
         ...s,
         d: donutPath(CX, CY, R, R_INNER, start, end),
@@ -93,18 +87,32 @@ export function CarteraMixChart({
           aria-label={ariaLabel}
           className="dash-chart-svg"
         >
+          <circle
+            cx={CX}
+            cy={CY}
+            r={(R + R_INNER) / 2}
+            fill="none"
+            stroke="var(--credix-border, #e3e6ea)"
+            strokeWidth={R - R_INNER}
+            opacity={0.35}
+          />
           {arcs.map((a) => (
             <path
               key={a.key}
               d={a.d}
               fill={a.color}
               className="dash-chart-mix__arc"
-              strokeWidth={2}
-            />
+              stroke="var(--credix-surface, #fff)"
+              strokeWidth={2.5}
+            >
+              <title>
+                {a.label}: {a.pct.toFixed(1)}% · S/ {formatMoney(a.value)}
+              </title>
+            </path>
           ))}
           <text
             x={CX}
-            y={CY - 6}
+            y={CY - 8}
             textAnchor="middle"
             className="dash-chart-mix__center-label"
           >

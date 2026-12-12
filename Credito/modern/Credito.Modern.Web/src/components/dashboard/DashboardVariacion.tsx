@@ -1,6 +1,5 @@
 import { CaretDownOutlined, CaretUpOutlined, MinusOutlined } from '@ant-design/icons'
 
-/** Variación % con iconos Ant Design Outlined (tablero gerencial / analista). */
 export function DashboardVariacion({ pct }: { pct: number | null }) {
   if (pct == null) {
     return <span className="dash-var is-new">Nuevo</span>

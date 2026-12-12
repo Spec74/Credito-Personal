@@ -65,7 +65,6 @@ export function AnalystDashboardPage() {
   const decisions = useMemo(() => {
     if (!data?.kpis) return []
     const k = data.kpis
-    // Analista: sin desembolso de oficina; cobertura null → prioriza mora/ritmo/vencimientos.
     return buildDashboardDecisions({
       pctMoraCartera: k.porcentajeMora,
       coberturaMes: null,
@@ -78,7 +77,6 @@ export function AnalystDashboardPage() {
   }, [data?.kpis])
 
   if (query.isLoading) {
-    // Pinta el LCP (dash-sub) sin esperar al API — el subtítulo es copy fijo.
     return (
       <CredixPage title="Inicio">
         <div className="dash-analista">
@@ -719,7 +717,6 @@ function errMsg(error: unknown) {
   return 'Error desconocido'
 }
 
-/** Unique visible link text per destination (Lighthouse identical-links-same-purpose). */
 function labelForInsightAccion(accion: string, titulo: string): string {
   const path = accion.split('?')[0].replace(/\/+$/, '')
   if (path.includes('morosidad')) return 'Ir a morosidad →'

@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { DashboardDecisionItem } from '../../utils/dashboardDecisionStrip'
 
-/** Franja de prioridades accionables (ventaja competitiva: qué hacer ahora). */
 export function DashboardDecisionStrip({
   items,
   title = 'Qué decidir ahora',

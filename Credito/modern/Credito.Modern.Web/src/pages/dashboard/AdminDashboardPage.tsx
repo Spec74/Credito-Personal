@@ -49,7 +49,6 @@ export function AdminDashboardPage() {
   const alcanceRed = esCentral && esCreditoAdministrador(session?.roles ?? [])
   const [params, setParams] = useSearchParams()
   const [buscar, setBuscar] = useState('')
-  /** Solo Administrador en Central: sin sedeId = Tablero Red; con sedeId = tablero de esa oficina. */
   const sedeId = useMemo(() => {
     if (!alcanceRed) return undefined
     const raw = Number(params.get('sedeId') ?? '')
@@ -133,8 +132,6 @@ function AdminSedeDashboard({
     retry: 1,
   })
 
-  // Detalle (gráficos/cartera) después del shell: el LCP es copy estático del header
-  // y no debe competir con 20 KiB de JSON + charts en el primer paint.
   const detalleQuery = useQuery({
     queryKey: ['dashboard-admin-detalle', oficinaKey, sedeQuery],
     queryFn: () => fetchDashboardAdminDetalle(sedeQuery),
@@ -146,7 +143,6 @@ function AdminSedeDashboard({
   const shell = shellQuery.data
   const detalle = detalleQuery.data
 
-  /** Colocación desde shell; cobranza/flujo/cartera se completan con detalle. */
   const r = useMemo(() => {
     const base = shell?.resumen
     if (!base || !shell) {
@@ -268,7 +264,6 @@ function AdminSedeDashboard({
     () =>
       (detalle?.historicoMensual ?? []).map((p) => ({
         fecha: p.fechaMes,
-        // SQL DATENAME(MONTH) usa el idioma del servidor (a menudo inglés).
         etiqueta: formatMesEs(p.fechaMes, 'short'),
         cobrado: p.cobrado,
         desembolsado: p.desembolsado,
@@ -399,7 +394,6 @@ function AdminSedeDashboard({
   }
 
   if (shellQuery.isLoading && !shell) {
-    // Pinta el LCP (dash-sub) sin esperar al API — el texto no depende de datos.
     return (
       <CredixPage title="Inicio" subtitle="Cargando indicadores del día…">
         <div className="dash-analista dash-admin">

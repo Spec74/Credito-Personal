@@ -28,12 +28,6 @@ type Props = {
   onClose: () => void
 }
 
-/**
- * Paridad MVC Dashboard/Gestor: «Ver cliente» abre Creditos?pPersonaId= en otra ventana
- * → SPA /credito/consulta?personaId= en pestaña nueva (conserva el listado de mora).
- *
- * Filtros: en móvil Select (sin scroll horizontal); en tablet/desktop chips que envuelven.
- */
 export function DashboardClientesMoraModal({ open, tipoInicial, onClose }: Props) {
   const screens = Grid.useBreakpoint()
   const isMobile = screens.md !== true

@@ -44,10 +44,6 @@ function riesgoStyle(nivel: DashboardMapaNivelRiesgo) {
   return RIESGO_COLOR[nivel] ?? RIESGO_COLOR.medio
 }
 
-/**
- * Mapa gerencial profesional: densidad + mora + cobertura GPS.
- * Central = red; sede = oficina. Diseñado para decisión (concentración / cobranza / crecimiento).
- */
 export function DashboardClientesDistritoMap({
   sedeId,
   refreshKey = 0,
@@ -61,7 +57,6 @@ export function DashboardClientesDistritoMap({
     retry: 1,
   })
 
-  // Si aún no hay GPS de clientes, la capa "Clientes GPS" queda vacía: priorizar distritos.
   useEffect(() => {
     if (mapQuery.data && mapQuery.data.resumen.conGps < 1 && capa === 'clientes') {
       setCapa('distritos')
@@ -283,7 +278,6 @@ function MapCanvas({
       mapRef.current = null
     }
 
-    // SVG (no Canvas): circleMarker + tooltips más estables en layouts con resize.
     const map = L.map(el, {
       zoomControl: true,
       attributionControl: true,
@@ -291,7 +285,6 @@ function MapCanvas({
     })
     mapRef.current = map
 
-    // OSM directo (sin API key). CARTO basemaps.cartocdn ahora exige apikey.
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution:
