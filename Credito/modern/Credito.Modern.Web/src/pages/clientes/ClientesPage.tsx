@@ -15,7 +15,7 @@ import {
   type CredixStatItem,
 } from '../../components/credix'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
-import { CLIENTE_CRUZADO_AVISO } from '../../utils/clienteCruzado'
+import { CLIENTE_CRUZADO_AVISO, etiquetaAlcanceClientes } from '../../utils/clienteCruzado'
 import { ClientesTableEmpty } from './components/ClientesTableEmpty'
 import { ClienteAccionesDrawer } from './components/ClienteAccionesDrawer'
 import { PortalClienteAccesoModal } from './components/PortalClienteAccesoModal'
@@ -116,9 +116,13 @@ export function ClientesPage() {
       { value: listado.data.total, label: 'Total registros' },
       { value: listado.data.rows.length, label: 'En esta página' },
       {
-        value: buscarAplicado ? 'Catálogo' : 'Mis clientes',
-        label: 'Origen listado',
-        tone: buscarAplicado ? undefined : 'green',
+        value: etiquetaAlcanceClientes(
+          listado.data.alcance,
+          listado.data.alcanceEtiqueta,
+          !!buscarAplicado,
+        ),
+        label: 'Alcance',
+        tone: listado.data.alcance === 'PROPIA' && !buscarAplicado ? 'green' : undefined,
       },
     ]
   }, [listado.data, buscarAplicado])
@@ -128,7 +132,12 @@ export function ClientesPage() {
   }
 
   const emptyNode = (
-    <ClientesTableEmpty buscandoCatalogo={!!buscarAplicado} terminoCorto={terminoCorto} />
+    <ClientesTableEmpty
+      buscando={!!buscarAplicado}
+      terminoCorto={terminoCorto}
+      alcance={listado.data?.alcance}
+      alcanceEtiqueta={listado.data?.alcanceEtiqueta}
+    />
   )
 
   return (
@@ -167,9 +176,13 @@ export function ClientesPage() {
           hint={
             buscarAplicado
               ? CLIENTE_CRUZADO_AVISO
-              : 'Clientes de la gestión.'
+              : etiquetaAlcanceClientes(listado.data?.alcance, listado.data?.alcanceEtiqueta)
           }
-          hintShort={buscarAplicado ? 'Catálogo' : 'Mis clientes'}
+          hintShort={etiquetaAlcanceClientes(
+            listado.data?.alcance,
+            listado.data?.alcanceEtiqueta,
+            !!buscarAplicado,
+          )}
           loading={listado.isFetching}
           onRefresh={refrescar}
         />

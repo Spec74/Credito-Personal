@@ -213,7 +213,7 @@ export const CREDIX_GUIDE_LESSONS: readonly CredixGuideLesson[] = [
     group: 'clientes',
     title: 'Buscar clientes',
     description:
-      'Sin texto: clientes de su cartera. Con 2+ caracteres: catálogo completo. Busque antes de crear uno nuevo.',
+      'Analista: su cartera de esta oficina. Encargado: la sede. Admin en Central: la red. La búsqueda no abre el catálogo global.',
     detail: 'Desde la ficha puede ir a créditos, avales y datos de contacto sin perder el contexto.',
     route: '/clientes',
     pathPrefixes: ['/clientes'],

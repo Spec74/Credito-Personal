@@ -19,6 +19,7 @@ using Credito.Modern.Application.Documentos;
 using Credito.Modern.Application.Integraciones;
 using Credito.Modern.Application.Inventario;
 using Credito.Modern.Application.ListaPrecios;
+using Credito.Modern.Application.Oficinas;
 using Credito.Modern.Application.Prendario;
 using Credito.Modern.Application.Reportes;
 using Credito.Modern.Application.Time;
@@ -445,16 +446,28 @@ internal static class ClienteOperacionEndpoints
         app.MapGet(
                 "/api/v1/clientes/buscar",
                 async Task<Results<Ok<List<ClienteBuscarItemDto>>, ProblemHttpResult>> (
+                    HttpContext httpContext,
                     string? term,
                     IClienteBuscarReadService clientes,
+                    IOficinaReadService oficinas,
                     ILoggerFactory loggerFactory,
                     IHostEnvironment env,
                     CancellationToken ct) =>
                 {
+                    var (filtro, sesionError) = await ClienteCarteraSesion
+                        .ResolverBusquedaAsync(httpContext, oficinas, ct)
+                        .ConfigureAwait(false);
+                    if (sesionError is not null || filtro is null)
+                    {
+                        return sesionError!;
+                    }
+
                     var log = loggerFactory.CreateLogger("ClientesBuscar");
                     try
                     {
-                        var items = await clientes.BuscarAsync(term ?? string.Empty, ct).ConfigureAwait(false);
+                        var items = await clientes
+                            .BuscarAsync(term ?? string.Empty, filtro, ct)
+                            .ConfigureAwait(false);
                         return TypedResults.Ok(items.ToList());
                     }
                     catch (InvalidOperationException ex)
@@ -481,7 +494,7 @@ internal static class ClienteOperacionEndpoints
                     }
                 })
             .WithName("ClientesBuscar")
-            .WithSummary("Autocomplete clientes activos por DNI, nombre, código o celular (extiende ClienteBL.BuscarCliente). Mínimo 2 caracteres.")
+            .WithSummary("Autocomplete de clientes de la oficina de sesión (admin en Central: red). Mínimo 2 caracteres. No mezcla otras sedes.")
             .WithTags("clientes")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
             .Produces<List<ClienteBuscarItemDto>>(StatusCodes.Status200OK, "application/json")

@@ -16,8 +16,10 @@ public sealed class ClienteBuscarReadService(IOptions<SqlDatabaseOptions> option
 
     public async Task<IReadOnlyList<ClienteBuscarItemDto>> BuscarAsync(
         string term,
+        ClienteCarteraFiltro filtro,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(filtro);
         var search = ClienteSearchTerms.From(term);
         if (search.FilterTerms.Count == 0)
         {
@@ -35,6 +37,8 @@ public sealed class ClienteBuscarReadService(IOptions<SqlDatabaseOptions> option
 
         var parameters = new DynamicParameters();
         parameters.Add("Exacto", search.ExactTerm);
+        parameters.Add("UsuarioId", filtro.UsuarioId);
+        parameters.Add("OficinaId", filtro.OficinaId);
         var clauses = new List<string>();
         for (var i = 0; i < search.CandidateTerms.Count; i++)
         {
@@ -51,6 +55,7 @@ public sealed class ClienteBuscarReadService(IOptions<SqlDatabaseOptions> option
         }
 
         var whereCandidates = string.Join("\nAND ", clauses);
+        var fromSql = ClienteCarteraSql.FromPersonaCliente(filtro);
         var rows = await connection.QueryAsync<Row>(
             new CommandDefinition(
                 $"""
@@ -60,8 +65,7 @@ public sealed class ClienteBuscarReadService(IOptions<SqlDatabaseOptions> option
                     p.NombreCompleto,
                     p.Codigo,
                     p.Celular1
-                FROM MAESTRO.Persona AS p
-                INNER JOIN MAESTRO.Cliente AS c ON c.PersonaId = p.PersonaId
+                {fromSql}
                 WHERE (
                       {whereCandidates}
                   )

@@ -3,11 +3,11 @@ namespace Credito.Modern.Application.Clientes;
 public interface IClienteListadoReadService
 {
     /// <summary>
-    /// Listado paginado: sin búsqueda = clientes de créditos del usuario;
-    /// con búsqueda = todos los clientes que coincidan (paridad <c>LstClienteJGrid</c>).
+    /// Grilla del módulo Clientes: el <paramref name="filtro"/> recorta red, sede o cartera propia.
+    /// La búsqueda (2+ caracteres) no abre el catálogo global.
     /// </summary>
     Task<ClienteListadoResultDto> ListarAsync(
-        int usuarioId,
+        ClienteCarteraFiltro filtro,
         string? buscar,
         int page,
         int pageSize,

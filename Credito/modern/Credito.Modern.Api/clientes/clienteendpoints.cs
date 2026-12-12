@@ -4,6 +4,7 @@ using Credito.Modern.Api.Credito;
 using Credito.Modern.Api.Validation;
 using Credito.Modern.Application.Clientes;
 using Credito.Modern.Application.Integraciones;
+using Credito.Modern.Application.Oficinas;
 using Credito.Modern.Application.Time;
 using Credito.Modern.Application.Validation;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -24,16 +25,17 @@ internal static class ClienteEndpoints
                     string? sortField,
                     string? sortDir,
                     IClienteListadoReadService listado,
+                    IOficinaReadService oficinas,
                     ILoggerFactory loggerFactory,
                     IHostEnvironment env,
                     CancellationToken ct) =>
                 {
-                    if (!MenuIdentity.TryGetUsuarioIdFromJwt(httpContext.User, out var usuarioId))
+                    var (filtro, sesionError) = await ClienteCarteraSesion
+                        .ResolverListadoAsync(httpContext, oficinas, ct)
+                        .ConfigureAwait(false);
+                    if (sesionError is not null || filtro is null)
                     {
-                        return TypedResults.Problem(
-                            statusCode: StatusCodes.Status403Forbidden,
-                            title: "Prohibido",
-                            detail: "El token debe incluir vendix:usuario_id.");
+                        return sesionError!;
                     }
 
                     var log = loggerFactory.CreateLogger("ClientesListar");
@@ -41,7 +43,7 @@ internal static class ClienteEndpoints
                     {
                         var result = await listado
                             .ListarAsync(
-                                usuarioId,
+                                filtro,
                                 buscar,
                                 page ?? 1,
                                 pageSize ?? 15,
@@ -58,7 +60,7 @@ internal static class ClienteEndpoints
                 })
             .WithName("ClientesListar")
             .WithSummary(
-                "Grilla de clientes (paridad ClienteBL.LstClienteJGrid): sin búsqueda = créditos del usuario; con búsqueda = catálogo.")
+                "Grilla de clientes recortada por rol y oficina. Admin en Central: red. Encargado: sede. Analista: su cartera de la oficina. La búsqueda no abre el catálogo global.")
             .WithTags("clientes")
             .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
             .Produces<ClienteListadoResultDto>();

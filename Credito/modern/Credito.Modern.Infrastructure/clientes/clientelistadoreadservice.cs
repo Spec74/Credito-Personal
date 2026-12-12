@@ -23,7 +23,7 @@ public sealed class ClienteListadoReadService(IOptions<SqlDatabaseOptions> optio
         };
 
     public async Task<ClienteListadoResultDto> ListarAsync(
-        int usuarioId,
+        ClienteCarteraFiltro filtro,
         string? buscar,
         int page,
         int pageSize,
@@ -31,10 +31,7 @@ public sealed class ClienteListadoReadService(IOptions<SqlDatabaseOptions> optio
         string sortDirection,
         CancellationToken cancellationToken = default)
     {
-        if (usuarioId < 1)
-        {
-            throw new ArgumentOutOfRangeException(nameof(usuarioId));
-        }
+        ArgumentNullException.ThrowIfNull(filtro);
 
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 5, 100);
@@ -51,44 +48,18 @@ public sealed class ClienteListadoReadService(IOptions<SqlDatabaseOptions> optio
         await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
 
-        string fromSql;
-        object parameters;
-        if (conBuscar)
+        var fromSql = ClienteCarteraSql.FromPersonaCliente(filtro);
+        var whereSql = ClienteCarteraSql.BusquedaWhere(conBuscar);
+        var parameters = new
         {
-            fromSql = """
-                FROM MAESTRO.Persona AS p
-                INNER JOIN MAESTRO.Cliente AS c ON c.PersonaId = p.PersonaId
-                WHERE (
-                    p.NombreCompleto LIKE @Clave
-                    OR p.NumeroDocumento LIKE @Clave
-                    OR ISNULL(p.Codigo, '') LIKE @Clave
-                    OR ISNULL(p.Celular1, '') LIKE @Clave
-                    OR ISNULL(p.EmailPersonal, '') LIKE @Clave
-                )
-                """;
-            parameters = new { Clave = clave, UsuarioId = usuarioId, Offset = offset, PageSize = pageSize };
-        }
-        else
-        {
-            // Sin búsqueda: clientes que registró este usuario O con crédito suyo.
-            // Antes solo había créditos → el alta recién hecha no aparecía hasta originar.
-            fromSql = """
-                FROM (
-                    SELECT DISTINCT cr.PersonaId
-                    FROM CREDITO.Credito AS cr
-                    WHERE cr.UsuarioRegId = @UsuarioId
-                    UNION
-                    SELECT c.PersonaId
-                    FROM MAESTRO.Cliente AS c
-                    WHERE c.UsuarioRegId = @UsuarioId
-                ) AS u
-                INNER JOIN MAESTRO.Persona AS p ON p.PersonaId = u.PersonaId
-                INNER JOIN MAESTRO.Cliente AS cl ON cl.PersonaId = p.PersonaId
-                """;
-            parameters = new { UsuarioId = usuarioId, Offset = offset, PageSize = pageSize };
-        }
+            Clave = clave,
+            UsuarioId = filtro.UsuarioId,
+            OficinaId = filtro.OficinaId,
+            Offset = offset,
+            PageSize = pageSize,
+        };
 
-        var countSql = $"SELECT COUNT(DISTINCT p.PersonaId) {fromSql};";
+        var countSql = $"SELECT COUNT(DISTINCT p.PersonaId) {fromSql} {whereSql};";
         var total = await connection.ExecuteScalarAsync<int>(
             new CommandDefinition(countSql, parameters, cancellationToken: cancellationToken))
             .ConfigureAwait(false);
@@ -103,6 +74,7 @@ public sealed class ClienteListadoReadService(IOptions<SqlDatabaseOptions> optio
                 p.EmailPersonal AS Email,
                 p.Direccion
             {fromSql}
+            {whereSql}
             ORDER BY {sortCol} {sortDir}, p.PersonaId ASC
             OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY;
             """;
@@ -111,7 +83,13 @@ public sealed class ClienteListadoReadService(IOptions<SqlDatabaseOptions> optio
             new CommandDefinition(dataSql, parameters, cancellationToken: cancellationToken))
             .ConfigureAwait(false);
 
-        return new ClienteListadoResultDto(rows.ToList(), total, page, pageSize);
+        return new ClienteListadoResultDto(
+            rows.ToList(),
+            total,
+            page,
+            pageSize,
+            filtro.Codigo,
+            filtro.Etiqueta);
     }
 
     private void EnsureConnection()

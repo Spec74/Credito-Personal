@@ -11,7 +11,9 @@ Alta y ficha de persona/cliente para crédito y prendario.
 
 | Rol | Uso |
 |-----|-----|
-| Gestor / analista | Buscar, editar, nuevo cliente (DNI/RUC, domicilio, SBS, tope) |
+| Analista / gestor | Listado y búsqueda de **su** cartera en la oficina de sesión; alta/edición; DNI/RUC, domicilio, SBS, tope |
+| Encargado | Misma ficha; listado y búsqueda de **toda la sede** |
+| Administrador en Central | Listado y búsqueda de la **red**; en sucursal opera solo esa sede |
 | Cajero | Consulta para cobranza |
 | Lectura | Listado / ficha sin escrituras de ciclo (según menú) |
 
@@ -19,7 +21,7 @@ Alta y ficha de persona/cliente para crédito y prendario.
 
 **Entra**
 
-- Listado (mis créditos vs catálogo), mantener, activar/bloquear, depurado, cónyuge, persona rápida
+- Listado recortado por rol y oficina (propia / sede / red), mantener, activar/bloquear, depurado, cónyuge, persona rápida
 - Validación de documento (ya es cliente, no solo persona)
 - ApiPerú y mapa (geocode + **GPS del dispositivo**)
 - Persistencia `MAESTRO.Cliente.Latitud/Longitud` (no en Persona)
@@ -35,7 +37,7 @@ Alta y ficha de persona/cliente para crédito y prendario.
 
 | Legacy | SPA | Observación |
 |--------|-----|-------------|
-| `/Cliente/Index` | `/clientes` | jqGrid → `CredixCrudPage` |
+| `/Cliente/Index` | `/clientes` | jqGrid → `CredixCrudPage`. MVC abría el catálogo al buscar; el moderno recorta por rol y oficina. |
 | `/Cliente/Mantener/{id}` | `/clientes/nuevo`, `/clientes/editar/:id` | Tras guardar → listado |
 | `ValidarClienteDNI` | `GET existe-documento` | Cliente, no solo persona |
 | Leaflet domicilio | Google Maps + geocode distrito + GPS dispositivo | Clave `VITE_GOOGLE_MAPS_API_KEY`; `navigator.geolocation` |
@@ -45,7 +47,7 @@ Alta y ficha de persona/cliente para crédito y prendario.
 
 | Procedimiento / tabla | Uso |
 |-----------------------|-----|
-| Persona / Cliente (MAESTRO) | CRUD ficha. Búsqueda de persona **global**; la cartera se opera en la oficina del JWT. |
+| Persona / Cliente (MAESTRO) | CRUD ficha. DNI único en la empresa. Grilla y autocomplete recortan por JWT (oficina + rol). |
 | `ValidarClienteDNI` equivalente | `existe-documento` |
 | Ubigeo `distritos-buscar` | Autocomplete (depa 5 Ayacucho en UI) |
 | ApiPerú (HTTP externo) | DNI/RUC; token servidor `ApiPeru:Token` / App Setting `ApiPeru__Token` (sin token → “Validación externa no configurada”) |
@@ -67,7 +69,7 @@ No hay cálculo de cuota aquí.
 
 Body ubicación: `{ latitud, longitud }` (decimal). Valida rango Perú; rechaza `(0,0)`. Solo actualiza `MAESTRO.Cliente` (404 si no hay fila Cliente).
 
-Listado sin término (&lt; 2 caracteres): clientes distintos de créditos del `UsuarioRegId` (paridad MVC). Con búsqueda: catálogo.
+Listado y búsqueda de `/clientes/listar`: analista/gestor = créditos de `UsuarioRegId` en la oficina JWT más altas propias sin crédito en otra sede; encargado o admin en sucursal = créditos de la oficina; admin en Central (`IndPrincipal`) = red. `/clientes/buscar` (caja/crédito) recorta a la sede, o a la red si admin en Central. El DNI de alta sigue siendo único (`existe-documento`).
 
 ## 6. Seguridad
 
@@ -80,7 +82,7 @@ Listado sin término (&lt; 2 caracteres): clientes distintos de créditos del `U
 > **Documentación:** criterios redactados al 100%. Las casillas registran **evidencia de ejecución** (Development / preprod), no huecos de spec.
 
 - [ ] Ítem CLIENTE abre listado; doble clic edita.
-- [ ] Sin búsqueda se ven «mis créditos»; con 2+ caracteres, catálogo.
+- [ ] Analista: listado y búsqueda = su cartera de la oficina. Encargado: sede. Admin en Central: red. La búsqueda no abre el catálogo global.
 - [ ] DNI ya cliente bloquea alta (`existe-documento`).
 - [ ] Guardar redirige a `/clientes`.
 - [ ] Activar / bloquear cambian estado como el MVC.
@@ -96,8 +98,8 @@ Ninguna financiera propia. Mapa Google vs Leaflet es producto. Relatos de menú/
 
 ## 9. Pruebas y evidencia
 
-- API: `clienteendpointstests` (listar, documento, buscar, guardar, activar, bloquear, ubicacion 401/400); `validationrulestests` (`ClienteGpsRules`)
-- SPA: `resolvespapathfrommenuitem.test.ts` (Cliente → `/clientes`); `clienteMapaNavegacion.test.ts`; `deviceGeolocation.test.ts`
+- API: `clienteendpointstests` (listar, documento, buscar, guardar, activar, bloquear, ubicacion 401/400); `clientecarteraalcancetests` (analista/encargado/admin); `validationrulestests` (`ClienteGpsRules`)
+- SPA: `resolvespapathfrommenuitem.test.ts` (Cliente → `/clientes`); `clienteCruzado.test.ts`; `clienteMapaNavegacion.test.ts`; `deviceGeolocation.test.ts`
 - Smoke: buscar DNI, abrir ficha, guardar domicilio; GPS ficha/campo → [SMOKE-SIGN-OFF § GPS](../SMOKE-SIGN-OFF.md)
 
 ## 10. Go-live

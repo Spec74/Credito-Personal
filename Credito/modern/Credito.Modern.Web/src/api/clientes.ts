@@ -54,6 +54,8 @@ export interface ClienteListadoResult {
   total: number
   page: number
   pageSize: number
+  alcance: 'RED' | 'SEDE' | 'PROPIA' | string
+  alcanceEtiqueta: string
 }
 
 export interface PersonaPorDocumento {
@@ -122,7 +124,7 @@ export function buscarClientes(term: string): Promise<ClienteBuscarItem[]> {
   )
 }
 
-/** Paridad jqGrid ListarCliente / LstClienteJGrid. */
+/** Grilla recortada por rol y oficina de sesión. */
 export function listarClientes(
   params: ListarClientesParams = {},
 ): Promise<ClienteListadoResult> {

@@ -14,7 +14,9 @@ public sealed record ClienteListadoResultDto(
     IReadOnlyList<ClienteListadoRowDto> Rows,
     int Total,
     int Page,
-    int PageSize);
+    int PageSize,
+    string Alcance,
+    string AlcanceEtiqueta);
 
 /// <summary>Persona por DNI/RUC para precargar alta (paridad ObtenerClienteDNI).</summary>
 public sealed record PersonaPorDocumentoDto(

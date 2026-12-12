@@ -1,23 +1,31 @@
 import { Link } from 'react-router-dom'
 import { TeamOutlined } from '@ant-design/icons'
 import { Button } from 'antd'
+import { etiquetaAlcanceClientes } from '../../../utils/clienteCruzado'
 
 type Props = {
-  buscandoCatalogo: boolean
+  buscando: boolean
   terminoCorto: boolean
+  alcance?: string
+  alcanceEtiqueta?: string
 }
 
-export function ClientesTableEmpty({ buscandoCatalogo, terminoCorto }: Props) {
+export function ClientesTableEmpty({
+  buscando,
+  terminoCorto,
+  alcance,
+  alcanceEtiqueta,
+}: Props) {
+  const alcanceTxt = etiquetaAlcanceClientes(alcance, alcanceEtiqueta)
   let title = 'Sin clientes en esta vista'
-  let desc =
-    'Aquí salen los clientes que usted registró o con crédito suyo. Use la búsqueda (mín. 2 caracteres) para el catálogo completo.'
+  let desc = `Aquí salen ${alcanceTxt.toLowerCase()}. La búsqueda no abre el catálogo de otra sede ni de otro analista.`
 
   if (terminoCorto) {
     title = 'Escriba al menos 2 caracteres'
-    desc = 'Mientras tanto se muestran los clientes que usted registró o con crédito suyo.'
-  } else if (buscandoCatalogo) {
-    title = 'Sin coincidencias en el catálogo'
-    desc = 'Pruebe con apellidos, DNI, código, celular o correo. Puede registrar un cliente nuevo.'
+    desc = `Mientras tanto se muestran ${alcanceTxt.toLowerCase()}.`
+  } else if (buscando) {
+    title = 'Sin coincidencias en su alcance'
+    desc = `No hay coincidencias en ${alcanceTxt.toLowerCase()}. Pruebe con apellidos, DNI, código o celular, o registre un cliente nuevo.`
   }
 
   return (
