@@ -5,6 +5,13 @@ export type GeoSearchHit = {
   lat: number
   lng: number
   tipo: string | null
+  clase?: string | null
+  importancia?: number | null
+  via?: string | null
+  numero?: string | null
+  distrito?: string | null
+  provincia?: string | null
+  departamento?: string | null
 }
 
 export type GeoReverse = {
@@ -13,10 +20,12 @@ export type GeoReverse = {
   lng: number
 }
 
-export function searchGeo(q: string): Promise<GeoSearchHit[]> {
+export function searchGeo(q: string, distrito?: string): Promise<GeoSearchHit[]> {
   const term = q.trim()
   if (term.length < 3) return Promise.resolve([])
   const qs = new URLSearchParams({ q: term })
+  const zona = distrito?.trim()
+  if (zona) qs.set('distrito', zona)
   return apiFetch(`/geo/search?${qs}`)
 }
 

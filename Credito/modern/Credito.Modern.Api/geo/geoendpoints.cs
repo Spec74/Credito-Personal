@@ -17,11 +17,18 @@ internal static class GeoEndpoints
                 "/api/v1/geo/search",
                 async Task<Results<Ok<IReadOnlyList<GeoSearchHitDto>>, ProblemHttpResult>> (
                     [FromQuery] string? q,
+                    [FromQuery] string? distrito,
                     IGeoSearchService geo,
                     ILoggerFactory loggerFactory,
                     CancellationToken ct) =>
                 {
                     var term = (q ?? string.Empty).Trim();
+                    var zona = (distrito ?? string.Empty).Trim();
+                    if (zona.Length > 80)
+                    {
+                        zona = zona[..80];
+                    }
+
                     if (term.Length < 3)
                     {
                         return TypedResults.Ok<IReadOnlyList<GeoSearchHitDto>>([]);
@@ -35,7 +42,8 @@ internal static class GeoEndpoints
                     var log = loggerFactory.CreateLogger("GeoSearch");
                     try
                     {
-                        var hits = await geo.SearchAsync(term, ct).ConfigureAwait(false);
+                        var hits = await geo.SearchAsync(term, ct, zona.Length > 0 ? zona : null)
+                            .ConfigureAwait(false);
                         return TypedResults.Ok(hits);
                     }
                     catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException)

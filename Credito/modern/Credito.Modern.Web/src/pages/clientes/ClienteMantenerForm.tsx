@@ -53,7 +53,8 @@ import {
   puedeHabilitarDepuradoCliente,
   puedeOperarCreditoCompleto,
 } from '../../utils/creditoOperacionPermisos'
-import { geocodeDistritoCliente, geocodeDomicilioCliente } from '../../utils/googleGeocode'
+import { geocodeUbicacion } from '../../utils/googleGeocode'
+import { coincideBusquedaGeo } from '../../utils/geoMatch'
 import {
   formatCoordinates,
   hasValidCoordinates,
@@ -207,8 +208,12 @@ export function ClienteMantenerForm({ esEdicion, personaId }: Props) {
   /** Prendario: originación operativa de analista o administrador. */
   const puedeContinuarPrendario = esCreditoAdministrador(roles) || esCreditoAnalista(roles)
   const debouncedDistrito = useDebouncedValue(distritoTerm.trim(), 300)
+  const direccionWatch = Form.useWatch('direccion', form)
+  const debouncedDireccion = useDebouncedValue(String(direccionWatch ?? '').trim(), 750)
+  const debouncedDistritoMapa = useDebouncedValue(distritoTerm.trim(), 750)
   const documentoOriginalRef = useRef('')
-  const geocodificadoInicialRef = useRef(false)
+  const ubicacionAplicadaRef = useRef('')
+  const pinManualRef = useRef(false)
   const soloConsulta = esEdicion && !editando
   const opcionesContinuarAlta = useMemo(() => {
     const items: { key: 'credito' | 'prendario'; label: string }[] = []
@@ -263,7 +268,12 @@ export function ClienteMantenerForm({ esEdicion, personaId }: Props) {
 
   const distritosQuery = useQuery({
     queryKey: ['distritos-buscar', debouncedDistrito],
-    queryFn: () => buscarDistritosCliente(debouncedDistrito),
+    queryFn: async () => {
+      const directos = await buscarDistritosCliente(debouncedDistrito)
+      if (directos.length > 0 || debouncedDistrito.length < 4) return directos
+      const amplios = await buscarDistritosCliente(debouncedDistrito.slice(0, 3))
+      return amplios.filter((d) => coincideBusquedaGeo(debouncedDistrito, d.label)).slice(0, 15)
+    },
     enabled: debouncedDistrito.length >= 2,
   })
 
@@ -280,8 +290,13 @@ export function ClienteMantenerForm({ esEdicion, personaId }: Props) {
     setBloqueado(c.bloqueado)
     setDistritoId(c.distritoId ?? null)
     setConyuguePersonaId(c.conyuguePersonaId ?? null)
-    setMapLocation(toMapLatLng(c.latitud, c.longitud))
+    const gps = toMapLatLng(c.latitud, c.longitud)
+    setMapLocation(gps)
     setMapPinPreviewOnly(false)
+    pinManualRef.current = gps != null
+    ubicacionAplicadaRef.current = gps
+      ? `${(c.direccion ?? '').trim()}|${(c.distritoLabel ?? '').trim()}`
+      : ''
     setDistritoTerm(c.distritoLabel ?? '')
     form.setFieldsValue({
       tipoPersona: c.tipoPersona === 'J' ? 'J' : 'N',
@@ -311,25 +326,35 @@ export function ClienteMantenerForm({ esEdicion, personaId }: Props) {
     })
     setNombresBloqueados(!puedeAprobador)
     documentoOriginalRef.current = c.numeroDocumento.trim()
-    geocodificadoInicialRef.current = false
   }, [detalle.data, form, puedeAprobador])
 
   useEffect(() => {
-    if (!detalle.data || geocodificadoInicialRef.current) return
-    if (mapLocation) {
-      geocodificadoInicialRef.current = true
-      return
-    }
-    const distrito = detalle.data.distritoLabel?.trim()
-    if (!distrito) return
-    geocodificadoInicialRef.current = true
-    void geocodeDistritoCliente(distrito).then((pos) => {
-      if (pos) {
-        setMapLocation(pos)
-        setMapPinPreviewOnly(true)
-      }
+    if (soloConsulta) return
+    if (esEdicion && !detalle.data) return
+    const distritoMapa = distritoId != null ? debouncedDistritoMapa : ''
+    const key = `${debouncedDireccion}|${distritoMapa}`
+    if (!debouncedDireccion && !distritoMapa) return
+    if (key === ubicacionAplicadaRef.current) return
+    if (pinManualRef.current) pinManualRef.current = false
+
+    let cancelado = false
+    void geocodeUbicacion(debouncedDireccion, distritoMapa).then((hit) => {
+      if (cancelado || !hit || pinManualRef.current) return
+      setMapLocation({ lat: hit.lat, lng: hit.lng })
+      setMapPinPreviewOnly(hit.precision === 'distrito')
+      ubicacionAplicadaRef.current = key
     })
-  }, [detalle.data, mapLocation])
+    return () => {
+      cancelado = true
+    }
+  }, [
+    debouncedDireccion,
+    debouncedDistritoMapa,
+    distritoId,
+    soloConsulta,
+    esEdicion,
+    detalle.data,
+  ])
 
   const buildPayload = (values: FormValues): GuardarClienteRequest => {
     // Preview de distrito no cuenta como GPS registrado (no oculta el botón en cobro-bloque).
@@ -521,18 +546,18 @@ export function ClienteMantenerForm({ esEdicion, personaId }: Props) {
       message.warning('Seleccione o ingrese el distrito antes de ubicar en el mapa.')
       return
     }
-    const pos = await geocodeDomicilioCliente(
+    const hit = await geocodeUbicacion(
       form.getFieldValue('direccion')?.trim() ?? '',
       distrito,
     )
-    if (!pos) {
-      message.warning(
-        'No se encontró la ubicación. Ajuste el marcador manualmente en el mapa.',
-      )
+    if (!hit) {
+      message.warning('No se encontró la ubicación. Marque el punto en el mapa.')
       return
     }
-    commitMapLocation(pos)
-    message.success('Ubicación actualizada en el mapa')
+    pinManualRef.current = hit.precision === 'domicilio'
+    ubicacionAplicadaRef.current = `${form.getFieldValue('direccion')?.trim() ?? ''}|${distrito}`
+    setMapLocation({ lat: hit.lat, lng: hit.lng })
+    setMapPinPreviewOnly(hit.precision === 'distrito')
   }
 
   const registrarMiUbicacion = async () => {
@@ -925,18 +950,12 @@ export function ClienteMantenerForm({ esEdicion, personaId }: Props) {
                       value={distritoTerm}
                       options={distritosOptions}
                       onSearch={setDistritoTerm}
-                      onSelect={async (_, opt) => {
+                      onSelect={(_, opt) => {
                         const id = (opt as { id?: number }).id
                         const label = String(opt.value ?? '')
                         setDistritoId(id ?? null)
                         setDistritoTerm(label)
                         form.setFieldValue('distritoLabel', label)
-                        const pos = await geocodeDistritoCliente(label)
-                        if (pos) {
-                          setMapLocation(pos)
-                          setMapPinPreviewOnly(true)
-                          message.success(`Vista aproximada de ${label} en el mapa`)
-                        }
                       }}
                       placeholder="Buscar distrito…"
                     />
@@ -986,11 +1005,15 @@ export function ClienteMantenerForm({ esEdicion, personaId }: Props) {
                       layoutKey={`cliente-${personaId}-${esEdicion}-${clienteTab}`}
                       active={clienteTab === 'ubicacion'}
                       value={mapLocation}
-                      onChange={commitMapLocation}
+                      onChange={(pos) => {
+                        pinManualRef.current = true
+                        ubicacionAplicadaRef.current = `${String(form.getFieldValue('direccion') ?? '').trim()}|${distritoTerm.trim()}`
+                        commitMapLocation(pos)
+                      }}
                       disabled={soloConsulta}
                       height={320}
-                      searchPlaceholder="Buscar dirección (OpenStreetMap)…"
-                      hintText="Alta/oficina: registre GPS del dispositivo o Ubicar/arrastre el pin (la vista aproximada de distrito no se guarda como GPS). En campo, cobro en bloque solo propone capturar si aún no hay coordenadas."
+                      searchPlaceholder="Buscar dirección…"
+                      hintText="El marcador se ubica con el distrito y el domicilio. Puede ajustarlo en el mapa."
                     />
                   </div>
                 </CredixPanel>

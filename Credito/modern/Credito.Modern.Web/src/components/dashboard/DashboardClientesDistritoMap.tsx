@@ -17,6 +17,7 @@ import {
 import { ApiError } from '../../api/errors'
 import { DEFAULT_MAP_CENTER } from '../../config/googleMaps'
 import { resolveDistritoMapCoords } from '../../utils/dashboardMapaCentroides'
+import { coincideBusquedaGeo } from '../../utils/geoMatch'
 import { formatMoney } from '../../utils/formatMoney'
 import './dashboard-clientes-distrito-map.css'
 
@@ -138,7 +139,9 @@ export function DashboardClientesDistritoMap({
             style={{ minWidth: 220 }}
             value={focusKey}
             options={distritoOptions}
-            optionFilterProp="label"
+            filterOption={(input, option) =>
+              coincideBusquedaGeo(input, String(option?.label ?? ''))
+            }
             onChange={(v) => setFocusKey(v)}
             aria-label="Seleccionar distrito en el mapa"
           />
@@ -311,7 +314,7 @@ function MapCanvas({
       zoomControl: true,
       attributionControl: true,
       preferCanvas: false,
-    })
+    }).setView([DEFAULT_MAP_CENTER.lat, DEFAULT_MAP_CENTER.lng], 12)
     mapRef.current = map
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -375,28 +378,41 @@ function MapCanvas({
       }
     }
 
+    let fitted = false
     const fit = () => {
+      if (mapRef.current !== map) return
+      map.invalidateSize()
+      const size = map.getSize()
+      if (fitted || size.x < 2 || size.y < 2) return
+      fitted = true
       const layers = group.getLayers()
-      if (layers.length > 0) {
-        map.fitBounds(group.getBounds().pad(0.18), { maxZoom: 13, animate: false })
+      const bounds = layers.length > 0 ? group.getBounds() : null
+      if (bounds?.isValid()) {
+        map.fitBounds(bounds.pad(0.18), { maxZoom: 13, animate: false })
       } else {
         map.setView([DEFAULT_MAP_CENTER.lat, DEFAULT_MAP_CENTER.lng], 12, { animate: false })
       }
-      map.invalidateSize()
     }
 
-    map.whenReady(() => {
+    fit()
+    const t1 = window.setTimeout(fit, 80)
+    const t2 = window.setTimeout(fit, 320)
+    const observer = new ResizeObserver(() => {
+      if (mapRef.current !== map) return
+      map.invalidateSize()
       fit()
-      window.setTimeout(fit, 80)
-      window.setTimeout(fit, 320)
     })
+    observer.observe(el)
 
     return () => {
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+      observer.disconnect()
       markersRef.current.clear()
       map.remove()
-      mapRef.current = null
+      if (mapRef.current === map) mapRef.current = null
     }
-  }, [geoKey, height, data, capa])
+  }, [geoKey, height])
 
   useEffect(() => {
     const map = mapRef.current
@@ -404,6 +420,8 @@ function MapCanvas({
     const marker = markersRef.current.get(focusKey)
     if (!marker) return
     const ll = marker.getLatLng()
+    if (!Number.isFinite(ll.lat) || !Number.isFinite(ll.lng)) return
+    map.invalidateSize()
     map.flyTo(ll, Math.max(map.getZoom(), 13), { duration: 0.55 })
     marker.openPopup()
   }, [focusKey, geoKey])

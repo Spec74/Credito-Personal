@@ -8,6 +8,7 @@ import {
   formatCoordinates,
   type MapLatLng,
 } from '../../config/googleMaps'
+import { elegirMejorHitGeo, esUbicacionConfiable } from '../../utils/geoMatch'
 import './google-map-location-picker.css'
 
 export type MapLocationPickerProps = {
@@ -54,7 +55,7 @@ export function MapLocationPicker({
   disabled = false,
   height = 260,
   searchPlaceholder = 'Buscar dirección, referencia o distrito…',
-  hintText = 'Busque o marque la ubicación.',
+  hintText = 'Escriba la dirección o marque el punto.',
 }: MapLocationPickerProps) {
   const mapDivRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
@@ -241,6 +242,14 @@ export function MapLocationPicker({
               pos: { lat: h.lat, lng: h.lng },
             })),
           )
+          const elegido = elegirMejorHitGeo(hits, { direccion: q })
+          if (
+            elegido &&
+            esUbicacionConfiable(elegido, { direccion: q }) &&
+            (q.length >= 8 || /\d/.test(q))
+          ) {
+            applyPosition({ lat: elegido.hit.lat, lng: elegido.hit.lng })
+          }
         } catch (err: unknown) {
           setOptions([])
           setError(

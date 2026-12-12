@@ -5,4 +5,5 @@
 export {
   geocodeDistritoCliente,
   geocodeDomicilioCliente,
+  geocodeUbicacion,
 } from './clienteGeocode'

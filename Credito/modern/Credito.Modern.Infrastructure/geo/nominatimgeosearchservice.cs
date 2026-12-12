@@ -24,56 +24,73 @@ public sealed class NominatimGeoSearchService(
 
     public async Task<IReadOnlyList<GeoSearchHitDto>> SearchAsync(
         string query,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? distrito = null)
     {
-        var q = NormalizeQuery(query);
+        var q = ExpandAddress(NormalizeQuery(query));
         if (q.Length < 3)
         {
             return [];
         }
 
-        var cacheKey = "geo:search:" + q.ToLowerInvariant();
+        var zona = NormalizeQuery(distrito ?? string.Empty);
+        var cacheKey = "geo:search:v2:" + q.ToLowerInvariant() + "|" + zona.ToLowerInvariant();
         if (cache.TryGetValue(cacheKey, out IReadOnlyList<GeoSearchHitDto>? cached) && cached is not null)
         {
             return cached;
         }
 
-        var variants = BuildSearchVariants(q);
-        List<GeoSearchHitDto> hits = [];
+        IReadOnlyList<GeoSearchHitDto>? hits = null;
         var upstreamOk = false;
-        foreach (var variant in variants)
+
+        // Búsqueda estructurada: calle + distrito en una sola llamada a Nominatim.
+        if (zona.Length >= 3 && !q.Equals(zona, StringComparison.OrdinalIgnoreCase))
         {
-            var batch = await SearchOnceAsync(variant, cancellationToken).ConfigureAwait(false);
-            if (batch is null)
+            hits = await SearchStructuredAsync(q, zona, cancellationToken).ConfigureAwait(false);
+            if (hits is not null)
             {
-                continue;
-            }
-
-            upstreamOk = true;
-            foreach (var h in batch)
-            {
-                if (hits.Any(x => AlmostSame(x.Lat, h.Lat) && AlmostSame(x.Lng, h.Lng)))
-                {
-                    continue;
-                }
-
-                hits.Add(h);
-                if (hits.Count >= 8)
-                {
-                    break;
-                }
-            }
-
-            if (hits.Count >= 3)
-            {
-                break;
+                upstreamOk = true;
             }
         }
+
+        if (hits is null || hits.Count == 0)
+        {
+            var lugar = zona.Split(["·", " - "], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                .FirstOrDefault() ?? zona;
+            var libre = lugar.Length >= 3 && !q.Contains(lugar, StringComparison.OrdinalIgnoreCase)
+                ? q + ", " + lugar + ", Ayacucho, Peru"
+                : q;
+            var batch = await SearchOnceAsync(libre, cancellationToken).ConfigureAwait(false);
+            if (batch is not null)
+            {
+                upstreamOk = true;
+                hits = batch;
+            }
+        }
+
+        if (!HasLocalHit(hits))
+        {
+            var calle = SinNumero(q);
+            var local = calle.Contains("Ayacucho", StringComparison.OrdinalIgnoreCase)
+                ? calle
+                : calle + ", Ayacucho, Peru";
+            var batch = await SearchOnceAsync(local, cancellationToken).ConfigureAwait(false);
+            if (batch is not null)
+            {
+                upstreamOk = true;
+                if (HasLocalHit(batch) || hits is null || hits.Count == 0)
+                {
+                    hits = batch;
+                }
+            }
+        }
+
+        hits ??= [];
 
         // No cachear fallos de red/429: un vacío temporal no debe “congelarse” 12h.
         if (upstreamOk)
         {
-            cache.Set(cacheKey, (IReadOnlyList<GeoSearchHitDto>)hits, CacheTtl);
+            cache.Set(cacheKey, hits, CacheTtl);
         }
 
         return hits;
@@ -125,20 +142,55 @@ public sealed class NominatimGeoSearchService(
     }
 
     /// <returns>Lista (posiblemente vacía) si Nominatim respondió OK; null si fallo HTTP.</returns>
-    private async Task<IReadOnlyList<GeoSearchHitDto>?> SearchOnceAsync(
+    private Task<IReadOnlyList<GeoSearchHitDto>?> SearchOnceAsync(
         string q,
+        CancellationToken cancellationToken) =>
+        SearchNominatimAsync(
+            Query(
+                ("q", q),
+                ("format", "json"),
+                ("addressdetails", "1"),
+                ("limit", "8"),
+                ("countrycodes", "pe"),
+                ("viewbox", ViewBox),
+                ("bounded", "0")),
+            cancellationToken);
+
+    private Task<IReadOnlyList<GeoSearchHitDto>?> SearchStructuredAsync(
+        string direccion,
+        string distrito,
+        CancellationToken cancellationToken)
+    {
+        var partes = distrito.Split(["·", " - "], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        var lugar = partes.Length > 0 ? partes[0] : distrito;
+        var provincia = partes.Length > 1 ? partes[1] : string.Empty;
+        var pairs = new List<(string Key, string Value)>
+        {
+            ("street", direccion),
+            ("city", lugar),
+            ("state", "Ayacucho"),
+            ("country", "Peru"),
+            ("format", "json"),
+            ("addressdetails", "1"),
+            ("limit", "8"),
+            ("countrycodes", "pe"),
+            ("viewbox", ViewBox),
+            ("bounded", "0"),
+        };
+        if (provincia.Length > 0)
+        {
+            pairs.Add(("county", provincia));
+        }
+
+        return SearchNominatimAsync(Query(pairs.ToArray()), cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<GeoSearchHitDto>?> SearchNominatimAsync(
+        string qs,
         CancellationToken cancellationToken)
     {
         await ThrottleAsync(cancellationToken).ConfigureAwait(false);
         var client = httpClientFactory.CreateClient(HttpClientName);
-        var qs = Query(
-            ("q", q),
-            ("format", "json"),
-            ("addressdetails", "0"),
-            ("limit", "6"),
-            ("countrycodes", "pe"),
-            ("viewbox", ViewBox),
-            ("bounded", "0"));
         using var res = await client.GetAsync("search?" + qs, cancellationToken).ConfigureAwait(false);
         if (!res.IsSuccessStatusCode)
         {
@@ -175,31 +227,67 @@ public sealed class NominatimGeoSearchService(
                 continue;
             }
 
-            list.Add(new GeoSearchHitDto(r.DisplayName.Trim(), lat, lng, r.Type));
+            var addr = r.Address;
+            list.Add(new GeoSearchHitDto(
+                r.DisplayName.Trim(),
+                lat,
+                lng,
+                r.Type,
+                r.Class,
+                r.Importance,
+                FirstNonEmpty(addr?.Road, addr?.Pedestrian, addr?.Residential),
+                addr?.HouseNumber,
+                FirstNonEmpty(addr?.CityDistrict, addr?.Suburb, addr?.Town, addr?.City, addr?.Village, addr?.Municipality),
+                FirstNonEmpty(addr?.County, addr?.StateDistrict),
+                addr?.State));
         }
 
         return list;
     }
 
-    private static IEnumerable<string> BuildSearchVariants(string q)
+    private static string? FirstNonEmpty(params string?[] values)
     {
-        yield return q;
-        if (!q.Contains("Ayacucho", StringComparison.OrdinalIgnoreCase)
-            && !q.Contains("Peru", StringComparison.OrdinalIgnoreCase)
-            && !q.Contains("Perú", StringComparison.OrdinalIgnoreCase))
+        foreach (var value in values)
         {
-            yield return q + ", Ayacucho, Peru";
-            yield return q + ", Huamanga, Ayacucho, Peru";
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                return value.Trim();
+            }
         }
+
+        return null;
     }
 
     private static string NormalizeQuery(string query) =>
         string.Join(' ', (query ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
 
+    private static string ExpandAddress(string query)
+    {
+        var tokens = query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        for (var i = 0; i < tokens.Length; i++)
+        {
+            tokens[i] = tokens[i].TrimEnd('.').ToLowerInvariant() switch
+            {
+                "jr" or "jiron" or "jirón" => "Jiron",
+                "av" or "avda" or "avenida" => "Avenida",
+                "cll" or "calle" => "Calle",
+                "psje" or "pasaje" => "Pasaje",
+                _ => tokens[i],
+            };
+        }
+
+        return string.Join(' ', tokens);
+    }
+
+    private static string SinNumero(string query) =>
+        string.Join(' ', query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(token => !token.All(char.IsDigit)));
+
+    private static bool HasLocalHit(IReadOnlyList<GeoSearchHitDto>? hits) =>
+        hits is not null && hits.Any(h => h.Lat is <= -12.2 and >= -13.7 && h.Lng is >= -74.9 and <= -73.5);
+
     private static bool IsValidCoord(double lat, double lng) =>
         lat is >= -90 and <= 90 && lng is >= -180 and <= 180 && lat != 0 && lng != 0;
-
-    private static bool AlmostSame(double a, double b) => Math.Abs(a - b) < 1e-5;
 
     private static string Query(params (string Key, string Value)[] pairs) =>
         string.Join('&', pairs.Select(p => $"{Uri.EscapeDataString(p.Key)}={Uri.EscapeDataString(p.Value)}"));
@@ -241,5 +329,56 @@ public sealed class NominatimGeoSearchService(
 
         [JsonPropertyName("type")]
         public string? Type { get; init; }
+
+        [JsonPropertyName("class")]
+        public string? Class { get; init; }
+
+        [JsonPropertyName("importance")]
+        public double? Importance { get; init; }
+
+        [JsonPropertyName("address")]
+        public NominatimAddress? Address { get; init; }
+    }
+
+    private sealed class NominatimAddress
+    {
+        [JsonPropertyName("house_number")]
+        public string? HouseNumber { get; init; }
+
+        [JsonPropertyName("road")]
+        public string? Road { get; init; }
+
+        [JsonPropertyName("pedestrian")]
+        public string? Pedestrian { get; init; }
+
+        [JsonPropertyName("residential")]
+        public string? Residential { get; init; }
+
+        [JsonPropertyName("suburb")]
+        public string? Suburb { get; init; }
+
+        [JsonPropertyName("city_district")]
+        public string? CityDistrict { get; init; }
+
+        [JsonPropertyName("town")]
+        public string? Town { get; init; }
+
+        [JsonPropertyName("city")]
+        public string? City { get; init; }
+
+        [JsonPropertyName("village")]
+        public string? Village { get; init; }
+
+        [JsonPropertyName("municipality")]
+        public string? Municipality { get; init; }
+
+        [JsonPropertyName("county")]
+        public string? County { get; init; }
+
+        [JsonPropertyName("state_district")]
+        public string? StateDistrict { get; init; }
+
+        [JsonPropertyName("state")]
+        public string? State { get; init; }
     }
 }

@@ -7,7 +7,8 @@ public interface IGeoSearchService
 {
     Task<IReadOnlyList<GeoSearchHitDto>> SearchAsync(
         string query,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        string? distrito = null);
 
     Task<GeoReverseDto?> ReverseAsync(
         double lat,

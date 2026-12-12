@@ -35,6 +35,18 @@ function normalizeDistrito(value: string | null | undefined): string {
     .replace(/Ñ/g, 'N')
 }
 
+/** Centroide de catálogo. Acepta etiquetas tipo "SAN JUAN BAUTISTA · HUAMANGA". */
+export function centroideDistrito(nombre: string | null | undefined): { lat: number; lng: number } | null {
+  const raw = normalizeDistrito(nombre)
+  if (!raw) return null
+  const directo = CATALOGO_CENTROIDES[raw]
+  if (directo) return directo
+  const distrito = raw.split(/[·]| - /)[0]?.trim() ?? ''
+  if (distrito && CATALOGO_CENTROIDES[distrito]) return CATALOGO_CENTROIDES[distrito]
+  const parcial = Object.keys(CATALOGO_CENTROIDES).find((key) => distrito.startsWith(key))
+  return parcial ? CATALOGO_CENTROIDES[parcial] : null
+}
+
 function anclaOficina(oficinaId: number): { lat: number; lng: number } {
   if (oficinaId === 4) return { lat: -12.9399, lng: -74.248 }
   if (oficinaId === 5) return { lat: -12.3977, lng: -73.8355 }
