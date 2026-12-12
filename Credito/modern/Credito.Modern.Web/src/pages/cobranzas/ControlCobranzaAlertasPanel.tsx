@@ -237,15 +237,9 @@ export function ControlCobranzaAlertasPanel({
         </div>
 
         {filas.length < 1 ? (
-          <Alert
-            type="info"
-            showIcon
-            message="Sin alertas activas"
-            description="Pulse Sincronizar para generar alertas a partir de las rachas del corte actual."
-          />
+          <Alert type="info" showIcon message="Sin alertas activas" />
         ) : (
           <>
-            <p className="ccd-scroll-hint">En móvil las alertas se muestran como tarjetas.</p>
             <div className="ccd-alertas-desktop">
               <div className="ccd-matrix-wrap">
                 <table className="ccd-matrix ccd-table--alerts">

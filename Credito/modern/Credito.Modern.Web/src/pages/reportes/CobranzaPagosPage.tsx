@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Alert, Button, Form, InputNumber, Spin, Tag, Tooltip, Typography } from 'antd'
+import { Alert, Button, Form, InputNumber, Spin, Tag, Tooltip } from 'antd'
 import { message } from '../../components/credix/credixMessage'
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table'
 import { FileExcelOutlined, SearchOutlined } from '@ant-design/icons'
@@ -425,21 +425,12 @@ export function CobranzaPagosPage() {
           </>
         ) : null}
 
-        {filasVista.length > 0 ? (
-          <Typography.Text type="secondary" className="credix-cobranza-table-tip">
-            {segmento !== 'todos'
-              ? 'Lista priorizada por días de mora y saldo. '
-              : null}
-            Abra el detalle de cada cliente para ver cuotas (una a la vez).
-          </Typography.Text>
-        ) : null}
-
         {consulta.isSuccess && filas.length === 0 ? (
           <Alert
             type="warning"
             showIcon
             message="Sin clientes para estos filtros"
-            description="Cambie de gestor u oficina, o use «Todos» y Generar reporte."
+            description="Sin resultados."
           />
         ) : null}
 
@@ -448,7 +439,7 @@ export function CobranzaPagosPage() {
             type="info"
             showIcon
             message="Ningún cliente en este segmento"
-            description="Elija otro filtro rápido (Todos / En mora / Al día)."
+            description="Sin clientes en este segmento."
           />
         ) : null}
 

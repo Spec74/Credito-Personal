@@ -79,7 +79,7 @@ export function DashboardClientesDistritoMap({
         <div className="dash-panel-head">
           <div>
             <h2>Mapa de cartera por distrito</h2>
-            <p>Cargando densidad, mora y cobertura GPS…</p>
+            <p>Cargando…</p>
           </div>
         </div>
         <div className="dash-panel-body">
@@ -110,8 +110,8 @@ export function DashboardClientesDistritoMap({
   const fechaCorte = formatFechaCorte(data.fechaCorte)
   const capaGpsNota =
     r.puntosGpsMostrados < r.puntosGpsTotal
-      ? `Capa GPS: ${formatEntero(r.puntosGpsMostrados)} de ${formatEntero(r.puntosGpsTotal)} (prioriza mora/saldo)`
-      : `Capa GPS: ${formatEntero(r.puntosGpsTotal)} clientes con coordenadas`
+      ? `GPS ${formatEntero(r.puntosGpsMostrados)}/${formatEntero(r.puntosGpsTotal)}`
+      : `GPS ${formatEntero(r.puntosGpsTotal)}`
 
   const distritoOptions = data.distritos.map((d) => ({
     value: distritoKey(d),
@@ -190,13 +190,7 @@ export function DashboardClientesDistritoMap({
         </div>
 
         {r.conGps < 1 ? (
-          <Alert
-            type="info"
-            showIcon
-            style={{ marginBottom: 12 }}
-            message="Sin GPS de clientes en ficha"
-            description="Los círculos usan centroide de distrito o ancla de sede. El GPS individual se completa en cobranza diaria."
-          />
+          <Alert type="info" showIcon style={{ marginBottom: 12 }} message="Sin GPS de clientes" />
         ) : null}
 
         <div className="dash-mapa-clientes__layout">
@@ -269,10 +263,7 @@ function Legend() {
           <span className="dash-mapa-clientes__dot is-mora" /> Cliente en mora
         </li>
       </ul>
-      <p className="dash-mapa-clientes__legend-hint">
-        Tamaño = clientes. Color = mora/concentración. Sin GPS: centroide o sede. Use el selector o
-        la lista para enfocar un distrito.
-      </p>
+      <p className="dash-mapa-clientes__legend-hint">Tamaño = clientes · Color = mora</p>
     </div>
   )
 }
@@ -483,7 +474,7 @@ function DistritoList({
       </ul>
       {distritos.length > top.length ? (
         <p className="dash-mapa-clientes__list-more">
-          +{distritos.length - top.length} distritos (use el selector)
+          +{distritos.length - top.length} distritos
         </p>
       ) : null}
     </div>

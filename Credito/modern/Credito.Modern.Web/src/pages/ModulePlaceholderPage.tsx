@@ -35,8 +35,7 @@ export function ModulePlaceholderPage() {
       }
     >
       <CredixAlertNote>
-        Este ítem del menú (<Text code>#{menuId}</Text>) aún no tiene pantalla dedicada.
-        Use los accesos sugeridos o el menú lateral.
+        Este ítem del menú (<Text code>#{menuId}</Text>) aún no tiene pantalla.
       </CredixAlertNote>
       {suggestions.length > 0 ? (
         <div style={{ marginTop: 16 }}>

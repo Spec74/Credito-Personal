@@ -39,8 +39,8 @@ export function buildDashboardDecisions(input: DashboardDecisionInput): Dashboar
   if (input.pctMoraCartera >= 20) {
     const detalle =
       moraSoles && carteraSoles
-        ? `${input.pctMoraCartera.toFixed(1)}% de la cartera en mora (${moraSoles} de ${carteraSoles}; ${input.clientesMora} clientes). Priorice visitas y acuerdos.`
-        : `${input.pctMoraCartera.toFixed(1)}% de la cartera en mora (${input.clientesMora} clientes). Priorice visitas y acuerdos.`
+        ? `${input.pctMoraCartera.toFixed(1)}% en mora (${moraSoles} de ${carteraSoles}; ${input.clientesMora} clientes).`
+        : `${input.pctMoraCartera.toFixed(1)}% en mora (${input.clientesMora} clientes).`
     items.push({
       id: 'mora-alta',
       tone: 'danger',
@@ -56,7 +56,7 @@ export function buildDashboardDecisions(input: DashboardDecisionInput): Dashboar
       titulo: 'Mora en vigilancia',
       mensaje: `${input.pctMoraCartera.toFixed(1)}% en mora${
         moraSoles ? ` (${moraSoles})` : ''
-      }. Contenga el deterioro antes del cierre.`,
+      }.`,
       to: '/informes/cobro-diario?soloMora=1',
       cta: 'Ver mora',
     })
@@ -67,7 +67,7 @@ export function buildDashboardDecisions(input: DashboardDecisionInput): Dashboar
       id: 'flujo-negativo',
       tone: 'warning',
       titulo: 'Flujo neto negativo hoy',
-      mensaje: `Salidas superan entradas (${soles(input.flujoNetoHoy)}). Revise egresos y transferencias.`,
+      mensaje: `Salidas superan entradas (${soles(input.flujoNetoHoy)}).`,
       to: '/caja/saldos',
       cta: 'Ir a saldos',
     })
@@ -82,7 +82,7 @@ export function buildDashboardDecisions(input: DashboardDecisionInput): Dashboar
       id: 'cobertura-baja',
       tone: 'warning',
       titulo: 'Cobertura débil del mes',
-      mensaje: `${ratio} La colocación adelanta a la recuperación.`,
+      mensaje: ratio,
       to: '/caja/diario',
       cta: 'Caja diario',
     })
@@ -93,8 +93,8 @@ export function buildDashboardDecisions(input: DashboardDecisionInput): Dashboar
       titulo: 'Cobertura saludable',
       mensaje:
         cobradoMes && desembolsoMes
-          ? `Cobranza del mes (${cobradoMes}) cubre el desembolso (${desembolsoMes}; ${input.coberturaMes.toFixed(0)}%). Mantenga el ritmo.`
-          : `La cobranza cubre el desembolso (${input.coberturaMes.toFixed(0)}%). Mantenga el ritmo.`,
+          ? `Cobranza ${cobradoMes} cubre desembolso ${desembolsoMes} (${input.coberturaMes.toFixed(0)}%).`
+          : `Cobranza cubre desembolso (${input.coberturaMes.toFixed(0)}%).`,
     })
   }
 
@@ -103,7 +103,7 @@ export function buildDashboardDecisions(input: DashboardDecisionInput): Dashboar
       id: 'cobranza-rezagada',
       tone: 'info',
       titulo: 'Cobranza bajo el ritmo de ayer',
-      mensaje: `Hoy ${soles(input.cobradoHoy) ?? 'S/ 0'} vs ayer ${soles(input.cobradoAyer)}. Revise cola de campo y cuotas del día.`,
+      mensaje: `Hoy ${soles(input.cobradoHoy) ?? 'S/ 0'} vs ayer ${soles(input.cobradoAyer)}.`,
       to: '/caja/cobro',
       cta: 'Cobro campo',
     })
@@ -114,7 +114,7 @@ export function buildDashboardDecisions(input: DashboardDecisionInput): Dashboar
       id: 'por-vencer',
       tone: 'info',
       titulo: 'Vencimientos próximos',
-      mensaje: `${input.creditosPorVencerSemana} créditos vencen en 7 días. Contacto anticipado para prevenir mora.`,
+      mensaje: `${input.creditosPorVencerSemana} créditos vencen en 7 días.`,
       to: '/informes/cobro-diario',
       cta: 'Agenda de cobro',
     })
@@ -125,7 +125,7 @@ export function buildDashboardDecisions(input: DashboardDecisionInput): Dashboar
       id: 'estable',
       tone: 'success',
       titulo: 'Operación estable',
-      mensaje: 'Sin alertas críticas en mora, flujo ni cobertura.',
+      mensaje: 'Sin alertas en mora, flujo ni cobertura.',
     })
   }
 

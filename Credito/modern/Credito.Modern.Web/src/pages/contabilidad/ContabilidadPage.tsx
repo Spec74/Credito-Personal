@@ -52,11 +52,7 @@ import {
 import { fetchProductos } from '../../api/productos'
 import { useAuth } from '../../auth/useAuth'
 import { useEsCentral } from '../../hooks/useEsCentral'
-import {
-  PRODUCTOS_CREDITO_CATALOGO,
-  labelProductoConTem,
-  metaProductoCredito,
-} from '../../utils/productosCreditoCatalogo'
+import { labelProductoConTem } from '../../utils/productosCreditoCatalogo'
 
 const fmtSoles = (v: number | null | undefined) =>
   `S/ ${Number(v ?? 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -269,9 +265,7 @@ export function ContabilidadPage() {
           <Typography.Title level={3} style={{ margin: 0 }}>
             Módulo Contable y Tributario
           </Typography.Title>
-          <Typography.Text type="secondary">
-            Devengamiento diario de intereses, descomposición de cobranzas y cierre mensual multisucursal
-          </Typography.Text>
+          
         </div>
         <Space wrap>
           <DatePicker
@@ -333,43 +327,6 @@ export function ContabilidadPage() {
           </Button>
         </Space>
       </div>
-
-      <Alert
-        style={{ marginBottom: 12 }}
-        type="info"
-        showIcon
-        message="Productos de crédito (TEM = tasa efectiva mensual en CREDITO.Credito.Interes)"
-        description={
-          <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
-            {PRODUCTOS_CREDITO_CATALOGO.map((p) => {
-              const live = productosQuery.data?.find((x) => x.productoId === p.productoId)
-              const banda = live
-                ? `TEM catálogo ${Number(live.interesMinima).toFixed(0)}–${Number(live.interesMaxima).toFixed(0)}%`
-                : p.temTipica
-              return (
-                <li key={p.productoId} style={{ marginBottom: 6 }}>
-                  <Typography.Text strong>
-                    {p.nombre}
-                    {productoId === p.productoId ? ' (filtro activo)' : ''}
-                  </Typography.Text>
-                  {' — '}
-                  {p.definicion} <Typography.Text type="secondary">({banda})</Typography.Text>
-                </li>
-              )
-            })}
-          </ul>
-        }
-      />
-
-      {productoId != null && metaProductoCredito(productoId) ? (
-        <Alert
-          style={{ marginBottom: 12 }}
-          type="warning"
-          showIcon
-          message={`Filtro: ${metaProductoCredito(productoId)!.nombre}`}
-          description={metaProductoCredito(productoId)!.operacion}
-        />
-      ) : null}
 
       {r ? (
         <Alert

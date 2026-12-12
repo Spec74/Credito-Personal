@@ -54,7 +54,7 @@ export function MapLocationPicker({
   disabled = false,
   height = 260,
   searchPlaceholder = 'Buscar dirección, referencia o distrito…',
-  hintText = 'Busque, haga clic en el mapa o arrastre el marcador. Resultados priorizan Ayacucho (PE).',
+  hintText = 'Busque o marque la ubicación.',
 }: MapLocationPickerProps) {
   const mapDivRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)

@@ -167,7 +167,7 @@ export function ClientesPage() {
           hint={
             buscarAplicado
               ? CLIENTE_CRUZADO_AVISO
-              : 'Sin búsqueda: sus clientes. Escriba 2+ caracteres para el catálogo.'
+              : 'Clientes de la gestión.'
           }
           hintShort={buscarAplicado ? 'Catálogo' : 'Mis clientes'}
           loading={listado.isFetching}

@@ -58,10 +58,7 @@ export function ReporteVentaIndexPage() {
             />
           }
         >
-          <p className="credix-report-card-hint">
-            Margen y rentabilidad por ventas en el periodo; contado y crédito según filtros en
-            pantalla.
-          </p>
+          {null}
         </CredixReportBox>
 
         <CredixReportBox
@@ -97,10 +94,7 @@ export function ReporteVentaIndexPage() {
             />
           }
         >
-          <p className="credix-report-card-hint">
-            Informe comercial del módulo Ventas. Marca y flags de descuento/puntos se eligen en
-            pantalla.
-          </p>
+          {null}
         </CredixReportBox>
         </ReportesSection>
       </div>

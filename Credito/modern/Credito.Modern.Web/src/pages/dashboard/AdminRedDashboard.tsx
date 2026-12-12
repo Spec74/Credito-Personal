@@ -173,7 +173,7 @@ export function AdminRedDashboard({
   return (
     <CredixPage
       title="Inicio"
-      subtitle={`Consolidado de ${formatEntero(red.totalSedes)} sedes · cobranza, colocación y mora`}
+      subtitle={`${formatEntero(red.totalSedes)} sedes`}
       actions={
         <>
           {sedeSelect}
@@ -197,9 +197,6 @@ export function AdminRedDashboard({
           <div>
             <p className="dash-kicker">Tablero gerencial · red</p>
             <h2 className="dash-hello">Toda la red</h2>
-            <p className="dash-scope" role="status">
-              Elija una sede en el selector o haga clic en una fila para ver el tablero operativo.
-            </p>
           </div>
           <div className="dash-date">{fechaLarga}</div>
         </header>
@@ -274,7 +271,6 @@ export function AdminRedDashboard({
           <div className="dash-panel-head">
             <div>
               <h2>Liga de sedes</h2>
-              <p>Clic en la sede para abrir su tablero operativo</p>
             </div>
           </div>
           <div className="dash-panel-body">

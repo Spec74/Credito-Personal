@@ -141,9 +141,7 @@ export function CobranzaAreaChart({
           </span>
         </div>
       ) : (
-        <div className="dash-chart-tooltip is-hint">
-          Línea punteada = promedio del período. Pase el cursor para el detalle diario.
-        </div>
+        <div className="dash-chart-tooltip is-hint">Promedio del período</div>
       )}
     </div>
   )

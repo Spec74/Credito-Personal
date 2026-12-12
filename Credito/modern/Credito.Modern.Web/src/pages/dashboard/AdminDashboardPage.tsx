@@ -386,7 +386,7 @@ function AdminSedeDashboard({
 
   if (!enabled) {
     return (
-      <CredixPage title="Inicio" subtitle="Seleccione una oficina para ver el tablero gerencial.">
+      <CredixPage title="Inicio">
         <Alert
           type="warning"
           showIcon
@@ -434,7 +434,7 @@ function AdminSedeDashboard({
   return (
     <CredixPage
       title="Inicio"
-      subtitle={`Indicadores de cobranza, colocación y cartera · ${shell.nombreOficina}`}
+      subtitle={shell.nombreOficina}
       actions={
         <>
           {sedeSelect}
@@ -464,7 +464,6 @@ function AdminSedeDashboard({
         </header>
 
         <h3 className="dash-section-title">Estado del día</h3>
-        <p className="dash-section-hint">Hoy, ayer y anteayer · variación entre los dos últimos días cerrados</p>
         <section className="dash-kpis dash-kpis-4" aria-label="Estado del día">
           <KpiCard
             accent="var(--credix-success)"
@@ -527,7 +526,6 @@ function AdminSedeDashboard({
         {detalleReady ? <DashboardDecisionStrip items={decisions} /> : null}
 
         <h3 className="dash-section-title">Acumulado mensual</h3>
-        <p className="dash-section-hint">Comparación contra el mismo número de días del mes anterior</p>
         <section className="dash-kpis dash-kpis-4" aria-label="Acumulado mensual">
           <KpiCard
             accent="var(--credix-success)"
@@ -599,7 +597,6 @@ function AdminSedeDashboard({
             <div className="dash-panel-head">
               <div>
                 <h2>Entradas de caja (hoy)</h2>
-                <p>Sin transferencias internas</p>
               </div>
               {detalleReady ? <Text type="secondary">S/ {formatMoney(sumaHoy(entradas))}</Text> : null}
             </div>
@@ -611,7 +608,6 @@ function AdminSedeDashboard({
             <div className="dash-panel-head">
               <div>
                 <h2>Salidas de caja (hoy)</h2>
-                <p>Sin transferencias internas</p>
               </div>
               {detalleReady ? <Text type="secondary">S/ {formatMoney(sumaHoy(salidas))}</Text> : null}
             </div>
@@ -634,7 +630,6 @@ function AdminSedeDashboard({
             <div className="dash-panel-head">
               <div>
                 <h2>Últimos 30 días</h2>
-                <p>Cobranza y desembolso diarios de la oficina</p>
               </div>
             </div>
             <div className="dash-panel-body">
@@ -649,7 +644,6 @@ function AdminSedeDashboard({
             <div className="dash-panel-head">
               <div>
                 <h2>Últimos 12 meses</h2>
-                <p>El mes actual está incompleto hasta hoy</p>
               </div>
             </div>
             <div className="dash-panel-body">
@@ -689,7 +683,7 @@ function AdminSedeDashboard({
                 icon={<CalendarOutlined />}
                 label="Vencen esta semana"
                 value={formatEntero(r.creditosPorVencerSemana)}
-                meta={<span>Créditos con vencimiento en los próximos 7 días</span>}
+                meta={<span>7 días</span>}
               />
               <KpiCard
                 accent="var(--credix-success)"
@@ -708,7 +702,7 @@ function AdminSedeDashboard({
                 icon={<TeamOutlined />}
                 label="Analistas activos"
                 value={formatEntero(r.totalAnalistas)}
-                meta={<span>{formatEntero(r.totalClientes)} clientes activos en la oficina</span>}
+                meta={<span>{formatEntero(r.totalClientes)} clientes</span>}
               />
             </section>
             <div className="dash-grid">
@@ -716,7 +710,6 @@ function AdminSedeDashboard({
                 <div className="dash-panel-head">
                   <div>
                     <h2>Composición de cartera</h2>
-                    <p>Saldo sin mora, con mora y vencido</p>
                   </div>
                 </div>
                 <div className="dash-panel-body">
@@ -731,7 +724,6 @@ function AdminSedeDashboard({
                 <div className="dash-panel-head">
                   <div>
                     <h2>Detalle de saldos</h2>
-                    <p>Lectura rápida para el gerente de oficina</p>
                   </div>
                 </div>
                 <div className="dash-panel-body">
@@ -759,7 +751,7 @@ function AdminSedeDashboard({
                     <StatusItem
                       label="Cuotas en atraso"
                       value={`S/ ${formatMoney(r.saldoMorosidad)}`}
-                      hint="Importe de cuotas PEN vencidas"
+                      hint="Cuotas PEN vencidas"
                     />
                     <StatusItem
                       label="Clientes activos"
@@ -784,7 +776,6 @@ function AdminSedeDashboard({
           <div className="dash-panel-head">
             <div>
               <h2>Rendimiento por analista</h2>
-              <p>Cobranza, colocaciones y mora de la oficina</p>
             </div>
             <Input
               allowClear

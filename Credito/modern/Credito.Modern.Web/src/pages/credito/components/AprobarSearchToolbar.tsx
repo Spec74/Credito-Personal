@@ -130,17 +130,7 @@ export function AprobarSearchToolbar({
               ) : null}
             </span>
           </p>
-        ) : (
-          <div className="credito-aprobacion-search-card__status">
-            <p className="credito-aprobacion-search-card__status-line">
-              La búsqueda se aplica al escribir (pausa breve) o al pulsar{' '}
-              <strong>Buscar</strong> / Enter.
-            </p>
-            <p className="credito-aprobacion-search-card__status-line credito-aprobacion-search-card__status-line--muted">
-              Doble clic en una fila abre la consulta del crédito.
-            </p>
-          </div>
-        )}
+        ) : null}
       </div>
     </section>
   )

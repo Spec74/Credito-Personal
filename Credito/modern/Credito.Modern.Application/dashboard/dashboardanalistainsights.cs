@@ -100,7 +100,7 @@ public static class DashboardAnalistaInsights
                 Tipo: "warning",
                 Titulo: "Próximos vencimientos",
                 Mensaje:
-                $"{kpis.PorVencerSemana} créditos vencen durante los próximos 7 días. Programa el seguimiento preventivo.",
+                $"{kpis.PorVencerSemana} créditos vencen en 7 días.",
                 Accion: "/informes/morosidad-gestor"));
         }
         else
@@ -124,7 +124,7 @@ public static class DashboardAnalistaInsights
             tituloSube: "Cobranza en crecimiento",
             mensajeSube: "Tu cobranza aumentó {p}% frente al mes anterior.",
             tituloBaja: "Disminución de cobranza",
-            mensajeBaja: "Tu cobranza disminuyó {p}% frente al mes anterior. Prioriza la recuperación de cartera.",
+            mensajeBaja: "Tu cobranza disminuyó {p}% frente al mes anterior.",
             tituloEstable: "Cobranza estable",
             mensajeEstable: "Tu cobranza se mantiene cercana al resultado del mes anterior.",
             tipoBaja: "danger",

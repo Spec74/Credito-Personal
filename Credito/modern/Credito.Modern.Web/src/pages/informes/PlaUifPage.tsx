@@ -194,7 +194,7 @@ export function PlaUifPage() {
           showIcon
           style={{ marginBottom: 12 }}
           message="Sin tipo de cambio SBS no se marca quién supera el piso RO."
-          description="Cargue el promedio venta del mes anterior (SBS) y pulse Guardar TC. No se inventa un tipo de cambio."
+          description="Cargue el promedio venta SBS del mes anterior."
         />
       ) : null}
     </>
@@ -207,7 +207,7 @@ export function PlaUifPage() {
       subtitle={
         p
           ? `${p.fuenteNorma}. RO individual US$ ${formatMoney(p.individualEfectivoUsd)} · múltiples US$ ${formatMoney(p.multipleEfectivoUsd)}. ROS sin monto.`
-          : 'Piso legal UIF. No se inventa un monto en soles.'
+          : 'Piso legal UIF.'
       }
       error={error}
       stats={[

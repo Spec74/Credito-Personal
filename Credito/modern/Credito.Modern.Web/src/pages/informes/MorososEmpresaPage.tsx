@@ -210,12 +210,12 @@ export function MorososEmpresaPage() {
     if (kpis.clientes === 0) return null
     const nuncaPct = kpis.saldo > 0 ? Math.round((kpis.nunca.monto / kpis.saldo) * 100) : 0
     if (kpis.nunca.cantidad > 0) {
-      return `Priorice «Nunca pagaron»: ${kpis.nunca.cantidad} cliente(s), S/ ${formatMoney(kpis.nunca.monto)} (${nuncaPct}% del saldo).`
+      return `Nunca pagaron: ${kpis.nunca.cantidad} cliente(s), S/ ${formatMoney(kpis.nunca.monto)} (${nuncaPct}% del saldo).`
     }
     if (kpis.dejo.cantidad > 0) {
-      return `Priorice «Dejaron de pagar»: ${kpis.dejo.cantidad} cliente(s) por reactivar cobro.`
+      return `Dejaron de pagar: ${kpis.dejo.cantidad} cliente(s).`
     }
-    return `Cartera con atraso controlable: ${kpis.atraso.cantidad} cliente(s) pagan con demora.`
+    return `Pagan con atraso: ${kpis.atraso.cantidad} cliente(s).`
   }, [kpis])
 
   const filtradas = useMemo(() => {

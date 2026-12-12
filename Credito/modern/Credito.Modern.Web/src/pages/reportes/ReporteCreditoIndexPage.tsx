@@ -307,10 +307,6 @@ export function ReporteCreditoIndexPage() {
           <ReporteField label="Días atraso final">
             <InputNumber size="small" min={0} value={moraFin} onChange={(v) => setMoraFin(v ?? 9999)} style={{ width: '100%' }} />
           </ReporteField>
-          <p className="credix-report-card-hint">
-            Cartera con atraso hoy (días calculados a la fecha actual). «Desembolsados hasta»
-            limita créditos por fecha de desembolso — no es un corte histórico de mora.
-          </p>
         </CredixReportBox>
 
         <CredixReportBox
@@ -353,9 +349,6 @@ export function ReporteCreditoIndexPage() {
               }}
             />
           </ReporteField>
-          <p className="credix-report-card-hint">
-            Créditos aprobados en la fecha indicada (pipeline de origen, no cartera en mora).
-          </p>
         </CredixReportBox>
 
         <h3 className="credix-reportes-block-title">Informes por gestor</h3>
@@ -363,10 +356,7 @@ export function ReporteCreditoIndexPage() {
           <ReporteField label="Gestor">
             <GestorSelect allowAll legacyList oficinaId={oficinaConsulta} value={gestorUsuario} onChange={setGestorUsuario} />
           </ReporteField>
-          <p className="credix-reportes-toolbar__meta">
-            El gestor seleccionado aplica a todas las tarjetas de este bloque. Cobro diario exige un
-            gestor concreto (no «Todos»).
-          </p>
+        
         </div>
 
         <CredixReportBox
@@ -398,10 +388,7 @@ export function ReporteCreditoIndexPage() {
             />
           }
         >
-          <p className="credix-report-card-hint">
-            Toda la cartera DES del gestor (vigente y en atraso), ordenada para ruta. Exige gestor;
-            no es solo «vence hoy».
-          </p>
+          {null}
         </CredixReportBox>
 
         <CredixReportBox
@@ -430,10 +417,7 @@ export function ReporteCreditoIndexPage() {
             />
           }
         >
-          <p className="credix-report-card-hint">
-            Misma cartera del gestor filtrada a créditos con días de atraso o mora &gt; 0 (acción de
-            cobranza). Distinto del corte «Morosidad por días» de toda la sede.
-          </p>
+          {null}
         </CredixReportBox>
 
         <CredixReportBox
@@ -456,9 +440,7 @@ export function ReporteCreditoIndexPage() {
             />
           }
         >
-          <p className="credix-report-card-hint">
-            Créditos con observación operativa (no equivale a mora ni a bloqueo de cliente).
-          </p>
+          {null}
         </CredixReportBox>
 
         <CredixReportBox
@@ -481,9 +463,7 @@ export function ReporteCreditoIndexPage() {
             />
           }
         >
-          <p className="credix-report-card-hint">
-            Clientes bloqueados en la oficina, con filtro opcional por gestor.
-          </p>
+          {null}
         </CredixReportBox>
 
         <CredixReportBox
@@ -506,15 +486,13 @@ export function ReporteCreditoIndexPage() {
             />
           }
         >
-          <p className="credix-report-card-hint">
-            Clientes con tope de crédito configurado, según el gestor de la barra.
-          </p>
+          {null}
         </CredixReportBox>
         </ReportesSection>
 
         <ReportesSection
           title="Cartera y créditos"
-          description="Listado filtrable por estado/fechas; rentabilidad; consultas de periodo (activos, cierres, condonados)."
+        
         >
         <CredixReportBox
           title="Reporte créditos"
@@ -569,10 +547,6 @@ export function ReporteCreditoIndexPage() {
               style={{ width: '100%' }}
             />
           </ReporteField>
-          <p className="credix-report-card-hint">
-            Listado por estado. El rango filtra distinta fecha según estado (CRE/PEN=registro,
-            DES=desembolso, PAG=pagado). Default DES. No sustituye la cartera con saldos.
-          </p>
         </CredixReportBox>
 
         <CredixReportBox
@@ -632,10 +606,6 @@ export function ReporteCreditoIndexPage() {
               Histórico completo (desde 2018)
             </Checkbox>
           </ReporteField>
-          <p className="credix-report-card-hint">
-            Σ interés, mora y pagos cobrados (default PAG). No es margen neto contable ni cuotas del
-            día. CRE/PEN no aplican.
-          </p>
         </CredixReportBox>
 
         {showVarios ? (
@@ -678,9 +648,7 @@ export function ReporteCreditoIndexPage() {
                     />
                   }
                 >
-                  <p className="credix-report-card-hint">
-                    Solo condonaciones registradas en el periodo (no cartera activa).
-                  </p>
+                  {null}
                 </CredixReportBox>
 
                 <CredixReportBox
@@ -703,10 +671,7 @@ export function ReporteCreditoIndexPage() {
                     />
                   }
                 >
-                  <p className="credix-report-card-hint">
-                    DES vigentes + PAG cuyo primer pago cae en el rango. Use saldos/mora del PDF
-                    para decisión de cartera (no confundir con «Reporte créditos»).
-                  </p>
+                  {null}
                 </CredixReportBox>
 
                 <CredixReportBox
@@ -729,10 +694,7 @@ export function ReporteCreditoIndexPage() {
                     />
                   }
                 >
-                  <p className="credix-report-card-hint">
-                    Filtra por fecha de primer pago (incluye DES aún activos). No es cierre por
-                    FechaPagado; para salidas use estado PAG en «Reporte créditos».
-                  </p>
+                  {null}
                 </CredixReportBox>
 
                 <CredixReportBox
@@ -755,9 +717,7 @@ export function ReporteCreditoIndexPage() {
                     />
                   }
                 >
-                  <p className="credix-report-card-hint">
-                    PAG con FechaPagado &gt; vencimiento del contrato en el rango (recuperación tardía).
-                  </p>
+                  {null}
                 </CredixReportBox>
 
                 <CredixReportBox
@@ -787,10 +747,7 @@ export function ReporteCreditoIndexPage() {
                     />
                   }
                 >
-                  <p className="credix-report-card-hint">
-                    Altas de cliente en el rango que ya tienen crédito desembolsado (una fila por
-                    crédito DES, no por persona).
-                  </p>
+                  {null}
                 </CredixReportBox>
 
                 <CredixReportBox
@@ -813,9 +770,7 @@ export function ReporteCreditoIndexPage() {
                     />
                   }
                 >
-                  <p className="credix-report-card-hint">
-                    Resumen de cajas diarias del periodo/gestor (cuadre, no cobranza de cuotas).
-                  </p>
+                  {null}
                 </CredixReportBox>
               </>
             ) : null}
@@ -847,9 +802,7 @@ export function ReporteCreditoIndexPage() {
                 />
               }
             >
-              <p className="credix-report-card-hint">
-                Sin crédito activo en el rango (gestor opcional «Todos»). Útil para reactivación.
-              </p>
+              {null}
             </CredixReportBox>
           </>
         ) : null}
@@ -885,9 +838,7 @@ export function ReporteCreditoIndexPage() {
                 />
               }
             >
-              <p className="credix-report-card-hint">
-                Desembolsos, saldo y mora del mes de cierre, por asesor de esta sede.
-              </p>
+              {null}
             </CredixReportBox>
             <CredixReportBox
               title="Concentración de clientes"
@@ -904,9 +855,7 @@ export function ReporteCreditoIndexPage() {
                 />
               }
             >
-              <p className="credix-report-card-hint">
-                Participación del saldo vivo: los 15 clientes que más concentran la sede.
-              </p>
+              {null}
             </CredixReportBox>
             {showAdmin && esCentral ? (
             <CredixReportBox
@@ -925,9 +874,7 @@ export function ReporteCreditoIndexPage() {
                 />
               }
             >
-              <p className="credix-report-card-hint">
-                Cobrado del día y mora de cada oficina de la red.
-              </p>
+              {null}
             </CredixReportBox>
             ) : null}
             {showAdmin ? (
@@ -968,9 +915,6 @@ export function ReporteCreditoIndexPage() {
                   style={{ width: '100%' }}
                 />
               </ReporteField>
-              <p className="credix-report-card-hint">
-                Movimientos de caja anulados en el periodo (auditoría, no cobro operativo).
-              </p>
             </CredixReportBox>
             ) : null}
 
@@ -1035,9 +979,6 @@ export function ReporteCreditoIndexPage() {
                   />
                 </div>
               </ReporteField>
-              <p className="credix-report-card-hint">
-                Evolución mensual de saldo de cartera de la sede (cuadre gerencial).
-              </p>
             </CredixReportBox>
 
             {showAdmin ? (
@@ -1085,10 +1026,6 @@ export function ReporteCreditoIndexPage() {
                   />
                 </div>
               </ReporteField>
-              <p className="credix-report-card-hint">
-                Archivo regulatorio TXT del mes/sede (snapshot cacheado por oficina). No es cobranza
-                interna.
-              </p>
             </CredixReportBox>
             ) : null}
           </ReportesSection>

@@ -448,8 +448,8 @@ export function VerificarPagosPage() {
             setPage(1)
           }}
           placeholder="Cliente, movimiento, tipo, nº"
-          hint="Doble clic verifica. Conciliar Yape (Excel) o Plin (capturas)."
-          hintShort="Doble clic = verificar."
+          hint="Verificación de pagos digitales."
+          hintShort="Verificar."
           filteredCount={filtrados.length}
           totalCount={pendientes.length}
           loading={listQuery.isFetching}
@@ -627,7 +627,7 @@ export function VerificarPagosPage() {
                     showIcon
                     style={{ marginBottom: 12 }}
                     message="Reporte Yape .xlsx / .csv"
-                    description="Se filtra solo TE PAGÓ (se ignora PAGASTE). Auto exige monto + minuto únicos. Familiar que paga no bloquea el auto si el match es único."
+                    description="Cruce por monto y minuto."
                   />
                   <Upload
                     accept=".xlsx,.xlsm,.csv,.txt"
@@ -663,7 +663,7 @@ export function VerificarPagosPage() {
                     showIcon
                     style={{ marginBottom: 12 }}
                     message="Capturas Interbank / Plin en bloque"
-                    description="Hasta 30 fotos. OCR extrae Plin-nombre; Yape- de la misma pantalla se ignora. Dedupe si hay scroll solapado."
+                    description="Hasta 30 capturas."
                   />
                   <Upload
                     accept="image/*,.jpg,.jpeg,.png,.webp"

@@ -18,8 +18,8 @@ type Props = {
 export function SaldosTableToolbar(props: Props) {
   return (
     <CredixListToolbar
-      hint="Filtro instantáneo en la tabla cargada (sin nueva llamada al servidor)."
-      hintShort="Filtro en tabla cargada."
+      hint="Filtro de tabla."
+      hintShort="Filtro."
       {...props}
     />
   )

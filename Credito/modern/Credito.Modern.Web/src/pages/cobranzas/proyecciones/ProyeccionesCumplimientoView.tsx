@@ -99,7 +99,7 @@ export function ProyeccionesCumplimientoView({
       {mostrarColOficina && data.porOficina.length > 1 ? (
         <CredixPanel
           title="Comparativo por oficina"
-          extra={<Text type="secondary">Haz clic en una sede para ver su detalle</Text>}
+        
         >
           <div className="proy-table-wrap">
             <table className="proy-table">
@@ -150,7 +150,7 @@ export function ProyeccionesCumplimientoView({
 
       <CredixPanel
         title={`Detalle por analista · ${data.oficinaTitulo}`}
-        extra={<Text type="secondary">Meta diaria frente a créditos aprobados | {data.fecha}</Text>}
+        extra={<Text type="secondary">{data.fecha}</Text>}
       >
         <div className="proy-search-bar">
           <Input
@@ -278,8 +278,7 @@ export function ProyeccionesCumplimientoView({
         ) : null}
         <p className="proy-legend">
           <strong>CUMPLE:</strong> alcanza ambas metas. <strong>PARCIAL:</strong> alcanza una meta.{' '}
-          <strong>NO CUMPLE:</strong> no alcanza ninguna. <strong>SIN META:</strong> no se calcula porcentaje.
-          Fuente: proyecciones registradas y créditos aprobados reales ({data.fecha}, <code>MontoCredito</code>).
+          <strong>NO CUMPLE:</strong> no alcanza ninguna. <strong>SIN META:</strong> sin porcentaje.
         </p>
       </CredixPanel>
 

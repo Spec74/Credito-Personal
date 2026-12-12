@@ -89,9 +89,7 @@ export function ReporteAlmacenIndexPage() {
             />
           }
         >
-          <p className="credix-report-card-hint">
-            Sin filtros adicionales; lista todos los movimientos anulados del sistema.
-          </p>
+          {null}
         </CredixReportBox>
         </ReportesSection>
       </div>

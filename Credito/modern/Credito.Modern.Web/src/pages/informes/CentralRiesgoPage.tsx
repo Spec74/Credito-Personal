@@ -104,7 +104,7 @@ export function CentralRiesgoPage() {
   return (
     <CredixInformePage
       title="Central de riesgo"
-      subtitle="Snapshot regulatorio por sede y periodo (cache independiente por oficina)."
+      subtitle="Por sede y periodo"
       breadcrumb={reportesCreditoBreadcrumb('Central de riesgo')}
       stats={stats}
       filters={

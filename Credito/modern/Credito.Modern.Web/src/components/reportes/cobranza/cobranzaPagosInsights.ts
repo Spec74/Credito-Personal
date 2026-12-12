@@ -103,7 +103,7 @@ export function buildCobranzaInsights(
       id: 'mora-grave',
       tone: 'danger',
       titulo: 'Mora ≥ 30 días',
-      mensaje: `${clientesMoraGrave} cliente(s) con atraso severo. Priorice visita o acuerdo de pago hoy.`,
+      mensaje: `${clientesMoraGrave} cliente(s) con atraso ≥ 30 días.`,
       to: '/informes/cobro-diario?soloMora=1',
       cta: 'Abrir cobro diario',
     })
@@ -123,7 +123,7 @@ export function buildCobranzaInsights(
       id: 'saldo-riesgo',
       tone: 'warning',
       titulo: 'Saldo concentrado en mora',
-      mensaje: `${pctSaldoMora}% del saldo pendiente está en clientes morosos. Contenga el deterioro.`,
+      mensaje: `${pctSaldoMora}% del saldo pendiente está en clientes morosos.`,
     })
   }
 
@@ -132,7 +132,7 @@ export function buildCobranzaInsights(
       id: 'recup-baja',
       tone: 'info',
       titulo: 'Recuperación baja',
-      mensaje: `Solo ${recuperacionPct}% del monto total está cobrado. Refuerce la cola de campo.`,
+      mensaje: `${recuperacionPct}% del monto total está cobrado.`,
       to: '/caja/cobro',
       cta: 'Cobro campo',
     })
@@ -150,7 +150,7 @@ export function buildCobranzaInsights(
       id: 'estable',
       tone: 'success',
       titulo: 'Sin alertas críticas',
-      mensaje: 'Use los filtros En mora / Al día para afinar la visita del día.',
+      mensaje: 'Sin alertas en este corte.',
     })
   }
 

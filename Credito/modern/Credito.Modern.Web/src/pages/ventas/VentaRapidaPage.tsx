@@ -324,7 +324,7 @@ export function VentaRapidaPage() {
   return (
     <CredixPage
       title="Punto de venta"
-      subtitle="Venta rápida · stock de remate prendario (no compra a proveedor)"
+      subtitle="Remate prendario"
       stats={stats}
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },

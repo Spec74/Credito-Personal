@@ -163,7 +163,7 @@ export function DualMetricChart({
           </span>
         </div>
       ) : (
-        <div className="dash-chart-tooltip is-hint">Pase el cursor para ver cobrado, desembolso y gap del día.</div>
+        <div className="dash-chart-tooltip is-hint">Cobrado, desembolso y gap</div>
       )}
     </div>
   )

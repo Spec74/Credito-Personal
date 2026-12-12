@@ -86,9 +86,7 @@ export function RutaCobradorResultModal({
         }
       >
         <Paragraph type="secondary" style={{ marginTop: 0 }}>
-          Secuencia de cobranza ordenada. Revise el mapa y la lista de paradas; use{' '}
-          <strong>Navegar en Google Maps</strong> para indicaciones en ruta. WhatsApp y QR son opcionales
-          para compartir.
+          Secuencia de cobranza
         </Paragraph>
 
         {sinGps > 0 ? (
@@ -96,7 +94,7 @@ export function RutaCobradorResultModal({
             type="warning"
             showIcon
             style={{ marginBottom: 12 }}
-            message={`${sinGps} cliente(s) sin coordenadas GPS (al final de la lista). Registre ubicación en la ficha del cliente.`}
+            message={`${sinGps} cliente(s) sin GPS`}
           />
         ) : null}
 

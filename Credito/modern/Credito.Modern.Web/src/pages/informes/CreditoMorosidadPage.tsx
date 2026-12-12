@@ -134,7 +134,7 @@ export function CreditoMorosidadPage() {
   return (
     <CredixInformePage
       title="Morosidad por días de atraso"
-      subtitle="Corte oficial: créditos cuya mora cae en el rango de días indicado"
+      subtitle="Rango de días de mora"
       breadcrumb={reportesCreditoBreadcrumb('Morosidad por días de atraso')}
       stats={stats}
       panelTitle="Créditos en el rango de atraso"

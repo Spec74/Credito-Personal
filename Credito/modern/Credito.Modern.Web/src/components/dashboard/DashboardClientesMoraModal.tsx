@@ -181,12 +181,7 @@ export function DashboardClientesMoraModal({ open, tipoInicial, onClose }: Props
           : `${filtrados.length} cliente${filtrados.length === 1 ? '' : 's'} encontrado${
               filtrados.length === 1 ? '' : 's'
             }`}
-        {!query.isFetching && !isMobile ? (
-          <span className="dash-mora-hint">
-            {' '}
-            · «Ver cliente» abre la consulta de créditos en otra pestaña.
-          </span>
-        ) : null}
+        
       </Typography.Paragraph>
 
       <div className="dash-mora-toolbar">

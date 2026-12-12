@@ -188,7 +188,7 @@ export function ProyeccionesPage() {
     <CredixPage
       className="proyecciones-page"
       title="Proyecciones diarias"
-      subtitle="Meta diaria por analista (mañana) frente a créditos aprobados reales (tarde)"
+      subtitle="Meta diaria por analista"
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
         { title: 'Cobranzas' },

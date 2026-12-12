@@ -169,7 +169,7 @@ export function ControlCobranzaDiariaPage() {
     <CredixPage
       className="control-cobranza-diaria-page"
       title="Control cobranza diaria"
-      subtitle="Créditos diarios · cobertura al corte · sin alterar pagos"
+      subtitle="Créditos diarios"
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
         { title: 'Cobranzas' },
@@ -274,7 +274,7 @@ export function ControlCobranzaDiariaPage() {
           showIcon
           style={{ marginBottom: 12 }}
           message="Sin créditos diarios en el rango"
-          description="Este módulo solo incluye créditos DES con forma de pago diaria (FormaPago=D) y cuotas con vencimiento en la ventana. Los analistas del filtro ya se cargan desde usuarios de la sede; los KPIs en cero indican que no hay cartera diaria en esas fechas."
+          description="Sin créditos DES diarios en este rango."
         />
       ) : null}
 
@@ -410,7 +410,7 @@ export function ControlCobranzaDiariaPage() {
           <Alert type="info" showIcon message="Sin créditos diarios DES en el periodo con los filtros actuales." />
         ) : (
           <>
-          <p className="ccd-scroll-hint">Deslice horizontalmente para ver todos los días.</p>
+        
           <div className="ccd-matrix-wrap">
             <table className="ccd-matrix">
               <thead>

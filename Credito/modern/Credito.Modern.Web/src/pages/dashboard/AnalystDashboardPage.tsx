@@ -193,7 +193,7 @@ export function AnalystDashboardPage() {
             icon={<PercentageOutlined />}
             label="Cartera vigente"
             value={`S/ ${formatMoney(kpis.saldoActual)}`}
-            meta={<span>Saldo pendiente de créditos desembolsados a tu cargo</span>}
+            meta={<span>Saldo pendiente</span>}
           />
         </section>
 
@@ -205,9 +205,7 @@ export function AnalystDashboardPage() {
               <div>
                 <h2>Mi meta del mes</h2>
                 <p>
-                  {data.metaMes.metaConfigurada
-                    ? 'Avance vs meta gerencial configurada'
-                    : 'Sin meta formal · se muestra el avance operativo del mes'}
+                  {data.metaMes.metaConfigurada ? 'Meta gerencial' : 'Sin meta'}
                 </p>
               </div>
             </div>
@@ -275,7 +273,7 @@ export function AnalystDashboardPage() {
             icon={<WarningOutlined />}
             label="Saldo en mora"
             value={`S/ ${formatMoney(kpis.montoMora)}`}
-            meta={<span>Saldo pendiente de créditos con cuotas vencidas</span>}
+            meta={<span>Cuotas vencidas</span>}
             onActivate={() => abrirMora('TODOS')}
             actionHint="Ver clientes morosos"
           />
@@ -314,7 +312,7 @@ export function AnalystDashboardPage() {
             icon={<CalendarOutlined />}
             label="Vencen esta semana"
             value={formatEntero(kpis.porVencerSemana)}
-            meta={<span>Próximos 7 días — seguimiento preventivo</span>}
+            meta={<span>7 días</span>}
             href="/informes/cobro-diario?soloMora=1"
             actionHint="Abrir cobro diario (solo mora)"
           />
@@ -355,7 +353,7 @@ export function AnalystDashboardPage() {
           <div className="dash-panel-head">
             <div>
               <h2>Mi productividad diaria</h2>
-              <p>Cobranza CUO de tus créditos · últimos 30 días</p>
+              <p>Últimos 30 días</p>
             </div>
             <div className="dash-daily-summary" aria-live="polite">
               <div>
@@ -419,7 +417,7 @@ export function AnalystDashboardPage() {
                 <div className="dash-panel-head">
                   <div>
                     <h2>Ranking de cobranza</h2>
-                    <p>Mes en curso · analistas de tu oficina</p>
+                    <p>Mes en curso</p>
                   </div>
                 </div>
                 <div className="dash-panel-body">
@@ -460,7 +458,7 @@ export function AnalystDashboardPage() {
                 <div className="dash-panel-head">
                   <div>
                     <h2>Podio mes anterior</h2>
-                    <p>Top 3 por cobranza del mes pasado</p>
+                    <p>Mes anterior</p>
                   </div>
                 </div>
                 <div className="dash-panel-body">
@@ -492,8 +490,7 @@ export function AnalystDashboardPage() {
         <section className="dash-panel">
           <div className="dash-panel-head">
             <div>
-              <h2>Resumen y acciones prioritarias</h2>
-              <p>Recomendaciones generadas según tus indicadores</p>
+              <h2>Prioridades</h2>
             </div>
             <span className="dash-priorities-badge">
               <AlertOutlined aria-hidden /> Prioridades

@@ -2,7 +2,7 @@ import { Button, Space, Typography } from 'antd'
 import { LinkOutlined, QrcodeOutlined } from '@ant-design/icons'
 import { CajaModal } from '../../../components/caja/CajaModal'
 
-const { Paragraph, Text } = Typography
+const { Text } = Typography
 
 export function RutaQrModal({
   open,
@@ -43,10 +43,7 @@ export function RutaQrModal({
     >
       <div className="caja-ruta-qr-body">
         <QrcodeOutlined className="caja-ruta-qr-icon" aria-hidden />
-        <Paragraph type="secondary" className="caja-ruta-qr-hint">
-          Opcional: comparta la lista por WhatsApp con el cobrador temporal. La ruta principal ya
-          está en el mapa de la plataforma (Navegar en Google Maps).
-        </Paragraph>
+        
         {qrSrc ? (
           <img
             src={qrSrc}

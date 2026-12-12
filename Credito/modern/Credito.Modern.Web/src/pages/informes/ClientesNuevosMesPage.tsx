@@ -224,7 +224,7 @@ export function ClientesNuevosMesPage() {
   return (
     <CredixInformePage
       title="Captación de clientes nuevos"
-      subtitle="Control comercial de clientes nuevos desembolsados en el periodo, agrupado por agente y verificado contra corte de primer pago"
+      subtitle="Clientes nuevos del periodo"
       breadcrumb={reportesCreditoBreadcrumb('Captación de clientes nuevos')}
       stats={stats}
       panelTitle="CAPTACIÓN DE CLIENTES NUEVOS"

@@ -77,7 +77,7 @@ export function AparienciaPage() {
     <CredixPage
       className="credix-apariencia-page"
       title="Apariencia"
-      subtitle="Preferencias del estándar CrediX en este navegador. Los valores por defecto son los corporativos."
+      subtitle="Preferencias de este navegador"
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
         { title: 'Configuración' },
@@ -172,9 +172,7 @@ export function AparienciaPage() {
         </CredixPanel>
 
         <CredixPanel title="Vista de inicio">
-          <Text type="secondary" className="credix-apariencia-hint">
-            Qué abre CrediX al entrar (después del login).
-          </Text>
+        
           <div className="credix-apariencia-grid" role="radiogroup" aria-label="Vista de inicio">
             <ChoiceCard
               value="inicio"
@@ -196,10 +194,7 @@ export function AparienciaPage() {
         </CredixPanel>
 
         <CredixPanel title="Organización del contenido">
-          <Text type="secondary" className="credix-apariencia-hint">
-            Ancho horizontal del área de trabajo. Estándar = columna corporativa adaptable
-            (hasta 1440px, con aire lateral). Amplio = sin tope en monitores grandes.
-          </Text>
+        
           <div className="credix-apariencia-grid" role="radiogroup" aria-label="Ancho de contenido">
             <ChoiceCard
               value="standard"

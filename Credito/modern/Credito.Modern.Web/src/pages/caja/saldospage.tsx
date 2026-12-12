@@ -445,8 +445,8 @@ export function SaldosPage() {
       value={filtro}
       onChange={setFiltro}
       placeholder={placeholder}
-      hint="El saldo final queda fijo a la derecha. Mayús + rueda o las flechas mueven columnas."
-      hintShort="Mayús + rueda: columnas."
+      hint="Saldos de caja."
+      hintShort="Saldos."
       filteredCount={filtered}
       totalCount={total}
       loading={tabLoading}
@@ -460,8 +460,8 @@ export function SaldosPage() {
       value={filtro}
       onChange={setFiltro}
       placeholder={placeholder}
-      hint="Busca en el historial del servidor. Mayús + rueda o las flechas mueven columnas."
-      hintShort="Mayús + rueda: columnas."
+      hint="Historial de caja."
+      hintShort="Historial."
       loading={tabLoading}
       onRefresh={refrescarTab}
     />

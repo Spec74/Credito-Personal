@@ -299,9 +299,9 @@ export function CierreGerencialPage() {
     kpis.total === 0
       ? null
       : kpis.metasOk < kpis.total
-        ? `Faltan metas en ${kpis.total - kpis.metasOk} cartera(s) (${kpis.metasPct}% configurado). Complete la pestaña Metas antes del cierre.`
+        ? `Metas pendientes: ${kpis.total - kpis.metasOk} cartera(s) (${kpis.metasPct}% configurado).`
         : kpis.vencidos > 0
-          ? `Saldo vencido visible: S/ ${formatMoney(kpis.vencidos)}. Cruce con Morosos empresa si hay incumplimientos.`
+          ? `Saldo vencido: S/ ${formatMoney(kpis.vencidos)}.`
           : null
 
   const patchMeta = (
@@ -876,9 +876,7 @@ export function CierreGerencialPage() {
             })`,
             children: (
               <CredixPanel title="Cumplimiento por analista">
-                <p className="cierre-gerencial-panel-hint">
-                  El Excel trae el detalle completo.
-                </p>
+        
                 {avance.isError ? (
                   <Alert
                     type={
@@ -941,11 +939,7 @@ export function CierreGerencialPage() {
                   )
                 }
               >
-                <p className="cierre-gerencial-panel-hint">
-                  En cartera especial, capital y clientes no aplican. Vencidos y recuperación sí se
-                  configuran. Si el mes ya se usó, «Replicar mes anterior» trae esas cifras; usted
-                  revisa y guarda.
-                </p>
+        
                 {metas.isError ? (
                   <Alert
                     type="error"

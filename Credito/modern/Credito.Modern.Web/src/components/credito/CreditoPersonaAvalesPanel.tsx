@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ExportOutlined, UserOutlined } from '@ant-design/icons'
-import { Button, Empty, Spin, Tag, Tooltip, Typography } from 'antd'
+import { Button, Empty, Spin, Tag, Tooltip } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
   fetchAvalesPersona,
@@ -11,7 +11,6 @@ import { creditoStaleTime } from '../../utils/creditoQueryOptions'
 import { getCreditoEstadoMeta } from '../../utils/creditoEstados'
 import { CredixDataTable } from '../credix'
 
-const { Text } = Typography
 const appBasePath = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 type Props = {
@@ -53,7 +52,7 @@ export function CreditoPersonaAvalesPanel({ oficinaId, personaId }: Props) {
       render: (persona: string | null, row) => {
         if (!persona || !row.personaRelacionadaId) return '—'
         return (
-          <Tooltip title="Abrir Crédito > Créditos para esta persona en una nueva pestaña">
+          <Tooltip title="Abrir créditos">
             <Button
               className="credito-consulta-avales__persona"
               type="link"
@@ -99,9 +98,7 @@ export function CreditoPersonaAvalesPanel({ oficinaId, personaId }: Props) {
 
   return (
     <section className="credito-consulta-avales credito-consulta-avales--embedded" aria-label="Avales y avalados">
-      <Text type="secondary" className="credito-consulta-avales__hint">
-        Clic en el nombre abre esa persona en otra pestaña (esta consulta se conserva).
-      </Text>
+        
       <Spin spinning={query.isLoading || query.isFetching}>
         {rows.length === 0 && !query.isLoading ? (
           <Empty

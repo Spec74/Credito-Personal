@@ -85,7 +85,7 @@ export function ProyeccionesRegistroView({
         type="info"
         showIcon
         message="Seleccione una oficina específica"
-        description="Para registrar o modificar las metas diarias, elija primero una oficina en el selector superior."
+        description="Seleccione una oficina."
       />
     )
   }

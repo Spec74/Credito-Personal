@@ -380,11 +380,7 @@ export function CreditoConsultaClienteBar({
               />
             )}
 
-            {!usarChips && items.length > 0 ? (
-              <Text type="secondary" className="credito-consulta-cliente__hint">
-                Doble clic o «Abrir» para ver el plan y la gestión del crédito.
-              </Text>
-            ) : null}
+        
 
             {items.length === 0 && !creditosQuery.isLoading ? (
               <Empty

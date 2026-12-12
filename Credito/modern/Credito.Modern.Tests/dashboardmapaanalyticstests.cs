@@ -35,7 +35,7 @@ public sealed class DashboardMapaAnalyticsTests
             clientesMora: 12,
             puntosGpsTotal: 100,
             puntosMostrados: 50);
-        Assert.Contains("Alerta red", text, StringComparison.Ordinal);
+        Assert.Contains("Mora red", text, StringComparison.Ordinal);
         Assert.Contains("28", text, StringComparison.Ordinal);
     }
 

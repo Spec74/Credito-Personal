@@ -17,7 +17,7 @@ export function ProyeccionesHistorialView({
   return (
     <CredixPanel
       title="Auditoría de cambios"
-      extra={<Text type="secondary">Altas, ediciones, copias de día anterior, cierres y reaperturas</Text>}
+        
     >
       <div className="proy-table-wrap">
         <table className="proy-table">

@@ -130,7 +130,7 @@ export function RentabilidadVentaPage() {
   return (
     <CredixInformePage
       title="Rentabilidad de ventas"
-      subtitle="Margen = precio venta − precio entrada (remate/tasación) · oficina de sesión"
+      subtitle="Margen de venta"
       breadcrumb={[
         { title: <Link to="/inicio">Inicio</Link> },
         { title: <Link to="/informes">Informes</Link> },

@@ -222,7 +222,7 @@ public sealed partial class DashboardAdminReadService
         bool alcanceRed,
         CancellationToken cancellationToken = default)
     {
-        var cacheKey = $"dash:mapa-clientes:v5:{(oficinaId?.ToString() ?? "red")}";
+        var cacheKey = $"dash:mapa-clientes:v6:{(oficinaId?.ToString() ?? "red")}";
         if (cache.TryGetValue(cacheKey, out DashboardMapaClientesDto? cached) && cached is not null)
         {
             return cached;

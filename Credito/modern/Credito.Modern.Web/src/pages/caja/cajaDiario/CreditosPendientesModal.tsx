@@ -181,8 +181,7 @@ export function CreditosPendientesModal({
         <div className="caja-creditos-pendientes-modal__toolbar">
           <div className="caja-creditos-pendientes-modal__intro">
             <Text type="secondary">
-              Cartera DES de su gestión. <strong>Deuda</strong> = capital pendiente + mora.
-              {' '}<strong>A cobrar</strong> = cuota sugerida hoy. Doble clic carga Cobranzas.
+              Deuda = capital + mora. A cobrar = cuota de hoy.
             </Text>
             <Space size={6} wrap>
               <Tag color="processing">

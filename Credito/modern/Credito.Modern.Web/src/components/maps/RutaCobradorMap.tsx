@@ -115,7 +115,7 @@ export function RutaCobradorMap({ paradas, origen, height = 420 }: Props) {
         else map.setView([DEFAULT_MAP_CENTER.lat, DEFAULT_MAP_CENTER.lng], 13)
         setHint(
           gpsPoints.length === 0
-            ? 'Ningún cliente seleccionado tiene GPS. Complete lat/lng en la ficha del cliente.'
+            ? 'Sin GPS en los clientes seleccionados.'
             : null,
         )
         return

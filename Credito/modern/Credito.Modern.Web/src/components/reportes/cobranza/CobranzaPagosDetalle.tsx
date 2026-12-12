@@ -105,9 +105,7 @@ export function CobranzaPagosDetalle({
       {muchas ? (
         <div className="credix-cobranza-detalle__foot">
           <span className="credix-cobranza-detalle__scroll-hint">
-            {alturaCompleta
-              ? 'Vista ampliada activa'
-              : 'Vista en cuadrícula con desplazamiento — evita alargar toda la tabla'}
+            {total} cuotas
           </span>
           <Button
             type="link"
@@ -119,10 +117,6 @@ export function CobranzaPagosDetalle({
             {alturaCompleta ? 'Reducir altura' : `Ampliar las ${total} cuotas`}
           </Button>
         </div>
-      ) : total > 12 ? (
-        <p className="credix-cobranza-detalle__scroll-hint credix-cobranza-detalle__scroll-hint--solo">
-          Desplácese dentro del recuadro si no ve todas las cuotas.
-        </p>
       ) : null}
     </div>
   )

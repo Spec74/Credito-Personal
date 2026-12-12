@@ -255,8 +255,8 @@ export function CajaMaestroPage() {
             setPage(1)
           }}
           placeholder="Buscar: caja, id, gestor, usuario, oficina, abierta…"
-          hint="Doble clic para editar."
-          hintShort="Doble clic para editar."
+          hint="Maestro de cajas."
+          hintShort="Cajas."
           totalCount={totalRecords}
           loading={cajasQuery.isFetching}
           onRefresh={() => void cajasQuery.refetch()}

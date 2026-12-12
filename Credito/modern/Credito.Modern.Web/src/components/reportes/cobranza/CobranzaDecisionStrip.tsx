@@ -47,7 +47,6 @@ export function CobranzaDecisionStrip({ decisions }: { decisions: CobranzaDecisi
     <section className="credix-cobranza-decisions" aria-label="Qué decidir ahora">
       <div className="credix-cobranza-decisions__head">
         <h3>Qué decidir ahora</h3>
-        <p>Señales derivadas de mora, saldo y recuperación de esta cartera</p>
       </div>
       <ul className="credix-cobranza-decisions__list">
         {decisions.map((d) => (

@@ -23,29 +23,29 @@ public static class DashboardMapaAnalytics
         if (pctMora >= 25m)
         {
             return alcanceRed
-                ? $"Alerta red: mora {pctMora:0.#}% del saldo DES (misma lógica del tablero). Priorice cobranza en distritos en rojo."
-                : $"Alerta sede: mora {pctMora:0.#}% del saldo DES. Refuerce visitas en hotspots de mora.";
+                ? $"Mora red {pctMora:0.#}% del saldo DES."
+                : $"Mora sede {pctMora:0.#}% del saldo DES.";
         }
 
         if (pctTop >= 30m && !string.IsNullOrWhiteSpace(distritoTop))
         {
-            return $"Concentración geográfica: {distritoTop} agrupa {pctTop:0.#}% de los clientes DES. Diversifique colocación.";
+            return $"{distritoTop}: {pctTop:0.#}% de clientes DES.";
         }
 
         if (pctGps < 40m)
         {
-            return $"Cobertura GPS {pctGps:0.#}% ({puntosGpsTotal} de clientes con coordenadas). Complete ubicación en ficha para rutas.";
+            return $"GPS {pctGps:0.#}% ({puntosGpsTotal} clientes con coordenadas).";
         }
 
         if (clientesMora > 0)
         {
             var capa = puntosMostrados < puntosGpsTotal
-                ? $" Capa GPS muestra {puntosMostrados} de {puntosGpsTotal} (prioriza mora/saldo)."
+                ? $" GPS {puntosMostrados}/{puntosGpsTotal}."
                 : string.Empty;
-            return $"{clientesMora} clientes DES con al menos un crédito en mora.{capa}";
+            return $"{clientesMora} clientes DES en mora.{capa}";
         }
 
-        return "Cartera DES sin alertas de mora/concentración en el alcance. Use distritos verdes de baja densidad para crecer con control.";
+        return "Cartera DES sin alertas.";
     }
 
     public static decimal Pct(
