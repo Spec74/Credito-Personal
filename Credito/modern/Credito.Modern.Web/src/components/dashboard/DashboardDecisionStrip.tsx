@@ -14,7 +14,7 @@ export function DashboardDecisionStrip({
     <section className="dash-decision" aria-label={title}>
       <div className="dash-decision__head">
         <h3 className="dash-section-title">{title}</h3>
-        <p className="dash-section-hint">Señales derivadas de mora, flujo, cobertura y ritmo de cobranza</p>
+        <p className="dash-section-hint">Prioridades con los mismos indicadores del tablero</p>
       </div>
       <ul className="dash-decision__list">
         {items.map((item) => (

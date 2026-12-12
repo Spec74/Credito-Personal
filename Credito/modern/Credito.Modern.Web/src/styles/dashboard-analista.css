@@ -91,15 +91,17 @@
 
 .dash-section-title {
   margin: 8px 0 0;
-  font-size: 1.05rem;
+  font-size: 1.125rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--credix-text);
 }
 
 .dash-section-hint {
-  margin: 0;
+  margin: 4px 0 0;
   font-size: 13px;
-  color: var(--credix-text-muted);
+  line-height: 1.4;
+  color: var(--credix-text-secondary, var(--credix-text-muted));
 }
 
 .dash-refresh-hint {
@@ -694,20 +696,22 @@
 
 .dash-decision__card strong {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--credix-text);
-  margin-bottom: 4px;
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
 }
 
 .dash-decision__card p {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
-  color: var(--credix-text-muted);
+  color: var(--credix-text-secondary, var(--credix-text-muted));
 }
 
 .dash-decision__cta {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--credix-ink-brand);
   text-decoration: none;

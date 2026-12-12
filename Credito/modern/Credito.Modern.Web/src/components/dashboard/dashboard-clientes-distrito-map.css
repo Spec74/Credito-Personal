@@ -1,3 +1,47 @@
+.dash-mapa-clientes__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.dash-mapa-clientes__map-host .leaflet-overlay-pane {
+  z-index: 450;
+}
+
+.dash-mapa-clientes__map-host .leaflet-tooltip {
+  z-index: 650;
+}
+
+.dash-mapa-clientes__list-btn {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+  width: 100%;
+  margin: 0;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dash-mapa-clientes__list-btn:hover,
+.dash-mapa-clientes__list-btn:focus-visible {
+  background: color-mix(in srgb, var(--credix-brand, #114885) 10%, transparent);
+  outline: none;
+}
+
+.dash-mapa-clientes__list-btn.is-active {
+  background: color-mix(in srgb, var(--credix-brand, #114885) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--credix-brand, #114885) 35%, transparent);
+}
+
 .dash-mapa-clientes__kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -193,10 +237,6 @@
 }
 
 .dash-mapa-clientes__list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  align-items: flex-start;
   font-size: 13px;
   line-height: 1.35;
 }

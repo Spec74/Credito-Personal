@@ -295,6 +295,10 @@ function AdminSedeDashboard({
       cobradoAyer: r.cobradoAyer,
       creditosPorVencerSemana: r.creditosPorVencerSemana,
       clientesMora: r.clientesMora,
+      saldoMora: r.saldoMoraCartera,
+      saldoCartera: r.saldoCartera,
+      cobradoMes: r.cobradoMesActual,
+      desembolsoMes: r.desembolsoMesActual,
     })
   }, [r, pctMoraCartera, coberturaMes])
 

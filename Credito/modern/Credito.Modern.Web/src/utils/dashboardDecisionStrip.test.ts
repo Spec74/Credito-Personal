@@ -11,8 +11,13 @@ describe('buildDashboardDecisions', () => {
       cobradoAyer: 1000,
       creditosPorVencerSemana: 8,
       clientesMora: 40,
+      saldoMora: 157362.45,
+      saldoCartera: 283319.09,
+      cobradoMes: 50000,
+      desembolsoMes: 80000,
     })
     expect(items[0]?.id).toBe('mora-alta')
+    expect(items[0]?.mensaje).toContain('157,362.45')
     expect(items.some((i) => i.id === 'flujo-negativo')).toBe(true)
     expect(items.some((i) => i.id === 'cobertura-baja')).toBe(true)
     expect(items.length).toBeLessThanOrEqual(4)
