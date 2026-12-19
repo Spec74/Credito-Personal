@@ -1,38 +1,47 @@
 import { useState, type FormEvent } from 'react'
 import { cambiarClavePortal, PortalApiError } from '../api/portalApi'
+import { validarPin } from '../auth/pinPolicy'
+import { PinField } from './auth/PinField'
 
 interface CambiarClaveViewProps {
   token: string
+  dni: string
   obligatorio: boolean
   onDone: () => void
   onCancel?: () => void
 }
 
-export function CambiarClaveView({
-  token,
-  obligatorio,
-  onDone,
-  onCancel,
-}: CambiarClaveViewProps) {
+/**
+ * Cambio de PIN. Obligatorio solo para cuentas del esquema anterior con clave temporal;
+ * las cuentas nuevas crean su PIN al activar y no pasan por aquí.
+ */
+export function CambiarClaveView({ token, dni, obligatorio, onDone, onCancel }: CambiarClaveViewProps) {
   const [actual, setActual] = useState('')
   const [nueva, setNueva] = useState('')
   const [confirmar, setConfirmar] = useState('')
-  const [verClaves, setVerClaves] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [okMsg, setOkMsg] = useState<string | null>(null)
+
+  const errNueva = nueva ? validarPin(nueva, dni) : null
+  const errConfirmar = confirmar && confirmar !== nueva ? 'Los dos PIN no coinciden.' : null
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
     setOkMsg(null)
 
-    if (nueva.trim().length < 6) {
-      setError('Tu nueva contraseña debe tener al menos 6 caracteres.')
+    if (!actual) {
+      setError(obligatorio ? 'Ingresa la clave que te dio tu agencia.' : 'Ingresa tu PIN actual.')
+      return
+    }
+    const invalido = validarPin(nueva, dni)
+    if (invalido) {
+      setError(invalido)
       return
     }
     if (nueva !== confirmar) {
-      setError('La confirmación no coincide con la nueva contraseña.')
+      setError('Los dos PIN no coinciden. Escríbelos de nuevo.')
       return
     }
 
@@ -42,32 +51,21 @@ export function CambiarClaveView({
       setOkMsg(res.mensaje)
       setTimeout(onDone, 700)
     } catch (err) {
-      setError(err instanceof PortalApiError ? err.message : 'No se pudo actualizar la contraseña.')
+      setError(err instanceof PortalApiError ? err.message : 'No se pudo actualizar el PIN.')
     } finally {
       setLoading(false)
     }
   }
 
-  const inputType = verClaves ? 'text' : 'password'
-
   return (
     <div className="pc-card">
-      <div className="pc-row-between" style={{ marginBottom: 6 }}>
-        <h2 style={{ margin: 0, fontSize: 18 }}>
-          {obligatorio ? 'Crea tu contraseña personal' : 'Cambiar contraseña'}
-        </h2>
-        <button
-          type="button"
-          className="pc-pass-toggle pc-pass-toggle--inline"
-          onClick={() => setVerClaves((v) => !v)}
-        >
-          {verClaves ? 'Ocultar' : 'Mostrar'}
-        </button>
-      </div>
+      <h2 style={{ margin: '0 0 6px', fontSize: 18 }}>
+        {obligatorio ? 'Crea tu PIN personal' : 'Cambiar PIN'}
+      </h2>
       <p style={{ margin: '0 0 14px', fontSize: 13.5, color: 'var(--muted)' }}>
         {obligatorio
-          ? 'Por tu seguridad, cambia la clave temporal antes de consultar tus créditos.'
-          : 'Elige una contraseña de al menos 6 caracteres distinta a tu DNI.'}
+          ? 'Por tu seguridad, reemplaza la clave que te dieron por un PIN de 6 números que solo tú conozcas.'
+          : 'Elige un PIN de 6 números distinto al actual.'}
       </p>
 
       {error ? (
@@ -81,45 +79,32 @@ export function CambiarClaveView({
         </div>
       ) : null}
 
-      <form onSubmit={(e) => void submit(e)}>
-        <div className="pc-field">
-          <label htmlFor="pc-cl-act">
-            {obligatorio ? 'Clave temporal recibida' : 'Contraseña actual'}
-          </label>
-          <input
-            id="pc-cl-act"
-            type={inputType}
-            autoComplete="current-password"
-            value={actual}
-            onChange={(e) => setActual(e.target.value)}
-          />
-        </div>
-
-        <div className="pc-field">
-          <label htmlFor="pc-cl-new">Nueva contraseña (mín. 6 caracteres)</label>
-          <input
-            id="pc-cl-new"
-            type={inputType}
-            autoComplete="new-password"
-            value={nueva}
-            onChange={(e) => setNueva(e.target.value)}
-          />
-        </div>
-
-        <div className="pc-field">
-          <label htmlFor="pc-cl-rep">Repetir nueva contraseña</label>
-          <input
-            id="pc-cl-rep"
-            type={inputType}
-            autoComplete="new-password"
-            value={confirmar}
-            onChange={(e) => setConfirmar(e.target.value)}
-          />
-        </div>
+      <form onSubmit={(e) => void submit(e)} noValidate>
+        <PinField
+          label={obligatorio ? 'Clave que te dio tu agencia' : 'PIN actual'}
+          value={actual}
+          onChange={setActual}
+          variant="libre"
+          autoComplete="current-password"
+        />
+        <PinField
+          label="PIN nuevo (6 números)"
+          value={nueva}
+          onChange={setNueva}
+          autoComplete="new-password"
+          error={errNueva}
+        />
+        <PinField
+          label="Repite el PIN nuevo"
+          value={confirmar}
+          onChange={setConfirmar}
+          autoComplete="new-password"
+          error={errConfirmar}
+        />
 
         <div className="pc-actions-row">
           <button className="pc-btn pc-btn-primary" type="submit" disabled={loading}>
-            {loading ? 'Guardando…' : 'Guardar contraseña'}
+            {loading ? 'Guardando…' : 'Guardar PIN'}
           </button>
           {!obligatorio && onCancel ? (
             <button className="pc-btn pc-btn-outline" type="button" onClick={onCancel}>

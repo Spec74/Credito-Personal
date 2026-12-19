@@ -71,13 +71,13 @@ public sealed class PortalClienteResumenBuilderTests
     }
 
     [Fact]
-    public void GenerarClaveTemporal6Digitos_siempre_genera_6_digitos_numericos()
+    public void GenerarCodigoActivacion_siempre_genera_6_digitos_numericos()
     {
         for (var i = 0; i < 20; i++)
         {
-            var clave = PortalClienteAuthService.GenerarClaveTemporal6Digitos();
-            Assert.Equal(6, clave.Length);
-            Assert.All(clave, c => Assert.True(char.IsAsciiDigit(c)));
+            var codigo = PortalCredencialPolicy.GenerarCodigoActivacion();
+            Assert.Equal(6, codigo.Length);
+            Assert.All(codigo, c => Assert.True(char.IsAsciiDigit(c)));
         }
     }
 }

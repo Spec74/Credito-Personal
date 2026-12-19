@@ -12,6 +12,10 @@ export interface PortalAccesoEstado {
   bloqueadoHasta: string | null
   ultimoAcceso: string | null
   fechaCambioClave: string | null
+  /** Habilitado pero el cliente aún no creó su PIN. */
+  pendienteActivacion: boolean
+  codigoExpiraEn: string | null
+  codigoVencido: boolean
 }
 
 export interface PortalAccesoProvisionResponse {
@@ -19,7 +23,9 @@ export interface PortalAccesoProvisionResponse {
   dni: string
   nombreCompleto: string
   celular: string | null
-  claveTemporal: string
+  /** Se muestra una sola vez; en el servidor solo queda su hash. */
+  codigoActivacion: string
+  expiraEn: string
   mensaje: string
 }
 

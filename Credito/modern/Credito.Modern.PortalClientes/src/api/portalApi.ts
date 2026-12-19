@@ -132,6 +132,14 @@ export function loginPortal(dni: string, clave: string): Promise<PortalLoginResp
   })
 }
 
+/** Primer ingreso: consume el código de activación y fija el PIN. Devuelve la sesión ya iniciada. */
+export function activarPortal(dni: string, codigo: string, pin: string): Promise<PortalLoginResponse> {
+  return request<PortalLoginResponse>('/portal-cliente/auth/activar', {
+    method: 'POST',
+    body: JSON.stringify({ dni: dni.trim(), codigo, pin }),
+  })
+}
+
 export function cambiarClavePortal(
   token: string,
   claveActual: string,

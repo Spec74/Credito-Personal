@@ -56,6 +56,48 @@ internal static class PortalClienteEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
+        app.MapPost(
+                "/api/v1/portal-cliente/auth/activar",
+                async Task<Results<Ok<PortalClienteLoginResponse>, ProblemHttpResult>> (
+                    PortalClienteActivarRequest body,
+                    IPortalClienteAuthService auth,
+                    PortalClienteTokenIssuer issuer,
+                    ILoggerFactory loggerFactory,
+                    IHostEnvironment env,
+                    CancellationToken ct) =>
+                {
+                    var log = loggerFactory.CreateLogger("PortalClienteAuth");
+                    try
+                    {
+                        var res = await auth.ActivarAsync(body.Dni, body.Codigo, body.Pin, ct).ConfigureAwait(false);
+                        if (!res.Exito || res.Cliente is null)
+                        {
+                            return TypedResults.Problem(
+                                statusCode: res.StatusCode,
+                                title: res.StatusCode == 429 ? "Código bloqueado" : "No se pudo activar el acceso",
+                                detail: res.Error ?? "Datos inválidos.");
+                        }
+
+                        var (token, exp) = issuer.Issue(res.Cliente);
+                        return TypedResults.Ok(new PortalClienteLoginResponse(token, exp, res.Cliente));
+                    }
+                    catch (Exception ex) when (ex is SqlException or DbException)
+                    {
+                        log.LogError(ex, "Error DB al activar acceso de portal cliente");
+                        return DbProblem(ex, env);
+                    }
+                })
+            .WithName("PortalClienteActivar")
+            .WithSummary("Primer ingreso: DNI + código de activación (un solo uso, 72 h) + PIN nuevo. Devuelve sesión.")
+            .WithTags("portal-cliente")
+            .AllowAnonymous()
+            .RequireRateLimiting("auth-login")
+            .Produces<PortalClienteLoginResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
         app.MapGet(
                 "/api/v1/portal-cliente/auth/me",
                 async Task<Results<Ok<PortalClientePerfilDto>, ProblemHttpResult>> (
@@ -92,7 +134,7 @@ internal static class PortalClienteEndpoints
                         await auth.CambiarClaveAsync(personaId, body.ClaveActual, body.NuevaClave, ct)
                             .ConfigureAwait(false);
                         return TypedResults.Ok(new PortalClienteCambiarClaveResponse(
-                            "Tu contraseña ha sido actualizada correctamente.",
+                            "Tu PIN se actualizó correctamente.",
                             DebeCambiarClave: false));
                     }
                     catch (ArgumentException ex) { return BadRequest(ex.Message); }
@@ -375,7 +417,7 @@ internal static class PortalClienteEndpoints
             return TypedResults.Problem(
                 statusCode: StatusCodes.Status403Forbidden,
                 title: "Cambio de contraseña requerido",
-                detail: "Debes cambiar tu contraseña temporal antes de consultar tus créditos.");
+                detail: "Debes crear tu PIN personal antes de consultar tus créditos.");
         }
 
         return null;

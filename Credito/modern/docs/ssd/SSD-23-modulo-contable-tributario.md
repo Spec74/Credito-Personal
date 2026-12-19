@@ -14,7 +14,7 @@ Integrar la operación multisucursal de `Credito.Modern` (`1` Central, `4` Huant
 | `ADMINISTRADOR` (Central) | Acceso total de red, autorización de cierre y reapertura, configuración PCGE/fiscal |
 | `CONTADOR` | Revisión, ajustes, gastos, preparación de cierre, reportes tributarios y financieros |
 | `AUDITOR` | Solo lectura de registros, cierres y bitácora de cambios |
-| `ENCARGADO` | Solo lectura filtrada a su `OficinaId` |
+| `ENCARGADO` | Solo lectura filtrada a su `OficinaId`. Para ejecutar el devengo necesita además el rol `CONTADOR` en su sede (alcance: solo esa oficina) |
 | Analista / Cajero | Sin edición sobre devengos, asientos ni cierres |
 
 ## 2. Alcance

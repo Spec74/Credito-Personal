@@ -11,6 +11,9 @@ public static class PortalClienteSituacion
 
 public sealed record PortalClienteLoginRequest(string Dni, string Clave);
 
+/// <summary>Primer ingreso: DNI + código de activación (entregado por la agencia) + PIN que elige el cliente.</summary>
+public sealed record PortalClienteActivarRequest(string Dni, string Codigo, string Pin);
+
 public sealed record PortalClientePerfilDto(
     int PersonaId,
     string Dni,
@@ -107,14 +110,18 @@ public sealed record PortalAccesoEstadoDto(
     bool Bloqueado,
     string? BloqueadoHasta,
     string? UltimoAcceso,
-    string? FechaCambioClave);
+    string? FechaCambioClave,
+    bool PendienteActivacion,
+    string? CodigoExpiraEn,
+    bool CodigoVencido);
 
 public sealed record PortalAccesoProvisionResponse(
     int PersonaId,
     string Dni,
     string NombreCompleto,
     string? Celular,
-    string ClaveTemporal,
+    string CodigoActivacion,
+    string ExpiraEn,
     string Mensaje);
 
 public sealed record PortalAccesoEstadoUpdateRequest(bool Activo);
@@ -149,6 +156,13 @@ public interface IPortalClienteAuthService
     Task<PortalClienteAuthResult> AutenticarAsync(
         string dni,
         string clave,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Primer ingreso: consume el código de activación (un solo uso) y fija el PIN del cliente.</summary>
+    Task<PortalClienteAuthResult> ActivarAsync(
+        string dni,
+        string codigo,
+        string pin,
         CancellationToken cancellationToken = default);
 
     Task<PortalClientePerfilDto?> ObtenerPerfilAsync(

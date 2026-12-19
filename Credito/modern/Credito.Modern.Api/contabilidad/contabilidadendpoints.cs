@@ -103,6 +103,8 @@ public static class ContabilidadEndpoints
                 return TypedResults.Problem(detail: "Solo ADMINISTRADOR o CONTADOR pueden ejecutar el proceso contable.", statusCode: StatusCodes.Status403Forbidden);
             }
 
+            // Alcance: en Central, ADMINISTRADOR/CONTADOR pueden operar toda la red o una sede; en sucursal,
+            // solo su propia oficina (ResolverAlcanceLecturaAsync).
             var (oficinaFiltro, problem) = await ResolverAlcanceLecturaAsync(httpContext, oficinas, request.OficinaId, ct).ConfigureAwait(false);
             if (problem is not null) return problem;
 

@@ -1579,3 +1579,13 @@ Sobre `CREDITO20260922` no se corre el cutover grande: solo
 `IX_Credito_EsPrendario`. No hace falta reescribir el cuerpo de `usp_Credito_Ins`.
 Ver [DEPLOY-AL-SUBIR.md](DEPLOY-AL-SUBIR.md).
 
+### 2026-12-19 — Portal de Clientes: activación con código + PIN
+
+**Tipo:** mejora de seguridad y experiencia (sin paridad legacy)
+
+Se reemplaza "clave temporal + cambio obligatorio" por **código de activación de un solo uso (72 h) + PIN de 6
+dígitos**. Se descartó "solo DNI en la primera entrada" por ser el DNI un dato no secreto (riesgo de toma de cuenta).
+SQL: `2026-12-19-portal-clientes-activacion.sql` (#53 del manifiesto). `POST /portal-cliente/auth/activar` nuevo;
+`/provisionar` ahora devuelve `codigoActivacion` y `expiraEn` en lugar de `claveTemporal`. Detalle y alternativas:
+[SSD-21 §11](../ssd/SSD-21-portal-clientes.md).
+

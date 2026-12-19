@@ -8,7 +8,10 @@ import {
   type PortalLoginResponse,
   type PortalMisCreditosResponse,
 } from './api/portalApi'
-import { LoginView } from './components/LoginView'
+import { parseActivationLink } from './auth/activationLink'
+import { ActivarAccesoView } from './components/auth/ActivarAccesoView'
+import { LoginView } from './components/auth/LoginView'
+import { InstallBar } from './components/InstallBar'
 import { CambiarClaveView } from './components/CambiarClaveView'
 import { MisCreditosView } from './components/MisCreditosView'
 import { CreditoDetalleView } from './components/CreditoDetalleView'
@@ -31,11 +34,6 @@ interface StoredSession {
   cliente: PortalClientePerfil
 }
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
-}
-
 function loadSession(): StoredSession | null {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY)
@@ -54,7 +52,9 @@ export function App() {
   const [loading, setLoading] = useState(false)
   const [loadingDetalle, setLoadingDetalle] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null)
+  const [activation, setActivation] = useState(() => parseActivationLink(window.location.hash))
+  const [activarVisible, setActivarVisible] = useState(() => activation !== null)
+  const [dniParaActivar, setDniParaActivar] = useState('')
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -65,16 +65,14 @@ export function App() {
     }
   }, [theme])
 
-  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
-
+  // El código del enlace no debe quedar en la barra de direcciones ni en el historial.
   useEffect(() => {
-    const onPrompt = (e: Event) => {
-      e.preventDefault()
-      setInstallPrompt(e as BeforeInstallPromptEvent)
+    if (parseActivationLink(window.location.hash)) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
     }
-    window.addEventListener('beforeinstallprompt', onPrompt)
-    return () => window.removeEventListener('beforeinstallprompt', onPrompt)
   }, [])
+
+  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
 
   const logout = useCallback(() => {
     sessionStorage.removeItem(STORAGE_KEY)
@@ -145,15 +143,35 @@ export function App() {
     }
   }
 
-  const instalarApp = async () => {
-    if (!installPrompt) return
-    await installPrompt.prompt()
-    await installPrompt.userChoice
-    setInstallPrompt(null)
-  }
-
   if (!session) {
-    return <LoginView onSuccess={handleLogin} theme={theme} onToggleTheme={toggleTheme} />
+    return (
+      <>
+        {activarVisible ? (
+          <ActivarAccesoView
+            initialDni={activation?.dni || dniParaActivar}
+            initialCodigo={activation?.codigo ?? ''}
+            onSuccess={handleLogin}
+            onVolver={() => {
+              setActivation(null)
+              setActivarVisible(false)
+            }}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+          />
+        ) : (
+          <LoginView
+            onSuccess={handleLogin}
+            onActivar={(dni) => {
+              setDniParaActivar(dni)
+              setActivarVisible(true)
+            }}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+          />
+        )}
+        <InstallBar />
+      </>
+    )
   }
 
   const obligatorio = session.cliente.debeCambiarClave
@@ -192,7 +210,7 @@ export function App() {
                 className="pc-btn-ghost"
                 onClick={() => setShowChangePwd((v) => !v)}
               >
-                Clave
+                PIN
               </button>
             ) : null}
             <button type="button" className="pc-btn-ghost" onClick={logout}>
@@ -203,14 +221,7 @@ export function App() {
       </header>
 
       <main className="pc-main">
-        {installPrompt ? (
-          <div className="pc-install-bar">
-            <span>Instala Mi Crédito en tu celular para ingresar más rápido.</span>
-            <button type="button" className="pc-btn pc-btn-primary" onClick={() => void instalarApp()}>
-              Instalar
-            </button>
-          </div>
-        ) : null}
+        <InstallBar />
 
         {error ? (
           <div className="pc-alert pc-alert--error" role="alert" aria-live="polite">
@@ -221,6 +232,7 @@ export function App() {
         {obligatorio || showChangePwd ? (
           <CambiarClaveView
             token={session.token}
+            dni={session.cliente.dni}
             obligatorio={obligatorio}
             onDone={handlePasswordChanged}
             onCancel={() => setShowChangePwd(false)}
