@@ -16,4 +16,10 @@ public sealed class LoginRateLimitOptions
     public int RefreshPermitLimit { get; set; } = 60;
 
     public int RefreshWindowSeconds { get; set; } = 60;
+
+    /// <summary>
+    /// Tope global por IP y minuto para toda la API (defensa ante abuso/DoS). Generoso a propósito:
+    /// una oficina completa comparte IP (NAT) y cada pantalla dispara varias consultas. 0 = sin tope global.
+    /// </summary>
+    public int ApiPermitLimitPerMinute { get; set; } = 1800;
 }

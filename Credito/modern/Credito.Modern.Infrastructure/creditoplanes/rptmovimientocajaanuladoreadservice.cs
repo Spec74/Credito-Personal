@@ -42,38 +42,32 @@ public sealed class RptMovimientoCajaAnuladoReadService(IOptions<SqlDatabaseOpti
 
         await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
-        var command = new CommandDefinition(
-            "CREDITO.usp_RptMovimientoCajaAnulado",
-            new
-            {
-                FechaIni = fechaIni,
-                FechaFin = fechaFin,
-            },
-            commandType: CommandType.StoredProcedure,
-            cancellationToken: cancellationToken);
-        var rows = (await connection.QueryAsync<RptMovimientoCajaAnuladoRowDto>(command).ConfigureAwait(false)).ToList();
-        if (rows.Count == 0)
-        {
-            return rows;
-        }
-
-        var allowedIds = await connection.QueryAsync<int>(
+        // Una sola consulta set-based: la oficina se filtra en SQL (antes: SP + IN con N ids, que
+        // fallaba por encima de 2100 parámetros) y el rango es inclusivo del último día, sargable.
+        const string sql = """
+            SELECT mc.MovimientoCajaId, mc.Operacion, mc.ImportePago,
+                   p.NombreCompleto AS Persona, mc.Descripcion, mc.FechaReg,
+                   u.NombreUsuario AS UsuarioRegistro,
+                   mca.Observacion AS MotivoAnulacion, mca.FechaReg AS FechaAnulacion,
+                   ua.NombreUsuario AS UsuarioAnulacion
+            FROM CREDITO.MovimientoCaja AS mc
+            INNER JOIN CREDITO.MovimientoCajaAnu AS mca ON mca.MovimientoCajaId = mc.MovimientoCajaId
+            INNER JOIN CREDITO.CajaDiario AS cd ON cd.CajaDiarioId = mc.CajaDiarioId
+            INNER JOIN CREDITO.Caja AS c ON c.CajaId = cd.CajaId
+            INNER JOIN MAESTRO.Persona AS p ON p.PersonaId = mc.PersonaId
+            INNER JOIN MAESTRO.Usuario AS u ON u.UsuarioId = mc.UsuarioRegId
+            INNER JOIN MAESTRO.Usuario AS ua ON ua.UsuarioId = mca.UsuarioRegId
+            WHERE mc.Estado = 0
+              AND c.OficinaId = @OficinaId
+              AND mc.FechaReg >= @FechaIni
+              AND mc.FechaReg < DATEADD(DAY, 1, @FechaFin)
+            ORDER BY mc.FechaReg, mc.MovimientoCajaId;
+            """;
+        var rows = await connection.QueryAsync<RptMovimientoCajaAnuladoRowDto>(
             new CommandDefinition(
-                """
-                SELECT mc.MovimientoCajaId
-                FROM CREDITO.MovimientoCaja AS mc
-                INNER JOIN CREDITO.CajaDiario AS cd ON cd.CajaDiarioId = mc.CajaDiarioId
-                INNER JOIN CREDITO.Caja AS c ON c.CajaId = cd.CajaId
-                WHERE c.OficinaId = @OficinaId
-                  AND mc.MovimientoCajaId IN @MovimientoCajaIds;
-                """,
-                new
-                {
-                    OficinaId = oficinaId,
-                    MovimientoCajaIds = rows.Select(r => r.MovimientoCajaId).Distinct().ToArray(),
-                },
+                sql,
+                new { OficinaId = oficinaId, FechaIni = fechaIni.Date, FechaFin = fechaFin.Date },
                 cancellationToken: cancellationToken)).ConfigureAwait(false);
-        var allowed = allowedIds.ToHashSet();
-        return rows.Where(r => allowed.Contains(r.MovimientoCajaId)).ToList();
+        return rows.AsList();
     }
 }

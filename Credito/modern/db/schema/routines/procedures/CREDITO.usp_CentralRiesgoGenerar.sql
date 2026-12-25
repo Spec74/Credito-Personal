@@ -131,6 +131,10 @@ BEGIN
 		FROM CREDITO.Credito C
 		INNER JOIN @tblCreditoMora CR ON C.CreditoId = CR.CreditoId
 		WHERE C.OficinaId = @OficinaId
+		  -- Sin cuotas vencidas en usp_CuotasPendientes el MAX() queda NULL y el INSERT fallaba
+		  -- (DiasAtrazo NOT NULL): ese crédito no tiene atraso que reportar.
+		  AND CR.DiasAtrazo IS NOT NULL
+		  AND ISNULL(CR.CuotasAtrazo, 0) > 0
 		  AND NOT EXISTS (
 				SELECT 1
 				FROM CREDITO.CentralRiesgo X

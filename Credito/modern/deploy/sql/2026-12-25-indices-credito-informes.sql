@@ -37,3 +37,10 @@ IF NOT EXISTS (
 )
     CREATE NONCLUSTERED INDEX IX_CajaDiario_FechaIniOperacion ON CREDITO.CajaDiario (FechaIniOperacion);
 GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes WHERE name = N'IX_MovimientoCaja_Estado_FechaReg' AND object_id = OBJECT_ID(N'CREDITO.MovimientoCaja')
+)
+    CREATE NONCLUSTERED INDEX IX_MovimientoCaja_Estado_FechaReg ON CREDITO.MovimientoCaja (Estado, FechaReg)
+        INCLUDE (CajaDiarioId, PersonaId, UsuarioRegId, Operacion, ImportePago);
+GO

@@ -114,7 +114,9 @@ internal static class HostSecurityExtensions
                     ? "Has superado el límite de solicitudes de refresh por IP. Espera unos minutos o contacta al administrador."
                     : path.StartsWithSegments("/api/v1/geo")
                         ? "Has superado el límite de búsquedas de mapa. Espera unos segundos e inténtalo de nuevo."
-                        : "Has superado el límite de intentos de login por IP. Espera unos minutos o contacta al administrador.";
+                        : !path.StartsWithSegments("/api/v1/auth") && !path.StartsWithSegments("/api/v1/portal-cliente")
+                            ? "Demasiadas solicitudes desde esta red. Espera un minuto e inténtalo de nuevo."
+                            : "Has superado el límite de intentos de login por IP. Espera unos minutos o contacta al administrador.";
                 await context.HttpContext.Response.WriteAsJsonAsync(
                     new
                     {
@@ -124,6 +126,29 @@ internal static class HostSecurityExtensions
                     },
                     cancellationToken: ct);
             };
+
+            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+            {
+                var opts = context.RequestServices.GetRequiredService<IOptions<LoginRateLimitOptions>>().Value;
+                var path = context.Request.Path;
+                if (opts.Disabled
+                    || opts.ApiPermitLimitPerMinute <= 0
+                    || path.StartsWithSegments("/health")
+                    || !path.StartsWithSegments("/api"))
+                {
+                    return RateLimitPartition.GetNoLimiter("global-off");
+                }
+
+                return RateLimitPartition.GetFixedWindowLimiter(
+                    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = opts.ApiPermitLimitPerMinute,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 0,
+                        AutoReplenishment = true,
+                    });
+            });
 
             options.AddPolicy(
                 "auth-login",
