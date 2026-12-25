@@ -67,7 +67,7 @@ if ($errors.Count -gt 0) {
     if ($RequireForwardedHeaders) {
         Write-Host "`nNOTA: -RequireForwardedHeaders es para el SERVIDOR de preprod/prod." -ForegroundColor Yellow
         Write-Host "  En local con Docker staging NO uses ese flag; usa:" -ForegroundColor Yellow
-        Write-Host "    .\deploy\scripts\run-local-strangler-e2e.ps1" -ForegroundColor White
+        Write-Host "    .\deploy\scripts\test-local-cutover.ps1" -ForegroundColor White
         Write-Host "  En el servidor: variables Hosting__ForwardedHeaders__* (ver deploy\.env.production.example)." -ForegroundColor Yellow
     }
     throw "Configuracion Production no lista para corte."

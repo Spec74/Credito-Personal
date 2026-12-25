@@ -14,9 +14,7 @@ Este archivo describe **dónde está cada cosa en el árbol**, no la historia de
 D:\Ebers\GitHub\
 ├── Credito\
 │   ├── modern\                 ← ÚNICO runtime que se despliega
-│   ├── ITB.VENDIX.BE / BL / DA ← MVC legado. No se compila en CI. No se publica.
-│   ├── Web\                    ← Sitio MVC. Rollback / RDLC si negocio lo pide.
-│   ├── mango\ / packages\      ← Soporte NuGet del MVC.
+│   │                             (MVC legado retirado; tag `legacy-mvc-final`)
 │   └── Creditos.sln            ← Solution del legado. No abrir para el piloto.
 └── _wt-PrendarioLegacy\        ← Worktree local. No está en Git. No desplegar.
 ```
@@ -145,7 +143,7 @@ Rutas sensibles: `utils/menuRouteAccess.ts` (el menú lo manda `usp_MenuLst`).
 | `apply-migrations.ps1` | Aplicar `deploy/sql` |
 | `restore-db-backup.ps1` | Restaurar bak |
 
-Los `test-mvc-*.ps1` y `audit-edmx-msl.ps1` sirven **solo** si se levanta el MVC de rollback. No entran al publish de Azure.
+Los scripts específicos del MVC se retiraron junto con el legacy; se recuperan con el tag `legacy-mvc-final`.
 
 ---
 
@@ -218,7 +216,7 @@ Equivale a lo que ya sabes, con otros nombres:
 
 **Qué no haces**
 
-- No abres ni publicas `Creditos.sln` / `ITB.VENDIX.*` / `Web`.
+- El MVC legado ya no está en el repositorio; si hiciera falta, se recupera del tag `legacy-mvc-final`.
 - No creas una base nueva ni un SQL por sucursal.
 - WhatsApp es opcional (env vars aparte). No bloquea login/caja/crédito.
 

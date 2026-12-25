@@ -325,19 +325,19 @@ foreach ($url in $unauthUrls) {
     }
 }
 
-Write-Step "Ruta MVC legado (debe responder el upstream, no 502)"
-try {
-    $mvc = Invoke-WebRequest -Uri (Get-ApiUrl "/") -UseBasicParsing -MaximumRedirection 0 -ErrorAction SilentlyContinue
-    Write-Host "MVC upstream HTTP $($mvc.StatusCode)" -ForegroundColor Gray
+Write-Step "Raiz redirige a la SPA y una ruta desconocida da 404 (el MVC fue retirado)"
+$base = Get-ApiUrl "/"
+$raiz = Invoke-WebRequest -Uri $base -UseBasicParsing -MaximumRedirection 0 -SkipHttpErrorCheck
+if ($raiz.StatusCode -ne 302 -or "$($raiz.Headers.Location)" -notmatch "/app/login") {
+    Write-Host "FALLO: / debe responder 302 a /app/login (HTTP $($raiz.StatusCode))." -ForegroundColor Red
+    exit 1
 }
-catch {
-    if ($_.Exception.Response.StatusCode -eq 502) {
-        Write-Host "AVISO: nginx no alcanza el MVC en host.docker.internal - ajusta deploy/nginx/default.conf" -ForegroundColor Yellow
-    }
-    else {
-        Write-Host "MVC probe: $($_.Exception.Message)" -ForegroundColor Gray
-    }
+$desconocida = Invoke-WebRequest -Uri (Get-ApiUrl "/ruta-que-no-existe") -UseBasicParsing -MaximumRedirection 0 -SkipHttpErrorCheck
+if ($desconocida.StatusCode -ne 404) {
+    Write-Host "FALLO: una ruta desconocida debe dar 404 (HTTP $($desconocida.StatusCode))." -ForegroundColor Red
+    exit 1
 }
+Write-Host "/ -> 302 /app/login; ruta desconocida -> 404" -ForegroundColor Gray
 
 Write-Host "`nSmoke strangler proxy completado." -ForegroundColor Green
 exit 0

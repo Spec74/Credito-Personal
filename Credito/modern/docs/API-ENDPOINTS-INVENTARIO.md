@@ -335,8 +335,8 @@ Copy-Item deploy\.env.example deploy\.env
 # Editar deploy\.env (SQL + JWT_SIGNING_KEY)
 .\deploy\scripts\start-strangler.ps1 -Build
 
-# E2E local (MVC F5 + proxy + verify + smoke):
-.\deploy\scripts\run-local-strangler-e2e.ps1
+# E2E local (proxy + verify + smoke):
+.\deploy\scripts\test-local-cutover.ps1
 
 # O por pasos:
 .\deploy\scripts\verify-strangler-proxy.ps1

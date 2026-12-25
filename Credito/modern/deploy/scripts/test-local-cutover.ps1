@@ -259,7 +259,6 @@ try {
     Write-Host ""
     Write-Host "=== Corte local OK ===" -ForegroundColor Green
     Write-Host "SPA:  $BaseUrl/app/" -ForegroundColor White
-    Write-Host "MVC:  $BaseUrl/  (MVC en puerto 52099)" -ForegroundColor Gray
 }
 finally {
     Pop-Location

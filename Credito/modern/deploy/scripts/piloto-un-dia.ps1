@@ -19,7 +19,7 @@ Write-Host ""
 Write-Host "=== Credix — Piloto un día (oficina $OficinaId) ===" -ForegroundColor Cyan
 Write-Host "SPA: $SpaUrl"
 Write-Host "API: $ApiUrl"
-Write-Host "MVC no se apaga. Rollback = reenrutar la rebanada."
+Write-Host "MVC retirado (tag legacy-mvc-final). Rollback = restaurar ese tag y reenrutar en nginx."
 Write-Host ""
 
 function Show-Section([string] $title, [string[]] $items) {
@@ -60,9 +60,9 @@ Show-Section "Admin / oficial (RMANTILLA)" @(
 )
 
 Show-Section "Firma Corte A (mismo día)" @(
-    "API /api/v1/* no cae al MVC; una URL no migrada sigue en legado",
+    "API /api/v1/* y /app/* responden; / redirige a la SPA; una ruta desconocida da 404",
     "Negocio: un día sin ticket bloqueante en crédito/caja",
-    "MVC IIS sigue vivo. Corte B/C no se firman hoy"
+    "Corte B/C no se firman hoy"
 )
 
 Write-Host "Scripts de apoyo (no son el piloto de oficina):" -ForegroundColor Gray

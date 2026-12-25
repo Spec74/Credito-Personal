@@ -1,6 +1,6 @@
-# Baja del MVC (legacy) — veredicto y plan de retiro
+# Baja del MVC (legacy) — veredicto y retiro
 
-**Fecha del análisis:** 2026-12-25 · **Spec relacionada:** [SSD-00](../ssd/SSD-00-cutover.md) · **Despliegue:** [DEPLOY-AL-SUBIR.md](DEPLOY-AL-SUBIR.md)
+**Fecha:** 2026-12-25 · **Estado: código legacy retirado del repositorio** (tag `legacy-mvc-final` en el último commit que lo contiene; recuperar con `git checkout legacy-mvc-final -- Credito/Web Credito/ITB.VENDIX.BE Credito/ITB.VENDIX.BL Credito/ITB.VENDIX.DA`) · **Spec relacionada:** [SSD-00](../ssd/SSD-00-cutover.md) · **Despliegue:** [DEPLOY-AL-SUBIR.md](DEPLOY-AL-SUBIR.md)
 
 Este documento reemplaza a los antiguos `MIGRATION-CLOSURE`, `STRANGLER-MIGRATION` y `PHASE-5-OPERATIONS-CUTOVER`,
 que estaban enlazados pero nunca se escribieron. Todo lo de abajo se midió contra el código y la API (no es estimación).
@@ -42,9 +42,16 @@ Almacén y ventas (SSD-10/11) no son rebanada del menú vivo de la oficina 1.
 1. Convivencia con nginx: todo `GET` de pantalla del MVC → 302 a `/app/...`; MVC solo accesible por IP interna.
 2. Un cierre mensual completo en el moderno sin incidencias.
 3. Apagar el sitio MVC (no borrar): conservar publicación y BD intactas 90 días.
-4. Retirar de la solución `ITB.VENDIX.*`/`Web` solo después, en un commit aparte; los `usp_*` **se conservan** (el moderno los usa).
+4. ~~Retirar `ITB.VENDIX.*`/`Web` del repositorio~~ — hecho (§6); los `usp_*` **se conservan** (el moderno los usa).
 
 ## 5. Qué NO se retira
 
 - Procedimientos almacenados y esquema: son el contrato de datos del moderno.
 - `Credito/` legado en el repositorio: se archiva en una rama/tag, no se borra, hasta cumplir el paso 4.
+
+## 6. Retiro ejecutado en el repositorio (2026-12-25)
+
+- Eliminados `Credito/Web`, `Credito/ITB.VENDIX.BE|BL|DA` y `Credito/Creditos.sln` (2364 archivos). Antes se comprobó que ningún proyecto, prueba, workflow de CI ni código del moderno los referenciaba.
+- nginx (`default.conf`, `production.conf.example`): sin upstream MVC; `/` → 302 `/app/login`, redirects de URLs antiguas y cualquier otra ruta → 404. Compose sin montajes de `Web/css` ni `Web/img` (la SPA mapea los iconos del menú a Ant Design y nunca los cargó).
+- Scripts exclusivos del MVC eliminados (puerto, diagnóstico, EF/EDMX, login MVC, E2E con F5); `smoke-strangler-proxy.ps1` ahora comprueba `/` → 302 y ruta desconocida → 404.
+- **No se tocó** la base de datos ni los `usp_*`, ni el sitio MVC desplegado en producción: apagarlo sigue siendo un paso operativo (§3, §4) que decide el negocio.

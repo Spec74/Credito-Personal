@@ -1,8 +1,8 @@
-# Prueba login API moderna (misma BD que MVC) detras del proxy o API directa.
+# Prueba login API moderna (misma BD que el legado) detras del proxy o API directa.
 # Uso:
 #   .\deploy\scripts\test-auth-login.ps1 -NombreUsuario TU_USER -Clave TU_CLAVE -OficinaId 1
 #   .\deploy\scripts\test-auth-login.ps1 -BaseUrl http://localhost:5080 -NombreUsuario ... -Clave ... -OficinaId 1
-#   .\deploy\scripts\test-auth-login.ps1 ... -ClienteAcceso "1.2.3.4"   # tk MAESTRO.Acceso (como MVC)
+#   .\deploy\scripts\test-auth-login.ps1 ... -ClienteAcceso "1.2.3.4"   # tk MAESTRO.Acceso (como el legado)
 
 param(
     [string]$BaseUrl = "http://localhost:9080",

@@ -1,5 +1,5 @@
 # Fase 5C-7 — Redirect 302 rutas MVC migradas → SPA (/app/...).
-# Sincronizar con Credito.Modern.Web/src/utils/legacyRoutes.ts
+# Solo marcadores/enlaces viejos: el MVC fue retirado (docs/migration/BAJA-MVC.md).
 # Incluir ANTES del location / { proxy_pass MVC } en production.conf.example:
 #   include /etc/nginx/spa-legacy-redirects.conf;
 

@@ -1,5 +1,5 @@
 # Verificación de paridad Fase 4 (lectura API + muestras SQL en CREDITO).
-# Requiere: proxy 9080, dev/token, SQL localhost,14330 (misma BD que MVC).
+# Requiere: proxy 9080, dev/token, SQL localhost,14330 (misma BD que el legado).
 #
 # Uso:
 #   .\deploy\scripts\test-paridad-informes-fase4.ps1
