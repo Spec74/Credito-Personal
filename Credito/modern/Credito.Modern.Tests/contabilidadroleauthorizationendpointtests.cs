@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -60,6 +60,22 @@ public class ContabilidadRoleAuthorizationEndpointTests : IClassFixture<CreditoM
         var res = await _client.SendAsync(req);
 
         Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("/api/v1/contabilidad/conciliacion?periodo=2026-11&oficinaId=1")]
+    [InlineData("/api/v1/contabilidad/resumen?periodo=noesperiodo")]
+    public async Task Periodo_mal_formado_devuelve_400_y_no_500(string url)
+    {
+        if (EsCi()) return;
+
+        var token = await DevTokenAsync(["ADMINISTRADOR"]);
+        using var req = new HttpRequestMessage(HttpMethod.Get, url);
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var res = await _client.SendAsync(req);
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
     }
 
     private async Task<HttpResponseMessage> EjecutarPeriodoAsync(string rol)

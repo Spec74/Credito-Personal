@@ -204,25 +204,7 @@ public sealed class PrendarioWriteService(
                     commandType: CommandType.StoredProcedure,
                     cancellationToken: cancellationToken)).ConfigureAwait(false);
 
-            DataTable? ultimo = null;
-            while (!reader.IsClosed)
-            {
-                var tabla = new DataTable();
-                tabla.Load(reader); // avanza al siguiente resultado; cierra el reader tras el ultimo
-                if (tabla.Rows.Count > 0)
-                {
-                    ultimo = tabla;
-                }
-            }
-
-            if (ultimo is null)
-            {
-                throw new InvalidOperationException($"{proc} no devolvio ninguna fila.");
-            }
-
-            using var filas = ultimo.CreateDataReader();
-            filas.Read();
-            var row = filas.GetRowParser<T>()(filas);
+            var row = LeerUltimoResultado<T>(reader, proc);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             return row;
         }
@@ -231,6 +213,33 @@ public sealed class PrendarioWriteService(
             await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
             throw;
         }
+    }
+
+    /// <summary>
+    /// Devuelve la primera fila del ULTIMO resultado con filas. Algunos SP (p. ej. usp_PrendarioLiberar) invocan
+    /// usp_PagarCuotas, que emite un resultado propio antes del SELECT final que es la respuesta del endpoint.
+    /// </summary>
+    public static T LeerUltimoResultado<T>(IDataReader reader, string proc)
+    {
+        DataTable? ultimo = null;
+        while (!reader.IsClosed)
+        {
+            var tabla = new DataTable();
+            tabla.Load(reader); // avanza al siguiente resultado; cierra el reader tras el ultimo
+            if (tabla.Rows.Count > 0)
+            {
+                ultimo = tabla;
+            }
+        }
+
+        if (ultimo is null)
+        {
+            throw new InvalidOperationException($"{proc} no devolvio ninguna fila.");
+        }
+
+        using var filas = ultimo.CreateDataReader();
+        filas.Read();
+        return filas.GetRowParser<T>()(filas);
     }
 
     private void EnsureConnection()
