@@ -271,12 +271,15 @@ public sealed class DesembolsoReadService(IOptions<SqlDatabaseOptions> options) 
             return new ValidarDesembolsoResponse(false, "La caja diario está cerrada.");
         }
 
-        if (montoDesembolso > caja.SaldoFinal)
+        var efectivo = await CajaSaldoMedio.ObtenerAsync(
+                connection, cajaDiarioId, CajaSaldoMedio.Efectivo, null, cancellationToken)
+            .ConfigureAwait(false) ?? 0m;
+        if (montoDesembolso > efectivo)
         {
-            var falta = montoDesembolso - caja.SaldoFinal;
+            var falta = montoDesembolso - efectivo;
             return new ValidarDesembolsoResponse(
                 false,
-                $"Saldo insuficiente en caja. Disponible S/ {caja.SaldoFinal:N2}; "
+                $"Efectivo insuficiente en caja. Disponible S/ {efectivo:N2}; "
                     + $"desembolso S/ {montoDesembolso:N2} (faltan S/ {falta:N2}). "
                     + "Fondee la caja desde Bóveda → A caja.");
         }

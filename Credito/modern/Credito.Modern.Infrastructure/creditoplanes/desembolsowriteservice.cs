@@ -102,6 +102,17 @@ public sealed class DesembolsoWriteService(IOptions<SqlDatabaseOptions> options)
                 throw new InvalidOperationException("La caja diario está cerrada.");
             }
 
+            // El desembolso siempre sale en efectivo: se valida contra el efectivo de la caja (no contra el saldo
+            // total, que incluye cobros digitales), con el candado ya tomado arriba.
+            var efectivo = await CajaSaldoMedio.ObtenerAsync(
+                    connection, cajaDiarioId, CajaSaldoMedio.Efectivo, transaction, cancellationToken)
+                .ConfigureAwait(false) ?? 0m;
+            if (credito.MontoDesembolso > efectivo)
+            {
+                throw new InvalidOperationException(
+                    $"Efectivo insuficiente en la caja. Disponible S/ {efectivo:N2}; desembolso S/ {credito.MontoDesembolso:N2}.");
+            }
+
             var filasCredito = await connection.ExecuteAsync(
                 new CommandDefinition(
                     """

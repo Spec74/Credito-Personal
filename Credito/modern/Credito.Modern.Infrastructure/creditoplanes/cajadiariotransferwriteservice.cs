@@ -94,12 +94,12 @@ public sealed class CajaDiarioTransferWriteService(IOptions<SqlDatabaseOptions> 
                 return (medioOficinaErr, false);
             }
 
-            var saldoMedio = await ObtenerSaldoMedioCajaDiarioAsync(
+            var saldoMedio = await CajaSaldoMedio.ObtenerAsync(
                 connection,
-                transaction,
                 origen.CajaDiarioId,
                 tipoPagoId,
-                cancellationToken).ConfigureAwait(false);
+                transaction,
+                cancellationToken).ConfigureAwait(false) ?? 0m;
             if (saldoMedio < importe)
             {
                 await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
@@ -489,39 +489,6 @@ public sealed class CajaDiarioTransferWriteService(IOptions<SqlDatabaseOptions> 
                 WHERE cd.CajaDiarioId = @CajaDiarioId;
                 """,
                 new { CajaDiarioId = cajaDiarioId },
-                transaction: transaction,
-                cancellationToken: cancellationToken)).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Disponible del medio en caja: movimientos del TipoPagoId (+ SaldoInicial solo si es efectivo).
-    /// </summary>
-    private static async Task<decimal> ObtenerSaldoMedioCajaDiarioAsync(
-        SqlConnection connection,
-        SqlTransaction transaction,
-        int cajaDiarioId,
-        short tipoPagoId,
-        CancellationToken cancellationToken)
-    {
-        return await connection.ExecuteScalarAsync<decimal>(
-            new CommandDefinition(
-                """
-                SELECT
-                    IIF(@TipoPagoId = 1, cd.SaldoInicial, CAST(0 AS decimal(16, 2)))
-                    + ISNULL(SUM(CASE
-                        WHEN mc.TipoPagoId = @TipoPagoId AND mc.IndEntrada = CAST(1 AS bit)
-                            THEN mc.ImportePago
-                        WHEN mc.TipoPagoId = @TipoPagoId AND mc.IndEntrada = CAST(0 AS bit)
-                            THEN -mc.ImportePago
-                        ELSE 0 END), 0)
-                FROM CREDITO.CajaDiario AS cd WITH (UPDLOCK, HOLDLOCK)
-                LEFT JOIN CREDITO.MovimientoCaja AS mc WITH (UPDLOCK, HOLDLOCK)
-                    ON mc.CajaDiarioId = cd.CajaDiarioId
-                   AND mc.Estado = CAST(1 AS bit)
-                WHERE cd.CajaDiarioId = @CajaDiarioId
-                GROUP BY cd.CajaDiarioId, cd.SaldoInicial;
-                """,
-                new { CajaDiarioId = cajaDiarioId, TipoPagoId = tipoPagoId },
                 transaction: transaction,
                 cancellationToken: cancellationToken)).ConfigureAwait(false);
     }

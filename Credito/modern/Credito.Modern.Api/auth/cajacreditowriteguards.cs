@@ -301,6 +301,14 @@ internal static class CajaCreditoWriteGuards
 
     internal static ProblemHttpResult? MapEntradaSalidaResult(EntradaSalidaCajaDiarioResponse response)
     {
+        if (response.ResultCode == -2)
+        {
+            return TypedResults.Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Conflicto",
+                detail: "Saldo insuficiente en el medio de pago elegido.");
+        }
+
         if (response.ResultCode < 0)
         {
             return TypedResults.Problem(

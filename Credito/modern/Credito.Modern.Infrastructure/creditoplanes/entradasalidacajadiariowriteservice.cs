@@ -72,6 +72,25 @@ public sealed class EntradaSalidaCajaDiarioWriteService(IOptions<SqlDatabaseOpti
 
         try
         {
+            // Una salida no puede superar lo que hay del MEDIO elegido (efectivo vs digital), bajo el candado de la caja.
+            var esEntrada = await connection.ExecuteScalarAsync<bool?>(
+                new CommandDefinition(
+                    "SELECT IndEntrada FROM MAESTRO.TipoOperacion WHERE TipoOperacionId = @TipoOperacionId;",
+                    new { TipoOperacionId = tipoOperacionId },
+                    transaction: transaction,
+                    cancellationToken: cancellationToken)).ConfigureAwait(false);
+            if (esEntrada == false)
+            {
+                var disponible = await CajaSaldoMedio.ObtenerAsync(
+                        connection, cajaDiarioId, (short)tipoPagoId, transaction, cancellationToken)
+                    .ConfigureAwait(false);
+                if (disponible is not null && importe > disponible.Value)
+                {
+                    await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
+                    return new EntradaSalidaCajaDiarioResponse(-2);
+                }
+            }
+
             var dynamicParams = new DynamicParameters(new
             {
                 CajaDiarioId = cajaDiarioId,
