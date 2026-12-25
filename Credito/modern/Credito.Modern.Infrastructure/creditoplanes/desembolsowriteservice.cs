@@ -85,11 +85,13 @@ public sealed class DesembolsoWriteService(IOptions<SqlDatabaseOptions> options)
                     $"El crédito {creditoId} no está en estado APR (actual: {credito.Estado}).");
             }
 
+            // Candado de la caja hasta el commit: el estado "cerrada" se evalúa bajo el mismo candado que toman
+            // las entradas/salidas y el cierre, y el recálculo de saldos de abajo no se pisa con otro movimiento.
             var cajaCerrada = await connection.ExecuteScalarAsync<bool>(
                 new CommandDefinition(
                     """
                     SELECT IndCierre
-                    FROM CREDITO.CajaDiario
+                    FROM CREDITO.CajaDiario WITH (UPDLOCK, HOLDLOCK)
                     WHERE CajaDiarioId = @CajaDiarioId;
                     """,
                     new { CajaDiarioId = cajaDiarioId },

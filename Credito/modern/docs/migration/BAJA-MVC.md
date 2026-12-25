@@ -30,7 +30,7 @@ Almacén y ventas (SSD-10/11) no son rebanada del menú vivo de la oficina 1.
 
 ## 3. Lo que falta para apagar el MVC (no es código)
 
-1. **Aplicar el manifiesto de 56 scripts** (`deploy/sql/PRODUCTION-CUTOVER-ORDER.md`) en la copia restaurada y correr `deploy/scripts/verify-db-schema.ps1`. La base de producción hoy opera **solo con legacy**.
+1. **Aplicar el manifiesto de 57 scripts** (`deploy/sql/PRODUCTION-CUTOVER-ORDER.md`) en la copia restaurada y correr `deploy/scripts/verify-db-schema.ps1`. La base de producción hoy opera **solo con legacy**.
 2. **Pruebas con sesión por rol × oficina** en esa copia (SSD-00 §7), con un usuario de prueba creado para eso.
 3. **Firma de negocio** de los parciales de §2 y del resto de SSD-00 §7.
 4. **Ventana de convivencia**: dejar el MVC solo-lectura (o detrás de nginx con 302 a `/app/`) un ciclo de cierre mensual completo antes de apagarlo.

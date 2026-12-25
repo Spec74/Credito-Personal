@@ -1,13 +1,4 @@
 
-
-/* ---- CREDITO.usp_PagarCuotaPagoLibre ---- */
-
-
-/*
-
-EXEC CREDITO.[usp_PagarCuotaPagoLibre] 18380,55557,3.96,8
-
-*/
 CREATE   PROC [CREDITO].[usp_PagarCuotaPagoLibre]
 @CajaDiarioId INT ,
 @CreditoId INT,
@@ -46,12 +37,23 @@ AS
 		RETURN
 	END
 
+	-- Un cobro no puede entrar a una caja ya cerrada: el cierre ya trasladó su saldo a la bóveda y ese dinero
+	-- quedaría en la caja sin llegar nunca a la bóveda. El candado también serializa este cobro contra el cierre.
+	IF EXISTS (SELECT 1 FROM CREDITO.CajaDiario WITH (UPDLOCK, HOLDLOCK) WHERE CajaDiarioId = @CajaDiarioId AND IndCierre = CAST(1 AS bit))
+		RETURN
+
 	DECLARE @tCuotasPendientes TABLE(Id INT IDENTITY(1,1),PlanPagoId INT,Glosa VARCHAR(MAX),FechaVencimiento DATE,Amortizacion DECIMAL(16,2),
 									Interes DECIMAL(16,2), GastosAdm DECIMAL(16,2), Cuota DECIMAL(16,2), DiasAtrazo INT,
 									ImporteMora DECIMAL(16,2),Descuento DECIMAL(16,2), Cargo DECIMAL(16,2),
 									PagoLibre DECIMAL(16,2),PagoCuota DECIMAL(16,2))
 	INSERT INTO @tCuotasPendientes
 	EXEC CREDITO.usp_CuotasPendientes @CreditoId,@FechaActual
+
+	-- Un cobro no puede superar lo que el crédito aún debe (cuota + mora - descuento + cargo - pago libre previo).
+	-- Sin esto la caja recibía el exceso pero ninguna cuota lo absorbía: caja y cartera quedaban descuadradas
+	-- (15 créditos / S/ 418,34 en datos de 2026). Sin fila de retorno => la API responde 422 y no se registra nada.
+	IF @ImporteRecibido > (SELECT ISNULL(SUM(PagoCuota), 0) FROM @tCuotasPendientes)
+		RETURN
 	--SELECT * FROM @tCuotasPendientes
 
 	

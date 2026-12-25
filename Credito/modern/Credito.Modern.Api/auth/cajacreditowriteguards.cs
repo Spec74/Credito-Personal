@@ -318,7 +318,7 @@ internal static class CajaCreditoWriteGuards
             return TypedResults.Problem(
                 statusCode: StatusCodes.Status422UnprocessableEntity,
                 title: "Pago rechazado",
-                detail: "El procedimiento de pago no completó la operación (resultado negativo o nulo).");
+                detail: "El pago no se registró: el importe supera el saldo pendiente del crédito o el crédito ya no admite cobros.");
         }
 
         return null;
