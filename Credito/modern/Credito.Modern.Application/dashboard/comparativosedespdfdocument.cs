@@ -47,9 +47,9 @@ public static class ComparativoSedesPdfDocument
                     {
                         col.Item().PaddingBottom(2).Row(row =>
                         {
-                            row.ConstantItem(150).AlignMiddle().Text(s.NombreOficina).FontSize(8);
+                            row.ConstantItem(150).AlignMiddle().Text(s.NombreOficina).FontSize(CredixReportTokens.FontSizeBody);
                             row.ConstantItem(42).AlignMiddle().AlignRight()
-                                .Text($"{s.PorcentajeMora.ToString("N1", CredixReportTokens.Pe)} %").FontSize(8);
+                                .Text($"{s.PorcentajeMora.ToString("N1", CredixReportTokens.Pe)} %").FontSize(CredixReportTokens.FontSizeBody);
                             row.RelativeItem().PaddingLeft(8).Height(8).AlignMiddle().Row(bar =>
                             {
                                 var share = maxMora <= 0 || s.PorcentajeMora <= 0
@@ -93,7 +93,7 @@ public static class ComparativoSedesPdfDocument
                             foreach (var label in new[] { "Sede", "Cobrado hoy", "Desembolso hoy", "% mora", "Cli. mora", "Clientes", "Estado" })
                             {
                                 h.Cell().Element(CredixLegacyPdfDocument.HeaderCell)
-                                    .Text(label).Bold().FontSize(8);
+                                    .Text(label).Bold().FontSize(CredixReportTokens.FontSizeBody);
                             }
                         });
                         foreach (var s in sedes)
@@ -122,6 +122,6 @@ public static class ComparativoSedesPdfDocument
                 : center
                     ? CredixLegacyPdfDocument.BodyCellCenter(c)
                     : CredixLegacyPdfDocument.BodyCell(c);
-        table.Cell().Element(Style).Text(value).FontSize(8);
+        table.Cell().Element(Style).Text(value).FontSize(CredixReportTokens.FontSizeBody);
     }
 }

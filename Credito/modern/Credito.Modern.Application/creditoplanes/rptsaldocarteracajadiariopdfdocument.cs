@@ -84,9 +84,9 @@ public static class RptSaldoCarteraCajaDiarioPdfDocument
                 col.Item().PaddingBottom(2).Row(row =>
                 {
                     row.ConstantItem(140).AlignMiddle()
-                        .Text(string.IsNullOrWhiteSpace(r.Agente) ? "—" : r.Agente).FontSize(8);
+                        .Text(string.IsNullOrWhiteSpace(r.Agente) ? "—" : r.Agente).FontSize(CredixReportTokens.FontSizeBody);
                     row.ConstantItem(64).AlignMiddle().AlignRight()
-                        .Text(CredixReportTokens.FormatMoney(r.SaldoMoraCarteraFin)).FontSize(8);
+                        .Text(CredixReportTokens.FormatMoney(r.SaldoMoraCarteraFin)).FontSize(CredixReportTokens.FontSizeBody);
                     row.RelativeItem().PaddingLeft(8).Height(8).AlignMiddle().Row(bar =>
                     {
                         var share = max <= 0 || r.SaldoMoraCarteraFin <= 0
@@ -144,7 +144,7 @@ public static class RptSaldoCarteraCajaDiarioPdfDocument
                         .PaddingHorizontal(2)
                         .AlignMiddle()
                         .AlignCenter()
-                        .Text(label).Bold().FontSize(7.5f).FontColor(Colors.White);
+                        .Text(label).Bold().FontSize(CredixReportTokens.FontSizeDense).FontColor(Colors.White);
                 }
             });
 
@@ -195,7 +195,7 @@ public static class RptSaldoCarteraCajaDiarioPdfDocument
             .AlignMiddle();
         if (center)
             cell = cell.AlignCenter();
-        cell.Text(value ?? string.Empty).FontSize(7.5f);
+        cell.Text(value ?? string.Empty).FontSize(CredixReportTokens.FontSizeDense);
     }
 
     private static void Money(TableDescriptor table, decimal value, Color bg, CultureInfo culture)
@@ -209,7 +209,7 @@ public static class RptSaldoCarteraCajaDiarioPdfDocument
             .AlignMiddle()
             .AlignRight()
             .Text(value.ToString("N2", culture))
-            .FontSize(7.5f);
+            .FontSize(CredixReportTokens.FontSizeDense);
     }
 
     private static string Date(DateTime? value, CultureInfo culture) =>

@@ -137,16 +137,16 @@ public static class PortalClienteCronogramaPdfDocument
                         .Text(
                             "Documento informativo generado desde el Portal de Clientes de Inversiones CrediConfiable. " +
                             "No requiere firma ni sello. Para constancias oficiales o cancelación anticipada, acérquese a su agencia.")
-                        .FontSize(7.5f)
+                        .FontSize(Credito.Modern.Application.Reportes.CredixReportTokens.FontSizeDense)
                         .FontColor(Colors.Grey.Darken2);
                 });
 
                 page.Footer().AlignRight().Text(t =>
                 {
-                    t.Span("Página ").FontSize(7.5f).FontColor(Colors.Grey.Darken1);
-                    t.CurrentPageNumber().FontSize(7.5f).FontColor(Colors.Grey.Darken1);
-                    t.Span(" de ").FontSize(7.5f).FontColor(Colors.Grey.Darken1);
-                    t.TotalPages().FontSize(7.5f).FontColor(Colors.Grey.Darken1);
+                    t.Span("Página ").FontSize(Credito.Modern.Application.Reportes.CredixReportTokens.FontSizeDense).FontColor(Colors.Grey.Darken1);
+                    t.CurrentPageNumber().FontSize(Credito.Modern.Application.Reportes.CredixReportTokens.FontSizeDense).FontColor(Colors.Grey.Darken1);
+                    t.Span(" de ").FontSize(Credito.Modern.Application.Reportes.CredixReportTokens.FontSizeDense).FontColor(Colors.Grey.Darken1);
+                    t.TotalPages().FontSize(Credito.Modern.Application.Reportes.CredixReportTokens.FontSizeDense).FontColor(Colors.Grey.Darken1);
                 });
             });
         }).GeneratePdf();

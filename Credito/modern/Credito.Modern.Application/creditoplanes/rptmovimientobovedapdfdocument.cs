@@ -32,7 +32,7 @@ public static class RptMovimientoBovedaPdfDocument
             {
                 page.Size(PageSizes.A4);
                 page.Margin(CredixReportTokens.PageMarginPortraitPt);
-                page.DefaultTextStyle(s => s.FontSize(8));
+                page.DefaultTextStyle(s => s.FontSize(CredixReportTokens.FontSizeBody));
 
                 page.Header().Column(col =>
                 {
@@ -107,7 +107,7 @@ public static class RptMovimientoBovedaPdfDocument
         {
             col.Item().Text("RESUMEN DE CUENTA")
                 .Bold()
-                .FontSize(9)
+                .FontSize(CredixReportTokens.FontSizeSection)
                 .FontColor(CajaSaldosPdfStyle.Brand);
 
             col.Item().PaddingTop(4).Row(row =>
@@ -153,16 +153,16 @@ public static class RptMovimientoBovedaPdfDocument
                     .AlignMiddle()
                     .AlignCenter()
                     .Text(mark)
-                    .FontSize(7)
+                    .FontSize(CredixReportTokens.FontSizeDense)
                     .Bold()
                     .FontColor(Colors.White);
                 row.RelativeItem().PaddingLeft(6).Column(col =>
                 {
                     col.Item().Text(etiqueta)
-                        .FontSize(6.5f)
+                        .FontSize(CredixReportTokens.FontSizeDense)
                         .FontColor(Colors.Grey.Darken2);
                     col.Item().PaddingTop(2).Text(CajaSaldosPdfStyle.Money(item.Importe))
-                        .FontSize(9)
+                        .FontSize(CredixReportTokens.FontSizeSection)
                         .Bold()
                         .FontColor(neg ? Colors.Red.Darken2 : CajaSaldosPdfStyle.Brand);
                 });
@@ -197,8 +197,8 @@ public static class RptMovimientoBovedaPdfDocument
     {
         row.RelativeItem().Column(col =>
         {
-            col.Item().Text(label).FontSize(7).FontColor(Colors.Grey.Darken2);
-            var text = col.Item().Text(CajaSaldosPdfStyle.Money(value)).FontSize(10);
+            col.Item().Text(label).FontSize(CredixReportTokens.FontSizeDense).FontColor(Colors.Grey.Darken2);
+            var text = col.Item().Text(CajaSaldosPdfStyle.Money(value)).FontSize(CredixReportTokens.FontSizeKpi);
             if (bold)
                 text.Bold().FontColor(CajaSaldosPdfStyle.Brand);
         });
@@ -228,7 +228,7 @@ public static class RptMovimientoBovedaPdfDocument
                 {
                     h.Cell().Element(CajaSaldosPdfStyle.HeaderCell)
                         .AlignCenter()
-                        .Text(label).Bold().FontColor(Colors.White).FontSize(7.2f);
+                        .Text(label).Bold().FontColor(Colors.White).FontSize(CredixReportTokens.FontSizeDense);
                 }
             });
 
@@ -261,7 +261,7 @@ public static class RptMovimientoBovedaPdfDocument
         var cell = table.Cell().Element(c => CajaSaldosPdfStyle.BodyCell(c, bg));
         if (center)
             cell = cell.AlignCenter();
-        cell.Text(value ?? string.Empty).FontSize(7.2f);
+        cell.Text(value ?? string.Empty).FontSize(CredixReportTokens.FontSizeDense);
     }
 
     private static void Money(TableDescriptor table, decimal? value, Color bg, bool totals = false)
@@ -270,7 +270,7 @@ public static class RptMovimientoBovedaPdfDocument
             .Element(c => totals ? CajaSaldosPdfStyle.TotalsCell(c) : CajaSaldosPdfStyle.BodyCell(c, bg))
             .AlignRight()
             .Text(value is null or 0 ? string.Empty : CajaSaldosPdfStyle.Money(value.Value))
-            .FontSize(7.2f)
+            .FontSize(CredixReportTokens.FontSizeDense)
             .Bold();
     }
 }

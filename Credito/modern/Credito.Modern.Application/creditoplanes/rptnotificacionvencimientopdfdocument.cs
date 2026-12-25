@@ -136,9 +136,9 @@ public static class RptNotificacionVencimientoPdfDocument
 
                 col.Item().PaddingTop(10).Text(t =>
                 {
-                    t.Span("Se solicita regularizar el pago en ").FontSize(8.5f);
-                    t.Span(CredixReportTokens.CompanyLegalName).SemiBold().FontSize(8.5f);
-                    t.Span(" o por los canales habilitados.").FontSize(8.5f);
+                    t.Span("Se solicita regularizar el pago en ").FontSize(CredixReportTokens.FontSizeBody);
+                    t.Span(CredixReportTokens.CompanyLegalName).SemiBold().FontSize(CredixReportTokens.FontSizeBody);
+                    t.Span(" o por los canales habilitados.").FontSize(CredixReportTokens.FontSizeBody);
                 });
 
                 col.Item().PaddingTop(28).Row(row =>
@@ -146,14 +146,14 @@ public static class RptNotificacionVencimientoPdfDocument
                     row.RelativeItem().Column(c =>
                     {
                         c.Item().BorderTop(0.6f).BorderColor(CreditoPdfBranding.Border).PaddingTop(4)
-                            .AlignCenter().Text("Firma / sello empresa").FontSize(7.5f)
+                            .AlignCenter().Text("Firma / sello empresa").FontSize(CredixReportTokens.FontSizeDense)
                             .FontColor(Colors.Grey.Darken2);
                     });
                     row.ConstantItem(24);
                     row.RelativeItem().Column(c =>
                     {
                         c.Item().BorderTop(0.6f).BorderColor(CreditoPdfBranding.Border).PaddingTop(4)
-                            .AlignCenter().Text("Recepción del cliente").FontSize(7.5f)
+                            .AlignCenter().Text("Recepción del cliente").FontSize(CredixReportTokens.FontSizeDense)
                             .FontColor(Colors.Grey.Darken2);
                     });
                 });

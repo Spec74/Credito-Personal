@@ -122,11 +122,11 @@ public static class CredixMorosidadPdfDocument
                 var color = TramoColors[i];
                 col.Item().PaddingBottom(2).Row(row =>
                 {
-                    row.ConstantItem(78).AlignMiddle().Text(t.Label).FontSize(8);
+                    row.ConstantItem(78).AlignMiddle().Text(t.Label).FontSize(CredixReportTokens.FontSizeBody);
                     row.ConstantItem(28).AlignMiddle().AlignRight()
-                        .Text(t.Creditos.ToString(CredixReportTokens.Inv)).FontSize(8);
+                        .Text(t.Creditos.ToString(CredixReportTokens.Inv)).FontSize(CredixReportTokens.FontSizeBody);
                     row.ConstantItem(72).AlignMiddle().AlignRight()
-                        .Text(FormatDecimal(t.Deuda)).FontSize(8);
+                        .Text(FormatDecimal(t.Deuda)).FontSize(CredixReportTokens.FontSizeBody);
                     row.RelativeItem().PaddingLeft(8).Height(8).AlignMiddle().Row(bar =>
                     {
                         var share = max <= 0 || t.Deuda <= 0 ? 0f : (float)(t.Deuda / max);

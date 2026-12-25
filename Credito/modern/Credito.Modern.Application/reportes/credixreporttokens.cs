@@ -33,6 +33,12 @@ public static class CredixReportTokens
 
     /// <summary>Cuerpo legible en pantalla e impresión (evitar &lt; 8 pt en tablas densas).</summary>
     public const float FontSizeBody = 8.5f;
+    /// <summary>Tablas anchas y notas: único tamaño compacto permitido (no usar literales).</summary>
+    public const float FontSizeDense = 7.5f;
+    /// <summary>Títulos de sección dentro del cuerpo.</summary>
+    public const float FontSizeSection = 9.5f;
+    /// <summary>Cifras destacadas (tarjetas de saldo/resumen).</summary>
+    public const float FontSizeKpi = 10f;
     public const float FontSizeTitle = 13f;
     public const float FontSizeMeta = 8.5f;
     public const float FontSizeFooter = 8f;

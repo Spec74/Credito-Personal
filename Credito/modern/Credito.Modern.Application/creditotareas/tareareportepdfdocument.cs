@@ -98,19 +98,19 @@ public static class TareaReportePdfDocument
                             .Text(h)
                             .Bold()
                             .FontColor(Colors.White)
-                            .FontSize(7f);
+                            .FontSize(CredixReportTokens.FontSizeDense);
                     }
                 });
 
                 foreach (var t in grupo.Tareas)
                 {
                     var bg = t.Estado == "COM" ? CompletadaBg : Colors.White;
-                    table.Cell().Element(c => BodyCell(c, bg)).Text(t.Nro.ToString(inv)).FontSize(7f);
-                    table.Cell().Element(c => BodyCell(c, bg)).Text(t.CreditoId.ToString(inv)).FontSize(7f);
-                    table.Cell().Element(c => BodyCell(c, bg)).Text(t.Analista).FontSize(7f);
-                    table.Cell().Element(c => BodyCell(c, bg)).AlignCenter().Text(t.SubtareasResumen).FontSize(7f);
-                    table.Cell().Element(c => BodyCell(c, bg)).Text(t.DetalleSubtareas).FontSize(6.5f);
-                    table.Cell().Element(c => BodyCell(c, bg)).AlignCenter().Text(t.Estado).FontSize(7f);
+                    table.Cell().Element(c => BodyCell(c, bg)).Text(t.Nro.ToString(inv)).FontSize(CredixReportTokens.FontSizeDense);
+                    table.Cell().Element(c => BodyCell(c, bg)).Text(t.CreditoId.ToString(inv)).FontSize(CredixReportTokens.FontSizeDense);
+                    table.Cell().Element(c => BodyCell(c, bg)).Text(t.Analista).FontSize(CredixReportTokens.FontSizeDense);
+                    table.Cell().Element(c => BodyCell(c, bg)).AlignCenter().Text(t.SubtareasResumen).FontSize(CredixReportTokens.FontSizeDense);
+                    table.Cell().Element(c => BodyCell(c, bg)).Text(t.DetalleSubtareas).FontSize(CredixReportTokens.FontSizeDense);
+                    table.Cell().Element(c => BodyCell(c, bg)).AlignCenter().Text(t.Estado).FontSize(CredixReportTokens.FontSizeDense);
                 }
             });
         });

@@ -24,7 +24,9 @@ public static class CredixPdfCellText
         Color? color = null)
     {
         var text = value ?? string.Empty;
-        var size = FitFontSize(text, fontSize, IsNonBreakingToken(text) ? 9 : 14);
+        // Tamaño único: el ajuste por celda dejaba filas con letras de distinto tamaño.
+        // Si hay que reducir, se hace una sola vez para toda la tabla (UniformTableFont).
+        var size = fontSize;
         cell.Text(descriptor =>
         {
             var span = descriptor.Span(text).FontSize(size);
@@ -56,6 +58,35 @@ public static class CredixPdfCellText
         var scale = softMaxChars / (float)len;
         var fitted = baseSize * Math.Clamp(scale * 1.25f, 0.62f, 1f);
         return Math.Clamp(fitted, MinFontSize, baseSize);
+    }
+
+    /// <summary>Piso legible del tamaño único de tabla.</summary>
+    public const float MinTableFontSize = 7f;
+
+    /// <summary>
+    /// Un solo tamaño para toda la tabla: solo se reduce si algún token sin espacios
+    /// (DNI, correo, código) no cabría de otro modo; el texto con espacios se parte en líneas.
+    /// </summary>
+    public static float UniformTableFont(
+        IReadOnlyList<string> headers,
+        IReadOnlyList<IReadOnlyList<string>> rows,
+        float baseSize)
+    {
+        var floor = Math.Min(baseSize, MinTableFontSize);
+        var size = baseSize;
+        foreach (var row in rows.Take(200))
+        {
+            foreach (var cell in row)
+            {
+                if (!IsNonBreakingToken(cell))
+                    continue;
+                var fitted = FitFontSize(cell, baseSize, 12);
+                if (fitted < size)
+                    size = fitted;
+            }
+        }
+
+        return Math.Clamp(size, floor, baseSize);
     }
 
     public static bool IsDocumentColumn(string? name)

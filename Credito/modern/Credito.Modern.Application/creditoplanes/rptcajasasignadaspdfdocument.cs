@@ -31,7 +31,7 @@ public static class RptCajasAsignadasPdfDocument
             {
                 page.Size(PageSizes.A4.Landscape());
                 page.Margin(CredixReportTokens.PageMarginLandscapePt);
-                page.DefaultTextStyle(s => s.FontSize(7.2f));
+                page.DefaultTextStyle(s => s.FontSize(CredixReportTokens.FontSizeDense));
 
                 page.Header().Column(col =>
                 {
@@ -95,7 +95,7 @@ public static class RptCajasAsignadasPdfDocument
                 {
                     h.Cell().Element(CajaSaldosPdfStyle.HeaderCell)
                         .AlignCenter()
-                        .Text(label).Bold().FontColor(Colors.White).FontSize(6.8f);
+                        .Text(label).Bold().FontColor(Colors.White).FontSize(CredixReportTokens.FontSizeDense);
                 }
             });
 
@@ -136,7 +136,7 @@ public static class RptCajasAsignadasPdfDocument
         var cell = table.Cell().Element(c => CajaSaldosPdfStyle.BodyCell(c, bg));
         if (center)
             cell = cell.AlignCenter();
-        cell.Text(value ?? string.Empty).FontSize(6.8f);
+        cell.Text(value ?? string.Empty).FontSize(CredixReportTokens.FontSizeDense);
     }
 
     private static void Money(
@@ -149,7 +149,7 @@ public static class RptCajasAsignadasPdfDocument
         var cell = table.Cell()
             .Element(c => totals ? CajaSaldosPdfStyle.TotalsCell(c) : CajaSaldosPdfStyle.BodyCell(c, bg))
             .AlignRight();
-        var text = cell.Text(CajaSaldosPdfStyle.Money(value)).FontSize(6.8f);
+        var text = cell.Text(CajaSaldosPdfStyle.Money(value)).FontSize(CredixReportTokens.FontSizeDense);
         if (bold)
             text.Bold();
     }

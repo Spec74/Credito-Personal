@@ -43,7 +43,7 @@ public static class PortalClienteEstadoCuentaPdfDocument
             {
                 page.Size(PageSizes.A4);
                 page.Margin(CreditoPdfBranding.PageMarginPt);
-                page.DefaultTextStyle(s => s.FontSize(8.2f).FontFamily(Fonts.Arial));
+                page.DefaultTextStyle(s => s.FontSize(8.5f).FontFamily(Fonts.Arial));
 
                 page.Header().Column(col =>
                 {
@@ -82,7 +82,7 @@ public static class PortalClienteEstadoCuentaPdfDocument
                                     .PaddingVertical(4)
                                     .PaddingHorizontal(4);
                                 var txt = right ? cell.AlignRight().Text(t) : cell.Text(t);
-                                txt.Bold().FontSize(7.8f).FontColor(Colors.White);
+                                txt.Bold().FontSize(8f).FontColor(Colors.White);
                             }
 
                             H("N.°");
@@ -164,7 +164,7 @@ public static class PortalClienteEstadoCuentaPdfDocument
                                         .PaddingVertical(4)
                                         .PaddingHorizontal(5);
                                     var txt = right ? cell.AlignRight().Text(t) : cell.Text(t);
-                                    txt.Bold().FontSize(7.8f).FontColor(Colors.White);
+                                    txt.Bold().FontSize(8f).FontColor(Colors.White);
                                 }
 
                                 H("Fecha");

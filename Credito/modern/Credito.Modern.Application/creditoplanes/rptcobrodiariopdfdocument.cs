@@ -144,9 +144,9 @@ public static class RptCobroDiarioPdfDocument
         {
             col.Item().PaddingBottom(2).Row(row =>
             {
-                row.ConstantItem(64).AlignMiddle().Text(label).FontSize(8);
+                row.ConstantItem(64).AlignMiddle().Text(label).FontSize(CredixReportTokens.FontSizeBody);
                 row.ConstantItem(28).AlignMiddle().AlignRight()
-                    .Text(count.ToString(CredixReportTokens.Inv)).FontSize(8);
+                    .Text(count.ToString(CredixReportTokens.Inv)).FontSize(CredixReportTokens.FontSizeBody);
                 row.RelativeItem().PaddingLeft(8).Height(8).AlignMiddle().Row(bar =>
                 {
                     var share = count <= 0 ? 0f : Math.Max(0.03f, count / (float)max);

@@ -37,8 +37,49 @@ public static class CredixLegacyPdfDocument
         /// <summary>Columnas (nombre CSV) a totalizar en la última fila.</summary>
         IReadOnlyList<string>? TotalColumns = null);
 
+    /// <summary>
+    /// Omite columnas sin información (vacías, «—» o cero en todas las filas): ocupan ancho
+    /// y restan legibilidad. Con menos de 2 columnas restantes no se toca el informe.
+    /// </summary>
+    public static ReportTable DropEmptyColumns(ReportTable report)
+    {
+        if (report.Rows.Count == 0 || report.Headers.Count < 3)
+            return report;
+
+        static bool HasData(string? v)
+        {
+            if (string.IsNullOrWhiteSpace(v)) return false;
+            var t = v.Trim();
+            if (t is "—" or "-" or "--" or "N/A") return false;
+            return !(decimal.TryParse(t, System.Globalization.NumberStyles.Any,
+                         System.Globalization.CultureInfo.InvariantCulture, out var n) && n == 0m);
+        }
+
+        var keep = new List<int>();
+        for (var c = 0; c < report.Headers.Count; c++)
+        {
+            if (report.Rows.Any(r => c < r.Count && HasData(r[c])))
+                keep.Add(c);
+        }
+
+        if (keep.Count == report.Headers.Count || keep.Count < 2)
+            return report;
+
+        return report with
+        {
+            Headers = keep.Select(i => report.Headers[i]).ToList(),
+            Rows = report.Rows
+                .Select(r => (IReadOnlyList<string>)keep.Select(i => i < r.Count ? r[i] : string.Empty).ToList())
+                .ToList(),
+            ColumnSpecs = report.ColumnSpecs is { } specs && specs.Count == report.Headers.Count
+                ? keep.Select(i => specs[i]).ToList()
+                : report.ColumnSpecs,
+        };
+    }
+
     public static byte[] FromTable(ReportTable report)
     {
+        report = DropEmptyColumns(report);
         var logo = CredixReportAssets.LoadLogo();
         var printedAt = CredixReportTokens.NowPrinted();
         var inv = CredixReportTokens.Inv;
@@ -69,14 +110,20 @@ public static class CredixLegacyPdfDocument
                     }
                 });
 
-                page.Content().PaddingTop(6).Element(c =>
-                    ComposeDataTable(
-                        c,
-                        report.Headers,
-                        report.Rows,
-                        report.ColumnSpecs,
-                        bodyFont,
-                        report.TotalColumns));
+                var insights = CredixReportInsights.Compute(report.ColumnSpecs, report.Rows, report.TotalColumns);
+                page.Content().PaddingTop(6).Column(body =>
+                {
+                    if (insights.Count > 1)
+                        body.Item().PaddingBottom(6).Element(c => ComposeInsights(c, insights));
+                    body.Item().Element(c =>
+                        ComposeDataTable(
+                            c,
+                            report.Headers,
+                            report.Rows,
+                            report.ColumnSpecs,
+                            bodyFont,
+                            report.TotalColumns));
+                });
 
                 page.Footer().Element(c => CredixReportTokens.ComposeStandardFooter(c, rowCount));
             });
@@ -156,6 +203,30 @@ public static class CredixLegacyPdfDocument
             });
     }
 
+    /// <summary>Franja «Indicadores clave» (cifras derivadas de las filas del informe).</summary>
+    public static void ComposeInsights(
+        IContainer container,
+        IReadOnlyList<(string Label, string Value)> items)
+    {
+        container
+            .Border(0.6f)
+            .BorderColor(CredixReportTokens.BorderSoft)
+            .Padding(5)
+            .Row(row =>
+            {
+                foreach (var (label, value) in items)
+                {
+                    row.RelativeItem().Column(c =>
+                    {
+                        c.Item().Text(label).FontSize(CredixReportTokens.FontSizeDense)
+                            .FontColor(CredixReportTokens.MutedText);
+                        c.Item().Text(value).Bold().FontSize(CredixReportTokens.FontSizeSection)
+                            .FontColor(CredixReportTokens.BrandDark);
+                    });
+                }
+            });
+    }
+
     /// <summary>Firmas Gerente / Gestor — paridad Saldos de Caja.</summary>
     public static void ComposeSignatureBlock(IContainer container)
     {
@@ -203,6 +274,7 @@ public static class CredixLegacyPdfDocument
         IReadOnlyList<string>? totalColumns = null)
     {
         var colCount = Math.Max(1, headers.Count);
+        fontSize = CredixPdfCellText.UniformTableFont(headers, rows, fontSize);
         var weights = ComputeContentWeights(headers, rows, columnSpecs);
         var totals = CredixReportTotals.Compute(columnSpecs, rows, totalColumns);
         container.Table(table =>

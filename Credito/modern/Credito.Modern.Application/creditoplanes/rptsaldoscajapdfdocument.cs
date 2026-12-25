@@ -38,7 +38,7 @@ public static class RptSaldosCajaPdfDocument
             {
                 page.Size(PageSizes.A4);
                 page.Margin(CredixReportTokens.PageMarginPortraitPt);
-                page.DefaultTextStyle(s => s.FontSize(8));
+                page.DefaultTextStyle(s => s.FontSize(CredixReportTokens.FontSizeBody));
 
                 page.Header().Column(col =>
                 {
@@ -127,8 +127,8 @@ public static class RptSaldosCajaPdfDocument
                             $"{i.Cuenta} {CajaSaldosPdfStyle.Money(i.Importe)}"));
                     col.Item().PaddingTop(4).Text(t =>
                     {
-                        t.Span("Detalle por medio: ").Bold().FontSize(7);
-                        t.Span(detalle).FontSize(7);
+                        t.Span("Detalle por medio: ").Bold().FontSize(CredixReportTokens.FontSizeDense);
+                        t.Span(detalle).FontSize(CredixReportTokens.FontSizeDense);
                     });
                 }
                 else if (!string.IsNullOrWhiteSpace(resumenIngreso))
@@ -146,8 +146,8 @@ public static class RptSaldosCajaPdfDocument
     {
         row.RelativeItem().Column(col =>
         {
-            col.Item().Text(label).FontSize(7).FontColor(Colors.Grey.Darken2);
-            var text = col.Item().Text(CajaSaldosPdfStyle.Money(value)).FontSize(10);
+            col.Item().Text(label).FontSize(CredixReportTokens.FontSizeDense).FontColor(Colors.Grey.Darken2);
+            var text = col.Item().Text(CajaSaldosPdfStyle.Money(value)).FontSize(CredixReportTokens.FontSizeKpi);
             if (bold)
                 text.Bold().FontColor(CajaSaldosPdfStyle.Brand);
         });
@@ -165,7 +165,7 @@ public static class RptSaldosCajaPdfDocument
                 .Text(titulo)
                 .Bold()
                 .FontColor(Colors.White)
-                .FontSize(8.5f);
+                .FontSize(CredixReportTokens.FontSizeBody);
 
             col.Item().Table(table =>
             {
@@ -189,7 +189,7 @@ public static class RptSaldosCajaPdfDocument
                     {
                         h.Cell().Element(CajaSaldosPdfStyle.HeaderCell)
                             .AlignCenter()
-                            .Text(label).Bold().FontColor(Colors.White).FontSize(7);
+                            .Text(label).Bold().FontColor(Colors.White).FontSize(CredixReportTokens.FontSizeDense);
                     }
                 });
 
@@ -221,7 +221,7 @@ public static class RptSaldosCajaPdfDocument
         var cell = table.Cell().Element(c => CajaSaldosPdfStyle.BodyCell(c, bg));
         if (center)
             cell = cell.AlignCenter();
-        cell.Text(value ?? string.Empty).FontSize(7);
+        cell.Text(value ?? string.Empty).FontSize(CredixReportTokens.FontSizeDense);
     }
 
     private static void Money(TableDescriptor table, decimal value, Color bg, bool totals = false)
@@ -230,7 +230,7 @@ public static class RptSaldosCajaPdfDocument
             .Element(c => totals ? CajaSaldosPdfStyle.TotalsCell(c) : CajaSaldosPdfStyle.BodyCell(c, bg))
             .AlignRight()
             .Text(CajaSaldosPdfStyle.Money(value))
-            .FontSize(7)
+            .FontSize(CredixReportTokens.FontSizeDense)
             .Bold();
     }
 }

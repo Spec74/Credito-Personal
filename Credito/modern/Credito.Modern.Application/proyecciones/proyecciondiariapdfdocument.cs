@@ -70,7 +70,7 @@ public static class ProyeccionDiariaPdfDocument
                 {
                     if (mostrarOficina && data.PorOficina.Count > 1)
                     {
-                        col.Item().Text("Resumen por oficina").Bold().FontSize(9.5f).FontColor(CredixReportTokens.BrandDark);
+                        col.Item().Text("Resumen por oficina").Bold().FontSize(CredixReportTokens.FontSizeSection).FontColor(CredixReportTokens.BrandDark);
                         col.Item().PaddingTop(4).Table(t =>
                         {
                             t.ColumnsDefinition(c =>
@@ -186,11 +186,11 @@ public static class ProyeccionDiariaPdfDocument
                     col.Item().PaddingTop(8).Column(notes =>
                     {
                         notes.Item().Text("CUMPLE: alcanza ambas metas. PARCIAL: alcanza una meta. NO CUMPLE: no alcanza ninguna.")
-                            .FontSize(7.5f).FontColor(CredixReportTokens.MutedText);
+                            .FontSize(CredixReportTokens.FontSizeDense).FontColor(CredixReportTokens.MutedText);
                         notes.Item().Text("SIN META: no se calcula porcentaje. Sin registro de aprobación: se muestra 0.")
-                            .FontSize(7.5f).FontColor(CredixReportTokens.MutedText);
+                            .FontSize(CredixReportTokens.FontSizeDense).FontColor(CredixReportTokens.MutedText);
                         notes.Item().Text($"Fuente: proyecciones diarias registradas y créditos aprobados (MontoCredito) del {fechaDisp}.")
-                            .FontSize(7.5f).FontColor(CredixReportTokens.MutedText);
+                            .FontSize(CredixReportTokens.FontSizeDense).FontColor(CredixReportTokens.MutedText);
                     });
                 });
 
