@@ -363,6 +363,8 @@ public sealed class BovedaMovWriteService(IOptions<SqlDatabaseOptions> options) 
             }
 
             importe = decimal.Round(importe, 2, MidpointRounding.AwayFromZero);
+            await LockBovedaAsync(connection, transaction, bovedaId.Value, cancellationToken)
+                .ConfigureAwait(false);
             await EnsureBovedaCuentaAsync(
                     connection,
                     transaction,
@@ -498,16 +500,8 @@ public sealed class BovedaMovWriteService(IOptions<SqlDatabaseOptions> options) 
             }
 
             // Serializa egresos de la misma bóveda y revalida disponible en la misma tran (anti TOCTOU).
-            await connection.ExecuteAsync(
-                new CommandDefinition(
-                    """
-                    SELECT BovedaId
-                    FROM CREDITO.Boveda WITH (UPDLOCK, HOLDLOCK)
-                    WHERE BovedaId = @BovedaId;
-                    """,
-                    new { BovedaId = bovedaId.Value },
-                    transaction: transaction,
-                    cancellationToken: cancellationToken)).ConfigureAwait(false);
+            await LockBovedaAsync(connection, transaction, bovedaId.Value, cancellationToken)
+                .ConfigureAwait(false);
 
             var disponible = await GetSaldoMedioDisponibleAsync(
                     connection,
@@ -724,6 +718,9 @@ public sealed class BovedaMovWriteService(IOptions<SqlDatabaseOptions> options) 
                 await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
                 return ("NO EXISTE CAJA CHICA ABIERTA", null);
             }
+
+            await LockBovedaAsync(connection, transaction, bovedaId.Value, cancellationToken)
+                .ConfigureAwait(false);
 
             const short tipoPagoEfectivo = 1;
             var disponible = await GetSaldoMedioDisponibleAsync(
@@ -1035,6 +1032,26 @@ public sealed class BovedaMovWriteService(IOptions<SqlDatabaseOptions> options) 
     /// Disponible del medio = SI (BovedaCuenta o cabecera si no hay cuentas y es efectivo)
     /// + neto de BovedaMov. Misma regla que <c>usp_TransferirBoveda</c>.
     /// </summary>
+    /// <summary>
+    /// Candado de la bóveda hasta el fin de la transacción. Todo débito debe tomarlo ANTES de validar el saldo
+    /// del medio: validar y luego insertar sin candado deja pasar dos egresos simultáneos y sobregira la bóveda.
+    /// </summary>
+    private static Task LockBovedaAsync(
+        SqlConnection connection,
+        SqlTransaction transaction,
+        int bovedaId,
+        CancellationToken cancellationToken) =>
+        connection.ExecuteAsync(
+            new CommandDefinition(
+                """
+                SELECT BovedaId
+                FROM CREDITO.Boveda WITH (UPDLOCK, HOLDLOCK)
+                WHERE BovedaId = @BovedaId;
+                """,
+                new { BovedaId = bovedaId },
+                transaction: transaction,
+                cancellationToken: cancellationToken));
+
     private static async Task<decimal> GetSaldoMedioDisponibleAsync(
         SqlConnection connection,
         SqlTransaction? transaction,

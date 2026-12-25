@@ -93,7 +93,7 @@ public sealed class EntradaSalidaCajaDiarioWriteService(IOptions<SqlDatabaseOpti
             var resultCode = dynamicParams.Get<int>("ReturnValue");
 
             // SP no devuelve MovimientoCajaId: localizamos el último de esta caja/usuario en la misma tran.
-            if (TipoPagoRules.IsDigital(tipoPagoId))
+            if (resultCode >= 0 && TipoPagoRules.IsDigital(tipoPagoId))
             {
                 var movId = await connection.ExecuteScalarAsync<int?>(
                     new CommandDefinition(

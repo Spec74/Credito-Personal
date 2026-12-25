@@ -93,6 +93,10 @@ Pista: [GUIA-PRUEBAS-GO-LIVE.md](GUIA-PRUEBAS-GO-LIVE.md) · [AZURE-PILOTO-BASIC
 
 ---
 
+### 4c. Cuadre de dinero (2026-12-25)
+
+Ver [AUDITORIA-CUADRE-DINERO.md](AUDITORIA-CUADRE-DINERO.md): el cierre de cajas duplicaba el ingreso a bóveda y los débitos simultáneos sobregiraban (reproducido y corregido con el script #56). Abierto: cuadre global de la red, SQL interno de los SP de cobro, regla de redondeo a 0,10 con negocio y la caja 29646.
+
 ## 5. Hecho (no reabrir)
 
 Tablero Red, ranking/meta, docs as-built, partials endpoints, CobroBloque extract, smokes local/strangler, piloto Azure B1+SQL Basic+contenedor Tesseract+Vercel+semilla (2026-11-23).

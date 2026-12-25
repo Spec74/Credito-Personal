@@ -13,6 +13,13 @@ CREATE   PROCEDURE [CREDITO].[usp_TransferirBoveda](
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    -- Concurrencia: débito y crédito son una unidad. Si no hay transacción del llamador se abre una propia.
+    DECLARE @Own BIT = IIF(@@TRANCOUNT = 0, 1, 0);
+    IF @Own = 1 BEGIN TRANSACTION;
+
+    BEGIN TRY
 
     DECLARE @Estado BIT = 1;
     DECLARE @FechaReg DATETIME = dbo.ufnFecha();
@@ -177,6 +184,13 @@ BEGIN
             END
         END
 
+        -- Serializa los débitos de la(s) bóveda(s) involucrada(s): sin esto, dos fondeos simultáneos
+        -- pasan ambos la validación de saldo y sobregiran el origen. Orden por BovedaId (evita deadlock A<->B).
+        SELECT BovedaId
+        FROM CREDITO.Boveda WITH (UPDLOCK, HOLDLOCK)
+        WHERE BovedaId IN (@BovedaInicioId, @BovedaDestinoId)
+        ORDER BY BovedaId;
+
         IF NOT EXISTS (SELECT 1 FROM CREDITO.Boveda WHERE BovedaId = @BovedaInicioId AND IndCierre = 0)
         BEGIN
             RAISERROR(N'La bóveda de origen no está abierta.', 16, 1);
@@ -235,6 +249,11 @@ BEGIN
 
     IF @flagAceptar = 2
     BEGIN
+        SELECT BovedaId
+        FROM CREDITO.Boveda WITH (UPDLOCK, HOLDLOCK)
+        WHERE BovedaId = (
+            SELECT BovedaInicioId FROM CREDITO.BovedaMovTemp WHERE BovedaMovTempId = @BovedaMovTempId);
+
         DELETE CREDITO.BovedaMov
         WHERE MovimientoBovedaId = (
             SELECT MovimientoBovedaIniId FROM CREDITO.BovedaMovTemp WHERE BovedaMovTempId = @BovedaMovTempId);
@@ -245,4 +264,12 @@ BEGIN
 
         DELETE CREDITO.BovedaMovTemp WHERE BovedaMovTempId = @BovedaMovTempId;
     END
+
+    IF @Own = 1 COMMIT TRANSACTION;
+
+    END TRY
+    BEGIN CATCH
+        IF @Own = 1 AND XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
 END

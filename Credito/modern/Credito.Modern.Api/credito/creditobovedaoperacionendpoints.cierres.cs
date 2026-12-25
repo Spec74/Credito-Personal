@@ -656,12 +656,11 @@ internal static partial class CreditoBovedaOperacionEndpoints
                             detail: "oficinaId y cajaId deben ser enteros >= 1.");
                     }
 
-                    if (body.SaldoInicial < 0)
+                    var saldoInicialError = ProblemResults.IfInvalid(
+                        MoneyRules.RequireNonNegative(body.SaldoInicial, "saldoInicial"));
+                    if (saldoInicialError is not null)
                     {
-                        return TypedResults.Problem(
-                            statusCode: StatusCodes.Status400BadRequest,
-                            title: "Solicitud inv?lida",
-                            detail: "saldoInicial debe ser >= 0.");
+                        return saldoInicialError;
                     }
 
                     var oficinaError = CajaCreditoWriteGuards.ValidateJwtOficina(httpContext, body.OficinaId);

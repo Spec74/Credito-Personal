@@ -53,7 +53,7 @@ public sealed class CajaChicaEntradaSalidaWriteService(IOptions<SqlDatabaseOptio
                 new CommandDefinition(
                     """
                     SELECT Id, SaldoFinal
-                    FROM CREDITO.CajaChicaDiario
+                    FROM CREDITO.CajaChicaDiario WITH (UPDLOCK, HOLDLOCK)
                     WHERE UsuarioId = @UsuarioId
                       AND IndCierre = CAST(0 AS bit);
                     """,

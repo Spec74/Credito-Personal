@@ -85,7 +85,8 @@ $bloqueC = @(
     '2026-12-11-oficina-coordenadas-mapa.sql',
     '2026-12-19-portal-clientes-activacion.sql',
     '2026-12-25-indices-credito-informes.sql',
-    '2026-12-25-usp-central-riesgo-sin-nulos.sql'
+    '2026-12-25-usp-central-riesgo-sin-nulos.sql',
+    '2026-12-25-cuadre-concurrencia-boveda-cajas.sql'
 )
 
 $scripts = if ($OnlyRecentDec2026) { $bloqueC } else { $bloqueAB + $bloqueC }

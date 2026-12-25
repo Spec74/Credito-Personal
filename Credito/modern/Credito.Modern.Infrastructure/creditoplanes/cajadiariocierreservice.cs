@@ -166,7 +166,25 @@ public sealed class CajaDiarioCierreService(
                     transaction: transaction,
                     cancellationToken: cancellationToken)).ConfigureAwait(false);
 
-            var saldoFinalRedondeado = Math.Round(info.SaldoFinal, 2, MidpointRounding.AwayFromZero);
+            // El saldo que se congela sale de los movimientos, bajo el mismo candado que toman las entradas/salidas:
+            // el valor leído antes de la transacción (info.SaldoFinal) puede estar desactualizado si hubo un movimiento en medio.
+            var saldoFinalCalculado = await connection.ExecuteScalarAsync<decimal?>(
+                new CommandDefinition(
+                    """
+                    SELECT CAST(cd.SaldoInicial + ISNULL(SUM(IIF(mc.IndEntrada = CAST(1 AS bit), mc.ImportePago, -mc.ImportePago)), 0)
+                                AS decimal(16, 2))
+                    FROM CREDITO.CajaDiario AS cd WITH (UPDLOCK, HOLDLOCK)
+                    LEFT JOIN CREDITO.MovimientoCaja AS mc
+                        ON mc.CajaDiarioId = cd.CajaDiarioId AND mc.Estado = CAST(1 AS bit)
+                    WHERE cd.CajaDiarioId = @CajaDiarioId
+                    GROUP BY cd.SaldoInicial;
+                    """,
+                    new { CajaDiarioId = cajaDiarioId },
+                    transaction: transaction,
+                    cancellationToken: cancellationToken)).ConfigureAwait(false)
+                ?? throw new KeyNotFoundException($"No existe caja diario {cajaDiarioId}.");
+
+            var saldoFinalRedondeado = Math.Round(saldoFinalCalculado, 2, MidpointRounding.AwayFromZero);
 
             var filasCajaDiario = await connection.ExecuteAsync(
                 new CommandDefinition(

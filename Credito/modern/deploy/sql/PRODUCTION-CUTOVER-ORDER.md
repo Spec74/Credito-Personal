@@ -80,6 +80,7 @@ Este manifiesto lista **todos** los scripts SQL idempotentes necesarios para lle
 53. `2026-12-19-portal-clientes-activacion.sql` — Portal Clientes: activación con código de un solo uso + PIN (`ClaveHash` nullable, columnas `CodigoActivacion*`, bitácora `ClientePortalAccesoLog`). Depende del #47.
 54. `2026-12-25-indices-credito-informes.sql` — 6 índices no agrupados en `CREDITO.Credito`, `CREDITO.CajaDiario` y `CREDITO.MovimientoCaja` para informes/dashboard (idempotente; reversible con `DROP INDEX`).
 55. `2026-12-25-usp-central-riesgo-sin-nulos.sql` — `CREDITO.usp_CentralRiesgoGenerar`: excluye créditos sin cuotas vencidas (antes NULL en `DiasAtrazo` → 503 al generar el reporte).
+56. `2026-12-25-cuadre-concurrencia-boveda-cajas.sql` — `usp_CerrarCajasDiarios`, `usp_TransferirBoveda`, `usp_EntradaSalidaCajaDiario` y `usp_RegistrarTransferenciaBancos`: candado por oficina/bóveda/caja y validación de saldo bajo candado. Corrige el cierre de cajas que podía entrar dos veces a la bóveda y los débitos simultáneos que sobregiraban (reproducido: 6/25 y 7/20 rondas; tras el script 0). Verificar con `python deploy/scripts/test-cuadre-concurrencia.py todos` en la copia preprod.
 
 ---
 

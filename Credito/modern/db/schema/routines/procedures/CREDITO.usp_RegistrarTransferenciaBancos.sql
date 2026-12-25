@@ -1,4 +1,5 @@
-CREATE PROCEDURE [CREDITO].[usp_RegistrarTransferenciaBancos]
+
+CREATE   PROCEDURE [CREDITO].[usp_RegistrarTransferenciaBancos]
     @BovedaId INT,
     @TipoPagoOrigenId SMALLINT,
     @TipoPagoDestinoId SMALLINT,
@@ -26,6 +27,25 @@ BEGIN
     -- 2. CONTROL DE TRANSACCIÓN Y ERRORES
     BEGIN TRY
         BEGIN TRANSACTION;
+
+        -- Concurrencia: serializa los movimientos de la bóveda y valida el saldo del medio de origen bajo candado
+        -- (antes la validación era previa y sin candado: dos transferencias simultáneas podían sobregirar el medio).
+        DECLARE @SiBoveda DECIMAL(16,2);
+        SELECT @SiBoveda = SaldoInicial FROM CREDITO.Boveda WITH (UPDLOCK, HOLDLOCK) WHERE BovedaId = @BovedaId;
+        IF @SiBoveda IS NULL
+            RAISERROR(N'No existe la bóveda indicada.', 16, 1);
+
+        DECLARE @SiMedio DECIMAL(16,2) = ISNULL((
+            SELECT SaldoInicial FROM CREDITO.BovedaCuenta
+            WHERE BovedaId = @BovedaId AND TipoPagoId = @TipoPagoOrigenId), 0);
+        IF NOT EXISTS (SELECT 1 FROM CREDITO.BovedaCuenta WHERE BovedaId = @BovedaId) AND @TipoPagoOrigenId = 1
+            SET @SiMedio = ISNULL(@SiBoveda, 0);
+        DECLARE @NetoMedio DECIMAL(16,2) = ISNULL((
+            SELECT SUM(IIF(IndEntrada = 1, Importe, -Importe))
+            FROM CREDITO.BovedaMov
+            WHERE BovedaId = @BovedaId AND Estado = 1 AND TipoPagoId = @TipoPagoOrigenId), 0);
+        IF (@SiMedio + @NetoMedio) < @Importe
+            RAISERROR(N'Saldo insuficiente en el medio de origen.', 16, 1);
 
         DECLARE @FechaActual DATETIME = GETDATE();
         DECLARE @CodOperacion CHAR(3) = 'TRF'; -- Código para Transferencias

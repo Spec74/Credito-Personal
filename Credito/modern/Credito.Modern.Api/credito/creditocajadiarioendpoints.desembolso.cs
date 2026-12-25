@@ -764,12 +764,11 @@ internal static partial class CreditoCajaDiarioEndpoints
                             detail: "oficinaId debe ser un entero >= 1.");
                     }
 
-                    if (body.Sobrante < 0m)
+                    var sobranteError = ProblemResults.IfInvalid(
+                        MoneyRules.RequireNonNegative(body.Sobrante, "sobrante"));
+                    if (sobranteError is not null)
                     {
-                        return TypedResults.Problem(
-                            statusCode: StatusCodes.Status400BadRequest,
-                            title: "Solicitud inválida",
-                            detail: "sobrante no puede ser negativo.");
+                        return sobranteError;
                     }
 
                     var oficinaError = CajaCreditoWriteGuards.ValidateJwtOficina(httpContext, body.OficinaId);
