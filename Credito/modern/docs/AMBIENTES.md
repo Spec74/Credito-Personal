@@ -21,7 +21,6 @@
 | `ApiPeru:Token` | user-secrets | env | App Setting `ApiPeru__Token` |
 | `VITE_API_BASE_URL` | proxy o API | `/api/v1` relativo | URL absoluta API Azure `/api/v1` |
 | `VITE_BASE_URL` | `/` en Vite | `/app/` | `/` en Vercel / Cloudflare Pages |
-| `VITE_LEGACY_ORIGIN` | opcional RDLC | opcional | solo si negocio exige RDLC |
 | `WEBSITES_PORT` | — | — | `8080` (contenedor) |
 
 Secretos: **nunca** `deploy/.env` en Git. Usar ejemplos `deploy/.env*.example` y user-secrets / App Settings.

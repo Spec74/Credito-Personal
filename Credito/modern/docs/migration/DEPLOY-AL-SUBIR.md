@@ -7,7 +7,7 @@ Spec SSD: [SSD-00-cutover.md](../ssd/SSD-00-cutover.md).
 - Publicar desde `D:\Ebers\GitHub\Credito\modern`.
 - Definir `CreditoDatabase__ConnectionString`, `Jwt__SigningKey`, `Jwt__Issuer`, `Jwt__Audience` y `Jwt__RefreshAudience`.
 - Configurar `BrowserCors:AllowedOrigins` para el origen real de la SPA.
-- Configurar `VITE_API_BASE_URL` y `VITE_LEGACY_ORIGIN` antes del build SPA.
+- Configurar `VITE_API_BASE_URL` antes del build SPA.
 
 ## Piloto Azure + SPA (gerente)
 

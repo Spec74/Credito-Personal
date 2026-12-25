@@ -2,10 +2,10 @@ import type { ReactNode } from 'react'
 import { message } from '../../components/credix/credixMessage'
 
 import {
-  openLegacyClientesInactivosGestor,
-  openLegacyCreditoObservado,
-  openLegacyMorosidadGestor,
-} from '../../config/legacyreporturls'
+  openClientesInactivosPdfGestorInTab,
+  openCobroDiarioPdfInTab,
+  openCreditoObservadoPdfInTab,
+} from '../../api/creditoPlanes'
 import {
   esCreditoAdministrador,
   esCreditoEncargado,
@@ -186,15 +186,15 @@ export function runDashboardCarteraAction(
 
   try {
     if (action.kind === 'pdf-observados') {
-      openLegacyCreditoObservado(undefined, usuarioId, 'PDF')
+      void openCreditoObservadoPdfInTab({ oficinaId: 0, usuarioId })
       return
     }
     if (action.kind === 'pdf-vencidos') {
-      openLegacyMorosidadGestor(undefined, usuarioId, 'PDF')
+      void openCobroDiarioPdfInTab({ oficinaId: 0, usuarioId, soloMora: true })
       return
     }
     if (action.kind === 'pdf-inactivos') {
-      openLegacyClientesInactivosGestor(oficinaId, usuarioId)
+      void openClientesInactivosPdfGestorInTab({ oficinaId, usuarioId })
       return
     }
   } catch {

@@ -1,7 +1,7 @@
 # Checklist corte preprod/prod (A + B + C)
 # Uso:
 #   .\preprod-cutover-checklist.ps1 -SkipInteractive
-# Runbook: docs/migration/PHASE-5-OPERATIONS-CUTOVER.md
+# Runbook: docs/migration/BAJA-MVC.md
 # Spec:    docs/ssd/SSD-00-cutover.md
 
 param(
@@ -14,7 +14,7 @@ $modernRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 Write-Host ""
 Write-Host "=== Credito - Checklist corte preprod/prod ===" -ForegroundColor Cyan
 Write-Host "Repo: $modernRoot"
-Write-Host "Runbook: docs/migration/PHASE-5-OPERATIONS-CUTOVER.md"
+Write-Host "Runbook: docs/migration/BAJA-MVC.md"
 Write-Host ""
 
 $sections = @(

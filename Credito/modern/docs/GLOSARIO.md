@@ -28,7 +28,7 @@ Términos usados en SSD, arquitectura y runbooks. Índice: [DOCUMENTACION.md](DO
 | **Onboarding contextual / pull revelation** | Tip al llegar al módulo (SSD-20); no tour modal al login. Progreso en `credix-guide-progress` |
 | **`data-guide`** | Ancla DOM para el Tour de Aprender CrediX |
 | **WCAG 2.2 AA** | Contraste texto 4.5:1, UI 3:1, foco visible, target ≥24 px |
-| **RDLC** | Informes ReportViewer del MVC; puente opcional vía `VITE_LEGACY_ORIGIN` |
+| **RDLC** | Informes ReportViewer del MVC; reemplazados por PDF/CSV de la API (la SPA ya no enlaza al MVC) |
 | **ProblemDetails** | Respuesta de error RFC 7807 (`title`, `detail`, status) |
 | **formRules** | Reglas Ant Design FE (`Web/src/validation/formRules.ts`) |
 | **TesoreriaValidacion** | Validador BE de importes/glosas de caja y bóveda |

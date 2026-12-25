@@ -21,7 +21,7 @@ No es un diario de fases. No duplica el inventario de endpoints de `readme.md` n
 | SSD / Spec Kit (visión, spec, criterios, trazabilidad) | As-built **00–12** + cambios **SSD-13/14** (Spec Kit) | `docs/ssd/` · `docs/speckit/` |
 | Validación FE/BE transversal | Sí | [SSD-12-validacion.md](SSD-12-validacion.md) |
 | Documentación del software (índice + arquitectura) | Sí, as-built hasta 2026-11-12 (con deuda abierta, ver abajo) | [DOCUMENTACION.md](../DOCUMENTACION.md), [ARCHITECTURE.md](../ARCHITECTURE.md) |
-| Cutover preprod/prod | Pendiente de **ejecución** (docs listos) | `DEPLOY-AL-SUBIR.md`, `PHASE-5-OPERATIONS-CUTOVER.md`, [SSD-00](SSD-00-cutover.md) |
+| Cutover preprod/prod | Pendiente de **ejecución** (docs listos) | `DEPLOY-AL-SUBIR.md`, `BAJA-MVC.md`, [SSD-00](SSD-00-cutover.md) |
 
 ## Cómo se usa (Spec Kit, sin teatro)
 

@@ -269,7 +269,7 @@ Este archivo es el dump histórico de rutas (referencia). Para entender el siste
 
 ### Guías de migración
 
-- Patrón **strangler fig** y mapa de rebanadas: `docs/migration/STRANGLER-MIGRATION.md`.
+- Patrón **strangler fig** y mapa de rebanadas: `docs/migration/BAJA-MVC.md`.
 - Cierre E2E login + menú + decisiones `MAESTRO.Acceso`: `docs/migration/MODERN-E2E-LOGIN-MENU.md`.
 - Plan de dejar de usar clave en claro: `docs/migration/PASSWORD-STORAGE-ROADMAP.md`.
 - Proxy `/api/v1` y backlog auth MVC: `docs/migration/PROXY-AND-MVC-AUTH-BACKLOG.md`.

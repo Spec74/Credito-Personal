@@ -375,7 +375,7 @@ sombra). No se invierte el arte.
 
 **Qué hay:** `docs/ESTRUCTURA.md` para el ingeniero (capas, carpetas,
 qué se publica). Se retiran PHASE-3B/4/5-UI y el script de demo
-docente. El cutover operativo sigue en PHASE-5-OPERATIONS-CUTOVER.
+docente. El cutover operativo sigue en BAJA-MVC.
 
 **Qué no hay:** no se borra BE/BL/DA/`Web` (rollback). No se toca
 `deploy/sql` ni los SSD.

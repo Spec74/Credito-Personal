@@ -128,7 +128,7 @@ Política de export (catálogo): fase `pdf-tabular-completo` (cada `-csv` tiene 
 - **2026-10-24 — 004 cobranza:** sucursal con rol de reporte ya no consulta la red. Los ~28 informes con oficina oculta eran JWT-only; desde 2026-11-12 Central entra a otra sede vía hub / `oficinaId` en la URL (sucursal sigue en su JWT).
 - **2026-11-12 — Central de riesgos por sede + hub sede:** usp, API y archivo `DM007898_O{sede}_{periodo}`; «Ver pantalla» conserva sede y filtros; Morosos/Cierre con decision hints ([BITACORA](../migration/BITACORA-DESVIACIONES.md)).
 
-Producto: PDF Credix ≠ píxel RDLC. `VITE_LEGACY_ORIGIN` solo si negocio lo pide.
+Producto: PDF Credix ≠ píxel RDLC. La SPA ya no enlaza al MVC.
 
 ## 9. Pruebas y evidencia
 
@@ -138,4 +138,4 @@ Producto: PDF Credix ≠ píxel RDLC. `VITE_LEGACY_ORIGIN` solo si negocio lo pi
 
 ## 10. Go-live
 
-Listo en Development para la operación diaria. Cutover: comparar un PDF Credix vs RDLC con negocio; retirar `VITE_LEGACY_ORIGIN` cuando firmen el tabular. En Azure con bak 2026-09-22, confirmar que existe `CREDITO.usp_MorosidadEmpresa` (ya venía en el bak).
+Listo en Development para la operación diaria. Cutover: comparar un PDF Credix vs RDLC con negocio; firmar el tabular. En Azure con bak 2026-09-22, confirmar que existe `CREDITO.usp_MorosidadEmpresa` (ya venía en el bak).

@@ -3,7 +3,7 @@
 **Estado:** as-built (código y runbooks) · Development verificado 2026-09-11 · piloto Azure App Service + Vercel verificado 2026-09-23 (login real + smoke JWT) · retiro MVC **no** firmado
 **Código:** `deploy/`, nginx/IIS ARR, SPA `/app/`, API `/api/v1`  
 **Fuente:** convivencia MVC (`Credito/Web`) + `Credito.Modern`  
-**Doc de ingeniería:** [STRANGLER-MIGRATION.md](../migration/STRANGLER-MIGRATION.md), [DEPLOY-AL-SUBIR.md](../migration/DEPLOY-AL-SUBIR.md), [PHASE-5-OPERATIONS-CUTOVER.md](../migration/PHASE-5-OPERATIONS-CUTOVER.md), [MIGRATION-CLOSURE.md](../migration/MIGRATION-CLOSURE.md)
+**Doc de ingeniería:** [DEPLOY-AL-SUBIR.md](../migration/DEPLOY-AL-SUBIR.md), [BAJA-MVC.md](../migration/BAJA-MVC.md)
 
 ## 1. Propósito y actores
 
@@ -55,7 +55,7 @@ No hay `usp_*` de cutover. Reloj de negocio: `usp_FechaBD`.
 | Pieza | Dónde |
 |-------|--------|
 | API | `dotnet` / Docker `credito-modern-api`; puerto debug 5080 en compose strangler |
-| SPA | `npm run build` con `VITE_API_BASE_URL`, `VITE_BASE_URL=/app/`, `VITE_LEGACY_ORIGIN` si hace falta RDLC |
+| SPA | `npm run build` con `VITE_API_BASE_URL`, `VITE_BASE_URL=/app/` (la SPA ya no enlaza al MVC) |
 | Proxy | `deploy/docker-compose.strangler.yml`, `deploy/nginx/*`, `iis-arr-web.config.example` |
 | Secretos | `deploy/.env*.example` — nunca `deploy/.env` en Git |
 
@@ -109,7 +109,7 @@ Ninguna financiera de cutover. Cifras de tests: historial **714** → **738** (2
 - 2026-09-11 Docker Desktop stack `credito-modern-current`: `verify-strangler-proxy.ps1` + `smoke-strangler-proxy.ps1 -SkipJwt`. API recreada (`MigracionClavePerezosa=true`). IIS Express en 4779: rutas no migradas llegan al MVC (404/302), no 502.
 - 2026-09-23 Piloto Azure + Vercel: login real + smoke JWT.
 - 2026-10-23 Azure SQL: `2026-10-23-smoke-cierre.sql` 11/11 + PlaInusual + FK trusted.
-- Runbook operativo: [PHASE-5-OPERATIONS-CUTOVER.md](../migration/PHASE-5-OPERATIONS-CUTOVER.md)
+- Runbook operativo y plan de baja: [BAJA-MVC.md](../migration/BAJA-MVC.md)
 - Guion de oficina: `deploy/scripts/piloto-un-dia.ps1`
 
 El smoke de **esquema** Azure está cerrado. El día de oficina y el PITR del portal siguen en §7.

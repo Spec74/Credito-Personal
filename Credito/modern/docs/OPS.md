@@ -8,8 +8,8 @@
 |------|---------------------|
 | Piloto Azure B1 + contenedor OCR | [AZURE-PILOTO-BASIC.md](AZURE-PILOTO-BASIC.md) |
 | Subir servidores | [migration/DEPLOY-AL-SUBIR.md](migration/DEPLOY-AL-SUBIR.md) |
-| Cutover A/B | [migration/PHASE-5-OPERATIONS-CUTOVER.md](migration/PHASE-5-OPERATIONS-CUTOVER.md), `deploy/scripts/preprod-cutover-checklist.ps1` |
-| Strangler | [migration/STRANGLER-MIGRATION.md](migration/STRANGLER-MIGRATION.md), `deploy/docker-compose.strangler.yml` |
+| Cutover A/B | [migration/BAJA-MVC.md](migration/BAJA-MVC.md), `deploy/scripts/preprod-cutover-checklist.ps1` |
+| Strangler | [migration/BAJA-MVC.md](migration/BAJA-MVC.md), `deploy/docker-compose.strangler.yml` |
 | Verificar config prod | `deploy/scripts/verify-production-config.ps1` |
 | Smoke API | `deploy/scripts/smoke-local-api.ps1` |
 | Smoke proxy | `deploy/scripts/smoke-strangler-proxy.ps1` |

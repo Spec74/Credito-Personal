@@ -12,7 +12,7 @@ Write-Host ""
 Write-Host "[CODIGO]" -ForegroundColor Green
 @(
     "Candidato a go-live. Spec as-built: docs\ssd\ (SSD-00 … SSD-11).",
-    "Veredicto: docs\migration\MIGRATION-CLOSURE.md",
+    "Veredicto y plan de baja: docs\migration\BAJA-MVC.md",
     "Paridad de negocio: usp_* + docs\migration\BITACORA-DESVIACIONES.md",
     "SPA /app/ + API /api/v1. MVC permanece hasta smoke + OK de negocio."
 ) | ForEach-Object { Write-Host "  - $_" }
@@ -20,7 +20,6 @@ Write-Host "[CODIGO]" -ForegroundColor Green
 Write-Host ""
 Write-Host "[AL SUBIR INFRA]" -ForegroundColor Yellow
 @(
-    "docs\migration\PHASE-5-OPERATIONS-CUTOVER.md",
     "docs\migration\DEPLOY-AL-SUBIR.md",
     "deploy\.env.preproduction.example / .env.production.example",
     "verify-preprod-cutover.ps1 -BaseUrl <URL real del entorno>"
