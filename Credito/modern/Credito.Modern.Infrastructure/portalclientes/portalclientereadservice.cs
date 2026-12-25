@@ -75,11 +75,27 @@ public sealed class PortalClienteReadService(
         var baseRows = rawRows.Select(ToBaseRow).ToList();
 
         // Paralelizar carga de cuotas solo para créditos activos (DES/APR); los PAG no requieren SP.
+        // Tope de 4 consultas simultáneas por solicitud: evita agotar el pool de conexiones
+        // cuando muchas personas consultan a la vez y un cliente tiene varios créditos activos.
+        using var limite = new SemaphoreSlim(4);
+        async Task<List<EstadoPlanPagoCuotaDto>> ListarAcotadoAsync(int creditoId)
+        {
+            await limite.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                return await estadoPlanPago.ListarPorCreditoAsync(creditoId, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                limite.Release();
+            }
+        }
+
         var activosTasks = baseRows
             .Where(b => !string.Equals(b.Estado.Trim(), "PAG", StringComparison.OrdinalIgnoreCase))
             .ToDictionary(
                 b => b.CreditoId,
-                b => estadoPlanPago.ListarPorCreditoAsync(b.CreditoId, cancellationToken));
+                b => ListarAcotadoAsync(b.CreditoId));
 
         if (activosTasks.Count > 0)
         {
