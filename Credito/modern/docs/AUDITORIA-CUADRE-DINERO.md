@@ -49,7 +49,7 @@ Menor: el cierre de caja diaria congelaba el `SaldoFinal` leído **antes** de la
 
 1. **No se probó el cuadre global de la red** (que la suma de todas las oficinas se conserve): no hay una prueba que lo demuestre; solo cada operación por separado.
 2. **Los SP de cobro** (`usp_PagarCuotas`, `usp_PagarCuotaPagoLibre`, `usp_CompletarImpagos`…) se auditaron solo por su envoltura en C# (transacción + candado por crédito), **no su SQL interno**.
-3. **Regla de redondeo de efectivo a 0,10:** no sé si el negocio exige redondear el efectivo físico a décimos. El sistema anterior lo hacía en el `SaldoFinal`; el moderno no. **Pregunta para negocio**: si exige 0,10, hay que implementarlo con su contrapartida (diferencia de redondeo) para que cuadre.
+3. **Redondeo a 0,10 (ya decidido antes, no es pregunta abierta):** en el trabajo previo con Cursor se decidió que el dinero va a 2 decimales y se quitó el `ROUND(Importe, 1)` de `usp_CerrarCajasDiarios` («fabrica céntimos»). Lo que se ve en los datos (2 226 cajas con diferencia ≤ 0,05 desde 2025) es el redondeo del sistema anterior, ya no se genera. Solo quedaría reabrirlo si el negocio exige cobrar efectivo físico en múltiplos de 0,10.
 4. **Salida de caja por medio:** la validación compara contra el saldo **total** de la caja (efectivo + digital), no contra el medio. No lo verifiqué más allá de leer el código.
 5. **Caja diaria ↔ bóveda, asignación de cajas, rendición de caja chica:** ya tenían candado; no los sometí a carga.
 6. Pruebas solo en la BD local de desarrollo (datos hasta 2026-12-08), no con volumen real ni en Azure.
@@ -57,5 +57,5 @@ Menor: el cierre de caja diaria congelaba el `SaldoFinal` leído **antes** de la
 ## 6. Qué hacer
 
 1. Aplicar el #56 en la copia de Azure (junto con el resto del manifiesto) y correr `test-cuadre-concurrencia.py todos` contra esa copia.
-2. Decidir el punto 3 con negocio (redondeo a 0,10).
+2. Recalcular la caja 29646 (`EXEC CREDITO.usp_RecalcularCajaDiario 29646`) si quieres corregir su saldo mostrado.
 3. Si se quiere la prueba del punto 1, crear un informe de conservación por oficina (entradas − salidas de bóveda + caja) y compararlo con el saldo real al cierre mensual.
