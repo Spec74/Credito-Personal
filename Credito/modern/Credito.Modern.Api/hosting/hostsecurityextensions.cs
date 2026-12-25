@@ -61,8 +61,8 @@ internal static class HostSecurityExtensions
             .BindConfiguration(BrowserCorsOptions.SectionName);
 
         builder.Services
-            .AddOptions<LoginRateLimitOptions>()
-            .BindConfiguration(LoginRateLimitOptions.SectionName)
+            .AddOptions<RateLimitOptions>()
+            .BindConfiguration(RateLimitOptions.SectionName)
             .Validate(
                 o =>
                     o.Disabled
@@ -109,14 +109,7 @@ internal static class HostSecurityExtensions
             options.OnRejected = async (context, ct) =>
             {
                 context.HttpContext.Response.ContentType = "application/problem+json";
-                var path = context.HttpContext.Request.Path;
-                var detail = path.StartsWithSegments("/api/v1/auth/refresh")
-                    ? "Has superado el límite de solicitudes de refresh por IP. Espera unos minutos o contacta al administrador."
-                    : path.StartsWithSegments("/api/v1/geo")
-                        ? "Has superado el límite de búsquedas de mapa. Espera unos segundos e inténtalo de nuevo."
-                        : !path.StartsWithSegments("/api/v1/auth") && !path.StartsWithSegments("/api/v1/portal-cliente")
-                            ? "Demasiadas solicitudes desde esta red. Espera un minuto e inténtalo de nuevo."
-                            : "Has superado el límite de intentos de login por IP. Espera unos minutos o contacta al administrador.";
+                var detail = RejectionDetail(context.HttpContext.Request.Path);
                 await context.HttpContext.Response.WriteAsJsonAsync(
                     new
                     {
@@ -129,7 +122,7 @@ internal static class HostSecurityExtensions
 
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
             {
-                var opts = context.RequestServices.GetRequiredService<IOptions<LoginRateLimitOptions>>().Value;
+                var opts = context.RequestServices.GetRequiredService<IOptions<RateLimitOptions>>().Value;
                 var path = context.Request.Path;
                 if (opts.Disabled
                     || opts.ApiPermitLimitPerMinute <= 0
@@ -154,7 +147,7 @@ internal static class HostSecurityExtensions
                 "auth-login",
                 context =>
                 {
-                    var opts = context.RequestServices.GetRequiredService<IOptions<LoginRateLimitOptions>>().Value;
+                    var opts = context.RequestServices.GetRequiredService<IOptions<RateLimitOptions>>().Value;
                     if (opts.Disabled)
                     {
                         return RateLimitPartition.GetNoLimiter("disabled");
@@ -178,7 +171,7 @@ internal static class HostSecurityExtensions
                 "auth-refresh",
                 context =>
                 {
-                    var opts = context.RequestServices.GetRequiredService<IOptions<LoginRateLimitOptions>>().Value;
+                    var opts = context.RequestServices.GetRequiredService<IOptions<RateLimitOptions>>().Value;
                     if (opts.Disabled)
                     {
                         return RateLimitPartition.GetNoLimiter("disabled");
@@ -203,7 +196,7 @@ internal static class HostSecurityExtensions
                 "whatsapp-webhook",
                 context =>
                 {
-                    var opts = context.RequestServices.GetRequiredService<IOptions<LoginRateLimitOptions>>().Value;
+                    var opts = context.RequestServices.GetRequiredService<IOptions<RateLimitOptions>>().Value;
                     if (opts.Disabled)
                     {
                         return RateLimitPartition.GetNoLimiter("disabled");
@@ -227,7 +220,7 @@ internal static class HostSecurityExtensions
                 "geo-nominatim",
                 context =>
                 {
-                    var opts = context.RequestServices.GetRequiredService<IOptions<LoginRateLimitOptions>>().Value;
+                    var opts = context.RequestServices.GetRequiredService<IOptions<RateLimitOptions>>().Value;
                     if (opts.Disabled)
                     {
                         return RateLimitPartition.GetNoLimiter("disabled");
@@ -252,6 +245,18 @@ internal static class HostSecurityExtensions
 
         return builder;
     }
+
+    /// <summary>Mensaje 429 según la zona de la API que se saturó.</summary>
+    private static string RejectionDetail(PathString path) => path switch
+    {
+        _ when path.StartsWithSegments("/api/v1/auth/refresh") =>
+            "Has superado el límite de solicitudes de refresh por IP. Espera unos minutos o contacta al administrador.",
+        _ when path.StartsWithSegments("/api/v1/geo") =>
+            "Has superado el límite de búsquedas de mapa. Espera unos segundos e inténtalo de nuevo.",
+        _ when path.StartsWithSegments("/api/v1/auth") || path.StartsWithSegments("/api/v1/portal-cliente") =>
+            "Has superado el límite de intentos de login por IP. Espera unos minutos o contacta al administrador.",
+        _ => "Demasiadas solicitudes desde esta red. Espera un minuto e inténtalo de nuevo.",
+    };
 
     internal static void UseCreditoHostSecurity(this WebApplication app)
     {

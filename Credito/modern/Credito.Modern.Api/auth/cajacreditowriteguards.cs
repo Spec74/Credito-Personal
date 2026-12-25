@@ -250,16 +250,11 @@ internal static class CajaCreditoWriteGuards
         int cajaDiarioId,
         int tipoOperacionId,
         decimal importe,
-        string? descripcion,
-        int tipoPagoId,
         IEntradaSalidaCajaDiarioReadService entradaSalidaRead,
         CancellationToken cancellationToken)
     {
-        var edgeError = ProblemResults.IfInvalid(
-            TesoreriaValidacion.ValidarEntradaSalidaCampos(importe, descripcion, tipoPagoId));
-        if (edgeError is not null)
-            return edgeError;
-
+        // La forma de los campos (importe, descripción, medio) ya la validó el endpoint con
+        // TesoreriaValidacion.ValidarEntradaSalidaCampos antes de tocar la base; aquí solo estado de BD.
         if (await entradaSalidaRead.CajaDiarioEstaCerradaAsync(cajaDiarioId, cancellationToken).ConfigureAwait(false))
         {
             return TypedResults.Problem(

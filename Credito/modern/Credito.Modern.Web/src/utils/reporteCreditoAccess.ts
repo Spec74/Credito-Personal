@@ -1,4 +1,7 @@
-/** Roles con acceso al índice Reportes → Crédito. */
+/**
+ * Roles con acceso al índice Reportes → Crédito.
+ * Espejo de `CreditoAuthorizationPolicies.HasRolReportes` (API): si cambia uno, cambia el otro.
+ */
 const REPORTE_CREDITO_ROLES = [
   'ADMIN',
   'APROBADOR',

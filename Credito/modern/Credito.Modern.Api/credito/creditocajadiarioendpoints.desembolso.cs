@@ -428,8 +428,6 @@ internal static partial class CreditoCajaDiarioEndpoints
                             body.CajaDiarioId,
                             body.TipoOperacionId,
                             body.Importe,
-                            body.Descripcion,
-                            tipoPagoEs,
                             entradaSalidaRead,
                             ct).ConfigureAwait(false);
                         if (preError is not null)

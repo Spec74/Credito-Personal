@@ -1,6 +1,7 @@
 using System.Globalization;
 using Credito.Modern.Application.CreditoPlanes;
 using Credito.Modern.Application.PortalClientes;
+using Credito.Modern.Infrastructure.Concurrency;
 using Dapper;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Caching.Memory;
@@ -74,33 +75,21 @@ public sealed class PortalClienteReadService(
         var hoy = HoyPeru();
         var baseRows = rawRows.Select(ToBaseRow).ToList();
 
-        // Paralelizar carga de cuotas solo para créditos activos (DES/APR); los PAG no requieren SP.
-        // Tope de 4 consultas simultáneas por solicitud: evita agotar el pool de conexiones
-        // cuando muchas personas consultan a la vez y un cliente tiene varios créditos activos.
-        using var limite = new SemaphoreSlim(4);
-        async Task<List<EstadoPlanPagoCuotaDto>> ListarAcotadoAsync(int creditoId)
-        {
-            await limite.WaitAsync(cancellationToken).ConfigureAwait(false);
-            try
-            {
-                return await estadoPlanPago.ListarPorCreditoAsync(creditoId, cancellationToken).ConfigureAwait(false);
-            }
-            finally
-            {
-                limite.Release();
-            }
-        }
-
-        var activosTasks = baseRows
+        // Cuotas solo de créditos activos (DES/APR); los PAG no requieren SP. Máx. 4 consultas a la vez
+        // por solicitud para no agotar el pool de conexiones bajo concurrencia.
+        var creditosActivos = baseRows
             .Where(b => !string.Equals(b.Estado.Trim(), "PAG", StringComparison.OrdinalIgnoreCase))
-            .ToDictionary(
-                b => b.CreditoId,
-                b => ListarAcotadoAsync(b.CreditoId));
-
-        if (activosTasks.Count > 0)
-        {
-            await Task.WhenAll(activosTasks.Values).ConfigureAwait(false);
-        }
+            .ToList();
+        var cuotasDeActivos = await BoundedParallel
+            .SelectAsync(
+                creditosActivos,
+                maxDegree: 4,
+                (b, ct) => estadoPlanPago.ListarPorCreditoAsync(b.CreditoId, ct),
+                cancellationToken)
+            .ConfigureAwait(false);
+        var cuotasPorCredito = creditosActivos
+            .Zip(cuotasDeActivos, (b, cuotas) => (b.CreditoId, cuotas))
+            .ToDictionary(x => x.CreditoId, x => x.cuotas);
 
         var resumenes = new List<PortalCreditoResumenDto>(baseRows.Count);
         foreach (var baseRow in baseRows)
@@ -131,7 +120,7 @@ public sealed class PortalClienteReadService(
                 continue;
             }
 
-            var cuotas = activosTasks[baseRow.CreditoId].Result;
+            var cuotas = cuotasPorCredito[baseRow.CreditoId];
             resumenes.Add(PortalClienteResumenBuilder.BuildResumen(baseRow, cuotas, hoy));
         }
 

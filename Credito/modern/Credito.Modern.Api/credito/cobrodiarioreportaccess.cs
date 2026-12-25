@@ -8,43 +8,9 @@ namespace Credito.Modern.Api.Credito;
 
 internal static class CobroDiarioReportAccess
 {
-    private static readonly string[] ElevatedRoles =
-        ["ADMIN", "APROBADOR", "PARCIAL", "REPORTE", "REPORTEPARCIAL", "ADMINISTRADOR", "ENCARGADO"];
-
-    /// <summary>
-    /// Roles que en MVC pueden elegir gestor/oficina en reportes de crédito
-    /// (paridad <c>ReporteController.Credito</c>: REPORTEPARCIAL → ViewBag.rol PARCIAL).
-    /// </summary>
-    internal static bool TieneRolReporteCredito(IEnumerable<string> roles)
-    {
-        foreach (var role in roles)
-        {
-            var trimmed = (role ?? string.Empty).Trim();
-            if (trimmed.Length == 0)
-            {
-                continue;
-            }
-
-            if (ElevatedRoles.Contains(trimmed, StringComparer.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            if (trimmed.StartsWith("APROBADOR", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            // Denominación MAESTRO.Rol o alias ViewBag (PARCIAL / REPORTEPARCIAL).
-            if (trimmed.Contains("PARCIAL", StringComparison.OrdinalIgnoreCase)
-                && !trimmed.Contains("IMPARCIAL", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    /// <summary>Delegado: la regla vive en <see cref="CreditoAuthorizationPolicies.HasRolReportes"/>.</summary>
+    internal static bool TieneRolReporteCredito(IEnumerable<string> roles) =>
+        CreditoAuthorizationPolicies.HasRolReportes(roles);
 
     internal static async Task<(int? UsuarioId, int? OficinaId, ProblemHttpResult? Error)> ResolveCobranzaFiltrosAsync(
         HttpContext httpContext,

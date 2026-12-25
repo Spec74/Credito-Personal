@@ -71,6 +71,8 @@ public static class CreditoAuthorizationPolicies
     public const string RolDenominacionCaja = "CAJA";
     public const string RolDenominacionCajero = "CAJERO";
     public const string RolDenominacionCajaCentral = "CAJA CENTRAL";
+    public const string RolDenominacionReporte = "REPORTE";
+    public const string RolDenominacionParcial = "PARCIAL";
     public const string RolDenominacionReporteParcial = "REPORTEPARCIAL";
     public const string RolDenominacionLecturaSaldo = "LECTURA_SALDO";
     public const string RolDenominacionSaldosCaja = "SALDOS CAJA";
@@ -209,9 +211,26 @@ public static class CreditoAuthorizationPolicies
     public static bool HasAnulacionMovimientoCaja(IEnumerable<string> roles) =>
         HasAdministrador(roles) || HasExact(roles, RolDenominacionAnulacionMov);
 
+    /// <summary>
+    /// Única fuente de verdad de «quién puede ver informes de crédito» (paridad con
+    /// <c>ReporteController.Credito</c> del MVC: REPORTEPARCIAL llega como PARCIAL). Lo consumen la
+    /// política <see cref="CreditoRolReportes"/>, la elección de gestor/oficina en cobranza y, espejado,
+    /// <c>reporteCreditoAccess.ts</c> en la SPA.
+    /// </summary>
     public static bool HasRolReportes(IEnumerable<string> roles) =>
         HasEncargadoOAdministrador(roles)
-        || global::Credito.Modern.Api.Credito.CobroDiarioReportAccess.TieneRolReporteCredito(roles);
+        || HasExact(roles, RolDenominacionReporte)
+        || HasExact(roles, RolDenominacionReporteParcial)
+        || HasExact(roles, RolDenominacionParcial)
+        || roles.Any(EsAprobadorOParcial);
+
+    private static bool EsAprobadorOParcial(string? role)
+    {
+        var r = (role ?? string.Empty).Trim();
+        return r.StartsWith(RolDenominacionAprobador, StringComparison.OrdinalIgnoreCase)
+            || (r.Contains("PARCIAL", StringComparison.OrdinalIgnoreCase)
+                && !r.Contains("IMPARCIAL", StringComparison.OrdinalIgnoreCase));
+    }
 
     public static bool HasRolOperador(IEnumerable<string> roles) =>
         HasAdministrador(roles)

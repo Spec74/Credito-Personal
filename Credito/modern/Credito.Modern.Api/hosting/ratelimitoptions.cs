@@ -1,7 +1,7 @@
 namespace Credito.Modern.Api.Hosting;
 
-/// <summary>Límites por IP para <c>POST /api/v1/auth/login</c> y <c>POST /api/v1/auth/refresh</c>.</summary>
-public sealed class LoginRateLimitOptions
+/// <summary>Límites por IP: login, refresh, portal/mapa y tope global de la API (sección <c>RateLimiting</c>).</summary>
+public sealed class RateLimitOptions
 {
     public const string SectionName = "RateLimiting";
 

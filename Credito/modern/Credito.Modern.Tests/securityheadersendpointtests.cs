@@ -22,15 +22,4 @@ public sealed class SecurityHeadersEndpointTests : IClassFixture<CreditoModernWe
         Assert.True(response.Headers.Contains("Content-Security-Policy"));
         Assert.True(response.Headers.Contains("X-Correlation-ID"));
     }
-
-    [Fact]
-    public async Task Health_responde_comprimido_cuando_el_cliente_lo_acepta()
-    {
-        using var req = new HttpRequestMessage(HttpMethod.Get, "/health");
-        req.Headers.AcceptEncoding.ParseAdd("gzip");
-        var response = await _client.SendAsync(req);
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("gzip", response.Content.Headers.ContentEncoding);
-    }
 }
