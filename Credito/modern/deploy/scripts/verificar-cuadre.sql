@@ -59,12 +59,16 @@ WHERE bv.SaldoFinal <> CAST(bv.SaldoInicial + ISNULL(x.neto, 0) AS decimal(16,2)
 WITH c AS (
     SELECT CreditoId, SUM(ImportePago) AS cobrado
     FROM CREDITO.MovimientoCaja WHERE Operacion = 'CUO' AND Estado = 1
+      AND Descripcion NOT LIKE 'RENOVACION PRENDARIA%'   -- interés de un período nuevo: prorroga el vencimiento, no paga cuota
     GROUP BY CreditoId HAVING MAX(FechaReg) >= @Desde),
 a AS (
-    SELECT CreditoId,
-           SUM(CASE WHEN Estado = 'PAG' THEN PagoCuota ELSE ISNULL(PagoLibre, 0) END) AS aplicado,
-           SUM(ISNULL(ImporteMora, 0)) AS mora
-    FROM CREDITO.PlanPago GROUP BY CreditoId)
+    SELECT pp.CreditoId,
+           -- Prendario (ProductoId 2): el abono libre amortiza capital y queda en PagoLibre aunque la cuota termine PAG.
+           SUM(CASE WHEN pp.Estado = 'PAG' THEN pp.PagoCuota + IIF(cr.ProductoId = 2, ISNULL(pp.PagoLibre, 0), 0)
+                    ELSE ISNULL(pp.PagoLibre, 0) END) AS aplicado,
+           SUM(ISNULL(pp.ImporteMora, 0)) AS mora
+    FROM CREDITO.PlanPago pp JOIN CREDITO.Credito cr ON cr.CreditoId = pp.CreditoId
+    GROUP BY pp.CreditoId)
 SELECT '5 cartera: cobrado sin aplicar' AS verificacion, c.CreditoId, c.cobrado, a.aplicado, a.mora,
        CAST(c.cobrado - a.aplicado - a.mora AS decimal(16,2)) AS sin_aplicar
 FROM c JOIN a ON a.CreditoId = c.CreditoId

@@ -451,6 +451,16 @@ public sealed partial class ContabilidadService
 
         var cuentaCodigo = string.IsNullOrWhiteSpace(request.CuentaCodigo) ? "6399" : request.CuentaCodigo.Trim();
 
+        var cuentaExiste = await cn.ExecuteScalarAsync<int>(
+            new CommandDefinition(
+                "SELECT COUNT(1) FROM CONTA.PlanCuenta WHERE CuentaCodigo = @cuentaCodigo;",
+                new { cuentaCodigo },
+                cancellationToken: ct)).ConfigureAwait(false);
+        if (cuentaExiste == 0)
+        {
+            throw new ArgumentException($"La cuenta contable {cuentaCodigo} no existe en el plan de cuentas.");
+        }
+
         const string sql = """
             INSERT INTO CONTA.Gasto (
                 OficinaId, Periodo, ProveedorRuc, ProveedorNombre, TipoComprobante, SerieNumero,

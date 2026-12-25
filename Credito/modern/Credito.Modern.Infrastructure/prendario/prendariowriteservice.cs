@@ -194,13 +194,35 @@ public sealed class PrendarioWriteService(
 
         try
         {
-            var row = await connection.QuerySingleAsync<T>(
+            // Algunos SP (p. ej. usp_PrendarioLiberar) invocan usp_PagarCuotas, que emite su propio resultado antes
+            // del SELECT final. La respuesta del endpoint es siempre el ULTIMO resultado con filas.
+            await using var reader = await connection.ExecuteReaderAsync(
                 new CommandDefinition(
                     proc,
                     args,
                     transaction,
                     commandType: CommandType.StoredProcedure,
                     cancellationToken: cancellationToken)).ConfigureAwait(false);
+
+            DataTable? ultimo = null;
+            while (!reader.IsClosed)
+            {
+                var tabla = new DataTable();
+                tabla.Load(reader); // avanza al siguiente resultado; cierra el reader tras el ultimo
+                if (tabla.Rows.Count > 0)
+                {
+                    ultimo = tabla;
+                }
+            }
+
+            if (ultimo is null)
+            {
+                throw new InvalidOperationException($"{proc} no devolvio ninguna fila.");
+            }
+
+            using var filas = ultimo.CreateDataReader();
+            filas.Read();
+            var row = filas.GetRowParser<T>()(filas);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             return row;
         }

@@ -11,7 +11,19 @@ public static class ContabilidadEndpoints
     {
         var group = app.MapGroup("/api/v1/contabilidad")
             .WithTags("Contabilidad")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser);
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
+            .AddEndpointFilter(async (context, next) =>
+            {
+                // Entradas invalidas (periodo mal formado, parametros fuera de rango) son error del cliente: 400, no 500.
+                try
+                {
+                    return await next(context).ConfigureAwait(false);
+                }
+                catch (ArgumentException ex)
+                {
+                    return TypedResults.Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+                }
+            });
 
         group.MapGet("/resumen", async Task<Results<Ok<ContabilidadResumenMensualDto>, ProblemHttpResult>> (
             string periodo,
