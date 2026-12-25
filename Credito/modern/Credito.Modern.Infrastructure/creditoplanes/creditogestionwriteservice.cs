@@ -123,26 +123,6 @@ public sealed class CreditoGestionWriteService(
 
             if (pendiente is not null)
             {
-                // El cobro de la condonación entra a la caja donde se solicitó. Si ya se cerró, su saldo ya viajó a la
-                // bóveda y este ingreso quedaría fuera de ella (caso real: S/ 250,00 el 26-nov). Se rechaza explícitamente.
-                var cajaSolicitudCerrada = await connection.ExecuteScalarAsync<bool?>(
-                    new CommandDefinition(
-                        """
-                        SELECT IndCierre
-                        FROM CREDITO.CajaDiario WITH (UPDLOCK, HOLDLOCK)
-                        WHERE CajaDiarioId = @CajaDiarioId;
-                        """,
-                        new { pendiente.CajaDiarioId },
-                        transaction: transaction,
-                        cancellationToken: cancellationToken)).ConfigureAwait(false);
-                if (cajaSolicitudCerrada is null or true)
-                {
-                    await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
-                    return new CreditoGestionOperacionResponse(
-                        false,
-                        "La caja donde se solicitó la condonación ya está cerrada; el cobro no puede registrarse en ella.");
-                }
-
                 await connection.ExecuteAsync(
                     new CommandDefinition(
                         """
