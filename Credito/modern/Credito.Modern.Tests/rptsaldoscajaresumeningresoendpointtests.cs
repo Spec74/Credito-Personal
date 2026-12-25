@@ -61,8 +61,7 @@ public class RptSaldosCajaResumenIngresoEndpointTests : IClassFixture<CreditoMod
             "/api/v1/credito/rpt-saldos-caja-resumen-ingreso?cajaDiarioId=1&oficinaId=1");
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         var res = await _client.SendAsync(req);
-        Assert.NotEqual(HttpStatusCode.Unauthorized, res.StatusCode);
-        Assert.NotEqual(HttpStatusCode.NotFound, res.StatusCode);
+        RutaExisteAsserts.RutaExiste(res);
     }
 
     [Fact]

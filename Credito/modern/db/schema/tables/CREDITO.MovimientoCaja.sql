@@ -20,6 +20,7 @@ CREATE TABLE [CREDITO].[MovimientoCaja] (
 --   INDEX IX_MovimientoCaja_CajaDiario_Estado_Entrada (NONCLUSTERED): [CajaDiarioId], [Estado], [IndEntrada] INCLUDE ([ImportePago])
 --   INDEX IX_MovimientoCaja_Cred_Ope_Estado (NONCLUSTERED): [CreditoId], [Operacion], [Estado] INCLUDE ([ImportePago])
 --   INDEX IX_MovimientoCaja_Dashboard_CUO_Positivo (NONCLUSTERED): [FechaReg], [CreditoId] INCLUDE ([ImportePago])
+--   INDEX IX_MovimientoCaja_Estado_FechaReg (NONCLUSTERED): [Estado], [FechaReg] INCLUDE ([CajaDiarioId], [PersonaId], [UsuarioRegId], [Operacion], [ImportePago])
 --   PRIMARY KEY PK__Movimien__266F555F11C0600D (CLUSTERED): [MovimientoCajaId]
 
 -- Claves foraneas

@@ -10,7 +10,7 @@ CREATE TABLE [CREDITO].[ClientePortalAccesoLog] (
 );
 
 -- Indices
---   INDEX IX_ClientePortalAccesoLog_Persona_Fecha (NONCLUSTERED): [PersonaId], [Fecha] INCLUDE ([Evento], [UsuarioId])
+--   INDEX IX_ClientePortalAccesoLog_Persona_Fecha (NONCLUSTERED): [PersonaId], [Fecha] DESC INCLUDE ([Evento], [UsuarioId])
 --   PRIMARY KEY PK_ClientePortalAccesoLog (CLUSTERED): [LogId]
 
 -- Claves foraneas

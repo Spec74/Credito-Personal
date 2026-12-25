@@ -32,7 +32,7 @@ public class RptMovimientoCajaAnuladoEndpointTests : IClassFixture<CreditoModern
             return;
         }
 
-        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1 });
+        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1, roles = new[] { "ENCARGADO" } });
         Assert.Equal(HttpStatusCode.OK, tokenRes.StatusCode);
         using var doc = await JsonDocument.ParseAsync(await tokenRes.Content.ReadAsStreamAsync());
         var token = doc.RootElement.GetProperty("accessToken").GetString();
@@ -53,7 +53,7 @@ public class RptMovimientoCajaAnuladoEndpointTests : IClassFixture<CreditoModern
             return;
         }
 
-        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1 });
+        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1, roles = new[] { "ENCARGADO" } });
         Assert.Equal(HttpStatusCode.OK, tokenRes.StatusCode);
         using var doc = await JsonDocument.ParseAsync(await tokenRes.Content.ReadAsStreamAsync());
         var token = doc.RootElement.GetProperty("accessToken").GetString();
@@ -74,7 +74,7 @@ public class RptMovimientoCajaAnuladoEndpointTests : IClassFixture<CreditoModern
             return;
         }
 
-        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1 });
+        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1, roles = new[] { "ENCARGADO" } });
         Assert.Equal(HttpStatusCode.OK, tokenRes.StatusCode);
         using var doc = await JsonDocument.ParseAsync(await tokenRes.Content.ReadAsStreamAsync());
         var token = doc.RootElement.GetProperty("accessToken").GetString();
@@ -95,7 +95,7 @@ public class RptMovimientoCajaAnuladoEndpointTests : IClassFixture<CreditoModern
             return;
         }
 
-        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1 });
+        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1, roles = new[] { "ENCARGADO" } });
         Assert.Equal(HttpStatusCode.OK, tokenRes.StatusCode);
         using var doc = await JsonDocument.ParseAsync(await tokenRes.Content.ReadAsStreamAsync());
         var token = doc.RootElement.GetProperty("accessToken").GetString();
@@ -126,7 +126,7 @@ public class RptMovimientoCajaAnuladoEndpointTests : IClassFixture<CreditoModern
             return;
         }
 
-        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1 });
+        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1, roles = new[] { "ENCARGADO" } });
         Assert.Equal(HttpStatusCode.OK, tokenRes.StatusCode);
         using var doc = await JsonDocument.ParseAsync(await tokenRes.Content.ReadAsStreamAsync());
         var token = doc.RootElement.GetProperty("accessToken").GetString();
@@ -147,7 +147,7 @@ public class RptMovimientoCajaAnuladoEndpointTests : IClassFixture<CreditoModern
             return;
         }
 
-        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1 });
+        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1, roles = new[] { "ENCARGADO" } });
         Assert.Equal(HttpStatusCode.OK, tokenRes.StatusCode);
         using var doc = await JsonDocument.ParseAsync(await tokenRes.Content.ReadAsStreamAsync());
         var token = doc.RootElement.GetProperty("accessToken").GetString();
@@ -168,7 +168,7 @@ public class RptMovimientoCajaAnuladoEndpointTests : IClassFixture<CreditoModern
             return;
         }
 
-        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1 });
+        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1, roles = new[] { "ENCARGADO" } });
         Assert.Equal(HttpStatusCode.OK, tokenRes.StatusCode);
         using var doc = await JsonDocument.ParseAsync(await tokenRes.Content.ReadAsStreamAsync());
         var token = doc.RootElement.GetProperty("accessToken").GetString();
@@ -189,7 +189,7 @@ public class RptMovimientoCajaAnuladoEndpointTests : IClassFixture<CreditoModern
             return;
         }
 
-        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1 });
+        var tokenRes = await _client.PostAsJsonAsync("/api/v1/dev/token", new { usuarioId = 1, oficinaId = 1, roles = new[] { "ENCARGADO" } });
         Assert.Equal(HttpStatusCode.OK, tokenRes.StatusCode);
         using var doc = await JsonDocument.ParseAsync(await tokenRes.Content.ReadAsStreamAsync());
         var token = doc.RootElement.GetProperty("accessToken").GetString();
@@ -200,5 +200,27 @@ public class RptMovimientoCajaAnuladoEndpointTests : IClassFixture<CreditoModern
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         var res = await _client.SendAsync(req);
         Assert.NotEqual(HttpStatusCode.Unauthorized, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task Rpt_movimiento_caja_anulado_con_rol_analista_devuelve_403()
+    {
+        if (string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var tokenRes = await _client.PostAsJsonAsync(
+            "/api/v1/dev/token",
+            new { usuarioId = 1, oficinaId = 1, roles = new[] { "ANALISTA" } });
+        using var doc = await JsonDocument.ParseAsync(await tokenRes.Content.ReadAsStreamAsync());
+        var token = doc.RootElement.GetProperty("accessToken").GetString();
+
+        using var req = new HttpRequestMessage(
+            HttpMethod.Get,
+            "/api/v1/credito/rpt-movimiento-caja-anulado?oficinaId=1&fechaIni=2026-11-01&fechaFin=2026-11-30");
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var res = await _client.SendAsync(req);
+        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
     }
 }

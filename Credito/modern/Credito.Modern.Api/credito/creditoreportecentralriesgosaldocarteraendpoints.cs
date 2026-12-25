@@ -118,7 +118,7 @@ internal static class CreditoReporteCentralRiesgoSaldoCarteraEndpoints
             .WithSummary(
                 "Export TXT DM007898 (paridad ReporteController.ReporteCentrarRiegoTXT / padding legacy).")
             .WithTags("credito", "reportes")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolReportes)
             .Produces(StatusCodes.Status200OK, contentType: "text/plain")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -503,7 +503,7 @@ internal static class CreditoReporteCentralRiesgoSaldoCarteraEndpoints
             .WithSummary(
                 "Central de riesgos por sede: CREDITO.usp_CentralRiesgoGenerar(OficinaId, Anio, Mes, Regenerar). Cache y lectura filtrados por oficina. regenerar=true recalcula el snapshot de la sede/periodo. CreditoUser.")
             .WithTags("credito")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolReportes)
             .Produces<List<CentralRiesgoGenerarRowDto>>(StatusCodes.Status200OK, "application/json")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -591,7 +591,7 @@ internal static class CreditoReporteCentralRiesgoSaldoCarteraEndpoints
             .WithSummary(
                 "Export lectura: mismos datos que GET central-riesgo-generar en CSV UTF-8 (BOM). usp_CentralRiesgoGenerar sin motor RDLC. CreditoUser.")
             .WithTags("credito", "reportes")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolReportes)
             .Produces(StatusCodes.Status200OK, contentType: "text/csv")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -687,7 +687,7 @@ internal static class CreditoReporteCentralRiesgoSaldoCarteraEndpoints
             .WithSummary(
                 "Export lectura: mismos datos que GET central-riesgo-generar en PDF tabular (QuestPDF). usp_CentralRiesgoGenerar sin motor RDLC. CreditoUser.")
             .WithTags("credito", "reportes")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolReportes)
             .Produces(StatusCodes.Status200OK, contentType: "application/pdf")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)

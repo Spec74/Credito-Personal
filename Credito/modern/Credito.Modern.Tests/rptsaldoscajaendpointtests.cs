@@ -59,8 +59,7 @@ public class RptSaldosCajaEndpointTests : IClassFixture<CreditoModernWebApplicat
             "/api/v1/credito/rpt-saldos-caja?cajaDiarioId=1");
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         var res = await _client.SendAsync(req);
-        Assert.NotEqual(HttpStatusCode.Unauthorized, res.StatusCode);
-        Assert.NotEqual(HttpStatusCode.NotFound, res.StatusCode);
+        RutaExisteAsserts.RutaExiste(res);
     }
 
     [Fact]
@@ -108,7 +107,6 @@ public class RptSaldosCajaEndpointTests : IClassFixture<CreditoModernWebApplicat
             "/api/v1/credito/rpt-saldos-caja-csv?cajaDiarioId=1");
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         var res = await _client.SendAsync(req);
-        Assert.NotEqual(HttpStatusCode.Unauthorized, res.StatusCode);
-        Assert.NotEqual(HttpStatusCode.NotFound, res.StatusCode);
+        RutaExisteAsserts.RutaExiste(res);
     }
 }

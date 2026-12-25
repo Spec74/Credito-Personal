@@ -254,6 +254,13 @@ builder.Services.AddAuthorization(options =>
             policy.RequireAssertion(ctx => CreditoAuthorizationPolicies.HasEncargadoOAdministrador(GetRoleClaims(ctx.User)));
         });
     options.AddPolicy(
+        CreditoAuthorizationPolicies.CreditoRolReportes,
+        static policy =>
+        {
+            policy.RequireAuthenticatedUser();
+            policy.RequireAssertion(ctx => CreditoAuthorizationPolicies.HasRolReportes(GetRoleClaims(ctx.User)));
+        });
+    options.AddPolicy(
         CreditoAuthorizationPolicies.CreditoRolAnularMovimientoCaja,
         static policy =>
         {

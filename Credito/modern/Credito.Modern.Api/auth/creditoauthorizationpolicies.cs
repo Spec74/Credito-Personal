@@ -41,6 +41,12 @@ public static class CreditoAuthorizationPolicies
     /// <summary>ENCARGADO u ADMINISTRADOR (gestión de sede / ops + admin).</summary>
     public const string CreditoRolEncargadoOAdministrador = "CreditoRolEncargadoOAdministrador";
 
+    /// <summary>
+    /// Informes gerenciales (anulados, crédito vencido, central de riesgo): ADMIN/ADMINISTRADOR, ENCARGADO,
+    /// APROBADOR*, REPORTE/REPORTEPARCIAL. Mismo conjunto que habilita Reportes → Crédito en el menú.
+    /// </summary>
+    public const string CreditoRolReportes = "CreditoRolReportes";
+
     /// <summary>ADMINISTRADOR, ADMIN o ANULACION_MOV.</summary>
     public const string CreditoRolAnularMovimientoCaja = "CreditoRolAnularMovimientoCaja";
 
@@ -202,6 +208,10 @@ public static class CreditoAuthorizationPolicies
 
     public static bool HasAnulacionMovimientoCaja(IEnumerable<string> roles) =>
         HasAdministrador(roles) || HasExact(roles, RolDenominacionAnulacionMov);
+
+    public static bool HasRolReportes(IEnumerable<string> roles) =>
+        HasEncargadoOAdministrador(roles)
+        || global::Credito.Modern.Api.Credito.CobroDiarioReportAccess.TieneRolReporteCredito(roles);
 
     public static bool HasRolOperador(IEnumerable<string> roles) =>
         HasAdministrador(roles)

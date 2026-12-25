@@ -105,4 +105,20 @@ public class CreditoAuthorizationPoliciesTests
         Assert.True(CreditoAuthorizationPolicies.HasAnulacionMovimientoCaja(["ADMINISTRADOR"]));
         Assert.False(CreditoAuthorizationPolicies.HasAnulacionMovimientoCaja(["CAJA"]));
     }
+
+    [Theory]
+    [InlineData("ADMIN", true)]
+    [InlineData("ADMINISTRADOR", true)]
+    [InlineData("ENCARGADO", true)]
+    [InlineData("REPORTE", true)]
+    [InlineData("REPORTEPARCIAL", true)]
+    [InlineData("APROBADOR 1", true)]
+    [InlineData("ANALISTA", false)]
+    [InlineData("CAJERO", false)]
+    [InlineData("GESTOR", false)]
+    [InlineData("LECTURA", false)]
+    public void Informes_gerenciales_solo_para_admin_encargado_y_reporte(string rol, bool permitido)
+    {
+        Assert.Equal(permitido, CreditoAuthorizationPolicies.HasRolReportes([rol]));
+    }
 }

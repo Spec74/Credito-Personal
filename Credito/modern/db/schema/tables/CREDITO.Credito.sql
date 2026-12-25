@@ -45,8 +45,12 @@ CREATE TABLE [CREDITO].[Credito] (
 -- Indices
 --   INDEX IX_Credito_DashboardGestor (NONCLUSTERED): [UsuarioRegId], [OficinaId], [FechaDesembolso] INCLUDE ([Estado], [PersonaId], [FechaVencimiento], [MontoDesembolso], [IndIrrecuperable])
 --   INDEX IX_Credito_EsPrendario (NONCLUSTERED): [EsPrendario]
+--   INDEX IX_Credito_Estado_FechaDesembolso (NONCLUSTERED): [Estado], [FechaDesembolso] INCLUDE ([OficinaId])
+--   INDEX IX_Credito_Estado_FechaPagado (NONCLUSTERED): [Estado], [FechaPagado]
 --   INDEX IX_Credito_Estado_Ofi_Usuario (NONCLUSTERED): [Estado], [OficinaId], [UsuarioRegId] INCLUDE ([PersonaId], [MontoCredito], [Interes], [FechaPrimerPago], [FechaVencimiento], [FormaPago])
+--   INDEX IX_Credito_FechaAprobacion_Estado (NONCLUSTERED): [FechaAprobacion], [Estado]
 --   INDEX IX_Credito_Oficina_FechaDesembolso (NONCLUSTERED): [OficinaId], [FechaDesembolso] INCLUDE ([PersonaId], [MontoDesembolso], [MontoCredito], [FechaReg])
+--   INDEX IX_Credito_PersonaAval_Estado (NONCLUSTERED): [PersonaAvalId], [Estado]
 --   INDEX IX_Credito_PersonaId (NONCLUSTERED): [PersonaId] INCLUDE ([Estado], [OficinaId])
 --   INDEX IX_Credito_PersonaId_Estado_Portal (NONCLUSTERED): [PersonaId], [Estado] INCLUDE ([OficinaId], [CreditoId], [MontoCredito], [NumeroCuotas], [FechaAprobacion], [FechaDesembolso], [FechaPrimerPago], [FechaVencimiento], [UsuarioRegId])
 --   PRIMARY KEY PK__Credito__4FE406DD6FA05233 (CLUSTERED): [CreditoId]

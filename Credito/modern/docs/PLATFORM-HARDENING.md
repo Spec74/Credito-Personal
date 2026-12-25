@@ -86,3 +86,13 @@ Pendiente operativo (no código): humo firmado SSD §7 (mixto sucursal/Central �
 ## 10. Higiene
 
 - `.gitignore`: `dist/`, `bin/`, `obj/`, coverage, playwright-report
+
+## 11. Rendimiento, límites y verificación (2026-12-25)
+
+- **Compresión:** Brotli/Gzip en la API (`AddResponseCompression`, JSON/CSV/problem+json) y gzip en nginx para la SPA.
+- **Límite global:** `RateLimiting:ApiPermitLimitPerMinute` (1800 por IP y minuto; 0 desactiva). `/health*` exento. Login/refresh/portal conservan sus límites propios.
+- **Cabeceras SPA:** `public/_headers` en ERP y portal (Cloudflare) y `add_header` en nginx; el `<meta>` CSP no aplica `frame-ancestors`.
+- **Contenedor:** usuario sin privilegios (UID 1654), `/app/storage` escribible, `HEALTHCHECK` sobre `/health`. Si el volumen de evidencias se monta en otra ruta, darle escritura a ese usuario.
+- **Informes gerenciales:** política `CreditoRolReportes` (anulados, crédito vencido, central de riesgo).
+- **Verificar una base:** `deploy/scripts/verify-db-schema.ps1 -ConnectionString "..."` compara la base contra `db/schema` (faltan / difieren / extra). Flujo para la copia de pruebas: restaurar backup → `apply-production-deltas.ps1` (los 55 scripts, idempotente) → `verify-db-schema.ps1`.
+

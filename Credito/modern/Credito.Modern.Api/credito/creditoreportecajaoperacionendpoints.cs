@@ -422,7 +422,7 @@ internal static class CreditoReporteCajaOperacionEndpoints
             .WithSummary(
                 "Solo lectura: CREDITO.usp_RptCreditoVencido(VencidoMenor60, VencidoMayor60, VencidoIrrecuperable) con post-filtro por oficina JWT.")
             .WithTags("credito")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolReportes)
             .Produces<List<RptCreditoVencidoRowDto>>(StatusCodes.Status200OK, "application/json")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -504,7 +504,7 @@ internal static class CreditoReporteCajaOperacionEndpoints
             .WithSummary(
                 "Export lectura: mismos datos que GET rpt-credito-vencido en CSV UTF-8 (BOM). usp_RptCreditoVencido sin motor RDLC. CreditoUser.")
             .WithTags("credito", "reportes")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolReportes)
             .Produces(StatusCodes.Status200OK, contentType: "text/csv")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -593,7 +593,7 @@ internal static class CreditoReporteCajaOperacionEndpoints
             .WithSummary(
                 "Export lectura: mismos datos que GET rpt-credito-vencido en PDF tabular (QuestPDF). usp_RptCreditoVencido sin motor RDLC. CreditoUser.")
             .WithTags("credito", "reportes")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolReportes)
             .Produces(StatusCodes.Status200OK, contentType: "application/pdf")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -789,7 +789,7 @@ internal static class CreditoReporteCajaOperacionEndpoints
             .WithSummary(
                 "Solo lectura: CREDITO.usp_RptMovimientoCajaAnulado(FechaIni, FechaFin) con post-filtro por oficina JWT.")
             .WithTags("credito")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolReportes)
             .Produces<List<RptMovimientoCajaAnuladoRowDto>>(StatusCodes.Status200OK, "application/json")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -896,7 +896,7 @@ internal static class CreditoReporteCajaOperacionEndpoints
             .WithSummary(
                 "Export lectura: mismos datos que GET rpt-movimiento-caja-anulado en CSV UTF-8 (BOM). usp_RptMovimientoCajaAnulado sin motor RDLC. CreditoUser.")
             .WithTags("credito", "reportes")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolReportes)
             .Produces(StatusCodes.Status200OK, contentType: "text/csv")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -1011,7 +1011,7 @@ internal static class CreditoReporteCajaOperacionEndpoints
             .WithSummary(
                 "Export lectura: mismos datos que GET rpt-movimiento-caja-anulado en PDF tabular (QuestPDF). usp_RptMovimientoCajaAnulado sin motor RDLC. CreditoUser.")
             .WithTags("credito", "reportes")
-            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoUser)
+            .RequireAuthorization(CreditoAuthorizationPolicies.CreditoRolReportes)
             .Produces(StatusCodes.Status200OK, contentType: "application/pdf")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)

@@ -369,6 +369,15 @@ internal static partial class CreditoCajaDiarioEndpoints
                     if (edgeError is not null)
                         return edgeError;
 
+                    // Forma de los campos (importe, descripción, medio): sin tocar la base, antes de resolver caja/oficina.
+                    var camposEs = ProblemResults.IfInvalid(
+                        TesoreriaValidacion.ValidarEntradaSalidaCampos(
+                            body.Importe,
+                            body.Descripcion,
+                            body.TipoPagoId < 1 ? 1 : body.TipoPagoId));
+                    if (camposEs is not null)
+                        return camposEs;
+
                     var oficinaError = CajaCreditoWriteGuards.ValidateJwtOficina(httpContext, body.OficinaId);
                     if (oficinaError is not null)
                     {
