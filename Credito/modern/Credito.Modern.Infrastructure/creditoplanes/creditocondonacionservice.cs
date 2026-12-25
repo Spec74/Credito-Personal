@@ -99,6 +99,20 @@ public sealed class CreditoCondonacionService(IOptions<SqlDatabaseOptions> optio
             newId = await connection.ExecuteScalarAsync<int?>(
                 new CommandDefinition(
                     """
+                    SET XACT_ABORT ON;
+                    BEGIN TRANSACTION;
+
+                    -- Candado de la caja: el cierre toma el mismo, así que o se registra la solicitud (y el cierre la
+                    -- ve y se rechaza) o la caja ya cerró y la solicitud se rechaza; nunca queda pendiente en caja cerrada.
+                    DECLARE @CajaCerrada bit = (
+                        SELECT IndCierre
+                        FROM CREDITO.CajaDiario WITH (UPDLOCK, HOLDLOCK)
+                        WHERE CajaDiarioId = @CajaDiarioId
+                    );
+
+                    IF @CajaCerrada IS NULL OR @CajaCerrada = 1
+                        THROW 50002, N'La caja diario no está abierta; no se pueden registrar condonaciones en ella.', 1;
+
                     DECLARE @MontoCredito decimal(15, 2) = (
                         SELECT
                             ISNULL(MontoCredito, 0)
@@ -137,7 +151,9 @@ public sealed class CreditoCondonacionService(IOptions<SqlDatabaseOptions> optio
                         @MontoCredito - @Pagos + @MoraCondonacion
                     );
 
-                    SELECT CAST(SCOPE_IDENTITY() AS int);
+                    DECLARE @NuevoId int = CAST(SCOPE_IDENTITY() AS int);
+                    COMMIT TRANSACTION;
+                    SELECT @NuevoId;
                     """,
                     new
                     {

@@ -95,7 +95,7 @@ Pista: [GUIA-PRUEBAS-GO-LIVE.md](GUIA-PRUEBAS-GO-LIVE.md) · [AZURE-PILOTO-BASIC
 
 ### 4c. Cuadre de dinero (2026-12-25)
 
-Ver [AUDITORIA-CUADRE-DINERO.md](AUDITORIA-CUADRE-DINERO.md): el cierre de cajas duplicaba el ingreso a bóveda y los débitos simultáneos sobregiraban (reproducido y corregido con el script #56). Abierto: efectivo por medio y caja de condonaciones (decisión de negocio), caja 29646 y regularización histórica; ver §5-6.
+Ver [AUDITORIA-CUADRE-DINERO.md](AUDITORIA-CUADRE-DINERO.md): el cierre de cajas duplicaba el ingreso a bóveda y los débitos simultáneos sobregiraban (reproducido y corregido con el script #56). Abierto: caja 29646 y regularización histórica (S/ 250,00 y S/ 5,20); ver §5-6.
 
 ## 5. Hecho (no reabrir)
 

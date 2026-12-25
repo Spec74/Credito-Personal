@@ -184,6 +184,25 @@ public sealed class CajaDiarioCierreService(
                     cancellationToken: cancellationToken)).ConfigureAwait(false)
                 ?? throw new KeyNotFoundException($"No existe caja diario {cajaDiarioId}.");
 
+            // Regla del negocio (igual que en el sistema anterior): una caja no se cierra con condonaciones pendientes,
+            // porque su cobro se asienta en ESTA caja al aprobarse. Se vuelve a comprobar aquí, ya con el candado de la
+            // caja tomado, para que una solicitud que llegue entre la validación y el cierre no se escape.
+            var condonacionesPendientes = await connection.ExecuteScalarAsync<int>(
+                new CommandDefinition(
+                    """
+                    SELECT COUNT(1)
+                    FROM CREDITO.CreditoCondonacion
+                    WHERE IndAprobado = CAST(0 AS bit)
+                      AND CajaDiarioId = @CajaDiarioId;
+                    """,
+                    new { CajaDiarioId = cajaDiarioId },
+                    transaction: transaction,
+                    cancellationToken: cancellationToken)).ConfigureAwait(false);
+            if (condonacionesPendientes > 0)
+            {
+                throw new InvalidOperationException("Tiene Condonaciones Pendientes");
+            }
+
             var saldoFinalRedondeado = Math.Round(saldoFinalCalculado, 2, MidpointRounding.AwayFromZero);
 
             var filasCajaDiario = await connection.ExecuteAsync(

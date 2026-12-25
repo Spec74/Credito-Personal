@@ -212,7 +212,7 @@ internal static partial class CreditoCajaDiarioEndpoints
                         return TypedResults.Problem(
                             statusCode: StatusCodes.Status409Conflict,
                             title: "No se puede cerrar la caja",
-                            detail: "No se pudo completar la operaci?n por configuraci?n incompleta del servidor.");
+                            detail: ex.Message);
                     }
                     catch (ArgumentOutOfRangeException ex)
                     {
