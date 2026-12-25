@@ -32,4 +32,11 @@ RUN set -e; \
     [ -f appsettings.Development.json ] || ln -s appsettings.development.json appsettings.Development.json; \
     [ -f appsettings.Production.json ] || ln -s appsettings.production.json appsettings.Production.json; \
     [ -f appsettings.PreProduction.json ] || ln -s appsettings.preproduction.json appsettings.PreProduction.json
+# Sin root: la API escucha en 8080 y solo necesita escribir en /app/storage (evidencias).
+# Si se monta un volumen en otra ruta (CreditoStorage:RootPath), darle permiso de escritura a UID 1654 (usuario app).
+RUN mkdir -p /app/storage && chown -R $APP_UID:$APP_UID /app/storage
+USER $APP_UID
+# Liveness (no incluye SQL): el orquestador usa /health/ready para readiness.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+    CMD curl -fsS http://localhost:8080/health || exit 1
 ENTRYPOINT ["dotnet", "Credito.Modern.Api.dll"]

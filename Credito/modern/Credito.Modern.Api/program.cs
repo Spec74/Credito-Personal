@@ -69,6 +69,21 @@ using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Compresión Brotli/Gzip de JSON, CSV y texto: menos bytes por respuesta y mejor latencia en redes móviles.
+// Auth por cabecera Bearer (no cookies), por lo que BREACH no expone secretos reflejados.
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<Microsoft.AspNetCore.ResponseCompression.BrotliCompressionProvider>();
+    options.Providers.Add<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProvider>();
+    options.MimeTypes = Microsoft.AspNetCore.ResponseCompression.ResponseCompressionDefaults.MimeTypes
+        .Concat(["text/csv", "application/problem+json"]);
+});
+builder.Services.Configure<Microsoft.AspNetCore.ResponseCompression.BrotliCompressionProviderOptions>(
+    o => o.Level = System.IO.Compression.CompressionLevel.Fastest);
+builder.Services.Configure<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProviderOptions>(
+    o => o.Level = System.IO.Compression.CompressionLevel.Fastest);
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -301,6 +316,7 @@ app.Use(async (context, next) =>
 
 app.UseCreditoCorrelationLogging();
 app.UseCreditoSecurityHeaders();
+app.UseResponseCompression();
 
 if (app.Environment.IsDevelopment())
 {

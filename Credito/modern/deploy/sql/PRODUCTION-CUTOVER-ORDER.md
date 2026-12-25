@@ -78,6 +78,7 @@ Este manifiesto lista **todos** los scripts SQL idempotentes necesarios para lle
 51. `2026-12-11-usp-transferir-boveda-libre-medio.sql` — `CREDITO.usp_TransferirBoveda` permitiendo cualquier par de medios activos entre oficinas (p. ej. Efectivo Central → Yape Huanta).
 52. `2026-12-11-oficina-coordenadas-mapa.sql` — Lat/Lng operativos de sedes (ancla del mapa dashboard mientras no haya GPS de clientes).
 53. `2026-12-19-portal-clientes-activacion.sql` — Portal Clientes: activación con código de un solo uso + PIN (`ClaveHash` nullable, columnas `CodigoActivacion*`, bitácora `ClientePortalAccesoLog`). Depende del #47.
+54. `2026-12-25-indices-credito-informes.sql` — 5 índices no agrupados en `CREDITO.Credito` y `CREDITO.CajaDiario` para informes/dashboard (idempotente; reversible con `DROP INDEX`).
 
 ---
 
