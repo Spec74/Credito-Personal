@@ -17,7 +17,6 @@ import {
   topeCreditoVisible,
 } from '../../utils/clienteOriginacion'
 import {
-  calcularTem,
   crearCredito,
   crearSolicitudCredito,
   openRptSimuladorPlanPagosPdfInTab,
@@ -727,12 +726,8 @@ export function SimuladorCreditoPage() {
         gastosAdm: gastosSp,
         saltarDomingo: !esPrendario,
       })
-      try {
-        const temRes = await calcularTem(values.interesMensual, values.formaPago)
-        setTem(temRes.tem)
-      } catch {
-        setTem(null)
-      }
+      // La tasa ingresada (6 %-20 % por producto) ya es la TEM del crédito; no se recalcula como TEA.
+      setTem(values.interesMensual)
       return rows
     },
     onSuccess: (data) => {
@@ -1370,7 +1365,7 @@ export function SimuladorCreditoPage() {
         ) : null}
         {tem != null && (
           <Text type="secondary" style={{ display: 'block', marginTop: 12 }}>
-            TEM calculado: <Text strong>{tem.toFixed(4)}%</Text>
+            TEM: <Text strong>{tem.toFixed(2)}%</Text>
           </Text>
         )}
       </CredixPanel>

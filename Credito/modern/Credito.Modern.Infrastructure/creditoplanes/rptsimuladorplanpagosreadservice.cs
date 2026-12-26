@@ -9,8 +9,7 @@ namespace Credito.Modern.Infrastructure.CreditoPlanes;
 
 public sealed class RptSimuladorPlanPagosReadService(
     IOptions<SqlDatabaseOptions> options,
-    ISimuladorCreditoReadService simulador,
-    ICalcularTemService calcularTem)
+    ISimuladorCreditoReadService simulador)
     : IRptSimuladorPlanPagosReadService
 {
     private readonly string _connectionString = options.Value.ConnectionString;
@@ -60,10 +59,9 @@ public sealed class RptSimuladorPlanPagosReadService(
         var desemb = ga == "CAP"
             ? query.Monto - query.GastosAdm
             : query.Monto;
-        var tem = await calcularTem
-            .CalcularTemAsync(query.InteresMensual, formaPago, cancellationToken)
-            .ConfigureAwait(false);
-        var temTxt = tem.HasValue ? $"{tem.Value.ToString(CultureInfo.InvariantCulture)}%" : $"{query.InteresMensual}%";
+        // La tasa que se ingresa (6 %-20 % por producto) ya ES la TEM del credito: el plan la aplica mensual sobre el
+        // capital. Se muestra tal cual, como hacia el reporte del MVC (pInteres + " %").
+        var temTxt = $"{query.InteresMensual.ToString(CultureInfo.InvariantCulture)}%";
 
         var inv = CultureInfo.InvariantCulture;
         var totalInteres = cuotas.Sum(x => x.Interes ?? 0m);
